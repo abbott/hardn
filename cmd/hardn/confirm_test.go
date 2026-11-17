@@ -30,13 +30,13 @@ import (
 
 const cleanupTestID = "20261018T120200Z-5e6f7a8b"
 
-// heldPort makes the journal the 2230 change's as the engine records it:
+// heldPort makes the journal the 2020 change's as the engine records it:
 // its reload restores sshd's listeners on 22, hardn added ufw's rules for
-// 2230 and 22, and a confirmation comes over 2230.
+// 2020 and 22, and a confirmation comes over 2020.
 func heldPort(j revert.Journal) revert.Journal {
-	j.ConfirmVia = []revert.Listener{{Addr: netip.IPv4Unspecified(), Port: 2230}}
+	j.ConfirmVia = []revert.Listener{{Addr: netip.IPv4Unspecified(), Port: 2020}}
 	j.Reload = []revert.Reload{{Service: revert.ReloadSSH, Keywords: []string{"Port"}, After: []revert.Listener{{Addr: netip.IPv4Unspecified(), Port: 22}}}}
-	j.Undo = []revert.Step{{Op: revert.OpRun, Argv: []string{"ufw", "delete", "allow", "2230/tcp"}},
+	j.Undo = []revert.Step{{Op: revert.OpRun, Argv: []string{"ufw", "delete", "allow", "2020/tcp"}},
 		{Op: revert.OpRun, Argv: []string{"ufw", "delete", "allow", "22/tcp"}}}
 	return j
 }
@@ -50,7 +50,7 @@ func cleanupPlan() *engine.Plan {
 			Target: "/etc/ssh/sshd_config.d/00-hardn.conf", Risk: engine.RiskPlain, Stage: engine.StageFiles},
 		{ID: confirm.ControlID + "/reload", Control: confirm.ControlID, Summary: "Reload sshd (ssh.service)", Target: "ssh.service",
 			Commands: []string{"systemctl reload ssh.service"}, Risk: engine.RiskServiceRestart, Stage: engine.StageReload},
-		{ID: confirm.ControlID + "/verify", Control: confirm.ControlID, Summary: "sshd -T shows port 2230", Target: "sshd -T",
+		{ID: confirm.ControlID + "/verify", Control: confirm.ControlID, Summary: "sshd -T shows port 2020", Target: "sshd -T",
 			Risk: engine.RiskPlain, Stage: engine.StageVerify},
 	}
 	var ids []string
@@ -88,7 +88,7 @@ type cleanupSeams struct {
 func newCleanupSeams(t *testing.T, outcome func(h confirm.Held) confirm.Outcome) *cleanupSeams {
 	t.Helper()
 	s := &cleanupSeams{revertSeams: newRevertSeamsWith(t, 0, heldPort)}
-	s.dropIn("Port 22", "Port 2230")
+	s.dropIn("Port 22", "Port 2020")
 	cleanupWas, stdoutWas, envWas, signalsWas, stderrWas := confirmCleanup, confirmStdout, stdoutEnv, confirmSignals, stderr
 	confirmCleanup = func(ctx context.Context, sys host.System, h confirm.Held, se revert.Session, o confirm.Options) confirm.Outcome {
 		s.calls++
@@ -117,7 +117,7 @@ func (s *cleanupSeams) dropIn(lines ...string) {
 }
 
 // TestConfirmCleanupCommand: hardn confirm, the change confirmed from a
-// new connection to 2230 and holding 22, runs the clean-up from that
+// new connection to 2020 and holding 22, runs the clean-up from that
 // session, with the signals that cancel it registered, and reports it
 // through pkg/output's renderer and what is left of it, plain off a
 // terminal, the two a blank line apart, so that the report's last callout
@@ -132,7 +132,7 @@ func TestConfirmCleanupCommand(t *testing.T) {
 		ae := &engine.ApplyError{ID: cleanupTestID, Change: confirm.ControlID + "/reload", Step: step, Err: err}
 		return confirm.Outcome{Plan: cleanupPlan(), Result: &engine.Result{ID: cleanupTestID, Applied: appliedAll()[:2], Failed: ae}, Err: ae}
 	}
-	refusal := fmt.Errorf("%s: port [22]: still configured outside /etc/ssh/sshd_config.d/00-hardn.conf ([22 2230]), which hardn does not edit: %w",
+	refusal := fmt.Errorf("%s: port [22]: still configured outside /etc/ssh/sshd_config.d/00-hardn.conf ([22 2020]), which hardn does not edit: %w",
 		confirm.ControlID, steps.ErrNoWriteStrategy)
 	for _, tc := range []struct {
 		name    string
@@ -166,7 +166,7 @@ func TestConfirmCleanupCommand(t *testing.T) {
 			if !s.has(revert.DefaultDir+"/"+revert.ConfirmedName) || s.has(revert.DefaultDir+"/"+revert.PendingName) {
 				t.Error("the confirmation does not stand")
 			}
-			if s.held.Finishing || !s.held.Run() || s.held.Change.ID != revertTestID || s.session.Conn != "192.0.2.10 50123 192.0.2.20 2230" {
+			if s.held.Finishing || !s.held.Run() || s.held.Change.ID != revertTestID || s.session.Conn != "192.0.2.10 50123 192.0.2.20 2020" {
 				t.Errorf("Cleanup given %+v from %+v", s.held, s.session)
 			}
 			at := 0
@@ -277,7 +277,7 @@ func TestConfirmCleanupHangupOrder(t *testing.T) {
 func TestConfirmFinishCommand(t *testing.T) {
 	crash := func(t *testing.T, s *cleanupSeams) {
 		t.Helper()
-		if _, err := revert.Confirm(context.Background(), s.f, revert.Session{Remote: true, Conn: "192.0.2.10 50123 192.0.2.20 2230",
+		if _, err := revert.Confirm(context.Background(), s.f, revert.Session{Remote: true, Conn: "192.0.2.10 50123 192.0.2.20 2020",
 			SSHD: revert.ProcStart{PID: 4100, Start: 410000}, Source: "SSH_CONNECTION"}, revert.Options{Now: revertNow}); err != nil {
 			t.Fatal(err)
 		}
@@ -305,7 +305,7 @@ func TestConfirmFinishCommand(t *testing.T) {
 			t.Fatalf("exit %d, clean-up called %d times (%+v):\n%s", s.exit, s.calls, s.held, out)
 		}
 		inOrder(t, out, "Operation Failed revert: confirm: no change is waiting for confirmation",
-			"Change "+revertTestID+" (SSH port 22 to 2230 on web-01.example.net), the last one confirmed, still has port 22 in /etc/ssh/sshd_config.d/00-hardn.conf",
+			"Change "+revertTestID+" (SSH port 22 to 2020 on web-01.example.net), the last one confirmed, still has port 22 in /etc/ssh/sshd_config.d/00-hardn.conf",
 			"Operation Successful", "the last one confirmed, held during its confirm window, is dropped")
 	})
 	t.Run("a later change rolled back by its timer", func(t *testing.T) {
@@ -331,7 +331,7 @@ func TestConfirmFinishCommand(t *testing.T) {
 			return confirm.Outcome{}
 		})
 		crash(t, s)
-		s.dropIn("Port 2230")
+		s.dropIn("Port 2020")
 		executeHardn(t, "confirm")
 		out := s.out.String()
 		if s.exit != 1 || !strings.Contains(squash(out), squash("Operation Failed revert: confirm: no change is waiting for confirmation")) ||
@@ -349,14 +349,14 @@ func TestConfirmFinishCommand(t *testing.T) {
 		executeHardn(t, "confirm")
 		out := s.out.String()
 		if s.exit != 1 || !strings.Contains(out, "no change is waiting for confirmation") ||
-			!strings.Contains(squash(out), squash("this session cannot finish its clean-up")) || !strings.Contains(squash(out), squash("from a new SSH connection to port 2230")) {
+			!strings.Contains(squash(out), squash("this session cannot finish its clean-up")) || !strings.Contains(squash(out), squash("from a new SSH connection to port 2020")) {
 			t.Errorf("exit %d:\n%s", s.exit, out)
 		}
 	})
 }
 
 // arm arms change id, which holds no port (as keyonly), at now, and marks
-// it applied, as the engine does; then alice connects again on 2230
+// it applied, as the engine does; then alice connects again on 2020
 // (sshd-session 4300) and runs sudo hardn, process 4000, from there.
 func (s *cleanupSeams) arm(t *testing.T, id string, now time.Time) {
 	t.Helper()
@@ -366,7 +366,7 @@ func (s *cleanupSeams) arm(t *testing.T, id string, now time.Time) {
 	s.f.Respond(hostfake.Response{}, "systemctl", "stop", "hardn-revert-"+id+".timer")
 	clock := func() time.Time { return now }
 	j := revert.Journal{ID: id, Risk: revert.RiskLockout, TimeoutSeconds: 180, Summary: "SSH: key-only login on web-01.example.net",
-		Session: revert.Session{Remote: true, Conn: "192.0.2.10 50300 192.0.2.20 2230"}}
+		Session: revert.Session{Remote: true, Conn: "192.0.2.10 50300 192.0.2.20 2020"}}
 	if _, err := revert.Arm(context.Background(), s.f, j, detect.Init{Kind: detect.Systemd, Running: detect.Yes},
 		revert.Options{Now: clock, Hardn: revertTestHardn}); err != nil {
 		t.Fatal(err)
@@ -375,21 +375,21 @@ func (s *cleanupSeams) arm(t *testing.T, id string, now time.Time) {
 		t.Fatal(err)
 	}
 	revertProc(s.f, 4300, 900, "sshd-session")
-	revertProc(s.f, 4310, 4300, "bash", "SSH_CONNECTION=192.0.2.10 50400 192.0.2.20 2230")
+	revertProc(s.f, 4310, 4300, "bash", "SSH_CONNECTION=192.0.2.10 50400 192.0.2.20 2020")
 	revertProc(s.f, 4320, 4310, "sudo")
 	revertProc(s.f, 4000, 4320, "hardn")
 }
 
 // TestConfirmCarriedCommand: change A's clean-up was left (a crash after
 // its claim); change B, which holds no port, is confirmed from a new
-// connection to 2230. The claim replaces A's record, so hardn confirm
+// connection to 2020. The claim replaces A's record, so hardn confirm
 // cleans up after A from that connection: B is confirmed (its id in the
 // success line), then A's clean-up runs and is reported (exit 0).
 func TestConfirmCarriedCommand(t *testing.T) {
 	s := newCleanupSeams(t, func(confirm.Held) confirm.Outcome {
 		return confirm.Outcome{Plan: cleanupPlan(), Result: &engine.Result{ID: cleanupTestID, Applied: appliedAll()}}
 	})
-	if _, err := revert.Confirm(context.Background(), s.f, revert.Session{Remote: true, Conn: "192.0.2.10 50123 192.0.2.20 2230",
+	if _, err := revert.Confirm(context.Background(), s.f, revert.Session{Remote: true, Conn: "192.0.2.10 50123 192.0.2.20 2020",
 		SSHD: revert.ProcStart{PID: 4100, Start: 410000}, Source: "SSH_CONNECTION"}, revert.Options{Now: revertNow}); err != nil {
 		t.Fatal(err)
 	}
@@ -405,7 +405,7 @@ func TestConfirmCarriedCommand(t *testing.T) {
 	}
 	at := 0
 	for _, w := range []string{"Operation Successful Change " + later + " confirmed",
-		"Change " + revertTestID + " (SSH port 22 to 2230 on web-01.example.net), confirmed before change " + later + ", still has port 22",
+		"Change " + revertTestID + " (SSH port 22 to 2020 on web-01.example.net), confirmed before change " + later + ", still has port 22",
 		"Operation Successful", "Port 22, which change " + revertTestID + ", confirmed before change " + later + ", held during its confirm window, is dropped"} {
 		i := strings.Index(squash(out)[at:], squash(w))
 		if i < 0 {
@@ -429,7 +429,7 @@ func TestConfirmConsoleCommand(t *testing.T) {
 	executeHardn(t, "confirm")
 	out := s.out.String()
 	if s.exit != -1 || !strings.Contains(out, "Confirmed from a session that is not over SSH") ||
-		!strings.Contains(squash(out), squash("stays open: hardn drops it only from a new SSH connection to port 2230")) {
+		!strings.Contains(squash(out), squash("stays open: hardn drops it only from a new SSH connection to port 2020")) {
 		t.Errorf("exit %d:\n%s", s.exit, out)
 	}
 	// The warning and the success are one run: a blank line between their callouts.

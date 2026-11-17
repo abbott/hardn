@@ -212,7 +212,7 @@ type start struct {
 	missing, active, ruleOn22 bool
 	profiles                  int
 	dry, pve, ops             bool
-	sshd                      uint16 // what sshd is on; 0 is cfg.SshPort, 2230
+	sshd                      uint16 // what sshd is on; 0 is cfg.SshPort, 2020
 	noSS, noIndex             bool
 	fails                     string // the command that exits 1
 	statusFails               bool
@@ -222,7 +222,7 @@ func (st start) sshdPorts() []uint16 {
 	if st.sshd != 0 {
 		return []uint16{st.sshd}
 	}
-	return []uint16{2230}
+	return []uint16{2020}
 }
 
 // fixture is the hardn.yml the start holds.
@@ -233,7 +233,7 @@ func (st start) fixture() string {
 // words is st as origin/main's golden says it (parity.Cell.LegacyStart).
 func (st start) words(d string) string {
 	if st.ops {
-		return fmt.Sprintf("%s; cfg.SshPort 2230; %d profiles", opsHost[d], st.profiles)
+		return fmt.Sprintf("%s; cfg.SshPort 2020; %d profiles", opsHost[d], st.profiles)
 	}
 	on := "Debian 13"
 	if st.pve {
@@ -248,7 +248,7 @@ func (st start) words(d string) string {
 	case st.active:
 		ufwWords = "active, no rules"
 	}
-	return fmt.Sprintf("%s; ufw %s; cfg.SshPort 2230; %d profiles; dryRun %t", on, ufwWords, st.profiles, st.dry)
+	return fmt.Sprintf("%s; ufw %s; cfg.SshPort 2020; %d profiles; dryRun %t", on, ufwWords, st.profiles, st.dry)
 }
 
 // step is one change the row makes: the action, its edit of hardn.yml, the
@@ -319,16 +319,16 @@ const (
 // of menu item 2 with a profile, which no flag reaches. Alpine's stock shape is
 // its own rows. The not-rows are TestParityGoldens'.
 var rows = []row{
-	{sc: menu("enable", "item1_inactive_enable_runs_configure", "ufw inactive, no rules, sshd on 2230", "inactive", v032Enable), steps: []step{enable}},
-	{sc: menu("configure", "item2_allows_configured_port_not_sshds", "ufw inactive, no rules, cfg.SshPort 2230, sshd on 22", "sshd on 22", v032Enable), st: start{sshd: 22}, steps: []step{enable}},
-	{sc: menu("active-rules", "item2_active_rules_are_reset", "ufw active, a rule on 22, sshd on 2230", "active, a rule", v032Enable), st: start{active: true, ruleOn22: true}, steps: []step{enable}},
-	{sc: menu("fails", "item2_fails_part_way", "ufw active, a rule on 22, sshd on 2230, its allow failing", "allow fails", v032Fails), st: start{active: true, ruleOn22: true, fails: "ufw allow 2230/tcp"}, steps: []step{enable}},
-	{sc: menu("profiles", "item2_profiles", "ufw inactive, two profiles, sshd on 2230: Enable, then Apply", "two profiles", v032Enable), st: start{profiles: 2}, steps: []step{enable, apply}},
+	{sc: menu("enable", "item1_inactive_enable_runs_configure", "ufw inactive, no rules, sshd on 2020", "inactive", v032Enable), steps: []step{enable}},
+	{sc: menu("configure", "item2_allows_configured_port_not_sshds", "ufw inactive, no rules, cfg.SshPort 2020, sshd on 22", "sshd on 22", v032Enable), st: start{sshd: 22}, steps: []step{enable}},
+	{sc: menu("active-rules", "item2_active_rules_are_reset", "ufw active, a rule on 22, sshd on 2020", "active, a rule", v032Enable), st: start{active: true, ruleOn22: true}, steps: []step{enable}},
+	{sc: menu("fails", "item2_fails_part_way", "ufw active, a rule on 22, sshd on 2020, its allow failing", "allow fails", v032Fails), st: start{active: true, ruleOn22: true, fails: "ufw allow 2020/tcp"}, steps: []step{enable}},
+	{sc: menu("profiles", "item2_profiles", "ufw inactive, two profiles, sshd on 2020: Enable, then Apply", "two profiles", v032Enable), st: start{profiles: 2}, steps: []step{enable, apply}},
 	{sc: menu("no-ufw-item2", "item2_not_installed_hidden_still_runs", "ufw not installed", "no ufw", v032Install), st: start{missing: true}, steps: []step{{action: firewall.ActionEnable, hidden: true, key: "2"}}},
 	{sc: only(menu("install", "item1_not_installed_stub", "ufw not installed", "no ufw", v032Install), "debian", "ubuntu", "alpine", "proxmox"), st: start{missing: true}, steps: []step{install}},
 	{sc: only(menu("install-stock", "item1_not_installed_stub", "Alpine as shipped: no ufw in apk's index", "index empty", v032Install), "alpine"), st: start{missing: true, noIndex: true}, steps: []step{install}},
-	{sc: menu("disable", "item1_active_yes_stub", "ufw active, no rules, sshd on 2230", "active", v032None), st: start{active: true}, steps: []step{disable}},
-	{sc: menu("disable-no", "item1_active_no", "ufw active, no rules, sshd on 2230", "active", v032None), st: start{active: true}, steps: []step{{action: firewall.ActionDisable, answer: "n"}}},
+	{sc: menu("disable", "item1_active_yes_stub", "ufw active, no rules, sshd on 2020", "active", v032None), st: start{active: true}, steps: []step{disable}},
+	{sc: menu("disable-no", "item1_active_no", "ufw active, no rules, sshd on 2020", "active", v032None), st: start{active: true}, steps: []step{{action: firewall.ActionDisable, answer: "n"}}},
 
 	{sc: only(menu("pve-open", "proxmox_open_says_nothing", "Proxmox VE, ufw inactive", "ufw inactive", v032PVE), "proxmox"), st: start{pve: true}},
 	{sc: only(menu("pve-item1", "proxmox_item1_refused", "Proxmox VE, ufw inactive", "ufw inactive", v032PVE), "proxmox"), st: start{pve: true}, steps: []step{enable}},
@@ -353,8 +353,8 @@ var rows = []row{
 	{sc: dry("dry-add", "profiles_add_plan_only_refused", "ufw inactive, under plan only", v032None), st: start{dry: true}, steps: []step{adding(api, "")}},
 	{sc: dry("dry-remove", "profiles_remove_plan_only_refused", "ufw inactive, two profiles, under plan only", v032None), st: start{dry: true, profiles: 2}, steps: []step{removing("")}},
 
-	{sc: ops("w", "configure_secure_firewall", "ufw inactive, a profile -w applies on neither path, sshd on 2230", "inactive", v032W), st: start{ops: true, profiles: 1}, flag: true},
-	{sc: opsItem("item2-profile", "configure_secure_firewall_profiles", "ufw inactive, a profile, sshd on 2230: Enable, then Apply", "a profile", v032Item2), st: start{ops: true, profiles: 1}, steps: []step{enable, apply}},
+	{sc: ops("w", "configure_secure_firewall", "ufw inactive, a profile -w applies on neither path, sshd on 2020", "inactive", v032W), st: start{ops: true, profiles: 1}, flag: true},
+	{sc: opsItem("item2-profile", "configure_secure_firewall_profiles", "ufw inactive, a profile, sshd on 2020: Enable, then Apply", "a profile", v032Item2), st: start{ops: true, profiles: 1}, steps: []step{enable, apply}},
 	{sc: only(ops("w-stock", "configure_secure_firewall", "Alpine as shipped but for ufw: no ss", "no ss", v032Enable), "alpine"), st: start{ops: true, profiles: 1, noSS: true}, flag: true},
 }
 
@@ -408,7 +408,7 @@ func cellNote(c parity.Cell) string {
 	case strings.HasPrefix(c.Scenario.Golden, "ops/") && c.Distro.Name == "ubuntu":
 		return "its fixture's host line says Ubuntu 24.04 (noble); the new path runs 26.04, ssh.socket listening, the control's tests' host"
 	case c.Scenario.Name == "configure":
-		return "origin/main's fixture and sshd disagree (cfg.SshPort 2230, Port 22 in sshd_config): the new path's host says what sshd does, on 22"
+		return "origin/main's fixture and sshd disagree (cfg.SshPort 2020, Port 22 in sshd_config): the new path's host says what sshd does, on 22"
 	}
 	return ""
 }
@@ -505,7 +505,7 @@ func loaded(t *testing.T, h *fwHost, st start) *config.Config {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if cfg.SshPort != 2230 || len(cfg.UfwAppProfiles) != st.profiles {
+	if cfg.SshPort != 2020 || len(cfg.UfwAppProfiles) != st.profiles {
 		t.Fatalf("hardn.yml: port %d, %d profiles", cfg.SshPort, len(cfg.UfwAppProfiles))
 	}
 	return cfg
@@ -940,8 +940,8 @@ const (
 var fwTable = []tie{
 	// The ufw commands in order.
 	{[]string{"enable"}, deb, "commands", seq, "default deny, default allow outgoing, disable and reset gone; the allow, then the start (the comment and the start's form are rows of their own)", false},
-	{[]string{"configure"}, deb, "commands", seq + "; defect 2; decision 2", "as enable; and sshd's port, 22, from sshd -T and ss, not cfg.SshPort's 2230", false},
-	{[]string{"active-rules"}, deb, "commands", seq, "the sequence gone: ufw stays active, its rule kept, and only 2230's added", false},
+	{[]string{"configure"}, deb, "commands", seq + "; defect 2; decision 2", "as enable; and sshd's port, 22, from sshd -T and ss, not cfg.SshPort's 2020", false},
+	{[]string{"active-rules"}, deb, "commands", seq, "the sequence gone: ufw stays active, its rule kept, and only 2020's added", false},
 	{[]string{"fails"}, deb, "commands", seq, "the sequence gone: only the allow runs, and fails", false},
 	{[]string{"profiles"}, deb, "commands", seq + "; decision 3 (a)", "as enable; and the profiles' rules at Apply, after the start, not before it", false},
 	{[]string{"w"}, systemd, "commands", seq, "as enable, on -w", false},
@@ -959,7 +959,7 @@ var fwTable = []tie{
 	{[]string{"w-stock"}, alpine, "ufw after", "V9; decision 1; decision 2", "refused: ufw stays as it was", false},
 	{[]string{"active-rules"}, deb, "rules after", seq, "reset cleared the rule on 22, on the fixture (V9's correction: the reset probably aborts on a host [I]); now it stays", false},
 	{[]string{"fails"}, deb, "rules after", seq, "as active-rules, and the allow failed; now the start's rule stays", false},
-	{[]string{"configure"}, deb, "rules after", "V9; defect 2; decision 2", "cfg.SshPort's 2230, while sshd is on 22; now 22", false},
+	{[]string{"configure"}, deb, "rules after", "V9; defect 2; decision 2", "cfg.SshPort's 2020, while sshd is on 22; now 22", false},
 	{[]string{"w-stock"}, alpine, "rules after", "V9; decision 1; decision 2", "refused: no rule added", false},
 	{[]string{"configure"}, deb, "SSH rule added", "V9; defect 2; decision 2", "the configured port; now what sshd -T and ss say", false},
 	{[]string{"w-stock"}, alpine, "SSH rule added", "V9; decision 1; decision 2", "refused: no rule added", false},
@@ -1062,7 +1062,7 @@ func TestOpenDifferences(t *testing.T) {
 	h = newHost(t, "debian", start{sshd: 22})
 	r = firewall.Read(ctx, h, h.facts, loaded(t, h, start{sshd: 22}), h.session())
 	if got := r.Sockets.Ports(); !slices.Equal(got, []uint16{22}) {
-		t.Errorf("sshd on 22, cfg.SshPort 2230: the row reads %v", got)
+		t.Errorf("sshd on 22, cfg.SshPort 2020: the row reads %v", got)
 	}
 }
 
@@ -1153,7 +1153,7 @@ var notRows = func() map[string]string {
 	m := map[string]string{
 		"open_status_fails_reads_inactive":              draw + "; a failing status reads Inactive (defect 7)" + nearby,
 		"open_port_22_warns":                            draw + "; SSH Port is cfg.SshPort's, warned at 22 (§6: gone)" + nearby,
-		"open_port_2230_while_sshd_says_22":             draw + "; SSH Port is cfg.SshPort's while sshd says 22 (defect 2)" + nearby,
+		"open_port_2020_while_sshd_says_22":             draw + "; SSH Port is cfg.SshPort's while sshd says 22 (defect 2)" + nearby,
 		"profiles_remove_bad_number":                    "a number no profile has, nothing saved: Remove's Select refuses it and asks again (TestNotRowKeys)",
 		"profiles_not_installed_hidden_still_runs":      "the sub-screen opened and left with no ufw, nothing changed: now its key is refused, nothing opens (TestNotRowKeys)",
 		"open_active_rules_never_listed":                draw + "; rules not listed (defect 6): P-30 (b) and the Rules section are unit (c)'s",

@@ -38,7 +38,7 @@ import (
 // Debian 13, sudo-rs on Ubuntu 26.04, ufw's delete while inactive. Each
 // host is what detect.Detect establishes on it (TestScenarioHosts), and
 // the engine detects it itself. Synthetic values only: alice,
-// web-01.example.net at 192.0.2.20, the runner at 192.0.2.10, port 2230.
+// web-01.example.net at 192.0.2.20, the runner at 192.0.2.10, port 2020.
 
 const (
 	// galleryHardn is where the simulated host's hardn binary is, which
@@ -52,8 +52,8 @@ const (
 	// applyConn is the session that applies a change: alice, from the
 	// runner, on port 22 (SSH_CONNECTION's form).
 	applyConn = "192.0.2.10 50022 192.0.2.20 22"
-	// confirmConn is the new SSH connection to 2230 that confirms it.
-	confirmConn = "192.0.2.10 50123 192.0.2.20 2230"
+	// confirmConn is the new SSH connection to 2020 that confirms it.
+	confirmConn = "192.0.2.10 50123 192.0.2.20 2020"
 )
 
 // galleryNow is the simulated host's clock: every scenario runs at this
@@ -255,7 +255,7 @@ const (
 	confirmSSHDStart, confirmStart = applyStart + 6000, applyStart + 6100
 )
 
-// connect is alice's new connection to port 2230, which runs hardn
+// connect is alice's new connection to port 2020, which runs hardn
 // confirm: its sshd process appears in /proc, and /proc/self is the new
 // hardn. It returns the connection's session.
 func (h *fakeHost) connect() revert.Session {

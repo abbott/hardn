@@ -16,7 +16,7 @@
 "<date> <time> SUCCESS: Script completed selected hardening operations."
 "<date> <time> INSTALLED: ufw"
 "<date> <time> INFO: hangup during the apply: hardn ends"
-"<date> <time> INFO: run 1: $ ufw allow 2230/tcp"
+"<date> <time> INFO: run 1: $ ufw allow 2020/tcp"
 "<date> <time> INFO: run 1: | Rule added"
 "<date> <time> INFO: run 1: exit 0"
 "<date> <time> INFO: A message"
@@ -31,7 +31,7 @@
 {"Level":"<time>","Message":"SUCCESS: Script completed selected hardening operations.","Time":"<date>"}
 {"Level":"<time>","Message":"INSTALLED: ufw","Time":"<date>"}
 {"Level":"<time>","Message":"INFO: hangup during the apply: hardn ends","Time":"<date>"}
-{"Level":"<time>","Message":"INFO: run 1: $ ufw allow 2230/tcp","Time":"<date>"}
+{"Level":"<time>","Message":"INFO: run 1: $ ufw allow 2020/tcp","Time":"<date>"}
 {"Level":"<time>","Message":"INFO: run 1: | Rule added","Time":"<date>"}
 {"Level":"<time>","Message":"INFO: run 1: exit 0","Time":"<date>"}
 {"Level":"<time>","Message":"INFO: A message","Time":"<date>"}

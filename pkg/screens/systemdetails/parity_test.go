@@ -278,7 +278,7 @@ var (
 		"2026/10/29 08:12:44 SUCCESS: Script completed selected hardening operations.",
 		"2026/10/29 08:12:44 INSTALLED: ufw",
 		"2026/10/29 08:12:44 INFO: hangup during the apply: hardn ends",
-		"2026/10/29 08:12:44 INFO: run 1: $ ufw allow 2230/tcp",
+		"2026/10/29 08:12:44 INFO: run 1: $ ufw allow 2020/tcp",
 		"2026/10/29 08:12:44 INFO: run 1: | Rule added",
 		"2026/10/29 08:12:44 INFO: run 1: exit 0",
 		"2026/10/29 08:12:44 INFO: A message",

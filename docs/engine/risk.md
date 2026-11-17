@@ -70,7 +70,7 @@ Nothing here reads a host: the scoring runs where its tests run. Its inputs are 
 | The row | Earns | Why |
 |---|---|---|
 | Configured | its weight | the baseline (checks.md §1.3) |
-| Partial | half | some of it (checks.md §1.3): root key-only, an SSH allowlist, the firewall or AppArmor off after the next restart, a user with no sudo, 22 beside 2230 |
+| Partial | half | some of it (checks.md §1.3): root key-only, an SSH allowlist, the firewall or AppArmor off after the next restart, a user with no sudo, 22 beside 2020 |
 | Partial, a line that protects nothing now: Firewall "allow policy", "all ports allowed" (ufw), "accept policy" (pve-firewall); AppArmor "logging only"; Auto Updates "lists not refreshed" | nothing | the firewall refuses only what a rule denies, complain mode confines nothing, and upgrades on lists nothing refreshes install nothing new: half would call them half safe |
 | Partial, a line that carries a fact its check left open: Firewall with `FIREWALL_SSH_UNCHECKED` ("off after restart"); Auto Updates "off after restart" with `UPDATES_APT_VALUE_UNKNOWN` or `UPDATES_SCHEDULE_UNKNOWN` | nothing, and a factor (§5.3) | as Unknown, by the plan's rule: the open fact may put the row on a line that earns less (SSH refused, the lists not refreshed), and half would score it above the same host with that fact's tier otherwise read, which is Unknown (a firewall kept on at boot, `ss` missing: 80; off after restart with half: 90) |
 | Not Configured | nothing | |

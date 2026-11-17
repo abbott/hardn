@@ -205,14 +205,14 @@ func TestShouldCreateDefaultConfig(t *testing.T) {
 // terminal is kept for the question after it, as origin/main's bufio
 // reader kept it; the end of the input reads as an empty answer.
 func TestReadAnswer(t *testing.T) {
-	useReader(t, prompt.New(strings.NewReader("alice\n2230"), true))
+	useReader(t, prompt.New(strings.NewReader("alice\n2020"), true))
 	var got []string
 	out, _, ended := ask(t, func() {
 		for range 3 {
 			got = append(got, readAnswer())
 		}
 	})
-	if want := []string{"alice", "2230", ""}; !slices.Equal(got, want) || ended {
+	if want := []string{"alice", "2020", ""}; !slices.Equal(got, want) || ended {
 		t.Errorf("read %q (ended %v), want %q", got, ended, want)
 	}
 	if out != "" {

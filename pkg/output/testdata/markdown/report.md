@@ -35,7 +35,7 @@ Generated 2026-10-20 12:30 UTC by hardn 0.4.0.
 | User | Configured | non-root, sudo |
 | SSH Login | Configured | root disallowed |
 | SSH Auth | Configured | key-only auth |
-| SSH Port | Configured | non-default (2230) |
+| SSH Port | Configured | non-default (2020) |
 | Firewall | Configured | deny policy |
 | Kernel | Configured | 6 items applied |
 | Auto Updates | Not Configured | no unattended-upgrades |
@@ -44,9 +44,9 @@ Generated 2026-10-20 12:30 UTC by hardn 0.4.0.
 
 ### Evidence
 
-- SSH Port: `sshd -T: port 2230`
+- SSH Port: `sshd -T: port 2020`
 - Firewall: `ufw status verbose: Default: deny (incoming)`
-- Firewall: `ufw status verbose: 2230/tcp ALLOW IN Anywhere`
+- Firewall: `ufw status verbose: 2020/tcp ALLOW IN Anywhere`
 
 ## Findings
 

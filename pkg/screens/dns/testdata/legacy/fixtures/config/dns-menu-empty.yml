@@ -2,7 +2,7 @@
 # (b2)): the characterization fixture's settings (operations_test.go,
 # fixtureConfig) as a hardn.yml. Not a real host's configuration.
 username: "alice"
-sshPort: 2230
+sshPort: 2020
 sshAllowedUsers:
   - "alice"
 sshKeys:

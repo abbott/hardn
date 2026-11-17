@@ -4,7 +4,7 @@
 
 === truecolor-dark-unicode-60: width 60, height 24, profile truecolor, dark, glyphs unicode
 ␛[48;2;231;70;105m ␛[m ␛[1;38;2;231;70;105mOperation Failed␛[m$
-␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156mRolling back Set Port 2230 failed: sshd -t rejected the␛[m$
+␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156mRolling back Set Port 2020 failed: sshd -t rejected the␛[m$
 ␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156mrestored /etc/ssh/sshd_config.d/00-hardn.conf, so␛[m$
 ␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156mssh.service still runs the new configuration␛[m$
 $
@@ -24,7 +24,7 @@ $
 
 === truecolor-dark-unicode-80: width 80, height 24, profile truecolor, dark, glyphs unicode
 ␛[48;2;231;70;105m ␛[m ␛[1;38;2;231;70;105mOperation Failed␛[m$
-␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156mRolling back Set Port 2230 failed: sshd -t rejected the␛[m$
+␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156mRolling back Set Port 2020 failed: sshd -t rejected the␛[m$
 ␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156mrestored /etc/ssh/sshd_config.d/00-hardn.conf, so ssh.service␛[m$
 ␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156mstill runs the new configuration␛[m$
 $
@@ -44,7 +44,7 @@ $
 
 === truecolor-dark-unicode-120: width 120, height 24, profile truecolor, dark, glyphs unicode
 ␛[48;2;231;70;105m ␛[m ␛[1;38;2;231;70;105mOperation Failed␛[m$
-␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156mRolling back Set Port 2230 failed: sshd -t rejected the␛[m$
+␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156mRolling back Set Port 2020 failed: sshd -t rejected the␛[m$
 ␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156mrestored /etc/ssh/sshd_config.d/00-hardn.conf, so ssh.service␛[m$
 ␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156mstill runs the new configuration␛[m$
 $
@@ -64,7 +64,7 @@ $
 
 === truecolor-dark-ascii-60: width 60, height 24, profile truecolor, dark, glyphs ascii
 ␛[48;2;231;70;105m ␛[m ␛[1;38;2;231;70;105mOperation Failed␛[m$
-␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156mRolling back Set Port 2230 failed: sshd -t rejected the␛[m$
+␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156mRolling back Set Port 2020 failed: sshd -t rejected the␛[m$
 ␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156mrestored /etc/ssh/sshd_config.d/00-hardn.conf, so␛[m$
 ␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156mssh.service still runs the new configuration␛[m$
 $
@@ -84,7 +84,7 @@ $
 
 === truecolor-dark-ascii-80: width 80, height 24, profile truecolor, dark, glyphs ascii
 ␛[48;2;231;70;105m ␛[m ␛[1;38;2;231;70;105mOperation Failed␛[m$
-␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156mRolling back Set Port 2230 failed: sshd -t rejected the␛[m$
+␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156mRolling back Set Port 2020 failed: sshd -t rejected the␛[m$
 ␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156mrestored /etc/ssh/sshd_config.d/00-hardn.conf, so ssh.service␛[m$
 ␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156mstill runs the new configuration␛[m$
 $
@@ -104,7 +104,7 @@ $
 
 === truecolor-dark-ascii-120: width 120, height 24, profile truecolor, dark, glyphs ascii
 ␛[48;2;231;70;105m ␛[m ␛[1;38;2;231;70;105mOperation Failed␛[m$
-␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156mRolling back Set Port 2230 failed: sshd -t rejected the␛[m$
+␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156mRolling back Set Port 2020 failed: sshd -t rejected the␛[m$
 ␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156mrestored /etc/ssh/sshd_config.d/00-hardn.conf, so ssh.service␛[m$
 ␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156mstill runs the new configuration␛[m$
 $
@@ -124,7 +124,7 @@ $
 
 === truecolor-light-unicode-60: width 60, height 24, profile truecolor, light, glyphs unicode
 ␛[48;2;194;37;74m ␛[m ␛[1;38;2;194;37;74mOperation Failed␛[m$
-␛[48;2;194;37;74m ␛[m ␛[38;2;87;92;110mRolling back Set Port 2230 failed: sshd -t rejected the␛[m$
+␛[48;2;194;37;74m ␛[m ␛[38;2;87;92;110mRolling back Set Port 2020 failed: sshd -t rejected the␛[m$
 ␛[48;2;194;37;74m ␛[m ␛[38;2;87;92;110mrestored /etc/ssh/sshd_config.d/00-hardn.conf, so␛[m$
 ␛[48;2;194;37;74m ␛[m ␛[38;2;87;92;110mssh.service still runs the new configuration␛[m$
 $
@@ -144,7 +144,7 @@ $
 
 === truecolor-light-unicode-80: width 80, height 24, profile truecolor, light, glyphs unicode
 ␛[48;2;194;37;74m ␛[m ␛[1;38;2;194;37;74mOperation Failed␛[m$
-␛[48;2;194;37;74m ␛[m ␛[38;2;87;92;110mRolling back Set Port 2230 failed: sshd -t rejected the␛[m$
+␛[48;2;194;37;74m ␛[m ␛[38;2;87;92;110mRolling back Set Port 2020 failed: sshd -t rejected the␛[m$
 ␛[48;2;194;37;74m ␛[m ␛[38;2;87;92;110mrestored /etc/ssh/sshd_config.d/00-hardn.conf, so ssh.service␛[m$
 ␛[48;2;194;37;74m ␛[m ␛[38;2;87;92;110mstill runs the new configuration␛[m$
 $
@@ -164,7 +164,7 @@ $
 
 === truecolor-light-unicode-120: width 120, height 24, profile truecolor, light, glyphs unicode
 ␛[48;2;194;37;74m ␛[m ␛[1;38;2;194;37;74mOperation Failed␛[m$
-␛[48;2;194;37;74m ␛[m ␛[38;2;87;92;110mRolling back Set Port 2230 failed: sshd -t rejected the␛[m$
+␛[48;2;194;37;74m ␛[m ␛[38;2;87;92;110mRolling back Set Port 2020 failed: sshd -t rejected the␛[m$
 ␛[48;2;194;37;74m ␛[m ␛[38;2;87;92;110mrestored /etc/ssh/sshd_config.d/00-hardn.conf, so ssh.service␛[m$
 ␛[48;2;194;37;74m ␛[m ␛[38;2;87;92;110mstill runs the new configuration␛[m$
 $
@@ -184,7 +184,7 @@ $
 
 === truecolor-light-ascii-60: width 60, height 24, profile truecolor, light, glyphs ascii
 ␛[48;2;194;37;74m ␛[m ␛[1;38;2;194;37;74mOperation Failed␛[m$
-␛[48;2;194;37;74m ␛[m ␛[38;2;87;92;110mRolling back Set Port 2230 failed: sshd -t rejected the␛[m$
+␛[48;2;194;37;74m ␛[m ␛[38;2;87;92;110mRolling back Set Port 2020 failed: sshd -t rejected the␛[m$
 ␛[48;2;194;37;74m ␛[m ␛[38;2;87;92;110mrestored /etc/ssh/sshd_config.d/00-hardn.conf, so␛[m$
 ␛[48;2;194;37;74m ␛[m ␛[38;2;87;92;110mssh.service still runs the new configuration␛[m$
 $
@@ -204,7 +204,7 @@ $
 
 === truecolor-light-ascii-80: width 80, height 24, profile truecolor, light, glyphs ascii
 ␛[48;2;194;37;74m ␛[m ␛[1;38;2;194;37;74mOperation Failed␛[m$
-␛[48;2;194;37;74m ␛[m ␛[38;2;87;92;110mRolling back Set Port 2230 failed: sshd -t rejected the␛[m$
+␛[48;2;194;37;74m ␛[m ␛[38;2;87;92;110mRolling back Set Port 2020 failed: sshd -t rejected the␛[m$
 ␛[48;2;194;37;74m ␛[m ␛[38;2;87;92;110mrestored /etc/ssh/sshd_config.d/00-hardn.conf, so ssh.service␛[m$
 ␛[48;2;194;37;74m ␛[m ␛[38;2;87;92;110mstill runs the new configuration␛[m$
 $
@@ -224,7 +224,7 @@ $
 
 === truecolor-light-ascii-120: width 120, height 24, profile truecolor, light, glyphs ascii
 ␛[48;2;194;37;74m ␛[m ␛[1;38;2;194;37;74mOperation Failed␛[m$
-␛[48;2;194;37;74m ␛[m ␛[38;2;87;92;110mRolling back Set Port 2230 failed: sshd -t rejected the␛[m$
+␛[48;2;194;37;74m ␛[m ␛[38;2;87;92;110mRolling back Set Port 2020 failed: sshd -t rejected the␛[m$
 ␛[48;2;194;37;74m ␛[m ␛[38;2;87;92;110mrestored /etc/ssh/sshd_config.d/00-hardn.conf, so ssh.service␛[m$
 ␛[48;2;194;37;74m ␛[m ␛[38;2;87;92;110mstill runs the new configuration␛[m$
 $
@@ -244,7 +244,7 @@ $
 
 === 256-dark-unicode-60: width 60, height 24, profile 256, dark, glyphs unicode
 ␛[48;5;204m ␛[m ␛[1;38;5;204mOperation Failed␛[m$
-␛[48;5;204m ␛[m ␛[38;5;102mRolling back Set Port 2230 failed: sshd -t rejected the␛[m$
+␛[48;5;204m ␛[m ␛[38;5;102mRolling back Set Port 2020 failed: sshd -t rejected the␛[m$
 ␛[48;5;204m ␛[m ␛[38;5;102mrestored /etc/ssh/sshd_config.d/00-hardn.conf, so␛[m$
 ␛[48;5;204m ␛[m ␛[38;5;102mssh.service still runs the new configuration␛[m$
 $
@@ -264,7 +264,7 @@ $
 
 === 256-dark-unicode-80: width 80, height 24, profile 256, dark, glyphs unicode
 ␛[48;5;204m ␛[m ␛[1;38;5;204mOperation Failed␛[m$
-␛[48;5;204m ␛[m ␛[38;5;102mRolling back Set Port 2230 failed: sshd -t rejected the␛[m$
+␛[48;5;204m ␛[m ␛[38;5;102mRolling back Set Port 2020 failed: sshd -t rejected the␛[m$
 ␛[48;5;204m ␛[m ␛[38;5;102mrestored /etc/ssh/sshd_config.d/00-hardn.conf, so ssh.service␛[m$
 ␛[48;5;204m ␛[m ␛[38;5;102mstill runs the new configuration␛[m$
 $
@@ -284,7 +284,7 @@ $
 
 === 256-dark-unicode-120: width 120, height 24, profile 256, dark, glyphs unicode
 ␛[48;5;204m ␛[m ␛[1;38;5;204mOperation Failed␛[m$
-␛[48;5;204m ␛[m ␛[38;5;102mRolling back Set Port 2230 failed: sshd -t rejected the␛[m$
+␛[48;5;204m ␛[m ␛[38;5;102mRolling back Set Port 2020 failed: sshd -t rejected the␛[m$
 ␛[48;5;204m ␛[m ␛[38;5;102mrestored /etc/ssh/sshd_config.d/00-hardn.conf, so ssh.service␛[m$
 ␛[48;5;204m ␛[m ␛[38;5;102mstill runs the new configuration␛[m$
 $
@@ -304,7 +304,7 @@ $
 
 === 256-dark-ascii-60: width 60, height 24, profile 256, dark, glyphs ascii
 ␛[48;5;204m ␛[m ␛[1;38;5;204mOperation Failed␛[m$
-␛[48;5;204m ␛[m ␛[38;5;102mRolling back Set Port 2230 failed: sshd -t rejected the␛[m$
+␛[48;5;204m ␛[m ␛[38;5;102mRolling back Set Port 2020 failed: sshd -t rejected the␛[m$
 ␛[48;5;204m ␛[m ␛[38;5;102mrestored /etc/ssh/sshd_config.d/00-hardn.conf, so␛[m$
 ␛[48;5;204m ␛[m ␛[38;5;102mssh.service still runs the new configuration␛[m$
 $
@@ -324,7 +324,7 @@ $
 
 === 256-dark-ascii-80: width 80, height 24, profile 256, dark, glyphs ascii
 ␛[48;5;204m ␛[m ␛[1;38;5;204mOperation Failed␛[m$
-␛[48;5;204m ␛[m ␛[38;5;102mRolling back Set Port 2230 failed: sshd -t rejected the␛[m$
+␛[48;5;204m ␛[m ␛[38;5;102mRolling back Set Port 2020 failed: sshd -t rejected the␛[m$
 ␛[48;5;204m ␛[m ␛[38;5;102mrestored /etc/ssh/sshd_config.d/00-hardn.conf, so ssh.service␛[m$
 ␛[48;5;204m ␛[m ␛[38;5;102mstill runs the new configuration␛[m$
 $
@@ -344,7 +344,7 @@ $
 
 === 256-dark-ascii-120: width 120, height 24, profile 256, dark, glyphs ascii
 ␛[48;5;204m ␛[m ␛[1;38;5;204mOperation Failed␛[m$
-␛[48;5;204m ␛[m ␛[38;5;102mRolling back Set Port 2230 failed: sshd -t rejected the␛[m$
+␛[48;5;204m ␛[m ␛[38;5;102mRolling back Set Port 2020 failed: sshd -t rejected the␛[m$
 ␛[48;5;204m ␛[m ␛[38;5;102mrestored /etc/ssh/sshd_config.d/00-hardn.conf, so ssh.service␛[m$
 ␛[48;5;204m ␛[m ␛[38;5;102mstill runs the new configuration␛[m$
 $
@@ -364,7 +364,7 @@ $
 
 === 256-light-unicode-60: width 60, height 24, profile 256, light, glyphs unicode
 ␛[48;5;161m ␛[m ␛[1;38;5;161mOperation Failed␛[m$
-␛[48;5;161m ␛[m ␛[38;5;59mRolling back Set Port 2230 failed: sshd -t rejected the␛[m$
+␛[48;5;161m ␛[m ␛[38;5;59mRolling back Set Port 2020 failed: sshd -t rejected the␛[m$
 ␛[48;5;161m ␛[m ␛[38;5;59mrestored /etc/ssh/sshd_config.d/00-hardn.conf, so␛[m$
 ␛[48;5;161m ␛[m ␛[38;5;59mssh.service still runs the new configuration␛[m$
 $
@@ -384,7 +384,7 @@ $
 
 === 256-light-unicode-80: width 80, height 24, profile 256, light, glyphs unicode
 ␛[48;5;161m ␛[m ␛[1;38;5;161mOperation Failed␛[m$
-␛[48;5;161m ␛[m ␛[38;5;59mRolling back Set Port 2230 failed: sshd -t rejected the␛[m$
+␛[48;5;161m ␛[m ␛[38;5;59mRolling back Set Port 2020 failed: sshd -t rejected the␛[m$
 ␛[48;5;161m ␛[m ␛[38;5;59mrestored /etc/ssh/sshd_config.d/00-hardn.conf, so ssh.service␛[m$
 ␛[48;5;161m ␛[m ␛[38;5;59mstill runs the new configuration␛[m$
 $
@@ -404,7 +404,7 @@ $
 
 === 256-light-unicode-120: width 120, height 24, profile 256, light, glyphs unicode
 ␛[48;5;161m ␛[m ␛[1;38;5;161mOperation Failed␛[m$
-␛[48;5;161m ␛[m ␛[38;5;59mRolling back Set Port 2230 failed: sshd -t rejected the␛[m$
+␛[48;5;161m ␛[m ␛[38;5;59mRolling back Set Port 2020 failed: sshd -t rejected the␛[m$
 ␛[48;5;161m ␛[m ␛[38;5;59mrestored /etc/ssh/sshd_config.d/00-hardn.conf, so ssh.service␛[m$
 ␛[48;5;161m ␛[m ␛[38;5;59mstill runs the new configuration␛[m$
 $
@@ -424,7 +424,7 @@ $
 
 === 256-light-ascii-60: width 60, height 24, profile 256, light, glyphs ascii
 ␛[48;5;161m ␛[m ␛[1;38;5;161mOperation Failed␛[m$
-␛[48;5;161m ␛[m ␛[38;5;59mRolling back Set Port 2230 failed: sshd -t rejected the␛[m$
+␛[48;5;161m ␛[m ␛[38;5;59mRolling back Set Port 2020 failed: sshd -t rejected the␛[m$
 ␛[48;5;161m ␛[m ␛[38;5;59mrestored /etc/ssh/sshd_config.d/00-hardn.conf, so␛[m$
 ␛[48;5;161m ␛[m ␛[38;5;59mssh.service still runs the new configuration␛[m$
 $
@@ -444,7 +444,7 @@ $
 
 === 256-light-ascii-80: width 80, height 24, profile 256, light, glyphs ascii
 ␛[48;5;161m ␛[m ␛[1;38;5;161mOperation Failed␛[m$
-␛[48;5;161m ␛[m ␛[38;5;59mRolling back Set Port 2230 failed: sshd -t rejected the␛[m$
+␛[48;5;161m ␛[m ␛[38;5;59mRolling back Set Port 2020 failed: sshd -t rejected the␛[m$
 ␛[48;5;161m ␛[m ␛[38;5;59mrestored /etc/ssh/sshd_config.d/00-hardn.conf, so ssh.service␛[m$
 ␛[48;5;161m ␛[m ␛[38;5;59mstill runs the new configuration␛[m$
 $
@@ -464,7 +464,7 @@ $
 
 === 256-light-ascii-120: width 120, height 24, profile 256, light, glyphs ascii
 ␛[48;5;161m ␛[m ␛[1;38;5;161mOperation Failed␛[m$
-␛[48;5;161m ␛[m ␛[38;5;59mRolling back Set Port 2230 failed: sshd -t rejected the␛[m$
+␛[48;5;161m ␛[m ␛[38;5;59mRolling back Set Port 2020 failed: sshd -t rejected the␛[m$
 ␛[48;5;161m ␛[m ␛[38;5;59mrestored /etc/ssh/sshd_config.d/00-hardn.conf, so ssh.service␛[m$
 ␛[48;5;161m ␛[m ␛[38;5;59mstill runs the new configuration␛[m$
 $
@@ -484,7 +484,7 @@ $
 
 === 16-dark-unicode-60: width 60, height 24, profile 16, dark, glyphs unicode
 ␛[101m ␛[m ␛[1;91mOperation Failed␛[m$
-␛[101m ␛[m ␛[90mRolling back Set Port 2230 failed: sshd -t rejected the␛[m$
+␛[101m ␛[m ␛[90mRolling back Set Port 2020 failed: sshd -t rejected the␛[m$
 ␛[101m ␛[m ␛[90mrestored /etc/ssh/sshd_config.d/00-hardn.conf, so␛[m$
 ␛[101m ␛[m ␛[90mssh.service still runs the new configuration␛[m$
 $
@@ -504,7 +504,7 @@ $
 
 === 16-dark-unicode-80: width 80, height 24, profile 16, dark, glyphs unicode
 ␛[101m ␛[m ␛[1;91mOperation Failed␛[m$
-␛[101m ␛[m ␛[90mRolling back Set Port 2230 failed: sshd -t rejected the␛[m$
+␛[101m ␛[m ␛[90mRolling back Set Port 2020 failed: sshd -t rejected the␛[m$
 ␛[101m ␛[m ␛[90mrestored /etc/ssh/sshd_config.d/00-hardn.conf, so ssh.service␛[m$
 ␛[101m ␛[m ␛[90mstill runs the new configuration␛[m$
 $
@@ -524,7 +524,7 @@ $
 
 === 16-dark-unicode-120: width 120, height 24, profile 16, dark, glyphs unicode
 ␛[101m ␛[m ␛[1;91mOperation Failed␛[m$
-␛[101m ␛[m ␛[90mRolling back Set Port 2230 failed: sshd -t rejected the␛[m$
+␛[101m ␛[m ␛[90mRolling back Set Port 2020 failed: sshd -t rejected the␛[m$
 ␛[101m ␛[m ␛[90mrestored /etc/ssh/sshd_config.d/00-hardn.conf, so ssh.service␛[m$
 ␛[101m ␛[m ␛[90mstill runs the new configuration␛[m$
 $
@@ -544,7 +544,7 @@ $
 
 === 16-dark-ascii-60: width 60, height 24, profile 16, dark, glyphs ascii
 ␛[101m ␛[m ␛[1;91mOperation Failed␛[m$
-␛[101m ␛[m ␛[90mRolling back Set Port 2230 failed: sshd -t rejected the␛[m$
+␛[101m ␛[m ␛[90mRolling back Set Port 2020 failed: sshd -t rejected the␛[m$
 ␛[101m ␛[m ␛[90mrestored /etc/ssh/sshd_config.d/00-hardn.conf, so␛[m$
 ␛[101m ␛[m ␛[90mssh.service still runs the new configuration␛[m$
 $
@@ -564,7 +564,7 @@ $
 
 === 16-dark-ascii-80: width 80, height 24, profile 16, dark, glyphs ascii
 ␛[101m ␛[m ␛[1;91mOperation Failed␛[m$
-␛[101m ␛[m ␛[90mRolling back Set Port 2230 failed: sshd -t rejected the␛[m$
+␛[101m ␛[m ␛[90mRolling back Set Port 2020 failed: sshd -t rejected the␛[m$
 ␛[101m ␛[m ␛[90mrestored /etc/ssh/sshd_config.d/00-hardn.conf, so ssh.service␛[m$
 ␛[101m ␛[m ␛[90mstill runs the new configuration␛[m$
 $
@@ -584,7 +584,7 @@ $
 
 === 16-dark-ascii-120: width 120, height 24, profile 16, dark, glyphs ascii
 ␛[101m ␛[m ␛[1;91mOperation Failed␛[m$
-␛[101m ␛[m ␛[90mRolling back Set Port 2230 failed: sshd -t rejected the␛[m$
+␛[101m ␛[m ␛[90mRolling back Set Port 2020 failed: sshd -t rejected the␛[m$
 ␛[101m ␛[m ␛[90mrestored /etc/ssh/sshd_config.d/00-hardn.conf, so ssh.service␛[m$
 ␛[101m ␛[m ␛[90mstill runs the new configuration␛[m$
 $
@@ -604,7 +604,7 @@ $
 
 === 16-light-unicode-60: width 60, height 24, profile 16, light, glyphs unicode
 ␛[41m ␛[m ␛[1;31mOperation Failed␛[m$
-␛[41m ␛[m ␛[90mRolling back Set Port 2230 failed: sshd -t rejected the␛[m$
+␛[41m ␛[m ␛[90mRolling back Set Port 2020 failed: sshd -t rejected the␛[m$
 ␛[41m ␛[m ␛[90mrestored /etc/ssh/sshd_config.d/00-hardn.conf, so␛[m$
 ␛[41m ␛[m ␛[90mssh.service still runs the new configuration␛[m$
 $
@@ -624,7 +624,7 @@ $
 
 === 16-light-unicode-80: width 80, height 24, profile 16, light, glyphs unicode
 ␛[41m ␛[m ␛[1;31mOperation Failed␛[m$
-␛[41m ␛[m ␛[90mRolling back Set Port 2230 failed: sshd -t rejected the␛[m$
+␛[41m ␛[m ␛[90mRolling back Set Port 2020 failed: sshd -t rejected the␛[m$
 ␛[41m ␛[m ␛[90mrestored /etc/ssh/sshd_config.d/00-hardn.conf, so ssh.service␛[m$
 ␛[41m ␛[m ␛[90mstill runs the new configuration␛[m$
 $
@@ -644,7 +644,7 @@ $
 
 === 16-light-unicode-120: width 120, height 24, profile 16, light, glyphs unicode
 ␛[41m ␛[m ␛[1;31mOperation Failed␛[m$
-␛[41m ␛[m ␛[90mRolling back Set Port 2230 failed: sshd -t rejected the␛[m$
+␛[41m ␛[m ␛[90mRolling back Set Port 2020 failed: sshd -t rejected the␛[m$
 ␛[41m ␛[m ␛[90mrestored /etc/ssh/sshd_config.d/00-hardn.conf, so ssh.service␛[m$
 ␛[41m ␛[m ␛[90mstill runs the new configuration␛[m$
 $
@@ -664,7 +664,7 @@ $
 
 === 16-light-ascii-60: width 60, height 24, profile 16, light, glyphs ascii
 ␛[41m ␛[m ␛[1;31mOperation Failed␛[m$
-␛[41m ␛[m ␛[90mRolling back Set Port 2230 failed: sshd -t rejected the␛[m$
+␛[41m ␛[m ␛[90mRolling back Set Port 2020 failed: sshd -t rejected the␛[m$
 ␛[41m ␛[m ␛[90mrestored /etc/ssh/sshd_config.d/00-hardn.conf, so␛[m$
 ␛[41m ␛[m ␛[90mssh.service still runs the new configuration␛[m$
 $
@@ -684,7 +684,7 @@ $
 
 === 16-light-ascii-80: width 80, height 24, profile 16, light, glyphs ascii
 ␛[41m ␛[m ␛[1;31mOperation Failed␛[m$
-␛[41m ␛[m ␛[90mRolling back Set Port 2230 failed: sshd -t rejected the␛[m$
+␛[41m ␛[m ␛[90mRolling back Set Port 2020 failed: sshd -t rejected the␛[m$
 ␛[41m ␛[m ␛[90mrestored /etc/ssh/sshd_config.d/00-hardn.conf, so ssh.service␛[m$
 ␛[41m ␛[m ␛[90mstill runs the new configuration␛[m$
 $
@@ -704,7 +704,7 @@ $
 
 === 16-light-ascii-120: width 120, height 24, profile 16, light, glyphs ascii
 ␛[41m ␛[m ␛[1;31mOperation Failed␛[m$
-␛[41m ␛[m ␛[90mRolling back Set Port 2230 failed: sshd -t rejected the␛[m$
+␛[41m ␛[m ␛[90mRolling back Set Port 2020 failed: sshd -t rejected the␛[m$
 ␛[41m ␛[m ␛[90mrestored /etc/ssh/sshd_config.d/00-hardn.conf, so ssh.service␛[m$
 ␛[41m ␛[m ␛[90mstill runs the new configuration␛[m$
 $
@@ -724,7 +724,7 @@ $
 
 === none-dark-unicode-60: width 60, height 24, profile none, dark, glyphs unicode
 █ ␛[1mOperation Failed␛[m$
-█ Rolling back Set Port 2230 failed: sshd -t rejected the$
+█ Rolling back Set Port 2020 failed: sshd -t rejected the$
 █ restored /etc/ssh/sshd_config.d/00-hardn.conf, so$
 █ ssh.service still runs the new configuration$
 $
@@ -744,7 +744,7 @@ $
 
 === none-dark-unicode-80: width 80, height 24, profile none, dark, glyphs unicode
 █ ␛[1mOperation Failed␛[m$
-█ Rolling back Set Port 2230 failed: sshd -t rejected the$
+█ Rolling back Set Port 2020 failed: sshd -t rejected the$
 █ restored /etc/ssh/sshd_config.d/00-hardn.conf, so ssh.service$
 █ still runs the new configuration$
 $
@@ -764,7 +764,7 @@ $
 
 === none-dark-unicode-120: width 120, height 24, profile none, dark, glyphs unicode
 █ ␛[1mOperation Failed␛[m$
-█ Rolling back Set Port 2230 failed: sshd -t rejected the$
+█ Rolling back Set Port 2020 failed: sshd -t rejected the$
 █ restored /etc/ssh/sshd_config.d/00-hardn.conf, so ssh.service$
 █ still runs the new configuration$
 $
@@ -784,7 +784,7 @@ $
 
 === none-dark-ascii-60: width 60, height 24, profile none, dark, glyphs ascii
 # ␛[1mOperation Failed␛[m$
-# Rolling back Set Port 2230 failed: sshd -t rejected the$
+# Rolling back Set Port 2020 failed: sshd -t rejected the$
 # restored /etc/ssh/sshd_config.d/00-hardn.conf, so$
 # ssh.service still runs the new configuration$
 $
@@ -804,7 +804,7 @@ $
 
 === none-dark-ascii-80: width 80, height 24, profile none, dark, glyphs ascii
 # ␛[1mOperation Failed␛[m$
-# Rolling back Set Port 2230 failed: sshd -t rejected the$
+# Rolling back Set Port 2020 failed: sshd -t rejected the$
 # restored /etc/ssh/sshd_config.d/00-hardn.conf, so ssh.service$
 # still runs the new configuration$
 $
@@ -824,7 +824,7 @@ $
 
 === none-dark-ascii-120: width 120, height 24, profile none, dark, glyphs ascii
 # ␛[1mOperation Failed␛[m$
-# Rolling back Set Port 2230 failed: sshd -t rejected the$
+# Rolling back Set Port 2020 failed: sshd -t rejected the$
 # restored /etc/ssh/sshd_config.d/00-hardn.conf, so ssh.service$
 # still runs the new configuration$
 $
@@ -844,7 +844,7 @@ $
 
 === none-light-unicode-60: width 60, height 24, profile none, light, glyphs unicode
 █ ␛[1mOperation Failed␛[m$
-█ Rolling back Set Port 2230 failed: sshd -t rejected the$
+█ Rolling back Set Port 2020 failed: sshd -t rejected the$
 █ restored /etc/ssh/sshd_config.d/00-hardn.conf, so$
 █ ssh.service still runs the new configuration$
 $
@@ -864,7 +864,7 @@ $
 
 === none-light-unicode-80: width 80, height 24, profile none, light, glyphs unicode
 █ ␛[1mOperation Failed␛[m$
-█ Rolling back Set Port 2230 failed: sshd -t rejected the$
+█ Rolling back Set Port 2020 failed: sshd -t rejected the$
 █ restored /etc/ssh/sshd_config.d/00-hardn.conf, so ssh.service$
 █ still runs the new configuration$
 $
@@ -884,7 +884,7 @@ $
 
 === none-light-unicode-120: width 120, height 24, profile none, light, glyphs unicode
 █ ␛[1mOperation Failed␛[m$
-█ Rolling back Set Port 2230 failed: sshd -t rejected the$
+█ Rolling back Set Port 2020 failed: sshd -t rejected the$
 █ restored /etc/ssh/sshd_config.d/00-hardn.conf, so ssh.service$
 █ still runs the new configuration$
 $
@@ -904,7 +904,7 @@ $
 
 === none-light-ascii-60: width 60, height 24, profile none, light, glyphs ascii
 # ␛[1mOperation Failed␛[m$
-# Rolling back Set Port 2230 failed: sshd -t rejected the$
+# Rolling back Set Port 2020 failed: sshd -t rejected the$
 # restored /etc/ssh/sshd_config.d/00-hardn.conf, so$
 # ssh.service still runs the new configuration$
 $
@@ -924,7 +924,7 @@ $
 
 === none-light-ascii-80: width 80, height 24, profile none, light, glyphs ascii
 # ␛[1mOperation Failed␛[m$
-# Rolling back Set Port 2230 failed: sshd -t rejected the$
+# Rolling back Set Port 2020 failed: sshd -t rejected the$
 # restored /etc/ssh/sshd_config.d/00-hardn.conf, so ssh.service$
 # still runs the new configuration$
 $
@@ -944,7 +944,7 @@ $
 
 === none-light-ascii-120: width 120, height 24, profile none, light, glyphs ascii
 # ␛[1mOperation Failed␛[m$
-# Rolling back Set Port 2230 failed: sshd -t rejected the$
+# Rolling back Set Port 2020 failed: sshd -t rejected the$
 # restored /etc/ssh/sshd_config.d/00-hardn.conf, so ssh.service$
 # still runs the new configuration$
 $

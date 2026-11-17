@@ -8,7 +8,7 @@
 // It is test and tool support, never imported by production code: the
 // view-models hold mock data. The data is synthetic: Figma's mock host
 // BOS-SAN-L01 and user george, alice and bob, web-01.example.net,
-// addresses from 192.0.2.0/24 and the SSH port 2230.
+// addresses from 192.0.2.0/24 and the SSH port 2020.
 //
 // Each function returns a fresh value, so that a caller that changes one
 // changes no other caller's.
@@ -78,14 +78,14 @@ const (
 )
 
 // stepTitles are the steps of the SSH port change, as it applies.
-var stepTitles = []string{"Allow 2230/tcp in UFW", "Set Port 2230", "Reload ssh.service", "Remove the rule for port 22"}
+var stepTitles = []string{"Allow 2020/tcp in UFW", "Set Port 2020", "Reload ssh.service", "Remove the rule for port 22"}
 
 // FigmaRisk is Figma's main-menu risk line: Moderate, medium security.
 func FigmaRisk() component.RiskSummary {
 	return component.RiskSummary{Band: component.RiskModerate, Level: "Moderate", Gloss: "medium security"}
 }
 
-// FigmaStatus is Figma's main-menu status rows, with port 2230.
+// FigmaStatus is Figma's main-menu status rows, with port 2020.
 func FigmaStatus() component.StatusList {
 	return component.StatusList{Rows: []component.StatusRow{
 		{Label: "User", State: component.StatusConfigured, Detail: "non-root, sudo"},
@@ -111,9 +111,9 @@ func linedStatus(noPassword, countedOff component.StatusLine) component.StatusLi
 	return l
 }
 
-// SSHPort is Figma's SSH Port status row, with port 2230.
+// SSHPort is Figma's SSH Port status row, with port 2020.
 func SSHPort() component.StatusRow {
-	return component.StatusRow{Label: "SSH Port", State: component.StatusConfigured, Detail: "non-default (2230)"}
+	return component.StatusRow{Label: "SSH Port", State: component.StatusConfigured, Detail: "non-default (2020)"}
 }
 
 // FigmaMenu is Figma's main menu, its Exit row in the brief's words: the
@@ -213,13 +213,13 @@ func Users() []component.MenuItem {
 	return []component.MenuItem{{Key: "1", Label: "george"}, {Key: "2", Label: "alice"}}
 }
 
-// SSHChange moves sshd to port 2230 in DropIn: a lockout risk.
+// SSHChange moves sshd to port 2020 in DropIn: a lockout risk.
 func SSHChange() component.PlanChange {
 	return component.PlanChange{
-		Title: "Set Port 2230", Target: DropIn, LockoutRisk: true,
+		Title: "Set Port 2020", Target: DropIn, LockoutRisk: true,
 		Diff: diff.Unified(DropIn, DropIn,
 			"# Managed by hardn\nPort 22\nPermitRootLogin no\n",
-			"# Managed by hardn\nPort 2230\nPermitRootLogin no\n"),
+			"# Managed by hardn\nPort 2020\nPermitRootLogin no\n"),
 		Commands: []string{"sshd -t", "systemctl reload ssh"},
 	}
 }
@@ -239,7 +239,7 @@ func UFWChange() component.PlanChange {
 	return component.PlanChange{
 		Title: "Enable UFW", Target: "ufw", LockoutRisk: true,
 		Before: "inactive", After: "active\ndeny (incoming), allow (outgoing)",
-		Commands: []string{"ufw allow 2230/tcp", "ufw --force enable"},
+		Commands: []string{"ufw allow 2020/tcp", "ufw --force enable"},
 	}
 }
 
@@ -248,7 +248,7 @@ func UFWChange() component.PlanChange {
 func SSHFailure() component.ErrorReport {
 	return component.ErrorReport{
 		Failed:     "Reloading ssh.service failed: exit status 1",
-		RolledBack: []string{"Set Port 2230", "Allow 2230/tcp in UFW"},
+		RolledBack: []string{"Set Port 2020", "Allow 2020/tcp in UFW"},
 		Command:    "systemctl reload ssh", Output: sshOutput,
 		LogPath: "/var/log/hardn.log", Next: "Run sudo sshd -t to see what sshd rejected.",
 	}
@@ -264,17 +264,17 @@ func Steps(states ...component.StepState) []component.Step {
 	return out
 }
 
-// PortSteps returns the five steps of the engine's 2230 change on Debian
+// PortSteps returns the five steps of the engine's 2020 change on Debian
 // 13 (the gallery's ssh-port-debian13 and failed-reload-debian13
 // scenarios), at its reload's failure: done to it, the reload failed with
 // its code, the check after it skipped.
 func PortSteps() []component.Step {
 	return []component.Step{
 		{Title: "Install hardn's boot unit", State: component.StepDone},
-		{Title: "ufw: allow 2230/tcp", State: component.StepDone},
-		{Title: "Add SSH port 2230", State: component.StepDone},
+		{Title: "ufw: allow 2020/tcp", State: component.StepDone},
+		{Title: "Add SSH port 2020", State: component.StepDone},
 		{Title: "Reload sshd (ssh.service)", State: component.StepFailed, Detail: "COMMAND_FAILED"},
-		{Title: "sshd -T shows ports 22, 2230", State: component.StepSkipped},
+		{Title: "sshd -T shows ports 22, 2020", State: component.StepSkipped},
 	}
 }
 
@@ -292,7 +292,7 @@ func States() []State {
 	// alice as the allowed user.
 	figmaSSH := component.BulletList{Items: []component.KeyValue{
 		{Key: "Root SSH Login", Value: "Enabled", State: component.ValueBad},
-		{Key: "SSH Port", Value: "2230"},
+		{Key: "SSH Port", Value: "2020"},
 		{Key: "Allowed Users", Value: "alice"},
 	}}
 	// yesNo is a y/N question's answers, no by default; yesDefault's
@@ -314,7 +314,7 @@ func States() []State {
 		// pinned here on.
 		{"titlebar/trail", component.TitleBar{Title: "Manage User", Parents: []string{"User Management"}}},
 		{"titlebar/trail-deep", component.TitleBar{Title: "Remove an SSH key for alice", Parents: []string{"User Management", "Manage User"}}},
-		{"titlebar/trail-long", component.TitleBar{Title: "Allow 2230/tcp from 192.0.2.0/24", Parents: []string{"Firewall application profiles", "Manage application profiles"}}},
+		{"titlebar/trail-long", component.TitleBar{Title: "Allow 2020/tcp from 192.0.2.0/24", Parents: []string{"Firewall application profiles", "Manage application profiles"}}},
 		{"titlebar/empty", component.TitleBar{}},
 		{"hostblock/normal", figmaHost},
 		{"hostblock/unknown-address", component.HostBlock{Hostname: "BOS-SAN-L01", Uptime: uptime}},
@@ -333,7 +333,7 @@ func States() []State {
 		{"statusrow/partial", component.StatusRow{Label: "Auto Updates", State: component.StatusPartial, Detail: "crond not enabled"}},
 		{"statusrow/not-applicable", component.StatusRow{Label: "AppArmor", State: component.StatusNotApplicable, Detail: "container"}},
 		{"statusrow/unknown", component.StatusRow{Label: "SSH Port", Detail: "sshd -T failed"}},
-		{"statusrow/word", component.StatusRow{Label: "SSH Port", State: component.StatusConfigured, Word: "2230/tcp", Detail: "non-default"}},
+		{"statusrow/word", component.StatusRow{Label: "SSH Port", State: component.StatusConfigured, Word: "2020/tcp", Detail: "non-default"}},
 		{"statusrow/long-label", component.StatusRow{Label: "Unattended Upgrades Mail Reports", State: component.StatusConfigured, Detail: "root"}},
 		{"statusrow/long-detail", component.StatusRow{Label: "SSH Auth", State: component.StatusNotConfigured, Detail: "password auth also allowed for alice and bob"}},
 		{"statusrow/line-warn", component.StatusRow{Label: "User", State: component.StatusConfigured, Detail: "non-root, sudo",
@@ -364,7 +364,7 @@ func States() []State {
 		{"menu/disabled", withItem(SSHMenu(), 0, component.MenuItem{Key: "1", Label: "Root SSH Login", Description: "Toggle root SSH access", Aside: "Proxmox", Disabled: true})},
 		{"menu/long", component.Menu{Items: []component.MenuItem{
 			{Key: "1", Label: "Unattended Upgrades Mail Reports", Description: "Send the daily report to alice"},
-			{Key: "2", Label: "Firewall", Description: "Allow port 2230/tcp from 192.0.2.0/24 and deny the rest"},
+			{Key: "2", Label: "Firewall", Description: "Allow port 2020/tcp from 192.0.2.0/24 and deny the rest"},
 		}, Exit: component.MenuItem{Key: "0", Label: "Return"}}},
 		{"menu/compact", CompactMenu()},
 		{"menu/empty", component.Menu{}},
@@ -384,9 +384,9 @@ func States() []State {
 		{"sectionheader/empty", component.SectionHeader{}},
 		{"breadcrumb/normal", component.Breadcrumb{Items: []string{"User Management", "Manage User"}}},
 		{"breadcrumb/deep", component.Breadcrumb{Items: []string{"User Management", "Manage User", "SSH Keys"}}},
-		{"breadcrumb/long", component.Breadcrumb{Items: []string{"Firewall application profiles", "Manage application profiles", "Allow 2230/tcp from 192.0.2.0/24"}}},
+		{"breadcrumb/long", component.Breadcrumb{Items: []string{"Firewall application profiles", "Manage application profiles", "Allow 2020/tcp from 192.0.2.0/24"}}},
 		{"breadcrumb/empty", component.Breadcrumb{}},
-		{"keyvalue/plain", component.KeyValue{Key: "SSH Port", Value: "2230"}},
+		{"keyvalue/plain", component.KeyValue{Key: "SSH Port", Value: "2020"}},
 		{"keyvalue/ok", component.KeyValue{Key: "Sudo Method", Value: "Password required", State: component.ValueOK}},
 		{"keyvalue/warn", component.KeyValue{Key: "SSH Keys", Value: "None", State: component.ValueWarn}},
 		{"keyvalue/bad", component.KeyValue{Key: "Root SSH Login", Value: "Enabled", State: component.ValueBad}},
@@ -420,7 +420,7 @@ func States() []State {
 		{"framedlist/name-only", component.FramedList{Entries: []component.FramedEntry{{Name: "george", Aside: "None recorded"}}}},
 		{"framedlist/empty", component.FramedList{Entries: []component.FramedEntry{{}}}},
 		{"codeblock/lines", component.CodeBlock{Lines: []component.CodeLine{
-			{Text: "2026/10/20 12:00:01 INFO: run 1: $ ufw allow 2230/tcp"},
+			{Text: "2026/10/20 12:00:01 INFO: run 1: $ ufw allow 2020/tcp"},
 			{Text: "2026/10/20 12:00:04 WARNING: a warning", Warn: true},
 			{Text: "2026/10/20 12:00:05 ERROR: an error", Warn: true},
 		}}},
@@ -435,7 +435,7 @@ func States() []State {
 		{"message/bad", component.Message{Kind: component.MessageBad, Text: "Failed to configure sudo: exit status 1"}},
 		{"message/info", component.Message{Text: "No automatic backups will be created"}},
 		{"message/cancelled", component.Message{Kind: component.MessageCancelled, Text: "No changes were made."}},
-		{"message/long", component.Message{Kind: component.MessageBad, Text: "Failed to restart ssh.service: Job for ssh.service failed because the control process exited with error code; port 2230 is still in use"}},
+		{"message/long", component.Message{Kind: component.MessageBad, Text: "Failed to restart ssh.service: Job for ssh.service failed because the control process exited with error code; port 2020 is still in use"}},
 		{"message/empty", component.Message{Kind: component.MessageOK}},
 		// A run of messages (P-42 R5): hardn confirm's clean-up report, what
 		// was done, what is left and how to finish it; and pkg/output's
@@ -444,12 +444,12 @@ func States() []State {
 			{Kind: component.MessageOK, Text: "Port 22 is dropped from /etc/ssh/sshd_config.d/00-hardn.conf, and sshd, reloaded, no longer listens on it."},
 			{Kind: component.MessageOK, Text: "ufw's rule for 22/tcp, which hardn added, is deleted."},
 			{Kind: component.MessageWarn, Text: "Port 2222 stays open: this session is not connected to a port the clean-up keeps."},
-			{Text: "Run `sudo hardn confirm` again from a new SSH connection to port 2230, made from another machine."},
+			{Text: "Run `sudo hardn confirm` again from a new SSH connection to port 2020, made from another machine."},
 		}},
 		{"messages/errors", component.Messages{
 			{Kind: component.MessageBad, Text: "Set the nameservers: dns: /etc/resolv.conf is a link (DNS_MANAGED)"},
 			{Text: "To go on: set the nameservers in NetworkManager."},
-			{Kind: component.MessageBad, Text: "Allow 2230/tcp in UFW: ufw is not installed (UFW_MISSING)"},
+			{Kind: component.MessageBad, Text: "Allow 2020/tcp in UFW: ufw is not installed (UFW_MISSING)"},
 			{Kind: component.MessageBad, Text: "Reload ssh.service: not run (NOT_RUN)"},
 		}},
 		{"messages/empty", component.Messages{{Kind: component.MessageWarn}, {Text: " "}}},
@@ -469,9 +469,9 @@ func States() []State {
 		{"callout/bad", component.Callout{Kind: component.MessageBad, Body: []string{"sshd -t rejected the new configuration, so nothing was changed."}}},
 		{"callout/info", component.Callout{Body: []string{"Dry-run mode: the plan was not applied."}}},
 		{"callout/no-title", component.Callout{Kind: component.MessageWarn}},
-		{"callout/long", component.Callout{Kind: component.MessageWarn, Title: "Changing the SSH port of web-01.example.net from 22 to 2230", Body: []string{
+		{"callout/long", component.Callout{Kind: component.MessageWarn, Title: "Changing the SSH port of web-01.example.net from 22 to 2020", Body: []string{
 			"A user password is required for sudo usage.",
-			"Keep this session open until a new connection to port 2230 from 192.0.2.0/24 succeeds.",
+			"Keep this session open until a new connection to port 2020 from 192.0.2.0/24 succeeds.",
 		}}},
 		{"callout/indent", component.Callout{Kind: component.MessageWarn, Title: "CVE-2026-123158", Body: []string{"Upgrade openssh."}, Indent: 3,
 			Choice: &component.MenuItem{Key: "2", Label: "SSH Login"}, ChoiceLead: "Select option:"}},
@@ -524,20 +524,20 @@ func States() []State {
 			component.Step{Title: stepTitles[2], State: component.StepFailed, Detail: "exit status 1"},
 			component.Step{Title: stepTitles[3], State: component.StepSkipped, Detail: "not run after the failure"})}},
 		{"stepprogress/skipped", component.StepProgress{Steps: []component.Step{
-			{Title: "Allow 2230/tcp in UFW", State: component.StepSkipped, Detail: "already allowed"},
+			{Title: "Allow 2020/tcp in UFW", State: component.StepSkipped, Detail: "already allowed"},
 			{Title: "Install apk-cron", State: component.StepDone},
 		}}},
 		{"stepprogress/long", component.StepProgress{Steps: []component.Step{
-			{Title: "Set Port 2230 in /etc/ssh/sshd_config.d/00-hardn.conf", State: component.StepFailed, Detail: "sshd -t: Bad configuration option: Portt"},
+			{Title: "Set Port 2020 in /etc/ssh/sshd_config.d/00-hardn.conf", State: component.StepFailed, Detail: "sshd -t: Bad configuration option: Portt"},
 		}}},
-		// The engine's 2230 change on Debian 13 at its reload's failure,
+		// The engine's 2020 change on Debian 13 at its reload's failure,
 		// whose widest title puts the status column at 36 (P-42 R2).
 		{"stepprogress/aligned", component.StepProgress{Steps: PortSteps()}},
 		{"stepprogress/empty", component.StepProgress{Steps: []component.Step{{State: component.StepDone}}}},
 		{"errorreport/normal", SSHFailure()},
 		{"errorreport/aligned", component.ErrorReport{
 			Failed:     "Reload sshd (ssh.service): exit status 1 (COMMAND_FAILED)",
-			RolledBack: []string{"Add SSH port 2230", "ufw: allow 2230/tcp"}, Steps: PortSteps(),
+			RolledBack: []string{"Add SSH port 2020", "ufw: allow 2020/tcp"}, Steps: PortSteps(),
 			Command: "systemctl reload ssh.service", Output: "Job for ssh.service failed because the control process exited with error code.",
 			LogPath: "/var/log/hardn.log",
 		}},
@@ -546,11 +546,11 @@ func States() []State {
 			Output: installLog(), LogPath: "/var/log/hardn.log",
 		}},
 		{"errorreport/unknown", component.ErrorReport{
-			Failed: "Reloading ssh.service failed: exit status 1", RolledBack: []string{"Set Port 2230", ""}, LogPath: "/var/log/hardn.log",
+			Failed: "Reloading ssh.service failed: exit status 1", RolledBack: []string{"Set Port 2020", ""}, LogPath: "/var/log/hardn.log",
 		}},
 		{"errorreport/nothing-rolled-back", component.ErrorReport{Failed: "Writing /etc/ssh/sshd_config.d/00-hardn.conf failed: read-only file system", LogPath: "/var/log/hardn.log"}},
 		{"errorreport/long", component.ErrorReport{
-			Failed:     "Rolling back Set Port 2230 failed: sshd -t rejected the restored /etc/ssh/sshd_config.d/00-hardn.conf, so ssh.service still runs the new configuration",
+			Failed:     "Rolling back Set Port 2020 failed: sshd -t rejected the restored /etc/ssh/sshd_config.d/00-hardn.conf, so ssh.service still runs the new configuration",
 			RolledBack: []string{"Allow SSH logins for alice, bob and the backup replication service"},
 			Command:    "sshd -t -f /etc/ssh/sshd_config.d/00-hardn.conf.hardn-backup-20261016",
 			Output:     "/etc/ssh/sshd_config.d/00-hardn.conf.hardn-backup-20261016: line 3: Bad configuration option: AllowUsersForReplication",
@@ -559,8 +559,8 @@ func States() []State {
 		}},
 		{"errorreport/empty", component.ErrorReport{}},
 		{"confirmcountdown/waiting", component.ConfirmCountdown{Remaining: 165}},
-		{"confirmcountdown/port", component.ConfirmCountdown{Remaining: 180, Port: 2230}},
-		{"confirmcountdown/urgent", component.ConfirmCountdown{Remaining: 25, Port: 2230}},
+		{"confirmcountdown/port", component.ConfirmCountdown{Remaining: 180, Port: 2020}},
+		{"confirmcountdown/urgent", component.ConfirmCountdown{Remaining: 25, Port: 2020}},
 		{"confirmcountdown/zero", component.ConfirmCountdown{Remaining: -3}},
 		{"confirmcountdown/command", component.ConfirmCountdown{Remaining: 3600, Command: "sudo /usr/local/bin/hardn confirm --config /etc/hardn/web-01.example.net.yml"}},
 	}

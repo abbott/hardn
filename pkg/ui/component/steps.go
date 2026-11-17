@@ -84,7 +84,7 @@ func (s StepState) style(t theme.StepStyles) lipgloss.Style {
 
 // Step is one step of an apply, such as one planned change.
 type Step struct {
-	// Title names the step, such as "Set Port 2230". A step with no title
+	// Title names the step, such as "Set Port 2020". A step with no title
 	// is not shown.
 	Title string
 	// State is where the step stands; the zero value is StepPending.
@@ -174,9 +174,9 @@ func (c Ctx) aside(l line, text string, w int) line {
 //
 //	0 2   6                             36
 //	  [+] Install hardn's boot unit     Done
-//	  [+] Add SSH port 2230             Done
+//	  [+] Add SSH port 2020             Done
 //	  [ ] Reload sshd (ssh.service)     Failed COMMAND_FAILED
-//	   -  sshd -T shows ports 22, 2230  Skipped
+//	   -  sshd -T shows ports 22, 2020  Skipped
 //
 // Markers (DEV-039): done Glyphs.Configured (⛛ [+]) in Step.Done, failed
 // Glyphs.NotConfigured (⭘ [ ]) in Step.Failed, rolled back

@@ -13,7 +13,7 @@
    ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mSSH Auth␛[m$
       ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mkey-only auth␛[m$
    ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mSSH Port␛[m$
-      ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mnon-default (2230)␛[m$
+      ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mnon-default (2020)␛[m$
    ␛[38;2;129;134;156m?␛[m  ␛[38;2;192;196;216mAppArmor␛[m$
       ␛[38;2;129;134;156mUnknown␛[m ␛[38;2;86;91;107m~ can't read␛[m$
         ␛[38;2;129;134;156m~ Counted as not configured␛[m$
@@ -28,7 +28,7 @@
    ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mFirewall␛[m             ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mdeny policy␛[m$
    ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mSSH Login␛[m            ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mroot disallowed␛[m$
    ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mSSH Auth␛[m             ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mkey-only auth␛[m$
-   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mSSH Port␛[m             ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mnon-default (2230)␛[m$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mSSH Port␛[m             ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mnon-default (2020)␛[m$
    ␛[38;2;129;134;156m?␛[m  ␛[38;2;192;196;216mAppArmor␛[m             ␛[38;2;129;134;156mUnknown␛[m ␛[38;2;86;91;107m~ can't read␛[m$
                              ␛[38;2;129;134;156m~ Counted as not configured␛[m$
    ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216mAuto Updates␛[m         ␛[38;2;219;184;83mPartial␛[m ␛[38;2;86;91;107m~ off after restart␛[m$
@@ -41,7 +41,7 @@
    ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mFirewall␛[m             ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mdeny policy␛[m$
    ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mSSH Login␛[m            ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mroot disallowed␛[m$
    ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mSSH Auth␛[m             ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mkey-only auth␛[m$
-   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mSSH Port␛[m             ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mnon-default (2230)␛[m$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mSSH Port␛[m             ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mnon-default (2020)␛[m$
    ␛[38;2;129;134;156m?␛[m  ␛[38;2;192;196;216mAppArmor␛[m             ␛[38;2;129;134;156mUnknown␛[m ␛[38;2;86;91;107m~ can't read␛[m$
                              ␛[38;2;129;134;156m~ Counted as not configured␛[m$
    ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216mAuto Updates␛[m         ␛[38;2;219;184;83mPartial␛[m ␛[38;2;86;91;107m~ off after restart␛[m$
@@ -59,7 +59,7 @@
   ␛[38;2;112;212;127m[+]␛[m ␛[38;2;192;196;216mSSH Auth␛[m$
       ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mkey-only auth␛[m$
   ␛[38;2;112;212;127m[+]␛[m ␛[38;2;192;196;216mSSH Port␛[m$
-      ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mnon-default (2230)␛[m$
+      ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mnon-default (2020)␛[m$
   ␛[38;2;129;134;156m[?]␛[m ␛[38;2;192;196;216mAppArmor␛[m$
       ␛[38;2;129;134;156mUnknown␛[m ␛[38;2;86;91;107m~ can't read␛[m$
         ␛[38;2;129;134;156m~ Counted as not configured␛[m$
@@ -74,7 +74,7 @@
   ␛[38;2;112;212;127m[+]␛[m ␛[38;2;192;196;216mFirewall␛[m             ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mdeny policy␛[m$
   ␛[38;2;112;212;127m[+]␛[m ␛[38;2;192;196;216mSSH Login␛[m            ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mroot disallowed␛[m$
   ␛[38;2;112;212;127m[+]␛[m ␛[38;2;192;196;216mSSH Auth␛[m             ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mkey-only auth␛[m$
-  ␛[38;2;112;212;127m[+]␛[m ␛[38;2;192;196;216mSSH Port␛[m             ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mnon-default (2230)␛[m$
+  ␛[38;2;112;212;127m[+]␛[m ␛[38;2;192;196;216mSSH Port␛[m             ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mnon-default (2020)␛[m$
   ␛[38;2;129;134;156m[?]␛[m ␛[38;2;192;196;216mAppArmor␛[m             ␛[38;2;129;134;156mUnknown␛[m ␛[38;2;86;91;107m~ can't read␛[m$
                              ␛[38;2;129;134;156m~ Counted as not configured␛[m$
   ␛[38;2;219;184;83m[ ]␛[m ␛[38;2;192;196;216mAuto Updates␛[m         ␛[38;2;219;184;83mPartial␛[m ␛[38;2;86;91;107m~ off after restart␛[m$
@@ -87,7 +87,7 @@
   ␛[38;2;112;212;127m[+]␛[m ␛[38;2;192;196;216mFirewall␛[m             ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mdeny policy␛[m$
   ␛[38;2;112;212;127m[+]␛[m ␛[38;2;192;196;216mSSH Login␛[m            ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mroot disallowed␛[m$
   ␛[38;2;112;212;127m[+]␛[m ␛[38;2;192;196;216mSSH Auth␛[m             ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mkey-only auth␛[m$
-  ␛[38;2;112;212;127m[+]␛[m ␛[38;2;192;196;216mSSH Port␛[m             ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mnon-default (2230)␛[m$
+  ␛[38;2;112;212;127m[+]␛[m ␛[38;2;192;196;216mSSH Port␛[m             ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mnon-default (2020)␛[m$
   ␛[38;2;129;134;156m[?]␛[m ␛[38;2;192;196;216mAppArmor␛[m             ␛[38;2;129;134;156mUnknown␛[m ␛[38;2;86;91;107m~ can't read␛[m$
                              ␛[38;2;129;134;156m~ Counted as not configured␛[m$
   ␛[38;2;219;184;83m[ ]␛[m ␛[38;2;192;196;216mAuto Updates␛[m         ␛[38;2;219;184;83mPartial␛[m ␛[38;2;86;91;107m~ off after restart␛[m$
@@ -105,7 +105,7 @@
    ␛[38;2;26;127;55m⛛␛[m  ␛[38;2;30;34;48mSSH Auth␛[m$
       ␛[38;2;26;127;55m+␛[m ␛[38;2;129;134;156mkey-only auth␛[m$
    ␛[38;2;26;127;55m⛛␛[m  ␛[38;2;30;34;48mSSH Port␛[m$
-      ␛[38;2;26;127;55m+␛[m ␛[38;2;129;134;156mnon-default (2230)␛[m$
+      ␛[38;2;26;127;55m+␛[m ␛[38;2;129;134;156mnon-default (2020)␛[m$
    ␛[38;2;87;92;110m?␛[m  ␛[38;2;30;34;48mAppArmor␛[m$
       ␛[38;2;87;92;110mUnknown␛[m ␛[38;2;129;134;156m~ can't read␛[m$
         ␛[38;2;87;92;110m~ Counted as not configured␛[m$
@@ -120,7 +120,7 @@
    ␛[38;2;26;127;55m⛛␛[m  ␛[38;2;30;34;48mFirewall␛[m             ␛[38;2;26;127;55m+␛[m ␛[38;2;129;134;156mdeny policy␛[m$
    ␛[38;2;26;127;55m⛛␛[m  ␛[38;2;30;34;48mSSH Login␛[m            ␛[38;2;26;127;55m+␛[m ␛[38;2;129;134;156mroot disallowed␛[m$
    ␛[38;2;26;127;55m⛛␛[m  ␛[38;2;30;34;48mSSH Auth␛[m             ␛[38;2;26;127;55m+␛[m ␛[38;2;129;134;156mkey-only auth␛[m$
-   ␛[38;2;26;127;55m⛛␛[m  ␛[38;2;30;34;48mSSH Port␛[m             ␛[38;2;26;127;55m+␛[m ␛[38;2;129;134;156mnon-default (2230)␛[m$
+   ␛[38;2;26;127;55m⛛␛[m  ␛[38;2;30;34;48mSSH Port␛[m             ␛[38;2;26;127;55m+␛[m ␛[38;2;129;134;156mnon-default (2020)␛[m$
    ␛[38;2;87;92;110m?␛[m  ␛[38;2;30;34;48mAppArmor␛[m             ␛[38;2;87;92;110mUnknown␛[m ␛[38;2;129;134;156m~ can't read␛[m$
                              ␛[38;2;87;92;110m~ Counted as not configured␛[m$
    ␛[38;2;138;97;0m⭘␛[m  ␛[38;2;30;34;48mAuto Updates␛[m         ␛[38;2;138;97;0mPartial␛[m ␛[38;2;129;134;156m~ off after restart␛[m$
@@ -133,7 +133,7 @@
    ␛[38;2;26;127;55m⛛␛[m  ␛[38;2;30;34;48mFirewall␛[m             ␛[38;2;26;127;55m+␛[m ␛[38;2;129;134;156mdeny policy␛[m$
    ␛[38;2;26;127;55m⛛␛[m  ␛[38;2;30;34;48mSSH Login␛[m            ␛[38;2;26;127;55m+␛[m ␛[38;2;129;134;156mroot disallowed␛[m$
    ␛[38;2;26;127;55m⛛␛[m  ␛[38;2;30;34;48mSSH Auth␛[m             ␛[38;2;26;127;55m+␛[m ␛[38;2;129;134;156mkey-only auth␛[m$
-   ␛[38;2;26;127;55m⛛␛[m  ␛[38;2;30;34;48mSSH Port␛[m             ␛[38;2;26;127;55m+␛[m ␛[38;2;129;134;156mnon-default (2230)␛[m$
+   ␛[38;2;26;127;55m⛛␛[m  ␛[38;2;30;34;48mSSH Port␛[m             ␛[38;2;26;127;55m+␛[m ␛[38;2;129;134;156mnon-default (2020)␛[m$
    ␛[38;2;87;92;110m?␛[m  ␛[38;2;30;34;48mAppArmor␛[m             ␛[38;2;87;92;110mUnknown␛[m ␛[38;2;129;134;156m~ can't read␛[m$
                              ␛[38;2;87;92;110m~ Counted as not configured␛[m$
    ␛[38;2;138;97;0m⭘␛[m  ␛[38;2;30;34;48mAuto Updates␛[m         ␛[38;2;138;97;0mPartial␛[m ␛[38;2;129;134;156m~ off after restart␛[m$
@@ -151,7 +151,7 @@
   ␛[38;2;26;127;55m[+]␛[m ␛[38;2;30;34;48mSSH Auth␛[m$
       ␛[38;2;26;127;55m+␛[m ␛[38;2;129;134;156mkey-only auth␛[m$
   ␛[38;2;26;127;55m[+]␛[m ␛[38;2;30;34;48mSSH Port␛[m$
-      ␛[38;2;26;127;55m+␛[m ␛[38;2;129;134;156mnon-default (2230)␛[m$
+      ␛[38;2;26;127;55m+␛[m ␛[38;2;129;134;156mnon-default (2020)␛[m$
   ␛[38;2;87;92;110m[?]␛[m ␛[38;2;30;34;48mAppArmor␛[m$
       ␛[38;2;87;92;110mUnknown␛[m ␛[38;2;129;134;156m~ can't read␛[m$
         ␛[38;2;87;92;110m~ Counted as not configured␛[m$
@@ -166,7 +166,7 @@
   ␛[38;2;26;127;55m[+]␛[m ␛[38;2;30;34;48mFirewall␛[m             ␛[38;2;26;127;55m+␛[m ␛[38;2;129;134;156mdeny policy␛[m$
   ␛[38;2;26;127;55m[+]␛[m ␛[38;2;30;34;48mSSH Login␛[m            ␛[38;2;26;127;55m+␛[m ␛[38;2;129;134;156mroot disallowed␛[m$
   ␛[38;2;26;127;55m[+]␛[m ␛[38;2;30;34;48mSSH Auth␛[m             ␛[38;2;26;127;55m+␛[m ␛[38;2;129;134;156mkey-only auth␛[m$
-  ␛[38;2;26;127;55m[+]␛[m ␛[38;2;30;34;48mSSH Port␛[m             ␛[38;2;26;127;55m+␛[m ␛[38;2;129;134;156mnon-default (2230)␛[m$
+  ␛[38;2;26;127;55m[+]␛[m ␛[38;2;30;34;48mSSH Port␛[m             ␛[38;2;26;127;55m+␛[m ␛[38;2;129;134;156mnon-default (2020)␛[m$
   ␛[38;2;87;92;110m[?]␛[m ␛[38;2;30;34;48mAppArmor␛[m             ␛[38;2;87;92;110mUnknown␛[m ␛[38;2;129;134;156m~ can't read␛[m$
                              ␛[38;2;87;92;110m~ Counted as not configured␛[m$
   ␛[38;2;138;97;0m[ ]␛[m ␛[38;2;30;34;48mAuto Updates␛[m         ␛[38;2;138;97;0mPartial␛[m ␛[38;2;129;134;156m~ off after restart␛[m$
@@ -179,7 +179,7 @@
   ␛[38;2;26;127;55m[+]␛[m ␛[38;2;30;34;48mFirewall␛[m             ␛[38;2;26;127;55m+␛[m ␛[38;2;129;134;156mdeny policy␛[m$
   ␛[38;2;26;127;55m[+]␛[m ␛[38;2;30;34;48mSSH Login␛[m            ␛[38;2;26;127;55m+␛[m ␛[38;2;129;134;156mroot disallowed␛[m$
   ␛[38;2;26;127;55m[+]␛[m ␛[38;2;30;34;48mSSH Auth␛[m             ␛[38;2;26;127;55m+␛[m ␛[38;2;129;134;156mkey-only auth␛[m$
-  ␛[38;2;26;127;55m[+]␛[m ␛[38;2;30;34;48mSSH Port␛[m             ␛[38;2;26;127;55m+␛[m ␛[38;2;129;134;156mnon-default (2230)␛[m$
+  ␛[38;2;26;127;55m[+]␛[m ␛[38;2;30;34;48mSSH Port␛[m             ␛[38;2;26;127;55m+␛[m ␛[38;2;129;134;156mnon-default (2020)␛[m$
   ␛[38;2;87;92;110m[?]␛[m ␛[38;2;30;34;48mAppArmor␛[m             ␛[38;2;87;92;110mUnknown␛[m ␛[38;2;129;134;156m~ can't read␛[m$
                              ␛[38;2;87;92;110m~ Counted as not configured␛[m$
   ␛[38;2;138;97;0m[ ]␛[m ␛[38;2;30;34;48mAuto Updates␛[m         ␛[38;2;138;97;0mPartial␛[m ␛[38;2;129;134;156m~ off after restart␛[m$
@@ -197,7 +197,7 @@
    ␛[38;5;78m⛛␛[m  ␛[38;5;251mSSH Auth␛[m$
       ␛[38;5;78m+␛[m ␛[38;5;59mkey-only auth␛[m$
    ␛[38;5;78m⛛␛[m  ␛[38;5;251mSSH Port␛[m$
-      ␛[38;5;78m+␛[m ␛[38;5;59mnon-default (2230)␛[m$
+      ␛[38;5;78m+␛[m ␛[38;5;59mnon-default (2020)␛[m$
    ␛[38;5;102m?␛[m  ␛[38;5;251mAppArmor␛[m$
       ␛[38;5;102mUnknown␛[m ␛[38;5;59m~ can't read␛[m$
         ␛[38;5;102m~ Counted as not configured␛[m$
@@ -212,7 +212,7 @@
    ␛[38;5;78m⛛␛[m  ␛[38;5;251mFirewall␛[m             ␛[38;5;78m+␛[m ␛[38;5;59mdeny policy␛[m$
    ␛[38;5;78m⛛␛[m  ␛[38;5;251mSSH Login␛[m            ␛[38;5;78m+␛[m ␛[38;5;59mroot disallowed␛[m$
    ␛[38;5;78m⛛␛[m  ␛[38;5;251mSSH Auth␛[m             ␛[38;5;78m+␛[m ␛[38;5;59mkey-only auth␛[m$
-   ␛[38;5;78m⛛␛[m  ␛[38;5;251mSSH Port␛[m             ␛[38;5;78m+␛[m ␛[38;5;59mnon-default (2230)␛[m$
+   ␛[38;5;78m⛛␛[m  ␛[38;5;251mSSH Port␛[m             ␛[38;5;78m+␛[m ␛[38;5;59mnon-default (2020)␛[m$
    ␛[38;5;102m?␛[m  ␛[38;5;251mAppArmor␛[m             ␛[38;5;102mUnknown␛[m ␛[38;5;59m~ can't read␛[m$
                              ␛[38;5;102m~ Counted as not configured␛[m$
    ␛[38;5;179m⭘␛[m  ␛[38;5;251mAuto Updates␛[m         ␛[38;5;179mPartial␛[m ␛[38;5;59m~ off after restart␛[m$
@@ -225,7 +225,7 @@
    ␛[38;5;78m⛛␛[m  ␛[38;5;251mFirewall␛[m             ␛[38;5;78m+␛[m ␛[38;5;59mdeny policy␛[m$
    ␛[38;5;78m⛛␛[m  ␛[38;5;251mSSH Login␛[m            ␛[38;5;78m+␛[m ␛[38;5;59mroot disallowed␛[m$
    ␛[38;5;78m⛛␛[m  ␛[38;5;251mSSH Auth␛[m             ␛[38;5;78m+␛[m ␛[38;5;59mkey-only auth␛[m$
-   ␛[38;5;78m⛛␛[m  ␛[38;5;251mSSH Port␛[m             ␛[38;5;78m+␛[m ␛[38;5;59mnon-default (2230)␛[m$
+   ␛[38;5;78m⛛␛[m  ␛[38;5;251mSSH Port␛[m             ␛[38;5;78m+␛[m ␛[38;5;59mnon-default (2020)␛[m$
    ␛[38;5;102m?␛[m  ␛[38;5;251mAppArmor␛[m             ␛[38;5;102mUnknown␛[m ␛[38;5;59m~ can't read␛[m$
                              ␛[38;5;102m~ Counted as not configured␛[m$
    ␛[38;5;179m⭘␛[m  ␛[38;5;251mAuto Updates␛[m         ␛[38;5;179mPartial␛[m ␛[38;5;59m~ off after restart␛[m$
@@ -243,7 +243,7 @@
   ␛[38;5;78m[+]␛[m ␛[38;5;251mSSH Auth␛[m$
       ␛[38;5;78m+␛[m ␛[38;5;59mkey-only auth␛[m$
   ␛[38;5;78m[+]␛[m ␛[38;5;251mSSH Port␛[m$
-      ␛[38;5;78m+␛[m ␛[38;5;59mnon-default (2230)␛[m$
+      ␛[38;5;78m+␛[m ␛[38;5;59mnon-default (2020)␛[m$
   ␛[38;5;102m[?]␛[m ␛[38;5;251mAppArmor␛[m$
       ␛[38;5;102mUnknown␛[m ␛[38;5;59m~ can't read␛[m$
         ␛[38;5;102m~ Counted as not configured␛[m$
@@ -258,7 +258,7 @@
   ␛[38;5;78m[+]␛[m ␛[38;5;251mFirewall␛[m             ␛[38;5;78m+␛[m ␛[38;5;59mdeny policy␛[m$
   ␛[38;5;78m[+]␛[m ␛[38;5;251mSSH Login␛[m            ␛[38;5;78m+␛[m ␛[38;5;59mroot disallowed␛[m$
   ␛[38;5;78m[+]␛[m ␛[38;5;251mSSH Auth␛[m             ␛[38;5;78m+␛[m ␛[38;5;59mkey-only auth␛[m$
-  ␛[38;5;78m[+]␛[m ␛[38;5;251mSSH Port␛[m             ␛[38;5;78m+␛[m ␛[38;5;59mnon-default (2230)␛[m$
+  ␛[38;5;78m[+]␛[m ␛[38;5;251mSSH Port␛[m             ␛[38;5;78m+␛[m ␛[38;5;59mnon-default (2020)␛[m$
   ␛[38;5;102m[?]␛[m ␛[38;5;251mAppArmor␛[m             ␛[38;5;102mUnknown␛[m ␛[38;5;59m~ can't read␛[m$
                              ␛[38;5;102m~ Counted as not configured␛[m$
   ␛[38;5;179m[ ]␛[m ␛[38;5;251mAuto Updates␛[m         ␛[38;5;179mPartial␛[m ␛[38;5;59m~ off after restart␛[m$
@@ -271,7 +271,7 @@
   ␛[38;5;78m[+]␛[m ␛[38;5;251mFirewall␛[m             ␛[38;5;78m+␛[m ␛[38;5;59mdeny policy␛[m$
   ␛[38;5;78m[+]␛[m ␛[38;5;251mSSH Login␛[m            ␛[38;5;78m+␛[m ␛[38;5;59mroot disallowed␛[m$
   ␛[38;5;78m[+]␛[m ␛[38;5;251mSSH Auth␛[m             ␛[38;5;78m+␛[m ␛[38;5;59mkey-only auth␛[m$
-  ␛[38;5;78m[+]␛[m ␛[38;5;251mSSH Port␛[m             ␛[38;5;78m+␛[m ␛[38;5;59mnon-default (2230)␛[m$
+  ␛[38;5;78m[+]␛[m ␛[38;5;251mSSH Port␛[m             ␛[38;5;78m+␛[m ␛[38;5;59mnon-default (2020)␛[m$
   ␛[38;5;102m[?]␛[m ␛[38;5;251mAppArmor␛[m             ␛[38;5;102mUnknown␛[m ␛[38;5;59m~ can't read␛[m$
                              ␛[38;5;102m~ Counted as not configured␛[m$
   ␛[38;5;179m[ ]␛[m ␛[38;5;251mAuto Updates␛[m         ␛[38;5;179mPartial␛[m ␛[38;5;59m~ off after restart␛[m$
@@ -289,7 +289,7 @@
    ␛[38;5;22m⛛␛[m  ␛[38;5;235mSSH Auth␛[m$
       ␛[38;5;22m+␛[m ␛[38;5;102mkey-only auth␛[m$
    ␛[38;5;22m⛛␛[m  ␛[38;5;235mSSH Port␛[m$
-      ␛[38;5;22m+␛[m ␛[38;5;102mnon-default (2230)␛[m$
+      ␛[38;5;22m+␛[m ␛[38;5;102mnon-default (2020)␛[m$
    ␛[38;5;59m?␛[m  ␛[38;5;235mAppArmor␛[m$
       ␛[38;5;59mUnknown␛[m ␛[38;5;102m~ can't read␛[m$
         ␛[38;5;59m~ Counted as not configured␛[m$
@@ -304,7 +304,7 @@
    ␛[38;5;22m⛛␛[m  ␛[38;5;235mFirewall␛[m             ␛[38;5;22m+␛[m ␛[38;5;102mdeny policy␛[m$
    ␛[38;5;22m⛛␛[m  ␛[38;5;235mSSH Login␛[m            ␛[38;5;22m+␛[m ␛[38;5;102mroot disallowed␛[m$
    ␛[38;5;22m⛛␛[m  ␛[38;5;235mSSH Auth␛[m             ␛[38;5;22m+␛[m ␛[38;5;102mkey-only auth␛[m$
-   ␛[38;5;22m⛛␛[m  ␛[38;5;235mSSH Port␛[m             ␛[38;5;22m+␛[m ␛[38;5;102mnon-default (2230)␛[m$
+   ␛[38;5;22m⛛␛[m  ␛[38;5;235mSSH Port␛[m             ␛[38;5;22m+␛[m ␛[38;5;102mnon-default (2020)␛[m$
    ␛[38;5;59m?␛[m  ␛[38;5;235mAppArmor␛[m             ␛[38;5;59mUnknown␛[m ␛[38;5;102m~ can't read␛[m$
                              ␛[38;5;59m~ Counted as not configured␛[m$
    ␛[38;5;94m⭘␛[m  ␛[38;5;235mAuto Updates␛[m         ␛[38;5;94mPartial␛[m ␛[38;5;102m~ off after restart␛[m$
@@ -317,7 +317,7 @@
    ␛[38;5;22m⛛␛[m  ␛[38;5;235mFirewall␛[m             ␛[38;5;22m+␛[m ␛[38;5;102mdeny policy␛[m$
    ␛[38;5;22m⛛␛[m  ␛[38;5;235mSSH Login␛[m            ␛[38;5;22m+␛[m ␛[38;5;102mroot disallowed␛[m$
    ␛[38;5;22m⛛␛[m  ␛[38;5;235mSSH Auth␛[m             ␛[38;5;22m+␛[m ␛[38;5;102mkey-only auth␛[m$
-   ␛[38;5;22m⛛␛[m  ␛[38;5;235mSSH Port␛[m             ␛[38;5;22m+␛[m ␛[38;5;102mnon-default (2230)␛[m$
+   ␛[38;5;22m⛛␛[m  ␛[38;5;235mSSH Port␛[m             ␛[38;5;22m+␛[m ␛[38;5;102mnon-default (2020)␛[m$
    ␛[38;5;59m?␛[m  ␛[38;5;235mAppArmor␛[m             ␛[38;5;59mUnknown␛[m ␛[38;5;102m~ can't read␛[m$
                              ␛[38;5;59m~ Counted as not configured␛[m$
    ␛[38;5;94m⭘␛[m  ␛[38;5;235mAuto Updates␛[m         ␛[38;5;94mPartial␛[m ␛[38;5;102m~ off after restart␛[m$
@@ -335,7 +335,7 @@
   ␛[38;5;22m[+]␛[m ␛[38;5;235mSSH Auth␛[m$
       ␛[38;5;22m+␛[m ␛[38;5;102mkey-only auth␛[m$
   ␛[38;5;22m[+]␛[m ␛[38;5;235mSSH Port␛[m$
-      ␛[38;5;22m+␛[m ␛[38;5;102mnon-default (2230)␛[m$
+      ␛[38;5;22m+␛[m ␛[38;5;102mnon-default (2020)␛[m$
   ␛[38;5;59m[?]␛[m ␛[38;5;235mAppArmor␛[m$
       ␛[38;5;59mUnknown␛[m ␛[38;5;102m~ can't read␛[m$
         ␛[38;5;59m~ Counted as not configured␛[m$
@@ -350,7 +350,7 @@
   ␛[38;5;22m[+]␛[m ␛[38;5;235mFirewall␛[m             ␛[38;5;22m+␛[m ␛[38;5;102mdeny policy␛[m$
   ␛[38;5;22m[+]␛[m ␛[38;5;235mSSH Login␛[m            ␛[38;5;22m+␛[m ␛[38;5;102mroot disallowed␛[m$
   ␛[38;5;22m[+]␛[m ␛[38;5;235mSSH Auth␛[m             ␛[38;5;22m+␛[m ␛[38;5;102mkey-only auth␛[m$
-  ␛[38;5;22m[+]␛[m ␛[38;5;235mSSH Port␛[m             ␛[38;5;22m+␛[m ␛[38;5;102mnon-default (2230)␛[m$
+  ␛[38;5;22m[+]␛[m ␛[38;5;235mSSH Port␛[m             ␛[38;5;22m+␛[m ␛[38;5;102mnon-default (2020)␛[m$
   ␛[38;5;59m[?]␛[m ␛[38;5;235mAppArmor␛[m             ␛[38;5;59mUnknown␛[m ␛[38;5;102m~ can't read␛[m$
                              ␛[38;5;59m~ Counted as not configured␛[m$
   ␛[38;5;94m[ ]␛[m ␛[38;5;235mAuto Updates␛[m         ␛[38;5;94mPartial␛[m ␛[38;5;102m~ off after restart␛[m$
@@ -363,7 +363,7 @@
   ␛[38;5;22m[+]␛[m ␛[38;5;235mFirewall␛[m             ␛[38;5;22m+␛[m ␛[38;5;102mdeny policy␛[m$
   ␛[38;5;22m[+]␛[m ␛[38;5;235mSSH Login␛[m            ␛[38;5;22m+␛[m ␛[38;5;102mroot disallowed␛[m$
   ␛[38;5;22m[+]␛[m ␛[38;5;235mSSH Auth␛[m             ␛[38;5;22m+␛[m ␛[38;5;102mkey-only auth␛[m$
-  ␛[38;5;22m[+]␛[m ␛[38;5;235mSSH Port␛[m             ␛[38;5;22m+␛[m ␛[38;5;102mnon-default (2230)␛[m$
+  ␛[38;5;22m[+]␛[m ␛[38;5;235mSSH Port␛[m             ␛[38;5;22m+␛[m ␛[38;5;102mnon-default (2020)␛[m$
   ␛[38;5;59m[?]␛[m ␛[38;5;235mAppArmor␛[m             ␛[38;5;59mUnknown␛[m ␛[38;5;102m~ can't read␛[m$
                              ␛[38;5;59m~ Counted as not configured␛[m$
   ␛[38;5;94m[ ]␛[m ␛[38;5;235mAuto Updates␛[m         ␛[38;5;94mPartial␛[m ␛[38;5;102m~ off after restart␛[m$
@@ -381,7 +381,7 @@
    ␛[92m⛛␛[m  ␛[37mSSH Auth␛[m$
       ␛[92m+␛[m ␛[90mkey-only auth␛[m$
    ␛[92m⛛␛[m  ␛[37mSSH Port␛[m$
-      ␛[92m+␛[m ␛[90mnon-default (2230)␛[m$
+      ␛[92m+␛[m ␛[90mnon-default (2020)␛[m$
    ␛[90m?␛[m  ␛[37mAppArmor␛[m$
       ␛[90mUnknown␛[m ␛[90m~ can't read␛[m$
         ␛[90m~ Counted as not configured␛[m$
@@ -396,7 +396,7 @@
    ␛[92m⛛␛[m  ␛[37mFirewall␛[m             ␛[92m+␛[m ␛[90mdeny policy␛[m$
    ␛[92m⛛␛[m  ␛[37mSSH Login␛[m            ␛[92m+␛[m ␛[90mroot disallowed␛[m$
    ␛[92m⛛␛[m  ␛[37mSSH Auth␛[m             ␛[92m+␛[m ␛[90mkey-only auth␛[m$
-   ␛[92m⛛␛[m  ␛[37mSSH Port␛[m             ␛[92m+␛[m ␛[90mnon-default (2230)␛[m$
+   ␛[92m⛛␛[m  ␛[37mSSH Port␛[m             ␛[92m+␛[m ␛[90mnon-default (2020)␛[m$
    ␛[90m?␛[m  ␛[37mAppArmor␛[m             ␛[90mUnknown␛[m ␛[90m~ can't read␛[m$
                              ␛[90m~ Counted as not configured␛[m$
    ␛[33m⭘␛[m  ␛[37mAuto Updates␛[m         ␛[33mPartial␛[m ␛[90m~ off after restart␛[m$
@@ -409,7 +409,7 @@
    ␛[92m⛛␛[m  ␛[37mFirewall␛[m             ␛[92m+␛[m ␛[90mdeny policy␛[m$
    ␛[92m⛛␛[m  ␛[37mSSH Login␛[m            ␛[92m+␛[m ␛[90mroot disallowed␛[m$
    ␛[92m⛛␛[m  ␛[37mSSH Auth␛[m             ␛[92m+␛[m ␛[90mkey-only auth␛[m$
-   ␛[92m⛛␛[m  ␛[37mSSH Port␛[m             ␛[92m+␛[m ␛[90mnon-default (2230)␛[m$
+   ␛[92m⛛␛[m  ␛[37mSSH Port␛[m             ␛[92m+␛[m ␛[90mnon-default (2020)␛[m$
    ␛[90m?␛[m  ␛[37mAppArmor␛[m             ␛[90mUnknown␛[m ␛[90m~ can't read␛[m$
                              ␛[90m~ Counted as not configured␛[m$
    ␛[33m⭘␛[m  ␛[37mAuto Updates␛[m         ␛[33mPartial␛[m ␛[90m~ off after restart␛[m$
@@ -427,7 +427,7 @@
   ␛[92m[+]␛[m ␛[37mSSH Auth␛[m$
       ␛[92m+␛[m ␛[90mkey-only auth␛[m$
   ␛[92m[+]␛[m ␛[37mSSH Port␛[m$
-      ␛[92m+␛[m ␛[90mnon-default (2230)␛[m$
+      ␛[92m+␛[m ␛[90mnon-default (2020)␛[m$
   ␛[90m[?]␛[m ␛[37mAppArmor␛[m$
       ␛[90mUnknown␛[m ␛[90m~ can't read␛[m$
         ␛[90m~ Counted as not configured␛[m$
@@ -442,7 +442,7 @@
   ␛[92m[+]␛[m ␛[37mFirewall␛[m             ␛[92m+␛[m ␛[90mdeny policy␛[m$
   ␛[92m[+]␛[m ␛[37mSSH Login␛[m            ␛[92m+␛[m ␛[90mroot disallowed␛[m$
   ␛[92m[+]␛[m ␛[37mSSH Auth␛[m             ␛[92m+␛[m ␛[90mkey-only auth␛[m$
-  ␛[92m[+]␛[m ␛[37mSSH Port␛[m             ␛[92m+␛[m ␛[90mnon-default (2230)␛[m$
+  ␛[92m[+]␛[m ␛[37mSSH Port␛[m             ␛[92m+␛[m ␛[90mnon-default (2020)␛[m$
   ␛[90m[?]␛[m ␛[37mAppArmor␛[m             ␛[90mUnknown␛[m ␛[90m~ can't read␛[m$
                              ␛[90m~ Counted as not configured␛[m$
   ␛[33m[ ]␛[m ␛[37mAuto Updates␛[m         ␛[33mPartial␛[m ␛[90m~ off after restart␛[m$
@@ -455,7 +455,7 @@
   ␛[92m[+]␛[m ␛[37mFirewall␛[m             ␛[92m+␛[m ␛[90mdeny policy␛[m$
   ␛[92m[+]␛[m ␛[37mSSH Login␛[m            ␛[92m+␛[m ␛[90mroot disallowed␛[m$
   ␛[92m[+]␛[m ␛[37mSSH Auth␛[m             ␛[92m+␛[m ␛[90mkey-only auth␛[m$
-  ␛[92m[+]␛[m ␛[37mSSH Port␛[m             ␛[92m+␛[m ␛[90mnon-default (2230)␛[m$
+  ␛[92m[+]␛[m ␛[37mSSH Port␛[m             ␛[92m+␛[m ␛[90mnon-default (2020)␛[m$
   ␛[90m[?]␛[m ␛[37mAppArmor␛[m             ␛[90mUnknown␛[m ␛[90m~ can't read␛[m$
                              ␛[90m~ Counted as not configured␛[m$
   ␛[33m[ ]␛[m ␛[37mAuto Updates␛[m         ␛[33mPartial␛[m ␛[90m~ off after restart␛[m$
@@ -473,7 +473,7 @@
    ␛[32m⛛␛[m  ␛[30mSSH Auth␛[m$
       ␛[32m+␛[m ␛[90mkey-only auth␛[m$
    ␛[32m⛛␛[m  ␛[30mSSH Port␛[m$
-      ␛[32m+␛[m ␛[90mnon-default (2230)␛[m$
+      ␛[32m+␛[m ␛[90mnon-default (2020)␛[m$
    ␛[90m?␛[m  ␛[30mAppArmor␛[m$
       ␛[90mUnknown␛[m ␛[90m~ can't read␛[m$
         ␛[90m~ Counted as not configured␛[m$
@@ -488,7 +488,7 @@
    ␛[32m⛛␛[m  ␛[30mFirewall␛[m             ␛[32m+␛[m ␛[90mdeny policy␛[m$
    ␛[32m⛛␛[m  ␛[30mSSH Login␛[m            ␛[32m+␛[m ␛[90mroot disallowed␛[m$
    ␛[32m⛛␛[m  ␛[30mSSH Auth␛[m             ␛[32m+␛[m ␛[90mkey-only auth␛[m$
-   ␛[32m⛛␛[m  ␛[30mSSH Port␛[m             ␛[32m+␛[m ␛[90mnon-default (2230)␛[m$
+   ␛[32m⛛␛[m  ␛[30mSSH Port␛[m             ␛[32m+␛[m ␛[90mnon-default (2020)␛[m$
    ␛[90m?␛[m  ␛[30mAppArmor␛[m             ␛[90mUnknown␛[m ␛[90m~ can't read␛[m$
                              ␛[90m~ Counted as not configured␛[m$
    ␛[33m⭘␛[m  ␛[30mAuto Updates␛[m         ␛[33mPartial␛[m ␛[90m~ off after restart␛[m$
@@ -501,7 +501,7 @@
    ␛[32m⛛␛[m  ␛[30mFirewall␛[m             ␛[32m+␛[m ␛[90mdeny policy␛[m$
    ␛[32m⛛␛[m  ␛[30mSSH Login␛[m            ␛[32m+␛[m ␛[90mroot disallowed␛[m$
    ␛[32m⛛␛[m  ␛[30mSSH Auth␛[m             ␛[32m+␛[m ␛[90mkey-only auth␛[m$
-   ␛[32m⛛␛[m  ␛[30mSSH Port␛[m             ␛[32m+␛[m ␛[90mnon-default (2230)␛[m$
+   ␛[32m⛛␛[m  ␛[30mSSH Port␛[m             ␛[32m+␛[m ␛[90mnon-default (2020)␛[m$
    ␛[90m?␛[m  ␛[30mAppArmor␛[m             ␛[90mUnknown␛[m ␛[90m~ can't read␛[m$
                              ␛[90m~ Counted as not configured␛[m$
    ␛[33m⭘␛[m  ␛[30mAuto Updates␛[m         ␛[33mPartial␛[m ␛[90m~ off after restart␛[m$
@@ -519,7 +519,7 @@
   ␛[32m[+]␛[m ␛[30mSSH Auth␛[m$
       ␛[32m+␛[m ␛[90mkey-only auth␛[m$
   ␛[32m[+]␛[m ␛[30mSSH Port␛[m$
-      ␛[32m+␛[m ␛[90mnon-default (2230)␛[m$
+      ␛[32m+␛[m ␛[90mnon-default (2020)␛[m$
   ␛[90m[?]␛[m ␛[30mAppArmor␛[m$
       ␛[90mUnknown␛[m ␛[90m~ can't read␛[m$
         ␛[90m~ Counted as not configured␛[m$
@@ -534,7 +534,7 @@
   ␛[32m[+]␛[m ␛[30mFirewall␛[m             ␛[32m+␛[m ␛[90mdeny policy␛[m$
   ␛[32m[+]␛[m ␛[30mSSH Login␛[m            ␛[32m+␛[m ␛[90mroot disallowed␛[m$
   ␛[32m[+]␛[m ␛[30mSSH Auth␛[m             ␛[32m+␛[m ␛[90mkey-only auth␛[m$
-  ␛[32m[+]␛[m ␛[30mSSH Port␛[m             ␛[32m+␛[m ␛[90mnon-default (2230)␛[m$
+  ␛[32m[+]␛[m ␛[30mSSH Port␛[m             ␛[32m+␛[m ␛[90mnon-default (2020)␛[m$
   ␛[90m[?]␛[m ␛[30mAppArmor␛[m             ␛[90mUnknown␛[m ␛[90m~ can't read␛[m$
                              ␛[90m~ Counted as not configured␛[m$
   ␛[33m[ ]␛[m ␛[30mAuto Updates␛[m         ␛[33mPartial␛[m ␛[90m~ off after restart␛[m$
@@ -547,7 +547,7 @@
   ␛[32m[+]␛[m ␛[30mFirewall␛[m             ␛[32m+␛[m ␛[90mdeny policy␛[m$
   ␛[32m[+]␛[m ␛[30mSSH Login␛[m            ␛[32m+␛[m ␛[90mroot disallowed␛[m$
   ␛[32m[+]␛[m ␛[30mSSH Auth␛[m             ␛[32m+␛[m ␛[90mkey-only auth␛[m$
-  ␛[32m[+]␛[m ␛[30mSSH Port␛[m             ␛[32m+␛[m ␛[90mnon-default (2230)␛[m$
+  ␛[32m[+]␛[m ␛[30mSSH Port␛[m             ␛[32m+␛[m ␛[90mnon-default (2020)␛[m$
   ␛[90m[?]␛[m ␛[30mAppArmor␛[m             ␛[90mUnknown␛[m ␛[90m~ can't read␛[m$
                              ␛[90m~ Counted as not configured␛[m$
   ␛[33m[ ]␛[m ␛[30mAuto Updates␛[m         ␛[33mPartial␛[m ␛[90m~ off after restart␛[m$
@@ -565,7 +565,7 @@
    ⛛  SSH Auth$
       + key-only auth$
    ⛛  SSH Port$
-      + non-default (2230)$
+      + non-default (2020)$
    ?  AppArmor$
       Unknown ~ can't read$
         ~ Counted as not configured$
@@ -580,7 +580,7 @@
    ⛛  Firewall             + deny policy$
    ⛛  SSH Login            + root disallowed$
    ⛛  SSH Auth             + key-only auth$
-   ⛛  SSH Port             + non-default (2230)$
+   ⛛  SSH Port             + non-default (2020)$
    ?  AppArmor             Unknown ~ can't read$
                              ~ Counted as not configured$
    ⭘  Auto Updates         Partial ~ off after restart$
@@ -593,7 +593,7 @@
    ⛛  Firewall             + deny policy$
    ⛛  SSH Login            + root disallowed$
    ⛛  SSH Auth             + key-only auth$
-   ⛛  SSH Port             + non-default (2230)$
+   ⛛  SSH Port             + non-default (2020)$
    ?  AppArmor             Unknown ~ can't read$
                              ~ Counted as not configured$
    ⭘  Auto Updates         Partial ~ off after restart$
@@ -611,7 +611,7 @@
   [+] SSH Auth$
       + key-only auth$
   [+] SSH Port$
-      + non-default (2230)$
+      + non-default (2020)$
   [?] AppArmor$
       Unknown ~ can't read$
         ~ Counted as not configured$
@@ -626,7 +626,7 @@
   [+] Firewall             + deny policy$
   [+] SSH Login            + root disallowed$
   [+] SSH Auth             + key-only auth$
-  [+] SSH Port             + non-default (2230)$
+  [+] SSH Port             + non-default (2020)$
   [?] AppArmor             Unknown ~ can't read$
                              ~ Counted as not configured$
   [ ] Auto Updates         Partial ~ off after restart$
@@ -639,7 +639,7 @@
   [+] Firewall             + deny policy$
   [+] SSH Login            + root disallowed$
   [+] SSH Auth             + key-only auth$
-  [+] SSH Port             + non-default (2230)$
+  [+] SSH Port             + non-default (2020)$
   [?] AppArmor             Unknown ~ can't read$
                              ~ Counted as not configured$
   [ ] Auto Updates         Partial ~ off after restart$
@@ -657,7 +657,7 @@
    ⛛  SSH Auth$
       + key-only auth$
    ⛛  SSH Port$
-      + non-default (2230)$
+      + non-default (2020)$
    ?  AppArmor$
       Unknown ~ can't read$
         ~ Counted as not configured$
@@ -672,7 +672,7 @@
    ⛛  Firewall             + deny policy$
    ⛛  SSH Login            + root disallowed$
    ⛛  SSH Auth             + key-only auth$
-   ⛛  SSH Port             + non-default (2230)$
+   ⛛  SSH Port             + non-default (2020)$
    ?  AppArmor             Unknown ~ can't read$
                              ~ Counted as not configured$
    ⭘  Auto Updates         Partial ~ off after restart$
@@ -685,7 +685,7 @@
    ⛛  Firewall             + deny policy$
    ⛛  SSH Login            + root disallowed$
    ⛛  SSH Auth             + key-only auth$
-   ⛛  SSH Port             + non-default (2230)$
+   ⛛  SSH Port             + non-default (2020)$
    ?  AppArmor             Unknown ~ can't read$
                              ~ Counted as not configured$
    ⭘  Auto Updates         Partial ~ off after restart$
@@ -703,7 +703,7 @@
   [+] SSH Auth$
       + key-only auth$
   [+] SSH Port$
-      + non-default (2230)$
+      + non-default (2020)$
   [?] AppArmor$
       Unknown ~ can't read$
         ~ Counted as not configured$
@@ -718,7 +718,7 @@
   [+] Firewall             + deny policy$
   [+] SSH Login            + root disallowed$
   [+] SSH Auth             + key-only auth$
-  [+] SSH Port             + non-default (2230)$
+  [+] SSH Port             + non-default (2020)$
   [?] AppArmor             Unknown ~ can't read$
                              ~ Counted as not configured$
   [ ] Auto Updates         Partial ~ off after restart$
@@ -731,7 +731,7 @@
   [+] Firewall             + deny policy$
   [+] SSH Login            + root disallowed$
   [+] SSH Auth             + key-only auth$
-  [+] SSH Port             + non-default (2230)$
+  [+] SSH Port             + non-default (2020)$
   [?] AppArmor             Unknown ~ can't read$
                              ~ Counted as not configured$
   [ ] Auto Updates         Partial ~ off after restart$

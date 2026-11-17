@@ -64,7 +64,7 @@ const (
 )
 
 // hardenedRows are the hardened host's rows.
-var hardenedRows = [8]string{sudoAdmin, "configured: root disallowed", "configured: key-only auth", "configured: non-default (2230)",
+var hardenedRows = [8]string{sudoAdmin, "configured: root disallowed", "configured: key-only auth", "configured: non-default (2020)",
 	denyPolicy, kernelOn, unattendOn, "configured: 7 profiles enforced"}
 
 // debianWith is the debian13 host's rows, with AppArmor's row apparmor.
@@ -105,7 +105,7 @@ var wantStatuses = map[string]wantStatus{
 	"ubuntu2604-iso": {rows: [8]string{sudoAdmin, rootKeyOnly, passwordOn, port22, ufwInactive, kernel5, unattendOn, ubuntuAA},
 		level: "High ≈ weak security", score: "42.5", bar: ubuntuBar, uptime: threeDays},
 	"hardened": {rows: hardenedRows, level: "Minimal ≈ hardened security", score: "100.0", bar: debianBar, uptime: threeDays},
-	"figma": {rows: [8]string{sudoAdmin, "configured: root disallowed", "configured: key-only auth", "configured: non-default (2230)", denyPolicy,
+	"figma": {rows: [8]string{sudoAdmin, "configured: root disallowed", "configured: key-only auth", "configured: non-default (2020)", denyPolicy,
 		kernelOn, noUnattend, "not-configured: no profiles loaded"}, level: "Moderate ≈ medium security", score: "65.0", lines: []string{"Auto Updates: Up 182 days, no updates"},
 		bar: debianBar, uptime: "182 days, 2 hours, 26 minutes"},
 	"lockout": {rows: hardenedWith("partial: ssh blocked"), level: "Critical ≈ lockout risk", score: "90.0", bar: debianBar, uptime: threeDays},
@@ -358,7 +358,7 @@ func TestPlayStatus(t *testing.T) {
 			t.Errorf("no %q in the transcript", s)
 		}
 	}
-	if n := strings.Count(out, "+ key-only, no root, port 2230"); n != 2 {
+	if n := strings.Count(out, "+ key-only, no root, port 2020"); n != 2 {
 		t.Errorf("the host's main menu drawn %d times, want twice", n)
 	}
 	code, out, _, _ = playGallery([]string{"q"}, "-profile", "plain", "-sequence", "typed", "-fail", "2", statusPrefix+"/figma")

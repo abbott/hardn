@@ -14,15 +14,15 @@
 # §6's four differences, adopted 2026-11-02.
 
 == enable on Debian 13
-host: ufw inactive, no rules, sshd on 2230 (forced: the fixture's start, with sshd as the row says, not read from Debian 13's stock install)
+host: ufw inactive, no rules, sshd on 2020 (forced: the fixture's start, with sshd as the row says, not read from Debian 13's stock install)
 origin/main: menu/firewall_item1_inactive_enable_runs_configure.golden (V9)
-  start: Debian 13; ufw inactive, no rules; cfg.SshPort 2230; 0 profiles; dryRun false
+  start: Debian 13; ufw inactive, no rules; cfg.SshPort 2020; 0 profiles; dryRun false
   probes: which ufw -> ok; ufw status -> ok; dpkg-query -W "--showformat=${Status}" pve-manager -> ok; which ufw -> ok; which ufw -> ok; ufw status -> ok
   run ufw default deny incoming
   run ufw default allow outgoing
   run ufw disable
   run ufw reset
-  run ufw allow 2230/tcp comment "SSH access"
+  run ufw allow 2020/tcp comment "SSH access"
   run sh -c "yes | ufw enable"
 new path: the Firewall screen, typed 1, host-01: the hostname typed; -w's plan and apply leave the same
   probes: sshd -T -f /etc/ssh/sshd_config; ss -Htln; ufw status verbose; systemctl is-enabled ufw.service; ss -Htlnp; ss -Hulnp
@@ -50,7 +50,7 @@ new path: the Firewall screen, typed 1, host-01: the hostname typed; -w's plan a
     |
     | [Install]
     | WantedBy=multi-user.target
-  run ufw allow 2230/tcp
+  run ufw allow 2020/tcp
   run ufw --force enable
   backup: none; journal: journalled first; findings: none
 agree  refusal: none
@@ -60,13 +60,13 @@ agree  backup: none
 agree  findings: none
 agree  hardn.yml: not saved
 agree  ufw after: active
-agree  rules after: 2230/tcp
-agree  SSH rule added: 2230/tcp
+agree  rules after: 2020/tcp
+agree  SSH rule added: 2020/tcp
 agree  at boot: not changed
 agree  packages: none
 differ files: none | /etc/systemd/system/hardn-boot.service 0644
        defect 3's answer (§5): through the flow, the hostname typed, confirm-or-revert armed: hardn's boot unit, the engine's for any lockout-risk plan; it stays after a rollback, until a boot finds nothing journalled
-differ commands: ufw default deny incoming, ufw default allow outgoing, ufw disable, ufw reset, ufw allow 2230/tcp comment "SSH access", sh -c "yes | ufw enable" | ufw allow 2230/tcp, ufw --force enable
+differ commands: ufw default deny incoming, ufw default allow outgoing, ufw disable, ufw reset, ufw allow 2020/tcp comment "SSH access", sh -c "yes | ufw enable" | ufw allow 2020/tcp, ufw --force enable
        V9; defect 1; Made here: default deny, default allow outgoing, disable and reset gone; the allow, then the start (the comment and the start's form are rows of their own)
 differ journal: none | journalled first
        defect 3's answer (§5): through the flow, the hostname typed, confirm-or-revert armed: no rollback; now journalled first
@@ -79,16 +79,16 @@ differ how ufw starts: sh -c "yes | ufw enable" | ufw --force enable
 v0.3.2: no ufw disable, no reset, existing rules kept; ufw allow <port>/tcp comment SSH, yes | ufw enable; rc-update add ufw default, rc-service ufw start on Alpine; no status check
 
 == configure on Debian 13
-host: ufw inactive, no rules, cfg.SshPort 2230, sshd on 22 (forced: the fixture's start, with sshd as the row says, not read from Debian 13's stock install)
+host: ufw inactive, no rules, cfg.SshPort 2020, sshd on 22 (forced: the fixture's start, with sshd as the row says, not read from Debian 13's stock install)
 origin/main: menu/firewall_item2_allows_configured_port_not_sshds.golden (V9)
-  origin/main's fixture and sshd disagree (cfg.SshPort 2230, Port 22 in sshd_config): the new path's host says what sshd does, on 22
-  start: Debian 13; ufw inactive, no rules; cfg.SshPort 2230; 0 profiles; dryRun false
+  origin/main's fixture and sshd disagree (cfg.SshPort 2020, Port 22 in sshd_config): the new path's host says what sshd does, on 22
+  start: Debian 13; ufw inactive, no rules; cfg.SshPort 2020; 0 profiles; dryRun false
   probes: which ufw -> ok; ufw status -> ok; dpkg-query -W "--showformat=${Status}" pve-manager -> ok; which ufw -> ok
   run ufw default deny incoming
   run ufw default allow outgoing
   run ufw disable
   run ufw reset
-  run ufw allow 2230/tcp comment "SSH access"
+  run ufw allow 2020/tcp comment "SSH access"
   run sh -c "yes | ufw enable"
 new path: the Firewall screen, typed 1, host-01: the hostname typed; -w's plan and apply leave the same
   probes: sshd -T -f /etc/ssh/sshd_config; ss -Htln; ufw status verbose; systemctl is-enabled ufw.service; ss -Htlnp; ss -Hulnp
@@ -130,13 +130,13 @@ agree  at boot: not changed
 agree  packages: none
 differ files: none | /etc/systemd/system/hardn-boot.service 0644
        defect 3's answer (§5): through the flow, the hostname typed, confirm-or-revert armed: hardn's boot unit, the engine's for any lockout-risk plan; it stays after a rollback, until a boot finds nothing journalled
-differ commands: ufw default deny incoming, ufw default allow outgoing, ufw disable, ufw reset, ufw allow 2230/tcp comment "SSH access", sh -c "yes | ufw enable" | ufw allow 22/tcp, ufw --force enable
-       V9; defect 1; Made here; defect 2; decision 2: as enable; and sshd's port, 22, from sshd -T and ss, not cfg.SshPort's 2230
+differ commands: ufw default deny incoming, ufw default allow outgoing, ufw disable, ufw reset, ufw allow 2020/tcp comment "SSH access", sh -c "yes | ufw enable" | ufw allow 22/tcp, ufw --force enable
+       V9; defect 1; Made here; defect 2; decision 2: as enable; and sshd's port, 22, from sshd -T and ss, not cfg.SshPort's 2020
 differ journal: none | journalled first
        defect 3's answer (§5): through the flow, the hostname typed, confirm-or-revert armed: no rollback; now journalled first
-differ rules after: 2230/tcp | 22/tcp
-       V9; defect 2; decision 2: cfg.SshPort's 2230, while sshd is on 22; now 22
-differ SSH rule added: 2230/tcp | 22/tcp
+differ rules after: 2020/tcp | 22/tcp
+       V9; defect 2; decision 2: cfg.SshPort's 2020, while sshd is on 22; now 22
+differ SSH rule added: 2020/tcp | 22/tcp
        V9; defect 2; decision 2: the configured port; now what sshd -T and ss say
 differ asks: nothing | the hostname typed; the timer armed
        defect 3's answer (§5): through the flow, the hostname typed, confirm-or-revert armed: one key, no question; now the hostname typed, the timer armed
@@ -147,15 +147,15 @@ differ how ufw starts: sh -c "yes | ufw enable" | ufw --force enable
 v0.3.2: no ufw disable, no reset, existing rules kept; ufw allow <port>/tcp comment SSH, yes | ufw enable; rc-update add ufw default, rc-service ufw start on Alpine; no status check
 
 == active-rules on Debian 13
-host: ufw active, a rule on 22, sshd on 2230 (forced: the fixture's start, with sshd as the row says, not read from Debian 13's stock install)
+host: ufw active, a rule on 22, sshd on 2020 (forced: the fixture's start, with sshd as the row says, not read from Debian 13's stock install)
 origin/main: menu/firewall_item2_active_rules_are_reset.golden (V9)
-  start: Debian 13; ufw active, rule lines: 2; cfg.SshPort 2230; 0 profiles; dryRun false
+  start: Debian 13; ufw active, rule lines: 2; cfg.SshPort 2020; 0 profiles; dryRun false
   probes: which ufw -> ok; ufw status -> ok; dpkg-query -W "--showformat=${Status}" pve-manager -> ok; which ufw -> ok
   run ufw default deny incoming
   run ufw default allow outgoing
   run ufw disable
   run ufw reset
-  run ufw allow 2230/tcp comment "SSH access"
+  run ufw allow 2020/tcp comment "SSH access"
   run sh -c "yes | ufw enable"
 new path: the Firewall screen, typed 1, host-01: the hostname typed; -w's plan and apply leave the same
   probes: sshd -T -f /etc/ssh/sshd_config; ss -Htln; ufw status verbose; systemctl is-enabled ufw.service; ss -Htlnp; ss -Hulnp
@@ -183,7 +183,7 @@ new path: the Firewall screen, typed 1, host-01: the hostname typed; -w's plan a
     |
     | [Install]
     | WantedBy=multi-user.target
-  run ufw allow 2230/tcp
+  run ufw allow 2020/tcp
   backup: none; journal: journalled first; findings: none
 agree  refusal: none
 agree  profile file: none
@@ -192,16 +192,16 @@ agree  backup: none
 agree  findings: none
 agree  hardn.yml: not saved
 agree  ufw after: active
-agree  SSH rule added: 2230/tcp
+agree  SSH rule added: 2020/tcp
 agree  at boot: not changed
 agree  packages: none
 differ files: none | /etc/systemd/system/hardn-boot.service 0644
        defect 3's answer (§5): through the flow, the hostname typed, confirm-or-revert armed: hardn's boot unit, the engine's for any lockout-risk plan; it stays after a rollback, until a boot finds nothing journalled
-differ commands: ufw default deny incoming, ufw default allow outgoing, ufw disable, ufw reset, ufw allow 2230/tcp comment "SSH access", sh -c "yes | ufw enable" | ufw allow 2230/tcp
-       V9; defect 1; Made here: the sequence gone: ufw stays active, its rule kept, and only 2230's added
+differ commands: ufw default deny incoming, ufw default allow outgoing, ufw disable, ufw reset, ufw allow 2020/tcp comment "SSH access", sh -c "yes | ufw enable" | ufw allow 2020/tcp
+       V9; defect 1; Made here: the sequence gone: ufw stays active, its rule kept, and only 2020's added
 differ journal: none | journalled first
        defect 3's answer (§5): through the flow, the hostname typed, confirm-or-revert armed: no rollback; now journalled first
-differ rules after: 2230/tcp | the start's 2 lines, 2230/tcp
+differ rules after: 2020/tcp | the start's 2 lines, 2020/tcp
        V9; defect 1; Made here: reset cleared the rule on 22, on the fixture (V9's correction: the reset probably aborts on a host [I]); now it stays
 differ asks: nothing | the hostname typed; the timer armed
        defect 3's answer (§5): through the flow, the hostname typed, confirm-or-revert armed: one key, no question; now the hostname typed, the timer armed
@@ -212,16 +212,16 @@ differ how ufw starts: sh -c "yes | ufw enable" | none
 v0.3.2: no ufw disable, no reset, existing rules kept; ufw allow <port>/tcp comment SSH, yes | ufw enable; rc-update add ufw default, rc-service ufw start on Alpine; no status check
 
 == fails on Debian 13
-host: ufw active, a rule on 22, sshd on 2230, its allow failing (forced: the fixture's start, with sshd as the row says, not read from Debian 13's stock install)
+host: ufw active, a rule on 22, sshd on 2020, its allow failing (forced: the fixture's start, with sshd as the row says, not read from Debian 13's stock install)
 origin/main: menu/firewall_item2_fails_part_way.golden (V9)
-  start: Debian 13; ufw active, rule lines: 2; cfg.SshPort 2230; 0 profiles; dryRun false
+  start: Debian 13; ufw active, rule lines: 2; cfg.SshPort 2020; 0 profiles; dryRun false
   probes: which ufw -> ok; ufw status -> ok; dpkg-query -W "--showformat=${Status}" pve-manager -> ok; which ufw -> ok
   refused: failed: exit status 1
   run ufw default deny incoming
   run ufw default allow outgoing
   run ufw disable
   run ufw reset
-  run ufw allow 2230/tcp comment "SSH access"
+  run ufw allow 2020/tcp comment "SSH access"
 new path: the Firewall screen, typed 1, host-01: the hostname typed; -w's plan and apply leave the same
   probes: sshd -T -f /etc/ssh/sshd_config; ss -Htln; ufw status verbose; systemctl is-enabled ufw.service; ss -Htlnp; ss -Hulnp
   refused: failed: COMMAND_FAILED
@@ -249,7 +249,7 @@ new path: the Firewall screen, typed 1, host-01: the hostname typed; -w's plan a
     |
     | [Install]
     | WantedBy=multi-user.target
-  run ufw allow 2230/tcp
+  run ufw allow 2020/tcp
   backup: none; journal: journalled first; findings: none
 agree  profile file: none
 agree  directories: none
@@ -263,7 +263,7 @@ differ refusal: failed: exit status 1 | failed: COMMAND_FAILED
        V9; defect 1; Made here: the command's exit status, with ufw left off; now its code, rolled back
 differ files: none | /etc/systemd/system/hardn-boot.service 0644
        defect 3's answer (§5): through the flow, the hostname typed, confirm-or-revert armed: hardn's boot unit, the engine's for any lockout-risk plan; it stays after a rollback, until a boot finds nothing journalled
-differ commands: ufw default deny incoming, ufw default allow outgoing, ufw disable, ufw reset, ufw allow 2230/tcp comment "SSH access" | ufw allow 2230/tcp
+differ commands: ufw default deny incoming, ufw default allow outgoing, ufw disable, ufw reset, ufw allow 2020/tcp comment "SSH access" | ufw allow 2020/tcp
        V9; defect 1; Made here: the sequence gone: only the allow runs, and fails
 differ journal: none | journalled first
        defect 3's answer (§5): through the flow, the hostname typed, confirm-or-revert armed: no rollback; now journalled first
@@ -276,9 +276,9 @@ differ asks: nothing | the hostname typed; the timer armed
 v0.3.2: no ufw disable, no reset, existing rules kept; a failed SSH allow only logged, and ufw enable still runs; no status check
 
 == profiles on Debian 13
-host: ufw inactive, two profiles, sshd on 2230: Enable, then Apply (forced: the fixture's start, with sshd as the row says, not read from Debian 13's stock install)
+host: ufw inactive, two profiles, sshd on 2020: Enable, then Apply (forced: the fixture's start, with sshd as the row says, not read from Debian 13's stock install)
 origin/main: menu/firewall_item2_profiles.golden (V9)
-  start: Debian 13; ufw inactive, no rules; cfg.SshPort 2230; 2 profiles; dryRun false
+  start: Debian 13; ufw inactive, no rules; cfg.SshPort 2020; 2 profiles; dryRun false
   probes: which ufw -> ok; ufw status -> ok; dpkg-query -W "--showformat=${Status}" pve-manager -> ok; which ufw -> ok
   write /etc/ufw/applications.d/hardn 0644, in place
     | [WebServer]
@@ -298,7 +298,7 @@ origin/main: menu/firewall_item2_profiles.golden (V9)
   run ufw reset
   run ufw allow from any to any app WebServer
   run ufw allow from any to any app Metrics
-  run ufw allow 2230/tcp comment "SSH access"
+  run ufw allow 2020/tcp comment "SSH access"
   run sh -c "yes | ufw enable"
 new path: the Firewall screen, typed 1, host-01: the hostname typed; then hardn confirm, from a console; then the Firewall screen, typed 2, 3, y
   probes: sshd -T -f /etc/ssh/sshd_config; ss -Htln; ufw status verbose; systemctl is-enabled ufw.service; ss -Htlnp; ss -Hulnp
@@ -338,7 +338,7 @@ new path: the Firewall screen, typed 1, host-01: the hostname typed; then hardn 
     | ports=9100/tcp
     |
   mkdir /etc/ufw/applications.d 0755
-  run ufw allow 2230/tcp
+  run ufw allow 2020/tcp
   run ufw --force enable
   run ufw allow from any to any app WebServer
   run ufw allow from any to any app Metrics
@@ -349,15 +349,15 @@ agree  directories: /etc/ufw/applications.d 0755
 agree  findings: none
 agree  hardn.yml: not saved
 agree  ufw after: active
-agree  rules after: 2230/tcp, app Metrics, app WebServer
-agree  SSH rule added: 2230/tcp
+agree  rules after: 2020/tcp, app Metrics, app WebServer
+agree  SSH rule added: 2020/tcp
 agree  at boot: not changed
 agree  packages: none
 differ files: /etc/ufw/applications.d/hardn 0644 | /etc/systemd/system/hardn-boot.service 0644, /etc/ufw/applications.d/hardn 0644
        defect 3's answer (§5): through the flow, the hostname typed, confirm-or-revert armed; decision 3 (a): the boot unit beside the profile file, written by Apply
 differ profile file: [WebServer] / title=Web Server / description=Public web / ports=80/tcp,443/tcp / [Metrics] / title=Metrics / description=Node exporter / ports=9100/tcp | [WebServer] / title=Web Server / description=Public web / ports=80/tcp|443/tcp / [Metrics] / title=Metrics / description=Node exporter / ports=9100/tcp
        parity-firewall.md §6, adopted 2026-11-02: ports=80/tcp,443/tcp, which ufw 0.36.2's own check refuses; now ports=80/tcp|443/tcp
-differ commands: ufw default deny incoming, ufw default allow outgoing, ufw disable, ufw reset, ufw allow from any to any app WebServer, ufw allow from any to any app Metrics, ufw allow 2230/tcp comment "SSH access", sh -c "yes | ufw enable" | ufw allow 2230/tcp, ufw --force enable, ufw allow from any to any app WebServer, ufw allow from any to any app Metrics
+differ commands: ufw default deny incoming, ufw default allow outgoing, ufw disable, ufw reset, ufw allow from any to any app WebServer, ufw allow from any to any app Metrics, ufw allow 2020/tcp comment "SSH access", sh -c "yes | ufw enable" | ufw allow 2020/tcp, ufw --force enable, ufw allow from any to any app WebServer, ufw allow from any to any app Metrics
        V9; defect 1; Made here; decision 3 (a): as enable; and the profiles' rules at Apply, after the start, not before it
 differ write: in place | atomic
        decision 3 (a): the profile file in place; now atomic, through the plan
@@ -376,7 +376,7 @@ v0.3.2: no ufw disable, no reset, existing rules kept; ufw allow <port>/tcp comm
 == no-ufw-item2 on Debian 13
 host: ufw not installed (forced: the fixture's start, with sshd as the row says, not read from Debian 13's stock install)
 origin/main: menu/firewall_item2_not_installed_hidden_still_runs.golden ()
-  start: Debian 13; ufw not installed; cfg.SshPort 2230; 0 profiles; dryRun false
+  start: Debian 13; ufw not installed; cfg.SshPort 2020; 0 profiles; dryRun false
   probes: which ufw -> error: exit status 1; dpkg-query -W "--showformat=${Status}" pve-manager -> ok; which ufw -> error: exit status 1
   refused: failed: UFW firewall is not installed
 new path: the Firewall screen, typed 2: no such item; -w's plan and apply leave the same
@@ -400,7 +400,7 @@ v0.3.2: apt-get install -y ufw, or apk add ufw, inside configure, where ufw is n
 == install on Debian 13
 host: ufw not installed (forced: the fixture's start, with sshd as the row says, not read from Debian 13's stock install)
 origin/main: menu/firewall_item1_not_installed_stub.golden ()
-  start: Debian 13; ufw not installed; cfg.SshPort 2230; 0 profiles; dryRun false
+  start: Debian 13; ufw not installed; cfg.SshPort 2020; 0 profiles; dryRun false
   probes: which ufw -> error: exit status 1; which ufw -> error: exit status 1
   refused: stub: isn't yet implemented
 new path: the Firewall screen, typed 1, y
@@ -433,7 +433,7 @@ v0.3.2: apt-get install -y ufw, or apk add ufw, inside configure, where ufw is n
 host: ufw not installed (forced: the fixture's start, with sshd as the row says, not read from Ubuntu 26.04's stock install)
 origin/main: menu/firewall_item1_not_installed_stub.golden ()
   origin/main's Debian 13 fixture stands for this distribution: the stub reads no host (firewall_menu.go:186, read)
-  start: Debian 13; ufw not installed; cfg.SshPort 2230; 0 profiles; dryRun false
+  start: Debian 13; ufw not installed; cfg.SshPort 2020; 0 profiles; dryRun false
   probes: which ufw -> error: exit status 1; which ufw -> error: exit status 1
   refused: stub: isn't yet implemented
 new path: the Firewall screen, typed 1, y
@@ -466,7 +466,7 @@ v0.3.2: apt-get install -y ufw, or apk add ufw, inside configure, where ufw is n
 host: ufw not installed (forced: the fixture's start, with sshd as the row says, not read from Alpine 3.23's stock install)
 origin/main: menu/firewall_item1_not_installed_stub.golden ()
   origin/main's Debian 13 fixture stands for this distribution: the stub reads no host (firewall_menu.go:186, read)
-  start: Debian 13; ufw not installed; cfg.SshPort 2230; 0 profiles; dryRun false
+  start: Debian 13; ufw not installed; cfg.SshPort 2020; 0 profiles; dryRun false
   probes: which ufw -> error: exit status 1; which ufw -> error: exit status 1
   refused: stub: isn't yet implemented
 new path: the Firewall screen, typed 1, y
@@ -499,7 +499,7 @@ v0.3.2: apt-get install -y ufw, or apk add ufw, inside configure, where ufw is n
 host: ufw not installed (forced: the fixture's start, with sshd as the row says, not read from Proxmox VE 9's stock install)
 origin/main: menu/firewall_item1_not_installed_stub.golden ()
   origin/main's Debian 13 fixture stands for this distribution: the stub reads no host (firewall_menu.go:186, read)
-  start: Debian 13; ufw not installed; cfg.SshPort 2230; 0 profiles; dryRun false
+  start: Debian 13; ufw not installed; cfg.SshPort 2020; 0 profiles; dryRun false
   probes: which ufw -> error: exit status 1; which ufw -> error: exit status 1
   refused: stub: isn't yet implemented
 new path: the Firewall screen, typed 1: no such item
@@ -524,7 +524,7 @@ v0.3.2: apt-get install -y ufw, or apk add ufw, inside configure, where ufw is n
 host: Alpine as shipped: no ufw in apk's index (forced: the fixture's start, with sshd as the row says, not read from Alpine 3.23's stock install)
 origin/main: menu/firewall_item1_not_installed_stub.golden ()
   origin/main's Debian 13 fixture stands for this distribution: the stub reads no host (firewall_menu.go:186, read)
-  start: Debian 13; ufw not installed; cfg.SshPort 2230; 0 profiles; dryRun false
+  start: Debian 13; ufw not installed; cfg.SshPort 2020; 0 profiles; dryRun false
   probes: which ufw -> error: exit status 1; which ufw -> error: exit status 1
   refused: stub: isn't yet implemented
 new path: the Firewall screen, typed 1: refused before it asks
@@ -546,9 +546,9 @@ differ refusal: stub: isn't yet implemented | PACKAGE_NOT_IN_REPOS, before askin
 v0.3.2: apt-get install -y ufw, or apk add ufw, inside configure, where ufw is not on PATH
 
 == disable on Debian 13
-host: ufw active, no rules, sshd on 2230 (forced: the fixture's start, with sshd as the row says, not read from Debian 13's stock install)
+host: ufw active, no rules, sshd on 2020 (forced: the fixture's start, with sshd as the row says, not read from Debian 13's stock install)
 origin/main: menu/firewall_item1_active_yes_stub.golden ()
-  start: Debian 13; ufw active, no rules; cfg.SshPort 2230; 0 profiles; dryRun false
+  start: Debian 13; ufw active, no rules; cfg.SshPort 2020; 0 profiles; dryRun false
   probes: which ufw -> ok; ufw status -> ok; which ufw -> ok; ufw status -> ok
   refused: stub: isn't yet implemented
 new path: the Firewall screen, typed 4, y
@@ -576,9 +576,9 @@ differ ufw after: active | inactive
 v0.3.2: not compared: §4.4 records v0.3.2's configure alone
 
 == disable-no on Debian 13
-host: ufw active, no rules, sshd on 2230 (forced: the fixture's start, with sshd as the row says, not read from Debian 13's stock install)
+host: ufw active, no rules, sshd on 2020 (forced: the fixture's start, with sshd as the row says, not read from Debian 13's stock install)
 origin/main: menu/firewall_item1_active_no.golden ()
-  start: Debian 13; ufw active, no rules; cfg.SshPort 2230; 0 profiles; dryRun false
+  start: Debian 13; ufw active, no rules; cfg.SshPort 2020; 0 profiles; dryRun false
   probes: which ufw -> ok; ufw status -> ok; which ufw -> ok; ufw status -> ok
 new path: the Firewall screen, typed 4, n
   probes: sshd -T -f /etc/ssh/sshd_config; ss -Htln; ufw status verbose; systemctl is-enabled ufw.service; ss -Htlnp; ss -Hulnp
@@ -599,7 +599,7 @@ v0.3.2: not compared: §4.4 records v0.3.2's configure alone
 == pve-open on Proxmox VE 9
 host: Proxmox VE, ufw inactive (forced: the fixture's start, with sshd as the row says, not read from Proxmox VE 9's stock install)
 origin/main: menu/firewall_proxmox_open_says_nothing.golden (V10)
-  start: Proxmox VE on Debian 13 (/etc/pve there, osdetect saying so); ufw inactive, no rules; cfg.SshPort 2230; 0 profiles; dryRun false
+  start: Proxmox VE on Debian 13 (/etc/pve there, osdetect saying so); ufw inactive, no rules; cfg.SshPort 2020; 0 profiles; dryRun false
   probes: which ufw -> ok; ufw status -> ok
 new path: the Firewall screen, typed 0: Return alone
   probes: sshd -T -f /etc/ssh/sshd_config; ss -Htln; systemctl is-active pve-firewall.service
@@ -622,7 +622,7 @@ v0.3.2: configure ran as on Debian, no Proxmox VE gating (V10); §4.4 records no
 == pve-item1 on Proxmox VE 9
 host: Proxmox VE, ufw inactive (forced: the fixture's start, with sshd as the row says, not read from Proxmox VE 9's stock install)
 origin/main: menu/firewall_proxmox_item1_refused.golden ()
-  start: Proxmox VE on Debian 13 (/etc/pve there, osdetect saying so); ufw inactive, no rules; cfg.SshPort 2230; 0 profiles; dryRun false
+  start: Proxmox VE on Debian 13 (/etc/pve there, osdetect saying so); ufw inactive, no rules; cfg.SshPort 2020; 0 profiles; dryRun false
   probes: which ufw -> ok; ufw status -> ok; which ufw -> ok; ufw status -> ok
   refused: failed: UFW is not used on Proxmox VE hosts: pve-firewall manages the packet filter, so hardn neither configures nor enables UFW
 new path: the Firewall screen, typed 1: no such item; -w's plan and apply leave the same
@@ -646,7 +646,7 @@ v0.3.2: configure ran as on Debian, no Proxmox VE gating (V10); §4.4 records no
 == pve-item2 on Proxmox VE 9
 host: Proxmox VE, ufw inactive (forced: the fixture's start, with sshd as the row says, not read from Proxmox VE 9's stock install)
 origin/main: menu/firewall_proxmox_item2_refused.golden ()
-  start: Proxmox VE on Debian 13 (/etc/pve there, osdetect saying so); ufw inactive, no rules; cfg.SshPort 2230; 0 profiles; dryRun false
+  start: Proxmox VE on Debian 13 (/etc/pve there, osdetect saying so); ufw inactive, no rules; cfg.SshPort 2020; 0 profiles; dryRun false
   probes: which ufw -> ok; ufw status -> ok
   refused: failed: UFW is not used on Proxmox VE hosts: pve-firewall manages the packet filter, so hardn neither configures nor enables UFW
 new path: the Firewall screen, typed 2: no such item; -w's plan and apply leave the same
@@ -670,7 +670,7 @@ v0.3.2: configure ran as on Debian, no Proxmox VE gating (V10); §4.4 records no
 == pve-active on Proxmox VE 9
 host: Proxmox VE, ufw left active (forced: the fixture's start, with sshd as the row says, not read from Proxmox VE 9's stock install)
 origin/main: menu/firewall_proxmox_active_disable_stub.golden (V10)
-  start: Proxmox VE on Debian 13 (/etc/pve there, osdetect saying so); ufw active, no rules; cfg.SshPort 2230; 0 profiles; dryRun false
+  start: Proxmox VE on Debian 13 (/etc/pve there, osdetect saying so); ufw active, no rules; cfg.SshPort 2020; 0 profiles; dryRun false
   probes: which ufw -> ok; ufw status -> ok; which ufw -> ok; ufw status -> ok
   refused: stub: isn't yet implemented
 new path: the Firewall screen, typed 1: no such item
@@ -697,7 +697,7 @@ v0.3.2: configure ran as on Debian, no Proxmox VE gating (V10); §4.4 records no
 == add on Debian 13
 host: ufw inactive, no profiles (forced: the fixture's start, with sshd as the row says, not read from Debian 13's stock install)
 origin/main: menu/firewall_profiles_add.golden ()
-  start: Debian 13; ufw inactive, no rules; cfg.SshPort 2230; 0 profiles; dryRun false
+  start: Debian 13; ufw inactive, no rules; cfg.SshPort 2020; 0 profiles; dryRun false
   probes: which ufw -> ok; ufw status -> ok; which ufw -> ok; ufw status -> ok
   hardn.yml: none loaded; the configuration made in memory, the fixture's settings
   write ./hardn.yml (mode not recorded), in place
@@ -741,7 +741,7 @@ v0.3.2: not compared: §4.4 records v0.3.2's configure alone
 == add-bad-port on Debian 13
 host: ufw inactive, no profiles (forced: the fixture's start, with sshd as the row says, not read from Debian 13's stock install)
 origin/main: menu/firewall_profiles_add_bad_port_after_all_answers.golden ()
-  start: Debian 13; ufw inactive, no rules; cfg.SshPort 2230; 0 profiles; dryRun false
+  start: Debian 13; ufw inactive, no rules; cfg.SshPort 2020; 0 profiles; dryRun false
   probes: which ufw -> ok; ufw status -> ok; which ufw -> ok; ufw status -> ok
   refused: refused: Invalid port format '8080'. Must include protocol (e.g., '80/tcp')
 new path: the Firewall screen, typed 2, 1, Api, Internal API, Internal service, 8080, 0, 0, 0, 0: refused at Ports
@@ -765,7 +765,7 @@ v0.3.2: not compared: §4.4 records v0.3.2's configure alone
 == add-slash on Debian 13
 host: ufw inactive, no profiles (forced: the fixture's start, with sshd as the row says, not read from Debian 13's stock install)
 origin/main: menu/firewall_profiles_add_port_check_is_a_slash.golden ()
-  start: Debian 13; ufw inactive, no rules; cfg.SshPort 2230; 0 profiles; dryRun false
+  start: Debian 13; ufw inactive, no rules; cfg.SshPort 2020; 0 profiles; dryRun false
   probes: which ufw -> ok; ufw status -> ok; which ufw -> ok; ufw status -> ok
   hardn.yml: none loaded; the configuration made in memory, the fixture's settings
   write ./hardn.yml (mode not recorded), in place
@@ -793,7 +793,7 @@ v0.3.2: not compared: §4.4 records v0.3.2's configure alone
 == add-no-name on Debian 13
 host: ufw inactive, no profiles (forced: the fixture's start, with sshd as the row says, not read from Debian 13's stock install)
 origin/main: menu/firewall_profiles_add_empty_name.golden ()
-  start: Debian 13; ufw inactive, no rules; cfg.SshPort 2230; 0 profiles; dryRun false
+  start: Debian 13; ufw inactive, no rules; cfg.SshPort 2020; 0 profiles; dryRun false
   probes: which ufw -> ok; ufw status -> ok; which ufw -> ok; ufw status -> ok
   refused: refused: Profile name cannot be empty
 new path: the Firewall screen, typed 2, 1, , 0: refused at Profile name
@@ -817,7 +817,7 @@ v0.3.2: not compared: §4.4 records v0.3.2's configure alone
 == add-no-ports on Debian 13
 host: ufw inactive, no profiles (forced: the fixture's start, with sshd as the row says, not read from Debian 13's stock install)
 origin/main: menu/firewall_profiles_add_empty_ports.golden ()
-  start: Debian 13; ufw inactive, no rules; cfg.SshPort 2230; 0 profiles; dryRun false
+  start: Debian 13; ufw inactive, no rules; cfg.SshPort 2020; 0 profiles; dryRun false
   probes: which ufw -> ok; ufw status -> ok; which ufw -> ok; ufw status -> ok
   refused: refused: Ports cannot be empty
 new path: the Firewall screen, typed 2, 1, Api, Internal API, Internal service, , 0, 0, 0, 0: refused at Ports
@@ -841,7 +841,7 @@ v0.3.2: not compared: §4.4 records v0.3.2's configure alone
 == add-case on Debian 13
 host: ufw inactive, two profiles; the name held already in another case (forced: the fixture's start, with sshd as the row says, not read from Debian 13's stock install)
 origin/main: menu/firewall_profiles_add_duplicate_name.golden ()
-  start: Debian 13; ufw inactive, no rules; cfg.SshPort 2230; 2 profiles; dryRun false
+  start: Debian 13; ufw inactive, no rules; cfg.SshPort 2020; 2 profiles; dryRun false
   probes: which ufw -> ok; ufw status -> ok; which ufw -> ok; ufw status -> ok
   refused: refused: A profile with this name already exists
 new path: the Firewall screen, typed 2, 1, webserver, 0: refused at Profile name
@@ -865,7 +865,7 @@ v0.3.2: not compared: §4.4 records v0.3.2's configure alone
 == remove on Debian 13
 host: ufw inactive, two profiles (forced: the fixture's start, with sshd as the row says, not read from Debian 13's stock install)
 origin/main: menu/firewall_profiles_remove_yes.golden ()
-  start: Debian 13; ufw inactive, no rules; cfg.SshPort 2230; 2 profiles; dryRun false
+  start: Debian 13; ufw inactive, no rules; cfg.SshPort 2020; 2 profiles; dryRun false
   probes: which ufw -> ok; ufw status -> ok; which ufw -> ok; ufw status -> ok
   hardn.yml: none loaded; the configuration made in memory, the fixture's settings
   write ./hardn.yml (mode not recorded), in place
@@ -906,7 +906,7 @@ v0.3.2: not compared: §4.4 records v0.3.2's configure alone
 == remove-no on Debian 13
 host: ufw inactive, two profiles (forced: the fixture's start, with sshd as the row says, not read from Debian 13's stock install)
 origin/main: menu/firewall_profiles_remove_no.golden ()
-  start: Debian 13; ufw inactive, no rules; cfg.SshPort 2230; 2 profiles; dryRun false
+  start: Debian 13; ufw inactive, no rules; cfg.SshPort 2020; 2 profiles; dryRun false
   probes: which ufw -> ok; ufw status -> ok; which ufw -> ok; ufw status -> ok
 new path: the Firewall screen, typed 2, 2, 1, n
   probes: sshd -T -f /etc/ssh/sshd_config; ss -Htln; ufw status verbose; systemctl is-enabled ufw.service; ss -Htlnp; ss -Hulnp
@@ -927,7 +927,7 @@ v0.3.2: not compared: §4.4 records v0.3.2's configure alone
 == apply on Debian 13
 host: ufw inactive, two profiles (forced: the fixture's start, with sshd as the row says, not read from Debian 13's stock install)
 origin/main: menu/firewall_profiles_apply_stub.golden ()
-  start: Debian 13; ufw inactive, no rules; cfg.SshPort 2230; 2 profiles; dryRun false
+  start: Debian 13; ufw inactive, no rules; cfg.SshPort 2020; 2 profiles; dryRun false
   probes: which ufw -> ok; ufw status -> ok; which ufw -> ok; ufw status -> ok
   refused: stub: isn't yet implemented
 new path: the Firewall screen, typed 2, 3: refused before it asks
@@ -951,7 +951,7 @@ v0.3.2: not compared: §4.4 records v0.3.2's configure alone
 == dry-configure on Debian 13
 host: ufw inactive, under plan only (forced: the fixture's start, with sshd as the row says, not read from Debian 13's stock install)
 origin/main: menu/firewall_configure_dry_run.golden ()
-  start: Debian 13; ufw inactive, no rules; cfg.SshPort 2230; 0 profiles; dryRun true
+  start: Debian 13; ufw inactive, no rules; cfg.SshPort 2020; 0 profiles; dryRun true
   probes: which ufw -> ok; ufw status -> ok
 new path: the Firewall screen under plan only, typed 1
   probes: sshd -T -f /etc/ssh/sshd_config; ss -Htln; ufw status verbose; systemctl is-enabled ufw.service; ss -Htlnp; ss -Hulnp
@@ -967,14 +967,14 @@ agree  SSH rule added: none
 agree  at boot: not changed
 agree  packages: none
 agree  asks: nothing
-differ plan names: Would configure UFW with default policies and SSH rules; SSH port: 2230/tcp | ufw allow 2230/tcp; ufw --force enable
+differ plan names: Would configure UFW with default policies and SSH rules; SSH port: 2020/tcp | ufw allow 2020/tcp; ufw --force enable
        defect 3's answer (§5): through the flow, the hostname typed, confirm-or-revert armed: words naming no command; now Enable's plan
 v0.3.2: not compared: §4.4 records v0.3.2's configure alone
 
 == dry-enable on Debian 13
 host: ufw inactive, under plan only (forced: the fixture's start, with sshd as the row says, not read from Debian 13's stock install)
 origin/main: menu/firewall_item1_inactive_dry_run.golden ()
-  start: Debian 13; ufw inactive, no rules; cfg.SshPort 2230; 0 profiles; dryRun true
+  start: Debian 13; ufw inactive, no rules; cfg.SshPort 2020; 0 profiles; dryRun true
   probes: which ufw -> ok; ufw status -> ok; which ufw -> ok; ufw status -> ok
 new path: the Firewall screen under plan only, typed 1
   probes: sshd -T -f /etc/ssh/sshd_config; ss -Htln; ufw status verbose; systemctl is-enabled ufw.service; ss -Htlnp; ss -Hulnp
@@ -990,14 +990,14 @@ agree  SSH rule added: none
 agree  at boot: not changed
 agree  packages: none
 agree  asks: nothing
-differ plan names: Would enable UFW | ufw allow 2230/tcp; ufw --force enable
+differ plan names: Would enable UFW | ufw allow 2020/tcp; ufw --force enable
        defect 3's answer (§5): through the flow, the hostname typed, confirm-or-revert armed: words naming no command (the golden's KNOWN-DEFECT); now Enable's plan
 v0.3.2: not compared: §4.4 records v0.3.2's configure alone
 
 == dry-install on Debian 13
 host: ufw not installed, under plan only (forced: the fixture's start, with sshd as the row says, not read from Debian 13's stock install)
 origin/main: menu/firewall_item1_not_installed_dry_run.golden ()
-  start: Debian 13; ufw not installed; cfg.SshPort 2230; 0 profiles; dryRun true
+  start: Debian 13; ufw not installed; cfg.SshPort 2020; 0 profiles; dryRun true
   probes: which ufw -> error: exit status 1; which ufw -> error: exit status 1
 new path: the Firewall screen under plan only, typed 1
   probes: sshd -T -f /etc/ssh/sshd_config; ss -Htln; ufw status verbose; ss -Htlnp; ss -Hulnp; dpkg-query --show "--showformat=${Status}\\t${Version}\\n" ufw; apt-get install -s -y ufw
@@ -1020,7 +1020,7 @@ v0.3.2: not compared: §4.4 records v0.3.2's configure alone
 == dry-disable on Debian 13
 host: ufw active, under plan only (forced: the fixture's start, with sshd as the row says, not read from Debian 13's stock install)
 origin/main: menu/firewall_item1_active_yes_dry_run.golden ()
-  start: Debian 13; ufw active, no rules; cfg.SshPort 2230; 0 profiles; dryRun true
+  start: Debian 13; ufw active, no rules; cfg.SshPort 2020; 0 profiles; dryRun true
   probes: which ufw -> ok; ufw status -> ok; which ufw -> ok; ufw status -> ok
 new path: the Firewall screen under plan only, typed 4
   probes: sshd -T -f /etc/ssh/sshd_config; ss -Htln; ufw status verbose; systemctl is-enabled ufw.service; ss -Htlnp; ss -Hulnp
@@ -1044,7 +1044,7 @@ v0.3.2: not compared: §4.4 records v0.3.2's configure alone
 == dry-apply on Debian 13
 host: ufw inactive, two profiles, under plan only (forced: the fixture's start, with sshd as the row says, not read from Debian 13's stock install)
 origin/main: menu/firewall_profiles_apply_dry_run.golden ()
-  start: Debian 13; ufw inactive, no rules; cfg.SshPort 2230; 2 profiles; dryRun true
+  start: Debian 13; ufw inactive, no rules; cfg.SshPort 2020; 2 profiles; dryRun true
   probes: which ufw -> ok; ufw status -> ok; which ufw -> ok; ufw status -> ok
 new path: the Firewall screen under plan only, typed 2, 3: refused before it asks
   probes: sshd -T -f /etc/ssh/sshd_config; ss -Htln; ufw status verbose; systemctl is-enabled ufw.service; ss -Htlnp; ss -Hulnp
@@ -1069,7 +1069,7 @@ v0.3.2: not compared: §4.4 records v0.3.2's configure alone
 == dry-add on Debian 13
 host: ufw inactive, under plan only (forced: the fixture's start, with sshd as the row says, not read from Debian 13's stock install)
 origin/main: menu/firewall_profiles_add_plan_only_refused.golden ()
-  start: Debian 13; ufw inactive, no rules; cfg.SshPort 2230; 0 profiles; dryRun true
+  start: Debian 13; ufw inactive, no rules; cfg.SshPort 2020; 0 profiles; dryRun true
   probes: which ufw -> ok; ufw status -> ok; which ufw -> ok; ufw status -> ok
   refused: refused: Not available in plan only.
 new path: the Firewall screen under plan only, typed 2, 1, Api, Internal API, Internal service, 8080/tcp,8443/tcp, 
@@ -1094,7 +1094,7 @@ v0.3.2: not compared: §4.4 records v0.3.2's configure alone
 == dry-remove on Debian 13
 host: ufw inactive, two profiles, under plan only (forced: the fixture's start, with sshd as the row says, not read from Debian 13's stock install)
 origin/main: menu/firewall_profiles_remove_plan_only_refused.golden ()
-  start: Debian 13; ufw inactive, no rules; cfg.SshPort 2230; 2 profiles; dryRun true
+  start: Debian 13; ufw inactive, no rules; cfg.SshPort 2020; 2 profiles; dryRun true
   probes: which ufw -> ok; ufw status -> ok; which ufw -> ok; ufw status -> ok
   refused: refused: Not available in plan only.
 new path: the Firewall screen under plan only, typed 2, 2, 1
@@ -1117,15 +1117,15 @@ differ plan names: none | /etc/hardn/hardn.yml
 v0.3.2: not compared: §4.4 records v0.3.2's configure alone
 
 == w on Debian 13
-host: ufw inactive, a profile -w applies on neither path, sshd on 2230 (forced: the fixture's start, with sshd as the row says, not read from Debian 13's stock install)
+host: ufw inactive, a profile -w applies on neither path, sshd on 2020 (forced: the fixture's start, with sshd as the row says, not read from Debian 13's stock install)
 origin/main: ops/configure_secure_firewall/debian.golden (V1, V9)
-  start: os=debian version=13 codename=trixie proxmox=false; cfg.SshPort 2230; 1 profiles
+  start: os=debian version=13 codename=trixie proxmox=false; cfg.SshPort 2020; 1 profiles
   probes: dpkg-query -W "--showformat=${Status}" pve-manager -> ok; which ufw -> ok
   run ufw default deny incoming
   run ufw default allow outgoing
   run ufw disable
   run ufw reset
-  run ufw allow 2230/tcp comment "SSH access"
+  run ufw allow 2020/tcp comment "SSH access"
   run sh -c "yes | ufw enable"
   hardn -n: refused, exit status 2: hardn: -n/--dry-run only previews changes, so it can't be combined with -w/--configure-ufw, which applies them. Nothing was changed.
 new path: -w's new form: Incoming{ActionEnable} through the engine as runControls builds it, decision 4's question to come in unit (d); the screen's Enable leaves the same
@@ -1154,7 +1154,7 @@ new path: -w's new form: Incoming{ActionEnable} through the engine as runControl
     |
     | [Install]
     | WantedBy=multi-user.target
-  run ufw allow 2230/tcp
+  run ufw allow 2020/tcp
   run ufw --force enable
   backup: none; journal: journalled first; findings: none
 agree  refusal: none
@@ -1164,13 +1164,13 @@ agree  backup: none
 agree  findings: none
 agree  hardn.yml: not saved
 agree  ufw after: active
-agree  rules after: 2230/tcp
-agree  SSH rule added: 2230/tcp
+agree  rules after: 2020/tcp
+agree  SSH rule added: 2020/tcp
 agree  at boot: not changed
 agree  packages: none
 differ files: none | /etc/systemd/system/hardn-boot.service 0644
        decision 4: hardn's boot unit, the engine's for any lockout-risk plan: the timer unit (d)'s question arms
-differ commands: ufw default deny incoming, ufw default allow outgoing, ufw disable, ufw reset, ufw allow 2230/tcp comment "SSH access", sh -c "yes | ufw enable" | ufw allow 2230/tcp, ufw --force enable
+differ commands: ufw default deny incoming, ufw default allow outgoing, ufw disable, ufw reset, ufw allow 2020/tcp comment "SSH access", sh -c "yes | ufw enable" | ufw allow 2020/tcp, ufw --force enable
        V9; defect 1; Made here: as enable, on -w
 differ journal: none | journalled first
        decision 4: no rollback; now journalled first
@@ -1185,16 +1185,16 @@ differ dry run: the service writes and runs as live (cfg.DryRun unread below the
 v0.3.2: no ufw disable, no reset, existing rules kept; ufw allow <port>/tcp comment SSH, yes | ufw enable; rc-update add ufw default, rc-service ufw start on Alpine; no status check; -w also wrote a host's profiles and allowed them, which origin/main's -w, passing none, does not; Proxmox VE as Debian, no gating (V10)
 
 == w on Ubuntu 26.04
-host: ufw inactive, a profile -w applies on neither path, sshd on 2230 (forced: the fixture's start, with sshd as the row says, not read from Ubuntu 26.04's stock install)
+host: ufw inactive, a profile -w applies on neither path, sshd on 2020 (forced: the fixture's start, with sshd as the row says, not read from Ubuntu 26.04's stock install)
 origin/main: ops/configure_secure_firewall/ubuntu.golden (V1, V9)
   its fixture's host line says Ubuntu 24.04 (noble); the new path runs 26.04, ssh.socket listening, the control's tests' host
-  start: os=ubuntu version=24.04 codename=noble proxmox=false; cfg.SshPort 2230; 1 profiles
+  start: os=ubuntu version=24.04 codename=noble proxmox=false; cfg.SshPort 2020; 1 profiles
   probes: dpkg-query -W "--showformat=${Status}" pve-manager -> ok; which ufw -> ok
   run ufw default deny incoming
   run ufw default allow outgoing
   run ufw disable
   run ufw reset
-  run ufw allow 2230/tcp comment "SSH access"
+  run ufw allow 2020/tcp comment "SSH access"
   run sh -c "yes | ufw enable"
   hardn -n: refused, exit status 2: hardn: -n/--dry-run only previews changes, so it can't be combined with -w/--configure-ufw, which applies them. Nothing was changed.
 new path: -w's new form: Incoming{ActionEnable} through the engine as runControls builds it, decision 4's question to come in unit (d); the screen's Enable leaves the same
@@ -1223,7 +1223,7 @@ new path: -w's new form: Incoming{ActionEnable} through the engine as runControl
     |
     | [Install]
     | WantedBy=multi-user.target
-  run ufw allow 2230/tcp
+  run ufw allow 2020/tcp
   run ufw --force enable
   backup: none; journal: journalled first; findings: none
 agree  refusal: none
@@ -1233,13 +1233,13 @@ agree  backup: none
 agree  findings: none
 agree  hardn.yml: not saved
 agree  ufw after: active
-agree  rules after: 2230/tcp
-agree  SSH rule added: 2230/tcp
+agree  rules after: 2020/tcp
+agree  SSH rule added: 2020/tcp
 agree  at boot: not changed
 agree  packages: none
 differ files: none | /etc/systemd/system/hardn-boot.service 0644
        decision 4: hardn's boot unit, the engine's for any lockout-risk plan: the timer unit (d)'s question arms
-differ commands: ufw default deny incoming, ufw default allow outgoing, ufw disable, ufw reset, ufw allow 2230/tcp comment "SSH access", sh -c "yes | ufw enable" | ufw allow 2230/tcp, ufw --force enable
+differ commands: ufw default deny incoming, ufw default allow outgoing, ufw disable, ufw reset, ufw allow 2020/tcp comment "SSH access", sh -c "yes | ufw enable" | ufw allow 2020/tcp, ufw --force enable
        V9; defect 1; Made here: as enable, on -w
 differ journal: none | journalled first
        decision 4: no rollback; now journalled first
@@ -1254,15 +1254,15 @@ differ dry run: the service writes and runs as live (cfg.DryRun unread below the
 v0.3.2: no ufw disable, no reset, existing rules kept; ufw allow <port>/tcp comment SSH, yes | ufw enable; rc-update add ufw default, rc-service ufw start on Alpine; no status check; -w also wrote a host's profiles and allowed them, which origin/main's -w, passing none, does not; Proxmox VE as Debian, no gating (V10)
 
 == w on Alpine 3.23
-host: ufw inactive, a profile -w applies on neither path, sshd on 2230 (forced: the fixture's start, with sshd as the row says, not read from Alpine 3.23's stock install)
+host: ufw inactive, a profile -w applies on neither path, sshd on 2020 (forced: the fixture's start, with sshd as the row says, not read from Alpine 3.23's stock install)
 origin/main: ops/configure_secure_firewall/alpine.golden (V1, V9)
-  start: os=alpine version=3.23.0 codename=3.23.0 proxmox=false; cfg.SshPort 2230; 1 profiles
+  start: os=alpine version=3.23.0 codename=3.23.0 proxmox=false; cfg.SshPort 2020; 1 profiles
   probes: which ufw -> ok
   run ufw default deny incoming
   run ufw default allow outgoing
   run ufw disable
   run ufw reset
-  run ufw allow 2230/tcp comment "SSH access"
+  run ufw allow 2020/tcp comment "SSH access"
   run sh -c "yes | ufw enable"
   hardn -n: refused, exit status 2: hardn: -n/--dry-run only previews changes, so it can't be combined with -w/--configure-ufw, which applies them. Nothing was changed.
 new path: -w's new form: Incoming{ActionEnable} through the engine as runControls builds it, decision 4's question to come in unit (d); the screen's Enable leaves the same
@@ -1292,7 +1292,7 @@ new path: -w's new form: Incoming{ActionEnable} through the engine as runControl
     | 	eend $?
     | }
   run rc-update add ufw default
-  run ufw allow 2230/tcp
+  run ufw allow 2020/tcp
   run ufw --force enable
   backup: none; journal: journalled first; findings: none
 agree  refusal: none
@@ -1302,12 +1302,12 @@ agree  backup: none
 agree  findings: none
 agree  hardn.yml: not saved
 agree  ufw after: active
-agree  rules after: 2230/tcp
-agree  SSH rule added: 2230/tcp
+agree  rules after: 2020/tcp
+agree  SSH rule added: 2020/tcp
 agree  packages: none
 differ files: none | /etc/init.d/hardn-boot 0755
        decision 4: hardn's boot unit, the engine's for any lockout-risk plan: the timer unit (d)'s question arms
-differ commands: ufw default deny incoming, ufw default allow outgoing, ufw disable, ufw reset, ufw allow 2230/tcp comment "SSH access", sh -c "yes | ufw enable" | rc-update add ufw default, ufw allow 2230/tcp, ufw --force enable
+differ commands: ufw default deny incoming, ufw default allow outgoing, ufw disable, ufw reset, ufw allow 2020/tcp comment "SSH access", sh -c "yes | ufw enable" | rc-update add ufw default, ufw allow 2020/tcp, ufw --force enable
        V9; defect 1; Made here; Made here (a service that does not start at boot is a step of Enable); control-firewall.md: the boot change goes before ufw's; engineering call, not adopted by the maintainer: as enable, on -w; and rc-update add ufw default first, as ufw enable adds no runlevel
 differ journal: none | journalled first
        decision 4: no rollback; now journalled first
@@ -1324,9 +1324,9 @@ differ dry run: the service writes and runs as live (cfg.DryRun unread below the
 v0.3.2: no ufw disable, no reset, existing rules kept; ufw allow <port>/tcp comment SSH, yes | ufw enable; rc-update add ufw default, rc-service ufw start on Alpine; no status check; -w also wrote a host's profiles and allowed them, which origin/main's -w, passing none, does not; Proxmox VE as Debian, no gating (V10)
 
 == w on Proxmox VE 9
-host: ufw inactive, a profile -w applies on neither path, sshd on 2230 (forced: the fixture's start, with sshd as the row says, not read from Proxmox VE 9's stock install)
+host: ufw inactive, a profile -w applies on neither path, sshd on 2020 (forced: the fixture's start, with sshd as the row says, not read from Proxmox VE 9's stock install)
 origin/main: ops/configure_secure_firewall/proxmox.golden (V1, V9, V10)
-  start: os=debian version=13 codename=trixie proxmox=true; cfg.SshPort 2230; 1 profiles
+  start: os=debian version=13 codename=trixie proxmox=true; cfg.SshPort 2020; 1 profiles
   refused: failed: UFW is not used on Proxmox VE hosts: pve-firewall manages the packet filter, so hardn neither configures nor enables UFW
   hardn -n: refused, exit status 2: hardn: -n/--dry-run only previews changes, so it can't be combined with -w/--configure-ufw, which applies them. Nothing was changed.
 new path: -w's new form: Incoming{ActionEnable} through the engine as runControls builds it, decision 4's question to come in unit (d); the screen's Enable leaves the same
@@ -1349,9 +1349,9 @@ differ dry run: the service writes and runs as live (cfg.DryRun unread below the
 v0.3.2: no ufw disable, no reset, existing rules kept; ufw allow <port>/tcp comment SSH, yes | ufw enable; rc-update add ufw default, rc-service ufw start on Alpine; no status check; -w also wrote a host's profiles and allowed them, which origin/main's -w, passing none, does not; Proxmox VE as Debian, no gating (V10)
 
 == item2-profile on Debian 13
-host: ufw inactive, a profile, sshd on 2230: Enable, then Apply (forced: the fixture's start, with sshd as the row says, not read from Debian 13's stock install)
+host: ufw inactive, a profile, sshd on 2020: Enable, then Apply (forced: the fixture's start, with sshd as the row says, not read from Debian 13's stock install)
 origin/main: ops/configure_secure_firewall_profiles/debian.golden (V9, V18)
-  start: os=debian version=13 codename=trixie proxmox=false; cfg.SshPort 2230; 1 profiles
+  start: os=debian version=13 codename=trixie proxmox=false; cfg.SshPort 2020; 1 profiles
   probes: dpkg-query -W "--showformat=${Status}" pve-manager -> ok; which ufw -> ok
   write /etc/ufw/applications.d/hardn 0644, in place
     | [ExampleHTTPS]
@@ -1365,7 +1365,7 @@ origin/main: ops/configure_secure_firewall_profiles/debian.golden (V9, V18)
   run ufw disable
   run ufw reset
   run ufw allow from any to any app ExampleHTTPS
-  run ufw allow 2230/tcp comment "SSH access"
+  run ufw allow 2020/tcp comment "SSH access"
   run sh -c "yes | ufw enable"
 new path: the Firewall screen, typed 1, host-01: the hostname typed; then hardn confirm, from a console; then the Firewall screen, typed 2, 3, y
   probes: sshd -T -f /etc/ssh/sshd_config; ss -Htln; ufw status verbose; systemctl is-enabled ufw.service; ss -Htlnp; ss -Hulnp
@@ -1400,7 +1400,7 @@ new path: the Firewall screen, typed 1, host-01: the hostname typed; then hardn 
     | ports=8443/tcp
     |
   mkdir /etc/ufw/applications.d 0755
-  run ufw allow 2230/tcp
+  run ufw allow 2020/tcp
   run ufw --force enable
   run ufw allow from any to any app ExampleHTTPS
   backup: /etc/ufw/applications.d/hardn (absent before: the rollback removes it); journal: journalled first; findings: none
@@ -1411,13 +1411,13 @@ agree  directories: /etc/ufw/applications.d 0755
 agree  findings: none
 agree  hardn.yml: not saved
 agree  ufw after: active
-agree  rules after: 2230/tcp, app ExampleHTTPS
-agree  SSH rule added: 2230/tcp
+agree  rules after: 2020/tcp, app ExampleHTTPS
+agree  SSH rule added: 2020/tcp
 agree  at boot: not changed
 agree  packages: none
 differ files: /etc/ufw/applications.d/hardn 0644 | /etc/systemd/system/hardn-boot.service 0644, /etc/ufw/applications.d/hardn 0644
        defect 3's answer (§5): through the flow, the hostname typed, confirm-or-revert armed; decision 3 (a): the boot unit beside the profile file, written by Apply
-differ commands: ufw default deny incoming, ufw default allow outgoing, ufw disable, ufw reset, ufw allow from any to any app ExampleHTTPS, ufw allow 2230/tcp comment "SSH access", sh -c "yes | ufw enable" | ufw allow 2230/tcp, ufw --force enable, ufw allow from any to any app ExampleHTTPS
+differ commands: ufw default deny incoming, ufw default allow outgoing, ufw disable, ufw reset, ufw allow from any to any app ExampleHTTPS, ufw allow 2020/tcp comment "SSH access", sh -c "yes | ufw enable" | ufw allow 2020/tcp, ufw --force enable, ufw allow from any to any app ExampleHTTPS
        V9; defect 1; Made here; decision 3 (a): as profiles, with its one profile
 differ write: in place | atomic
        V18; decision 3 (a): the profile file in place; now atomic, through the plan
@@ -1434,10 +1434,10 @@ differ how ufw starts: sh -c "yes | ufw enable" | ufw --force enable
 v0.3.2: no ufw disable, no reset, existing rules kept; ufw allow <port>/tcp comment SSH, yes | ufw enable; rc-update add ufw default, rc-service ufw start on Alpine; no status check; the profile file backed up, written 0644, an allow per profile; Proxmox VE as Debian, no gating (V10)
 
 == item2-profile on Ubuntu 26.04
-host: ufw inactive, a profile, sshd on 2230: Enable, then Apply (forced: the fixture's start, with sshd as the row says, not read from Ubuntu 26.04's stock install)
+host: ufw inactive, a profile, sshd on 2020: Enable, then Apply (forced: the fixture's start, with sshd as the row says, not read from Ubuntu 26.04's stock install)
 origin/main: ops/configure_secure_firewall_profiles/ubuntu.golden (V9, V18)
   its fixture's host line says Ubuntu 24.04 (noble); the new path runs 26.04, ssh.socket listening, the control's tests' host
-  start: os=ubuntu version=24.04 codename=noble proxmox=false; cfg.SshPort 2230; 1 profiles
+  start: os=ubuntu version=24.04 codename=noble proxmox=false; cfg.SshPort 2020; 1 profiles
   probes: dpkg-query -W "--showformat=${Status}" pve-manager -> ok; which ufw -> ok
   write /etc/ufw/applications.d/hardn 0644, in place
     | [ExampleHTTPS]
@@ -1451,7 +1451,7 @@ origin/main: ops/configure_secure_firewall_profiles/ubuntu.golden (V9, V18)
   run ufw disable
   run ufw reset
   run ufw allow from any to any app ExampleHTTPS
-  run ufw allow 2230/tcp comment "SSH access"
+  run ufw allow 2020/tcp comment "SSH access"
   run sh -c "yes | ufw enable"
 new path: the Firewall screen, typed 1, host-01: the hostname typed; then hardn confirm, from a console; then the Firewall screen, typed 2, 3, y
   probes: sshd -T -f /etc/ssh/sshd_config; systemctl show -p Listen ssh.socket; ss -Htln; ufw status verbose; systemctl is-enabled ufw.service; ss -Htlnp; ss -Hulnp
@@ -1486,7 +1486,7 @@ new path: the Firewall screen, typed 1, host-01: the hostname typed; then hardn 
     | ports=8443/tcp
     |
   mkdir /etc/ufw/applications.d 0755
-  run ufw allow 2230/tcp
+  run ufw allow 2020/tcp
   run ufw --force enable
   run ufw allow from any to any app ExampleHTTPS
   backup: /etc/ufw/applications.d/hardn (absent before: the rollback removes it); journal: journalled first; findings: none
@@ -1497,13 +1497,13 @@ agree  directories: /etc/ufw/applications.d 0755
 agree  findings: none
 agree  hardn.yml: not saved
 agree  ufw after: active
-agree  rules after: 2230/tcp, app ExampleHTTPS
-agree  SSH rule added: 2230/tcp
+agree  rules after: 2020/tcp, app ExampleHTTPS
+agree  SSH rule added: 2020/tcp
 agree  at boot: not changed
 agree  packages: none
 differ files: /etc/ufw/applications.d/hardn 0644 | /etc/systemd/system/hardn-boot.service 0644, /etc/ufw/applications.d/hardn 0644
        defect 3's answer (§5): through the flow, the hostname typed, confirm-or-revert armed; decision 3 (a): the boot unit beside the profile file, written by Apply
-differ commands: ufw default deny incoming, ufw default allow outgoing, ufw disable, ufw reset, ufw allow from any to any app ExampleHTTPS, ufw allow 2230/tcp comment "SSH access", sh -c "yes | ufw enable" | ufw allow 2230/tcp, ufw --force enable, ufw allow from any to any app ExampleHTTPS
+differ commands: ufw default deny incoming, ufw default allow outgoing, ufw disable, ufw reset, ufw allow from any to any app ExampleHTTPS, ufw allow 2020/tcp comment "SSH access", sh -c "yes | ufw enable" | ufw allow 2020/tcp, ufw --force enable, ufw allow from any to any app ExampleHTTPS
        V9; defect 1; Made here; decision 3 (a): as profiles, with its one profile
 differ write: in place | atomic
        V18; decision 3 (a): the profile file in place; now atomic, through the plan
@@ -1520,9 +1520,9 @@ differ how ufw starts: sh -c "yes | ufw enable" | ufw --force enable
 v0.3.2: no ufw disable, no reset, existing rules kept; ufw allow <port>/tcp comment SSH, yes | ufw enable; rc-update add ufw default, rc-service ufw start on Alpine; no status check; the profile file backed up, written 0644, an allow per profile; Proxmox VE as Debian, no gating (V10)
 
 == item2-profile on Alpine 3.23
-host: ufw inactive, a profile, sshd on 2230: Enable, then Apply (forced: the fixture's start, with sshd as the row says, not read from Alpine 3.23's stock install)
+host: ufw inactive, a profile, sshd on 2020: Enable, then Apply (forced: the fixture's start, with sshd as the row says, not read from Alpine 3.23's stock install)
 origin/main: ops/configure_secure_firewall_profiles/alpine.golden (V9, V18)
-  start: os=alpine version=3.23.0 codename=3.23.0 proxmox=false; cfg.SshPort 2230; 1 profiles
+  start: os=alpine version=3.23.0 codename=3.23.0 proxmox=false; cfg.SshPort 2020; 1 profiles
   probes: which ufw -> ok
   write /etc/ufw/applications.d/hardn 0644, in place
     | [ExampleHTTPS]
@@ -1536,7 +1536,7 @@ origin/main: ops/configure_secure_firewall_profiles/alpine.golden (V9, V18)
   run ufw disable
   run ufw reset
   run ufw allow from any to any app ExampleHTTPS
-  run ufw allow 2230/tcp comment "SSH access"
+  run ufw allow 2020/tcp comment "SSH access"
   run sh -c "yes | ufw enable"
 new path: the Firewall screen, typed 1, host-01: the hostname typed; then hardn confirm, from a console; then the Firewall screen, typed 2, 3, y
   probes: /usr/sbin/sshd -T -f /etc/ssh/sshd_config; ss -Htln; ufw status verbose; ss -Htlnp; ss -Hulnp
@@ -1572,7 +1572,7 @@ new path: the Firewall screen, typed 1, host-01: the hostname typed; then hardn 
     |
   mkdir /etc/ufw/applications.d 0755
   run rc-update add ufw default
-  run ufw allow 2230/tcp
+  run ufw allow 2020/tcp
   run ufw --force enable
   run ufw allow from any to any app ExampleHTTPS
   backup: /etc/ufw/applications.d/hardn (absent before: the rollback removes it); journal: journalled first; findings: none
@@ -1583,12 +1583,12 @@ agree  directories: /etc/ufw/applications.d 0755
 agree  findings: none
 agree  hardn.yml: not saved
 agree  ufw after: active
-agree  rules after: 2230/tcp, app ExampleHTTPS
-agree  SSH rule added: 2230/tcp
+agree  rules after: 2020/tcp, app ExampleHTTPS
+agree  SSH rule added: 2020/tcp
 agree  packages: none
 differ files: /etc/ufw/applications.d/hardn 0644 | /etc/init.d/hardn-boot 0755, /etc/ufw/applications.d/hardn 0644
        defect 3's answer (§5): through the flow, the hostname typed, confirm-or-revert armed; decision 3 (a): the boot unit beside the profile file, written by Apply
-differ commands: ufw default deny incoming, ufw default allow outgoing, ufw disable, ufw reset, ufw allow from any to any app ExampleHTTPS, ufw allow 2230/tcp comment "SSH access", sh -c "yes | ufw enable" | rc-update add ufw default, ufw allow 2230/tcp, ufw --force enable, ufw allow from any to any app ExampleHTTPS
+differ commands: ufw default deny incoming, ufw default allow outgoing, ufw disable, ufw reset, ufw allow from any to any app ExampleHTTPS, ufw allow 2020/tcp comment "SSH access", sh -c "yes | ufw enable" | rc-update add ufw default, ufw allow 2020/tcp, ufw --force enable, ufw allow from any to any app ExampleHTTPS
        V9; defect 1; Made here; decision 3 (a); Made here (a service that does not start at boot is a step of Enable); control-firewall.md: the boot change goes before ufw's; engineering call, not adopted by the maintainer: as profiles; and rc-update add ufw default first, as ufw enable adds no runlevel
 differ write: in place | atomic
        V18; decision 3 (a): the profile file in place; now atomic, through the plan
@@ -1607,9 +1607,9 @@ differ how ufw starts: sh -c "yes | ufw enable" | ufw --force enable
 v0.3.2: no ufw disable, no reset, existing rules kept; ufw allow <port>/tcp comment SSH, yes | ufw enable; rc-update add ufw default, rc-service ufw start on Alpine; no status check; the profile file backed up, written 0644, an allow per profile; Proxmox VE as Debian, no gating (V10)
 
 == item2-profile on Proxmox VE 9
-host: ufw inactive, a profile, sshd on 2230: Enable, then Apply (forced: the fixture's start, with sshd as the row says, not read from Proxmox VE 9's stock install)
+host: ufw inactive, a profile, sshd on 2020: Enable, then Apply (forced: the fixture's start, with sshd as the row says, not read from Proxmox VE 9's stock install)
 origin/main: ops/configure_secure_firewall_profiles/proxmox.golden (V9, V10)
-  start: os=debian version=13 codename=trixie proxmox=true; cfg.SshPort 2230; 1 profiles
+  start: os=debian version=13 codename=trixie proxmox=true; cfg.SshPort 2020; 1 profiles
   refused: failed: UFW is not used on Proxmox VE hosts: pve-firewall manages the packet filter, so hardn neither configures nor enables UFW
 new path: the Firewall screen, typed 1: no such item
   probes: sshd -T -f /etc/ssh/sshd_config; ss -Htln; systemctl is-active pve-firewall.service
@@ -1632,13 +1632,13 @@ v0.3.2: no ufw disable, no reset, existing rules kept; ufw allow <port>/tcp comm
 == w-stock on Alpine 3.23
 host: Alpine as shipped but for ufw: no ss (forced: the fixture's start, with sshd as the row says, not read from Alpine 3.23's stock install)
 origin/main: ops/configure_secure_firewall/alpine.golden (V1, V9)
-  start: os=alpine version=3.23.0 codename=3.23.0 proxmox=false; cfg.SshPort 2230; 1 profiles
+  start: os=alpine version=3.23.0 codename=3.23.0 proxmox=false; cfg.SshPort 2020; 1 profiles
   probes: which ufw -> ok
   run ufw default deny incoming
   run ufw default allow outgoing
   run ufw disable
   run ufw reset
-  run ufw allow 2230/tcp comment "SSH access"
+  run ufw allow 2020/tcp comment "SSH access"
   run sh -c "yes | ufw enable"
   hardn -n: refused, exit status 2: hardn: -n/--dry-run only previews changes, so it can't be combined with -w/--configure-ufw, which applies them. Nothing was changed.
 new path: -w's new form: Incoming{ActionEnable} through the engine as runControls builds it; the screen's Enable firewall installs iproute2 first (2026-11-07)
@@ -1653,13 +1653,13 @@ agree  packages: none
 agree  asks: nothing
 differ refusal: none | FIREWALL_SS_NOT_INSTALLED, before asking
        V9; decision 1; decision 2; §6's words: no ss: -w refuses until iproute2 is there, as Install does not bring it; the screen's Enable firewall installs iproute2 first (2026-11-07)
-differ commands: ufw default deny incoming, ufw default allow outgoing, ufw disable, ufw reset, ufw allow 2230/tcp comment "SSH access", sh -c "yes | ufw enable" | none
+differ commands: ufw default deny incoming, ufw default allow outgoing, ufw disable, ufw reset, ufw allow 2020/tcp comment "SSH access", sh -c "yes | ufw enable" | none
        V9; decision 1; decision 2: no ss, so Enable refuses and nothing runs
 differ ufw after: active | inactive
        V9; decision 1; decision 2: refused: ufw stays as it was
-differ rules after: 2230/tcp | none
+differ rules after: 2020/tcp | none
        V9; decision 1; decision 2: refused: no rule added
-differ SSH rule added: 2230/tcp | none
+differ SSH rule added: 2020/tcp | none
        V9; decision 1; decision 2: refused: no rule added
 differ rule comment: SSH access | none
        V9; decision 1; decision 2: refused: no rule

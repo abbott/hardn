@@ -45,7 +45,7 @@
       "control": "ssh.port",
       "title": "SSH Port",
       "state": "not-configured",
-      "detail": "port 22; hardn.yml asks for 2230",
+      "detail": "port 22; hardn.yml asks for 2020",
       "evidence": [
         "sshd -T: port 22"
       ]

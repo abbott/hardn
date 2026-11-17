@@ -337,12 +337,12 @@ func TestApplyRefusesChanged(t *testing.T) {
 func TestApplyRefusesOverlap(t *testing.T) {
 	sc := named(t, "v032-ubuntu")
 	sc.files = maps.Clone(sc.files)
-	sc.files[ManageConf] = strings.Replace(sc.files[ManageConf], "ListenAddress 0.0.0.0:2230", "ListenAddress [::]:2230", 1)
-	sc.files[sshd.DropInDir+"/20-site.conf"] = "ListenAddress 192.0.2.10:2230\n"
+	sc.files[ManageConf] = strings.Replace(sc.files[ManageConf], "ListenAddress 0.0.0.0:2020", "ListenAddress [::]:2020", 1)
+	sc.files[sshd.DropInDir+"/20-site.conf"] = "ListenAddress 192.0.2.10:2020\n"
 	h, p, opts := applyHost(t, sc)
 	was := snapshot(h)
-	if _, err := Apply(context.Background(), h, p, opts); !errors.Is(err, ErrListenerOverlap) || !strings.Contains(err.Error(), "0.0.0.0:2230 and 192.0.2.10:2230") {
-		t.Fatalf("Apply = %v, want ErrListenerOverlap naming 0.0.0.0:2230 and 192.0.2.10:2230", err)
+	if _, err := Apply(context.Background(), h, p, opts); !errors.Is(err, ErrListenerOverlap) || !strings.Contains(err.Error(), "0.0.0.0:2020 and 192.0.2.10:2020") {
+		t.Fatalf("Apply = %v, want ErrListenerOverlap naming 0.0.0.0:2020 and 192.0.2.10:2020", err)
 	}
 	if !mapsEqual(snapshot(h), was) {
 		t.Error("a refused plan changed the host")
@@ -540,11 +540,11 @@ func TestNarrowings(t *testing.T) {
 		{"an AuthorizedKeysCommand removed", edit("authorizedkeyscommand /usr/local/bin/keys", "authorizedkeyscommand none"), nil, []string{"authorizedkeyscommand"}},
 		{"GSSAPI off", edit("gssapiauthentication yes", "gssapiauthentication no"), nil, []string{"gssapiauthentication"}},
 		{"IPv6 dropped", edit("listenaddress [::]:22\n", ""), nil, []string{"listenaddress"}},
-		{"a port added", base + "port 2230\nlistenaddress 0.0.0.0:2230\n", nil, nil},
-		{"held dual-stack port on IPv4 only", base + "listenaddress 0.0.0.0:2230\n",
-			[]sshd.Listener{{Addr: eff(base).Listeners.SSHD[0].Addr, Port: 2230}}, []string{"listenaddress"}},
-		{"held dual-stack port on both", base + "listenaddress 0.0.0.0:2230\nlistenaddress [::]:2230\n",
-			[]sshd.Listener{{Addr: eff(base).Listeners.SSHD[0].Addr, Port: 2230}}, nil},
+		{"a port added", base + "port 2020\nlistenaddress 0.0.0.0:2020\n", nil, nil},
+		{"held dual-stack port on IPv4 only", base + "listenaddress 0.0.0.0:2020\n",
+			[]sshd.Listener{{Addr: eff(base).Listeners.SSHD[0].Addr, Port: 2020}}, []string{"listenaddress"}},
+		{"held dual-stack port on both", base + "listenaddress 0.0.0.0:2020\nlistenaddress [::]:2020\n",
+			[]sshd.Listener{{Addr: eff(base).Listeners.SSHD[0].Addr, Port: 2020}}, nil},
 		{"empty passwords on", edit("permitemptypasswords no", "permitemptypasswords yes"), nil, nil},
 		{"a group no longer allowed", base + "allowgroups ssh\n", nil, []string{"allowgroups"}},
 		{"a group denied", base + "denygroups wheel\n", nil, []string{"denygroups"}},
@@ -600,11 +600,11 @@ func TestNarrowings(t *testing.T) {
 // before the change. Every host shape passes but the two whose rollback's
 // daemon-reload would not give ssh.socket back what it is configured for
 // now: listen.conf written without a daemon-reload (D9, the socket still on
-// 22), and a socket configured for 22 beside listen.conf's 2230; both are
+// 22), and a socket configured for 22 beside listen.conf's 2020; both are
 // reload.ErrRestoredListeners, before anything changes.
 func TestCheckRollback(t *testing.T) {
 	more := named(t, "v032-ubuntu")
-	more.name, more.socket = "v032-ubuntu, the socket on 22 too", socket22+"Listen=[::]:2230 (Stream)\n"
+	more.name, more.socket = "v032-ubuntu, the socket on 22 too", socket22+"Listen=[::]:2020 (Stream)\n"
 	for _, sc := range append(scenarios(t), more) {
 		t.Run(sc.name, func(t *testing.T) {
 			h, p, err := plan(t, sc)

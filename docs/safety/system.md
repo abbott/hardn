@@ -28,7 +28,7 @@ The Phase 0 audit found every hardening mutation going through `interfaces.Comma
 6. **Every run is logged.** `host.RunLog` writes one entry per command to the `io.Writer` given at construction; every line starts with `run <n>: `, so overlapping runs stay apart:
 
    ```
-   run 3: $ ufw allow 2230/tcp
+   run 3: $ ufw allow 2020/tcp
    run 3: | Rule added
    run 3: exit 0
    ```

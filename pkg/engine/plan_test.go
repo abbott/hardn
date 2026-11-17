@@ -21,7 +21,7 @@ import (
 func TestRefusedBeforeArm(t *testing.T) {
 	ctx := context.Background()
 	lockoutChange := func() Change {
-		return command("ssh.port/allow", StageFirewall, RiskLockout, []string{"ufw", "allow", "2230/tcp"}, []string{"ufw", "delete", "allow", "2230/tcp"})
+		return command("ssh.port/allow", StageFirewall, RiskLockout, []string{"ufw", "allow", "2020/tcp"}, []string{"ufw", "delete", "allow", "2020/tcp"})
 	}
 	with := func(edit func(*Change)) []Control {
 		c := lockoutChange()
@@ -47,7 +47,7 @@ func TestRefusedBeforeArm(t *testing.T) {
 		{"a plan step of a unit with no rollback", with(func(c *Change) {
 			c.Rollback.Steps = []revert.Step{{Op: revert.OpPlan, Unit: "example", Plan: json.RawMessage(`{}`)}}
 		}), debian13, nil, nil, revert.ErrNoPlanRollback},
-		{"confirmVia without lockout risk", with(func(c *Change) { c.Risk = RiskPlain; c.ConfirmVia = []revert.Listener{any2230} }), debian13, nil, nil, ErrChange},
+		{"confirmVia without lockout risk", with(func(c *Change) { c.Risk = RiskPlain; c.ConfirmVia = []revert.Listener{any2020} }), debian13, nil, nil, ErrChange},
 		{"one control twice", []Control{&stub{id: "ssh.port", title: "SSH Port"}, &stub{id: "ssh.port", title: "SSH Port"}}, debian13, nil, nil, ErrChange},
 		{"a platform outside the support matrix", with(func(*Change) {}),
 			detect.Facts{Platform: detect.Platform{Distro: detect.DistroUbuntu, Version: "25.10", Support: detect.OutOfScope}, Init: debian13.Init}, nil, nil, ErrUnsupported},
@@ -80,7 +80,7 @@ func TestRefusedBeforeArm(t *testing.T) {
 		}, func(o *Options) { o.Backups.Path = "/srv/backups/hardn" }, backup.ErrUnsafeDir},
 		{"a file to back up that is a directory", with(func(c *Change) { c.Backups = []string{"/etc/example"} }), debian13, nil, nil, backup.ErrNotRegular},
 		{"a socket drop-in with no backup before it", with(func(c *Change) {
-			c.Rollback.Reloads = []revert.Reload{{Service: revert.ReloadSSH, Keywords: []string{"Port"}, After: []revert.Listener{any2230},
+			c.Rollback.Reloads = []revert.Reload{{Service: revert.ReloadSSH, Keywords: []string{"Port"}, After: []revert.Listener{any2020},
 				SocketDropIns: []string{"/etc/systemd/system/ssh.socket.d/listen.conf"}}}
 		}), debian13, nil, nil, revert.ErrJournal},
 	}
@@ -144,7 +144,7 @@ func TestRefusedUnderTheLock(t *testing.T) {
 		t.Run(c.name, func(t *testing.T) {
 			h := newHost(t)
 			s := &stub{id: "ssh.port", title: "SSH Port", changes: []Change{
-				command("ssh.port/allow", StageFirewall, RiskLockout, []string{"ufw", "allow", "2230/tcp"}, []string{"ufw", "delete", "allow", "2230/tcp"}),
+				command("ssh.port/allow", StageFirewall, RiskLockout, []string{"ufw", "allow", "2020/tcp"}, []string{"ufw", "delete", "allow", "2020/tcp"}),
 			}}
 			var detectErr error
 			o := testOptions(h, nil, nil, debian13)
@@ -187,7 +187,7 @@ func TestCheck(t *testing.T) {
 	reps, err := e.Check(context.Background(), []Control{
 		&stub{id: "ssh.port", title: "SSH Port"},
 		&stub{id: "example.apparmor", title: "AppArmor", why: "controlled by the container's host"},
-		fileControl{id: "example.file", path: confPath, want: "listen 2230\n"},
+		fileControl{id: "example.file", path: confPath, want: "listen 2020\n"},
 		failingCheck{}, // a check that fails, saying Configured all the same: Unknown
 	})
 	if err != nil {
@@ -238,7 +238,7 @@ func TestNotMadeByPlan(t *testing.T) {
 func TestJournalWithEarlierChanges(t *testing.T) {
 	const dropIn = "/etc/systemd/system/ssh.socket.d/listen.conf"
 	reload := Change{ID: "ssh.listen/reload", Summary: "Reload ssh", Risk: RiskLockout, Stage: StageReload,
-		Rollback: Undo{Reloads: []revert.Reload{{Service: revert.ReloadSSH, Keywords: []string{"Port"}, After: []revert.Listener{any2230}, SocketDropIns: []string{dropIn}}}},
+		Rollback: Undo{Reloads: []revert.Reload{{Service: revert.ReloadSSH, Keywords: []string{"Port"}, After: []revert.Listener{any2020}, SocketDropIns: []string{dropIn}}}},
 		Apply:    func(context.Context, host.System, Run) (Ran, error) { return Ran{}, nil }}
 	migrate := Change{ID: "ssh.listen/migrate", Summary: "Remove " + dropIn, Risk: RiskLockout, Stage: StageFiles, Backups: []string{dropIn},
 		Apply: func(context.Context, host.System, Run) (Ran, error) { return Ran{}, nil }}
@@ -252,7 +252,7 @@ func TestJournalWithEarlierChanges(t *testing.T) {
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			h := newHost(t)
-			h.AddFile(dropIn, []byte("[Socket]\nListenStream=2230\n"), 0o644, 0, 0)
+			h.AddFile(dropIn, []byte("[Socket]\nListenStream=2020\n"), 0o644, 0, 0)
 			e := New(h, testOptions(h, nil, nil, debian13))
 			p, err := e.Plan(context.Background(), []Control{&stub{id: "ssh.listen", title: "SSH listeners", changes: c.changes}}, nil)
 			if err != nil {

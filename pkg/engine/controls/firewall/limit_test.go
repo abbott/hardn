@@ -60,14 +60,14 @@ func TestLimit(t *testing.T) {
 // TestLimitTwoPorts: sshd on two ports, each with its plain allow: one
 // change names and limits both.
 func TestLimitTwoPorts(t *testing.T) {
-	l := liveOn(t, site{plat: debian13(), ports: []uint16{22, 2230}, ufw: fw{active: true, rules: allow("22", "2230")}})
+	l := liveOn(t, site{plat: debian13(), ports: []uint16{22, 2020}, ufw: fw{active: true, rules: allow("22", "2020")}})
 	_, p := planOn(t, l, firewall.ActionLimitSSH, remote22, nil)
 	if p.Err() != nil || len(p.Changes) != 1 {
 		t.Fatalf("plan: %d changes, %v", len(p.Changes), p.Err())
 	}
 	c := p.Changes[0]
-	if got := commands(p); !slices.Equal(got, []string{"ufw limit 22/tcp", "ufw limit 2230/tcp"}) || c.Title != "Limit 22/tcp, 2230/tcp" ||
-		c.StateBefore != "allow 22/tcp, 2230/tcp" || undoWords(c) != "[ufw allow 2230/tcp] [ufw allow 22/tcp]" {
+	if got := commands(p); !slices.Equal(got, []string{"ufw limit 22/tcp", "ufw limit 2020/tcp"}) || c.Title != "Limit 22/tcp, 2020/tcp" ||
+		c.StateBefore != "allow 22/tcp, 2020/tcp" || undoWords(c) != "[ufw allow 2020/tcp] [ufw allow 22/tcp]" {
 		t.Errorf("commands %q, change %+v", got, c)
 	}
 }
@@ -134,7 +134,7 @@ func TestLimitRefusals(t *testing.T) {
 	}{
 		"ss missing":                {site{plat: noSS(debian13()), ufw: allow22}, wordsNoSS, firewall.ErrNoSS},
 		"ss fails":                  {site{plat: debian13(), ufw: allow22, ssErr: &hostfake.Response{Stderr: "ss: failed\n", ExitCode: 1}}, wordsSSBad, firewall.ErrSSFailed},
-		"a listener not bound":      {site{plat: debian13(), ports: []uint16{2230}, bound: []string{"0.0.0.0:22", "[::]:22"}, ufw: fw{active: true, rules: allow("2230")}}, wordsStale, firewall.ErrNotInEffect},
+		"a listener not bound":      {site{plat: debian13(), ports: []uint16{2020}, bound: []string{"0.0.0.0:22", "[::]:22"}, ufw: fw{active: true, rules: allow("2020")}}, wordsStale, firewall.ErrNotInEffect},
 		"sshd -T fails":             {site{plat: debian13(), ufw: allow22, failT: &hostfake.Response{Stderr: "sshd: no hostkeys available -- exiting.\n", ExitCode: 1}}, wordsPorts, ufw.ErrListenersUnknown},
 		"no ufw":                    {site{plat: debian13(), ufw: fw{missing: true}}, "ufw isn't installed. Install it, then try again.", ufw.ErrNotInstalled},
 		"ufw's status fails":        {site{plat: debian13(), ufw: fw{fail: failing}}, wordsState, ufw.ErrStateUnknown},

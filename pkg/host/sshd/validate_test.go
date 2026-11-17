@@ -19,7 +19,7 @@ import (
 // Proxmox VE (the Include is the first directive), with a Match block.
 const stockMain = "# synthetic sshd_config\n\n" + sshd.IncludeLine + "\n\nKbdInteractiveAuthentication no\nSubsystem sftp internal-sftp\n\nMatch User bob\n  PasswordAuthentication yes\n"
 
-const candidate = "# hardn\nPort 2230\nPermitRootLogin prohibit-password\nPasswordAuthentication no\n"
+const candidate = "# hardn\nPort 2020\nPermitRootLogin prohibit-password\nPasswordAuthentication no\n"
 
 var debian = detect.Platform{Distro: detect.DistroDebian, Version: "13", Support: detect.Supported}
 
@@ -117,7 +117,7 @@ func TestValidateCryptoPolicy(t *testing.T) {
 	for _, text := range []string{policyText, "GSSAPIKeyExchange no\nCiphers aes256-gcm@openssh.com\n"} {
 		h := newHost(t, stockMain)
 		cryptoPolicy(h, text)
-		h.script(hostfake.Response{}, "port 2230\n")
+		h.script(hostfake.Response{}, "port 2020\n")
 		h.Respond(hostfake.Response{Stdout: "passwordauthentication yes\n"}, "sshd", "-T", "-f", h.cfg, "-C", "user=bob,host=probe.invalid,addr=192.0.2.1")
 		rep, err := sshd.Validate(context.Background(), h, h.request(sshd.Change{Path: sshd.HardnDropIn, Data: []byte(candidate)}))
 		if err != nil {
@@ -145,7 +145,7 @@ func TestValidateCryptoPolicy(t *testing.T) {
 
 func TestValidateDropIn(t *testing.T) {
 	h := newHost(t, stockMain)
-	h.script(hostfake.Response{}, "port 2230\npermitrootlogin prohibit-password\n")
+	h.script(hostfake.Response{}, "port 2020\npermitrootlogin prohibit-password\n")
 	spec := "user=bob,host=probe.invalid,addr=192.0.2.1"
 	h.Respond(hostfake.Response{Stdout: "passwordauthentication yes\n"}, "sshd", "-T", "-f", h.cfg, "-C", spec)
 
@@ -180,7 +180,7 @@ func TestValidateDropIn(t *testing.T) {
 	if want := []string{sshd.MainConfig, sshd.HardnDropIn, sshd.DropInDir + "/50-cloud-init.conf"}; !slices.Equal(rep.Files, want) {
 		t.Errorf("Files = %q, want %q", rep.Files, want)
 	}
-	if string(rep.Effective) != "port 2230\npermitrootlogin prohibit-password\n" {
+	if string(rep.Effective) != "port 2020\npermitrootlogin prohibit-password\n" {
 		t.Errorf("Effective = %q", rep.Effective)
 	}
 	if len(rep.Probes) != 1 || rep.Probes[0].Block != (sshd.Block{File: sshd.MainConfig, Line: 8, Text: "Match User bob"}) ||
@@ -445,7 +445,7 @@ func TestValidateRefuses(t *testing.T) {
 			h.AddFile(sshd.DropInDir+"/10-x.conf", []byte("Port 22\x00\n"), 0o644, 0, 0)
 		}, fs.ErrInvalid},
 		{"NUL in the candidate", func(_ *fakeHost, r *sshd.Request) {
-			r.Changes = []sshd.Change{{Path: sshd.HardnDropIn, Data: []byte("Port 2230\x00\n")}}
+			r.Changes = []sshd.Change{{Path: sshd.HardnDropIn, Data: []byte("Port 2020\x00\n")}}
 		}, fs.ErrInvalid},
 		{"Proxmox VE without /run/sshd", func(h *fakeHost, r *sshd.Request) {
 			_ = h.RemoveAll(context.Background(), sshd.PrivsepDir)
@@ -500,10 +500,10 @@ func TestValidateRefuses(t *testing.T) {
 // whole sshd_config with hardn's block on top; the drop-ins are not read and
 // /run/sshd is not required.
 func TestValidateMainFile(t *testing.T) {
-	main := "# BEGIN hardn\nPort 2230\n# END hardn\nSubsystem sftp internal-sftp\n"
+	main := "# BEGIN hardn\nPort 2020\n# END hardn\nSubsystem sftp internal-sftp\n"
 	h := newHost(t, "Port 22\n")
 	_ = h.RemoveAll(context.Background(), sshd.PrivsepDir)
-	h.script(hostfake.Response{Stderr: "RUN/sshd-validate/sshd_config line 4: Deprecated option UsePrivilegeSeparation\n"}, "port 2230\n")
+	h.script(hostfake.Response{Stderr: "RUN/sshd-validate/sshd_config line 4: Deprecated option UsePrivilegeSeparation\n"}, "port 2020\n")
 	h.Handler = wrapStderr(h.Handler, h.run)
 	req := h.request(sshd.Change{Path: sshd.MainConfig, Data: []byte(main)},
 		sshd.Change{Path: sshd.DropInDir + "/50-cloud-init.conf", Remove: true}) // allowed, and changes nothing sshd reads

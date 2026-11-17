@@ -45,12 +45,12 @@
   "errors": [
     {
       "code": "SSH_LISTEN_CONF_NOT_IN_EFFECT",
-      "message": "/etc/systemd/system/ssh.socket.d/listen.conf (hardn v0.3.x) sets ssh.socket to port 2230, but it never took effect: ssh.socket is configured for [0.0.0.0:22 [::]:22] (no daemon-reload since it was written, D9). Migrating it now could not be rolled back. To go on: first make sure the firewall lets port 2230 through, then run `systemctl daemon-reload` and `systemctl restart ssh.socket`, check that a new SSH connection to port 2230 works, and run hardn again (SSH_LISTEN_CONF_NOT_IN_EFFECT): migrate: listen.conf: the restored ssh.socket drop-ins do not give the socket the listeners it had",
+      "message": "/etc/systemd/system/ssh.socket.d/listen.conf (hardn v0.3.x) sets ssh.socket to port 2020, but it never took effect: ssh.socket is configured for [0.0.0.0:22 [::]:22] (no daemon-reload since it was written, D9). Migrating it now could not be rolled back. To go on: first make sure the firewall lets port 2020 through, then run `systemctl daemon-reload` and `systemctl restart ssh.socket`, check that a new SSH connection to port 2020 works, and run hardn again (SSH_LISTEN_CONF_NOT_IN_EFFECT): migrate: listen.conf: the restored ssh.socket drop-ins do not give the socket the listeners it had",
       "control": "ssh.migrate",
       "change": "",
       "step": "",
-      "why": "/etc/systemd/system/ssh.socket.d/listen.conf (hardn v0.3.x) sets ssh.socket to port 2230, but it never took effect: ssh.socket is configured for [0.0.0.0:22 [::]:22] (no daemon-reload since it was written, D9). Migrating it now could not be rolled back",
-      "fix": "first make sure the firewall lets port 2230 through, then run `systemctl daemon-reload` and `systemctl restart ssh.socket`, check that a new SSH connection to port 2230 works, and run hardn again"
+      "why": "/etc/systemd/system/ssh.socket.d/listen.conf (hardn v0.3.x) sets ssh.socket to port 2020, but it never took effect: ssh.socket is configured for [0.0.0.0:22 [::]:22] (no daemon-reload since it was written, D9). Migrating it now could not be rolled back",
+      "fix": "first make sure the firewall lets port 2020 through, then run `systemctl daemon-reload` and `systemctl restart ssh.socket`, check that a new SSH connection to port 2020 works, and run hardn again"
     }
   ]
 }

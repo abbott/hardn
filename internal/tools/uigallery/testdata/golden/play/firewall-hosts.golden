@@ -19,7 +19,7 @@ $
    ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mDebian 13␛[m            ␛[38;2;129;134;156mNo ufw␛[m$
    ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216mUbuntu 26.04␛[m         ␛[38;2;129;134;156mufw inactive, ssh.socket␛[m$
    ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216mActive on 22␛[m         ␛[38;2;129;134;156mDeny policy, SSH let through␛[m$
-   ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mHardened␛[m             ␛[38;2;129;134;156mDeny policy, sshd on 2230␛[m$
+   ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mHardened␛[m             ␛[38;2;129;134;156mDeny policy, sshd on 2020␛[m$
    ␛[1;38;2;192;196;216m5)␛[m ␛[38;2;192;196;216mAllow policy␛[m         ␛[38;2;129;134;156mufw on, refusing nothing␛[m$
    ␛[1;38;2;192;196;216m6)␛[m ␛[38;2;192;196;216mLockout␛[m              ␛[38;2;129;134;156mufw refuses SSH␛[m$
    ␛[1;38;2;192;196;216m7)␛[m ␛[38;2;192;196;216mLockout at start␛[m     ␛[38;2;129;134;156mStopped, saved rules refuse SSH␛[m$
@@ -27,8 +27,8 @@ $
    ␛[1;38;2;192;196;216m9)␛[m ␛[38;2;192;196;216mIPv4 allowlist␛[m       ␛[38;2;129;134;156mSSH refused on IPv6␛[m$
   ␛[1;38;2;192;196;216m10)␛[m ␛[38;2;192;196;216mIPv6 off in ufw␛[m      ␛[38;2;129;134;156mSSH on IPv4 only␛[m$
   ␛[1;38;2;192;196;216m11)␛[m ␛[38;2;192;196;216mBlocklist␛[m            ␛[38;2;129;134;156mA saved deny before the allow␛[m$
-  ␛[1;38;2;192;196;216m12)␛[m ␛[38;2;192;196;216mEdit not reloaded␛[m    ␛[38;2;129;134;156mConfigured 2230, sshd on 22␛[m$
-  ␛[1;38;2;192;196;216m13)␛[m ␛[38;2;192;196;216mBound elsewhere␛[m      ␛[38;2;129;134;156mConfigured 22, sshd on 2230␛[m$
+  ␛[1;38;2;192;196;216m12)␛[m ␛[38;2;192;196;216mEdit not reloaded␛[m    ␛[38;2;129;134;156mConfigured 2020, sshd on 22␛[m$
+  ␛[1;38;2;192;196;216m13)␛[m ␛[38;2;192;196;216mBound elsewhere␛[m      ␛[38;2;129;134;156mConfigured 22, sshd on 2020␛[m$
   ␛[1;38;2;192;196;216m14)␛[m ␛[38;2;192;196;216mDenied␛[m               ␛[38;2;129;134;156mufw denies 22␛[m$
   ␛[1;38;2;192;196;216m15)␛[m ␛[38;2;192;196;216mAlpine 3.24␛[m          ␛[38;2;129;134;156mNo ufw␛[m$
   ␛[1;38;2;192;196;216m16)␛[m ␛[38;2;192;196;216mAlpine 3.23, stock␛[m   ␛[38;2;129;134;156mNo ufw, no ss, no index␛[m$
@@ -91,7 +91,7 @@ $
    ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mDebian 13␛[m            ␛[38;2;129;134;156mNo ufw␛[m$
    ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216mUbuntu 26.04␛[m         ␛[38;2;129;134;156mufw inactive, ssh.socket␛[m$
    ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216mActive on 22␛[m         ␛[38;2;129;134;156mDeny policy, SSH let through␛[m$
-   ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mHardened␛[m             ␛[38;2;129;134;156mDeny policy, sshd on 2230␛[m$
+   ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mHardened␛[m             ␛[38;2;129;134;156mDeny policy, sshd on 2020␛[m$
    ␛[1;38;2;192;196;216m5)␛[m ␛[38;2;192;196;216mAllow policy␛[m         ␛[38;2;129;134;156mufw on, refusing nothing␛[m$
    ␛[1;38;2;192;196;216m6)␛[m ␛[38;2;192;196;216mLockout␛[m              ␛[38;2;129;134;156mufw refuses SSH␛[m$
    ␛[1;38;2;192;196;216m7)␛[m ␛[38;2;192;196;216mLockout at start␛[m     ␛[38;2;129;134;156mStopped, saved rules refuse SSH␛[m$
@@ -99,8 +99,8 @@ $
    ␛[1;38;2;192;196;216m9)␛[m ␛[38;2;192;196;216mIPv4 allowlist␛[m       ␛[38;2;129;134;156mSSH refused on IPv6␛[m$
   ␛[1;38;2;192;196;216m10)␛[m ␛[38;2;192;196;216mIPv6 off in ufw␛[m      ␛[38;2;129;134;156mSSH on IPv4 only␛[m$
   ␛[1;38;2;192;196;216m11)␛[m ␛[38;2;192;196;216mBlocklist␛[m            ␛[38;2;129;134;156mA saved deny before the allow␛[m$
-  ␛[1;38;2;192;196;216m12)␛[m ␛[38;2;192;196;216mEdit not reloaded␛[m    ␛[38;2;129;134;156mConfigured 2230, sshd on 22␛[m$
-  ␛[1;38;2;192;196;216m13)␛[m ␛[38;2;192;196;216mBound elsewhere␛[m      ␛[38;2;129;134;156mConfigured 22, sshd on 2230␛[m$
+  ␛[1;38;2;192;196;216m12)␛[m ␛[38;2;192;196;216mEdit not reloaded␛[m    ␛[38;2;129;134;156mConfigured 2020, sshd on 22␛[m$
+  ␛[1;38;2;192;196;216m13)␛[m ␛[38;2;192;196;216mBound elsewhere␛[m      ␛[38;2;129;134;156mConfigured 22, sshd on 2020␛[m$
   ␛[1;38;2;192;196;216m14)␛[m ␛[38;2;192;196;216mDenied␛[m               ␛[38;2;129;134;156mufw denies 22␛[m$
   ␛[1;38;2;192;196;216m15)␛[m ␛[38;2;192;196;216mAlpine 3.24␛[m          ␛[38;2;129;134;156mNo ufw␛[m$
   ␛[1;38;2;192;196;216m16)␛[m ␛[38;2;192;196;216mAlpine 3.23, stock␛[m   ␛[38;2;129;134;156mNo ufw, no ss, no index␛[m$
@@ -139,7 +139,7 @@ $
    1) Debian 13            No ufw$
    2) Ubuntu 26.04         ufw inactive, ssh.socket$
    3) Active on 22         Deny policy, SSH let through$
-   4) Hardened             Deny policy, sshd on 2230$
+   4) Hardened             Deny policy, sshd on 2020$
    5) Allow policy         ufw on, refusing nothing$
    6) Lockout              ufw refuses SSH$
    7) Lockout at start     Stopped, saved rules refuse SSH$
@@ -147,8 +147,8 @@ $
    9) IPv4 allowlist       SSH refused on IPv6$
   10) IPv6 off in ufw      SSH on IPv4 only$
   11) Blocklist            A saved deny before the allow$
-  12) Edit not reloaded    Configured 2230, sshd on 22$
-  13) Bound elsewhere      Configured 22, sshd on 2230$
+  12) Edit not reloaded    Configured 2020, sshd on 22$
+  13) Bound elsewhere      Configured 22, sshd on 2020$
   14) Denied               ufw denies 22$
   15) Alpine 3.24          No ufw$
   16) Alpine 3.23, stock   No ufw, no ss, no index$
@@ -211,7 +211,7 @@ $
    1) Debian 13            No ufw$
    2) Ubuntu 26.04         ufw inactive, ssh.socket$
    3) Active on 22         Deny policy, SSH let through$
-   4) Hardened             Deny policy, sshd on 2230$
+   4) Hardened             Deny policy, sshd on 2020$
    5) Allow policy         ufw on, refusing nothing$
    6) Lockout              ufw refuses SSH$
    7) Lockout at start     Stopped, saved rules refuse SSH$
@@ -219,8 +219,8 @@ $
    9) IPv4 allowlist       SSH refused on IPv6$
   10) IPv6 off in ufw      SSH on IPv4 only$
   11) Blocklist            A saved deny before the allow$
-  12) Edit not reloaded    Configured 2230, sshd on 22$
-  13) Bound elsewhere      Configured 22, sshd on 2230$
+  12) Edit not reloaded    Configured 2020, sshd on 22$
+  13) Bound elsewhere      Configured 22, sshd on 2020$
   14) Denied               ufw denies 22$
   15) Alpine 3.24          No ufw$
   16) Alpine 3.23, stock   No ufw, no ss, no index$
@@ -264,7 +264,7 @@ $
    ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216mActive on 22␛[m$
       ␛[38;2;129;134;156mDeny policy, SSH let through␛[m$
    ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mHardened␛[m$
-      ␛[38;2;129;134;156mDeny policy, sshd on 2230␛[m$
+      ␛[38;2;129;134;156mDeny policy, sshd on 2020␛[m$
    ␛[1;38;2;192;196;216m5)␛[m ␛[38;2;192;196;216mAllow policy␛[m$
       ␛[38;2;129;134;156mufw on, refusing nothing␛[m$
    ␛[1;38;2;192;196;216m6)␛[m ␛[38;2;192;196;216mLockout␛[m$
@@ -280,9 +280,9 @@ $
   ␛[1;38;2;192;196;216m11)␛[m ␛[38;2;192;196;216mBlocklist␛[m$
       ␛[38;2;129;134;156mA saved deny before the allow␛[m$
   ␛[1;38;2;192;196;216m12)␛[m ␛[38;2;192;196;216mEdit not reloaded␛[m$
-      ␛[38;2;129;134;156mConfigured 2230, sshd on 22␛[m$
+      ␛[38;2;129;134;156mConfigured 2020, sshd on 22␛[m$
   ␛[1;38;2;192;196;216m13)␛[m ␛[38;2;192;196;216mBound elsewhere␛[m$
-      ␛[38;2;129;134;156mConfigured 22, sshd on 2230␛[m$
+      ␛[38;2;129;134;156mConfigured 22, sshd on 2020␛[m$
   ␛[1;38;2;192;196;216m14)␛[m ␛[38;2;192;196;216mDenied␛[m$
       ␛[38;2;129;134;156mufw denies 22␛[m$
   ␛[1;38;2;192;196;216m15)␛[m ␛[38;2;192;196;216mAlpine 3.24␛[m$
@@ -373,7 +373,7 @@ $
    ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216mActive on 22␛[m$
       ␛[38;2;129;134;156mDeny policy, SSH let through␛[m$
    ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mHardened␛[m$
-      ␛[38;2;129;134;156mDeny policy, sshd on 2230␛[m$
+      ␛[38;2;129;134;156mDeny policy, sshd on 2020␛[m$
    ␛[1;38;2;192;196;216m5)␛[m ␛[38;2;192;196;216mAllow policy␛[m$
       ␛[38;2;129;134;156mufw on, refusing nothing␛[m$
    ␛[1;38;2;192;196;216m6)␛[m ␛[38;2;192;196;216mLockout␛[m$
@@ -389,9 +389,9 @@ $
   ␛[1;38;2;192;196;216m11)␛[m ␛[38;2;192;196;216mBlocklist␛[m$
       ␛[38;2;129;134;156mA saved deny before the allow␛[m$
   ␛[1;38;2;192;196;216m12)␛[m ␛[38;2;192;196;216mEdit not reloaded␛[m$
-      ␛[38;2;129;134;156mConfigured 2230, sshd on 22␛[m$
+      ␛[38;2;129;134;156mConfigured 2020, sshd on 22␛[m$
   ␛[1;38;2;192;196;216m13)␛[m ␛[38;2;192;196;216mBound elsewhere␛[m$
-      ␛[38;2;129;134;156mConfigured 22, sshd on 2230␛[m$
+      ␛[38;2;129;134;156mConfigured 22, sshd on 2020␛[m$
   ␛[1;38;2;192;196;216m14)␛[m ␛[38;2;192;196;216mDenied␛[m$
       ␛[38;2;129;134;156mufw denies 22␛[m$
   ␛[1;38;2;192;196;216m15)␛[m ␛[38;2;192;196;216mAlpine 3.24␛[m$

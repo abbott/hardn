@@ -153,7 +153,7 @@ type SSH struct {
 	Root SSHRoot
 	// PasswordsOff: passwords don't log in, so item 2 is Password login on.
 	PasswordsOff bool
-	// Ports are the ports sshd listens on, "22" or "22 and 2230"; "" where
+	// Ports are the ports sshd listens on, "22" or "22 and 2020"; "" where
 	// they are not read.
 	Ports string
 	// OldFiles: hardn's old SSH files are here, so item 4 moves them.

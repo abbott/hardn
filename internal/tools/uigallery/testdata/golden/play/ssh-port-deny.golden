@@ -43,13 +43,13 @@ $
 $
 ␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mChange SSH port␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
 $
-  ␛[38;2;192;196;216mNew SSH port␛[m ␛[38;2;192;196;216m[0 or q]:␛[m 2230$
+  ␛[38;2;192;196;216mNew SSH port␛[m ␛[38;2;192;196;216m[0 or q]:␛[m 2020$
 $
   ␛[1;38;2;129;134;156mSSH Configuration␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mSSH Port␛[m             ␛[38;2;129;134;156m22 held until confirmed␛[m$
-   ␛[38;2;219;184;83m-␛[m  ␛[38;2;219;184;83mnew port (IPv4 2230, restricted): "deny 22/tcp from␛[m$
-      ␛[38;2;219;184;83m192.0.2.99" is not copied from port 22: port 2230 lets␛[m$
+   ␛[38;2;219;184;83m-␛[m  ␛[38;2;219;184;83mnew port (IPv4 2020, restricted): "deny 22/tcp from␛[m$
+      ␛[38;2;219;184;83m192.0.2.99" is not copied from port 22: port 2020 lets␛[m$
       ␛[38;2;219;184;83mthat in␛[m$
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mInstall hardn's boot unit␛[m$
@@ -92,20 +92,20 @@ $
       ␛[38;2;129;134;156m$ systemctl --no-reload enable hardn-boot.service␛[m$
 $
    ␛[1;38;2;219;184;83m⭘␛[m  ␛[1;38;2;219;184;83mLockout risk␛[m$
-      ␛[38;2;192;196;216mufw: allow 2230/tcp from 22's sources␛[m$
+      ␛[38;2;192;196;216mufw: allow 2020/tcp from 22's sources␛[m$
 $
       ␛[38;2;129;134;156mufw␛[m$
-      ␛[38;2;129;134;156m$ ufw allow from 192.0.2.0/24 to any port 2230 proto tcp␛[m$
+      ␛[38;2;129;134;156m$ ufw allow from 192.0.2.0/24 to any port 2020 proto tcp␛[m$
 $
    ␛[1;38;2;219;184;83m⭘␛[m  ␛[1;38;2;219;184;83mLockout risk␛[m$
-      ␛[38;2;192;196;216mAdd SSH port 2230␛[m$
+      ␛[38;2;192;196;216mAdd SSH port 2020␛[m$
 $
       ␛[38;2;129;134;156m/etc/ssh/sshd_config.d/00-hardn.conf␛[m$
       ␛[38;2;86;91;107m@@ -0,0 +1,4 @@␛[m$
       ␛[38;2;112;212;127m+# Managed by hardn.␛[m$
       ␛[38;2;112;212;127m+# Set by hardn:␛[m$
       ␛[38;2;112;212;127m+Port 22␛[m$
-      ␛[38;2;112;212;127m+Port 2230␛[m$
+      ␛[38;2;112;212;127m+Port 2020␛[m$
 $
    ␛[1;38;2;219;184;83m⭘␛[m  ␛[1;38;2;219;184;83mLockout risk␛[m$
       ␛[38;2;192;196;216mReload sshd (ssh.service)␛[m$
@@ -114,7 +114,7 @@ $
       ␛[38;2;129;134;156m$ systemctl reload ssh.service␛[m$
 $
    ␛[1;38;2;219;184;83m⭘␛[m  ␛[1;38;2;219;184;83mLockout risk␛[m$
-      ␛[38;2;192;196;216msshd -T shows ports 22, 2230␛[m$
+      ␛[38;2;192;196;216msshd -T shows ports 22, 2020␛[m$
 $
       ␛[38;2;129;134;156msshd -T␛[m$
       ␛[38;2;129;134;156m$ sshd -T␛[m$
@@ -193,13 +193,13 @@ $
 $
 # Change SSH port ##############################################$
 $
-  New SSH port [0 or q]: 2230$
+  New SSH port [0 or q]: 2020$
 $
   SSH Configuration --------------------------------------------$
 $
    -  SSH Port             22 held until confirmed$
-  [ ] new port (IPv4 2230, restricted): "deny 22/tcp from$
-      192.0.2.99" is not copied from port 22: port 2230 lets$
+  [ ] new port (IPv4 2020, restricted): "deny 22/tcp from$
+      192.0.2.99" is not copied from port 22: port 2020 lets$
       that in$
 $
    -  Install hardn's boot unit$
@@ -242,20 +242,20 @@ $
       $ systemctl --no-reload enable hardn-boot.service$
 $
   [ ] Lockout risk$
-      ufw: allow 2230/tcp from 22's sources$
+      ufw: allow 2020/tcp from 22's sources$
 $
       ufw$
-      $ ufw allow from 192.0.2.0/24 to any port 2230 proto tcp$
+      $ ufw allow from 192.0.2.0/24 to any port 2020 proto tcp$
 $
   [ ] Lockout risk$
-      Add SSH port 2230$
+      Add SSH port 2020$
 $
       /etc/ssh/sshd_config.d/00-hardn.conf$
       @@ -0,0 +1,4 @@$
       +# Managed by hardn.$
       +# Set by hardn:$
       +Port 22$
-      +Port 2230$
+      +Port 2020$
 $
   [ ] Lockout risk$
       Reload sshd (ssh.service)$
@@ -264,7 +264,7 @@ $
       $ systemctl reload ssh.service$
 $
   [ ] Lockout risk$
-      sshd -T shows ports 22, 2230$
+      sshd -T shows ports 22, 2020$
 $
       sshd -T$
       $ sshd -T$
@@ -356,14 +356,14 @@ $
 $
 ␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mChange SSH port␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
 $
-  ␛[38;2;192;196;216mNew SSH port␛[m ␛[38;2;192;196;216m[0 or q]:␛[m 2230$
+  ␛[38;2;192;196;216mNew SSH port␛[m ␛[38;2;192;196;216m[0 or q]:␛[m 2020$
 $
   ␛[1;38;2;129;134;156mSSH Configuration␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mSSH Port␛[m$
       ␛[38;2;129;134;156m22 held until confirmed␛[m$
-   ␛[38;2;219;184;83m-␛[m  ␛[38;2;219;184;83mnew port (IPv4 2230, restricted): "deny 22/tcp from␛[m$
-      ␛[38;2;219;184;83m192.0.2.99" is not copied from port 22: port 2230 lets␛[m$
+   ␛[38;2;219;184;83m-␛[m  ␛[38;2;219;184;83mnew port (IPv4 2020, restricted): "deny 22/tcp from␛[m$
+      ␛[38;2;219;184;83m192.0.2.99" is not copied from port 22: port 2020 lets␛[m$
       ␛[38;2;219;184;83mthat in␛[m$
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mInstall hardn's boot unit␛[m$
@@ -408,21 +408,21 @@ $
       ␛[38;2;129;134;156m$ systemctl --no-reload enable hardn-boot.service␛[m$
 $
    ␛[1;38;2;219;184;83m⭘␛[m  ␛[1;38;2;219;184;83mLockout risk␛[m$
-      ␛[38;2;192;196;216mufw: allow 2230/tcp from 22's sources␛[m$
+      ␛[38;2;192;196;216mufw: allow 2020/tcp from 22's sources␛[m$
 $
       ␛[38;2;129;134;156mufw␛[m$
-      ␛[38;2;129;134;156m$ ufw allow from 192.0.2.0/24 to any port 2230 proto␛[m$
+      ␛[38;2;129;134;156m$ ufw allow from 192.0.2.0/24 to any port 2020 proto␛[m$
       ␛[38;2;129;134;156m↪ tcp␛[m$
 $
    ␛[1;38;2;219;184;83m⭘␛[m  ␛[1;38;2;219;184;83mLockout risk␛[m$
-      ␛[38;2;192;196;216mAdd SSH port 2230␛[m$
+      ␛[38;2;192;196;216mAdd SSH port 2020␛[m$
 $
       ␛[38;2;129;134;156m/etc/ssh/sshd_config.d/00-hardn.conf␛[m$
       ␛[38;2;86;91;107m@@ -0,0 +1,4 @@␛[m$
       ␛[38;2;112;212;127m+# Managed by hardn.␛[m$
       ␛[38;2;112;212;127m+# Set by hardn:␛[m$
       ␛[38;2;112;212;127m+Port 22␛[m$
-      ␛[38;2;112;212;127m+Port 2230␛[m$
+      ␛[38;2;112;212;127m+Port 2020␛[m$
 $
    ␛[1;38;2;219;184;83m⭘␛[m  ␛[1;38;2;219;184;83mLockout risk␛[m$
       ␛[38;2;192;196;216mReload sshd (ssh.service)␛[m$
@@ -431,7 +431,7 @@ $
       ␛[38;2;129;134;156m$ systemctl reload ssh.service␛[m$
 $
    ␛[1;38;2;219;184;83m⭘␛[m  ␛[1;38;2;219;184;83mLockout risk␛[m$
-      ␛[38;2;192;196;216msshd -T shows ports 22, 2230␛[m$
+      ␛[38;2;192;196;216msshd -T shows ports 22, 2020␛[m$
 $
       ␛[38;2;129;134;156msshd -T␛[m$
       ␛[38;2;129;134;156m$ sshd -T␛[m$

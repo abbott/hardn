@@ -41,7 +41,7 @@ type result struct {
 // hostMode sets what the stubbed host steps do. Each records that it was
 // reached. hostUnreachable makes each fail, so a run that gets past the
 // refusal ends at the first (exit status 1). asRoot makes them succeed:
-// root, a fixture config for alice on port 2230, Debian 13 with
+// root, a fixture config for alice on port 2020, Debian 13 with
 // /etc/sudoers.d.
 type hostMode int
 
@@ -138,7 +138,7 @@ func runHardnWith(t *testing.T, mode hostMode, setup func(), args ...string) res
 	loadConfig = func(string) (*config.Config, error) {
 		r.reached = append(r.reached, "config load")
 		if mode == asRootBoolRootLogin {
-			if err := os.WriteFile(confPath, []byte("username: alice\nsshPort: 2230\npermitRootLogin: false\ndisableRoot: false\nnameservers:\n  - 192.0.2.53\n"), 0o600); err != nil {
+			if err := os.WriteFile(confPath, []byte("username: alice\nsshPort: 2020\npermitRootLogin: false\ndisableRoot: false\nnameservers:\n  - 192.0.2.53\n"), 0o600); err != nil {
 				t.Fatal(err)
 			}
 			return config.LoadConfigWithEnvPriority(confPath)
@@ -146,7 +146,7 @@ func runHardnWith(t *testing.T, mode hostMode, setup func(), args ...string) res
 		if mode != hostUnreachable {
 			c := config.DefaultConfig()
 			c.Username = "alice"
-			c.SshPort = 2230
+			c.SshPort = 2020
 			c.Nameservers = []string{"192.0.2.53"}
 			return c, nil
 		}

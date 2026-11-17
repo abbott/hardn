@@ -112,7 +112,7 @@ func (interruptedInput) Read([]byte) (int, error) { return 0, prompt.ErrInterrup
 // its default too, in place, with every other byte kept; one the file sets
 // is edited as Edit edits it, and left alone when it is already the value.
 func TestEditKeys(t *testing.T) {
-	const head = "# hardn's settings\nusername: alice # the admin\n\n# SSH\nsshPort: 2230\n"
+	const head = "# hardn's settings\nusername: alice # the admin\n\n# SSH\nsshPort: 2020\n"
 	for _, tc := range []struct {
 		name, in string
 		on       bool
@@ -120,8 +120,8 @@ func TestEditKeys(t *testing.T) {
 	}{
 		{"no key, false", head, false, head + "checkReleases: false\n"},
 		{"no key, true", head, true, head + "checkReleases: true\n"},
-		{"no key, no last line break", "sshPort: 2230", false, "sshPort: 2230\ncheckReleases: false"},
-		{"a null key", "checkReleases: # todo\nsshPort: 2230\n", false, "checkReleases: false # todo\nsshPort: 2230\n"},
+		{"no key, no last line break", "sshPort: 2020", false, "sshPort: 2020\ncheckReleases: false"},
+		{"a null key", "checkReleases: # todo\nsshPort: 2020\n", false, "checkReleases: false # todo\nsshPort: 2020\n"},
 		{"set false, false", "checkReleases: false # off\n", false, "checkReleases: false # off\n"},
 		{"set false, true", "checkReleases: false # off\n", true, "checkReleases: true # off\n"},
 		{"comments alone", "# nothing yet\n", false, "# nothing yet\ncheckReleases: false\n"},
@@ -155,7 +155,7 @@ func TestEditKeys(t *testing.T) {
 // read from, which then sets it (FileSets), and keeps Save's refusals.
 func TestSaveKeys(t *testing.T) {
 	ctx := context.Background()
-	const path, was = "/etc/hardn/hardn.yml", "# mine\nsshPort: 2230\n"
+	const path, was = "/etc/hardn/hardn.yml", "# mine\nsshPort: 2020\n"
 	f := hostfake.New(host.Options{})
 	f.AddDir("/etc/hardn", 0o755, 0, 0)
 	f.AddFile(path, []byte(was), 0o640, 0, 0)

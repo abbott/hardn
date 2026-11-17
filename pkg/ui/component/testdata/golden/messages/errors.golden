@@ -10,7 +10,7 @@ $
   ␛[38;2;129;134;156mTo go on: set the nameservers in NetworkManager.␛[m$
 $
 ␛[48;2;231;70;105m ␛[m ␛[1;38;2;231;70;105mOperation Failed␛[m$
-␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156mAllow 2230/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
+␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156mAllow 2020/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
 ␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156mReload ssh.service: not run (NOT_RUN)␛[m$
 
 === truecolor-dark-unicode-80: width 80, height 24, profile truecolor, dark, glyphs unicode
@@ -21,7 +21,7 @@ $
   ␛[38;2;129;134;156mTo go on: set the nameservers in NetworkManager.␛[m$
 $
 ␛[48;2;231;70;105m ␛[m ␛[1;38;2;231;70;105mOperation Failed␛[m$
-␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156mAllow 2230/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
+␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156mAllow 2020/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
 ␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156mReload ssh.service: not run (NOT_RUN)␛[m$
 
 === truecolor-dark-unicode-120: width 120, height 24, profile truecolor, dark, glyphs unicode
@@ -32,7 +32,7 @@ $
   ␛[38;2;129;134;156mTo go on: set the nameservers in NetworkManager.␛[m$
 $
 ␛[48;2;231;70;105m ␛[m ␛[1;38;2;231;70;105mOperation Failed␛[m$
-␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156mAllow 2230/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
+␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156mAllow 2020/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
 ␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156mReload ssh.service: not run (NOT_RUN)␛[m$
 
 === truecolor-dark-ascii-60: width 60, height 24, profile truecolor, dark, glyphs ascii
@@ -43,7 +43,7 @@ $
   ␛[38;2;129;134;156mTo go on: set the nameservers in NetworkManager.␛[m$
 $
 ␛[48;2;231;70;105m ␛[m ␛[1;38;2;231;70;105mOperation Failed␛[m$
-␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156mAllow 2230/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
+␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156mAllow 2020/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
 ␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156mReload ssh.service: not run (NOT_RUN)␛[m$
 
 === truecolor-dark-ascii-80: width 80, height 24, profile truecolor, dark, glyphs ascii
@@ -54,7 +54,7 @@ $
   ␛[38;2;129;134;156mTo go on: set the nameservers in NetworkManager.␛[m$
 $
 ␛[48;2;231;70;105m ␛[m ␛[1;38;2;231;70;105mOperation Failed␛[m$
-␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156mAllow 2230/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
+␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156mAllow 2020/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
 ␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156mReload ssh.service: not run (NOT_RUN)␛[m$
 
 === truecolor-dark-ascii-120: width 120, height 24, profile truecolor, dark, glyphs ascii
@@ -65,7 +65,7 @@ $
   ␛[38;2;129;134;156mTo go on: set the nameservers in NetworkManager.␛[m$
 $
 ␛[48;2;231;70;105m ␛[m ␛[1;38;2;231;70;105mOperation Failed␛[m$
-␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156mAllow 2230/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
+␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156mAllow 2020/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
 ␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156mReload ssh.service: not run (NOT_RUN)␛[m$
 
 === truecolor-light-unicode-60: width 60, height 24, profile truecolor, light, glyphs unicode
@@ -76,7 +76,7 @@ $
   ␛[38;2;87;92;110mTo go on: set the nameservers in NetworkManager.␛[m$
 $
 ␛[48;2;194;37;74m ␛[m ␛[1;38;2;194;37;74mOperation Failed␛[m$
-␛[48;2;194;37;74m ␛[m ␛[38;2;87;92;110mAllow 2230/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
+␛[48;2;194;37;74m ␛[m ␛[38;2;87;92;110mAllow 2020/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
 ␛[48;2;194;37;74m ␛[m ␛[38;2;87;92;110mReload ssh.service: not run (NOT_RUN)␛[m$
 
 === truecolor-light-unicode-80: width 80, height 24, profile truecolor, light, glyphs unicode
@@ -87,7 +87,7 @@ $
   ␛[38;2;87;92;110mTo go on: set the nameservers in NetworkManager.␛[m$
 $
 ␛[48;2;194;37;74m ␛[m ␛[1;38;2;194;37;74mOperation Failed␛[m$
-␛[48;2;194;37;74m ␛[m ␛[38;2;87;92;110mAllow 2230/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
+␛[48;2;194;37;74m ␛[m ␛[38;2;87;92;110mAllow 2020/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
 ␛[48;2;194;37;74m ␛[m ␛[38;2;87;92;110mReload ssh.service: not run (NOT_RUN)␛[m$
 
 === truecolor-light-unicode-120: width 120, height 24, profile truecolor, light, glyphs unicode
@@ -98,7 +98,7 @@ $
   ␛[38;2;87;92;110mTo go on: set the nameservers in NetworkManager.␛[m$
 $
 ␛[48;2;194;37;74m ␛[m ␛[1;38;2;194;37;74mOperation Failed␛[m$
-␛[48;2;194;37;74m ␛[m ␛[38;2;87;92;110mAllow 2230/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
+␛[48;2;194;37;74m ␛[m ␛[38;2;87;92;110mAllow 2020/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
 ␛[48;2;194;37;74m ␛[m ␛[38;2;87;92;110mReload ssh.service: not run (NOT_RUN)␛[m$
 
 === truecolor-light-ascii-60: width 60, height 24, profile truecolor, light, glyphs ascii
@@ -109,7 +109,7 @@ $
   ␛[38;2;87;92;110mTo go on: set the nameservers in NetworkManager.␛[m$
 $
 ␛[48;2;194;37;74m ␛[m ␛[1;38;2;194;37;74mOperation Failed␛[m$
-␛[48;2;194;37;74m ␛[m ␛[38;2;87;92;110mAllow 2230/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
+␛[48;2;194;37;74m ␛[m ␛[38;2;87;92;110mAllow 2020/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
 ␛[48;2;194;37;74m ␛[m ␛[38;2;87;92;110mReload ssh.service: not run (NOT_RUN)␛[m$
 
 === truecolor-light-ascii-80: width 80, height 24, profile truecolor, light, glyphs ascii
@@ -120,7 +120,7 @@ $
   ␛[38;2;87;92;110mTo go on: set the nameservers in NetworkManager.␛[m$
 $
 ␛[48;2;194;37;74m ␛[m ␛[1;38;2;194;37;74mOperation Failed␛[m$
-␛[48;2;194;37;74m ␛[m ␛[38;2;87;92;110mAllow 2230/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
+␛[48;2;194;37;74m ␛[m ␛[38;2;87;92;110mAllow 2020/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
 ␛[48;2;194;37;74m ␛[m ␛[38;2;87;92;110mReload ssh.service: not run (NOT_RUN)␛[m$
 
 === truecolor-light-ascii-120: width 120, height 24, profile truecolor, light, glyphs ascii
@@ -131,7 +131,7 @@ $
   ␛[38;2;87;92;110mTo go on: set the nameservers in NetworkManager.␛[m$
 $
 ␛[48;2;194;37;74m ␛[m ␛[1;38;2;194;37;74mOperation Failed␛[m$
-␛[48;2;194;37;74m ␛[m ␛[38;2;87;92;110mAllow 2230/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
+␛[48;2;194;37;74m ␛[m ␛[38;2;87;92;110mAllow 2020/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
 ␛[48;2;194;37;74m ␛[m ␛[38;2;87;92;110mReload ssh.service: not run (NOT_RUN)␛[m$
 
 === 256-dark-unicode-60: width 60, height 24, profile 256, dark, glyphs unicode
@@ -142,7 +142,7 @@ $
   ␛[38;5;102mTo go on: set the nameservers in NetworkManager.␛[m$
 $
 ␛[48;5;204m ␛[m ␛[1;38;5;204mOperation Failed␛[m$
-␛[48;5;204m ␛[m ␛[38;5;102mAllow 2230/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
+␛[48;5;204m ␛[m ␛[38;5;102mAllow 2020/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
 ␛[48;5;204m ␛[m ␛[38;5;102mReload ssh.service: not run (NOT_RUN)␛[m$
 
 === 256-dark-unicode-80: width 80, height 24, profile 256, dark, glyphs unicode
@@ -153,7 +153,7 @@ $
   ␛[38;5;102mTo go on: set the nameservers in NetworkManager.␛[m$
 $
 ␛[48;5;204m ␛[m ␛[1;38;5;204mOperation Failed␛[m$
-␛[48;5;204m ␛[m ␛[38;5;102mAllow 2230/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
+␛[48;5;204m ␛[m ␛[38;5;102mAllow 2020/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
 ␛[48;5;204m ␛[m ␛[38;5;102mReload ssh.service: not run (NOT_RUN)␛[m$
 
 === 256-dark-unicode-120: width 120, height 24, profile 256, dark, glyphs unicode
@@ -164,7 +164,7 @@ $
   ␛[38;5;102mTo go on: set the nameservers in NetworkManager.␛[m$
 $
 ␛[48;5;204m ␛[m ␛[1;38;5;204mOperation Failed␛[m$
-␛[48;5;204m ␛[m ␛[38;5;102mAllow 2230/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
+␛[48;5;204m ␛[m ␛[38;5;102mAllow 2020/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
 ␛[48;5;204m ␛[m ␛[38;5;102mReload ssh.service: not run (NOT_RUN)␛[m$
 
 === 256-dark-ascii-60: width 60, height 24, profile 256, dark, glyphs ascii
@@ -175,7 +175,7 @@ $
   ␛[38;5;102mTo go on: set the nameservers in NetworkManager.␛[m$
 $
 ␛[48;5;204m ␛[m ␛[1;38;5;204mOperation Failed␛[m$
-␛[48;5;204m ␛[m ␛[38;5;102mAllow 2230/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
+␛[48;5;204m ␛[m ␛[38;5;102mAllow 2020/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
 ␛[48;5;204m ␛[m ␛[38;5;102mReload ssh.service: not run (NOT_RUN)␛[m$
 
 === 256-dark-ascii-80: width 80, height 24, profile 256, dark, glyphs ascii
@@ -186,7 +186,7 @@ $
   ␛[38;5;102mTo go on: set the nameservers in NetworkManager.␛[m$
 $
 ␛[48;5;204m ␛[m ␛[1;38;5;204mOperation Failed␛[m$
-␛[48;5;204m ␛[m ␛[38;5;102mAllow 2230/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
+␛[48;5;204m ␛[m ␛[38;5;102mAllow 2020/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
 ␛[48;5;204m ␛[m ␛[38;5;102mReload ssh.service: not run (NOT_RUN)␛[m$
 
 === 256-dark-ascii-120: width 120, height 24, profile 256, dark, glyphs ascii
@@ -197,7 +197,7 @@ $
   ␛[38;5;102mTo go on: set the nameservers in NetworkManager.␛[m$
 $
 ␛[48;5;204m ␛[m ␛[1;38;5;204mOperation Failed␛[m$
-␛[48;5;204m ␛[m ␛[38;5;102mAllow 2230/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
+␛[48;5;204m ␛[m ␛[38;5;102mAllow 2020/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
 ␛[48;5;204m ␛[m ␛[38;5;102mReload ssh.service: not run (NOT_RUN)␛[m$
 
 === 256-light-unicode-60: width 60, height 24, profile 256, light, glyphs unicode
@@ -208,7 +208,7 @@ $
   ␛[38;5;59mTo go on: set the nameservers in NetworkManager.␛[m$
 $
 ␛[48;5;161m ␛[m ␛[1;38;5;161mOperation Failed␛[m$
-␛[48;5;161m ␛[m ␛[38;5;59mAllow 2230/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
+␛[48;5;161m ␛[m ␛[38;5;59mAllow 2020/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
 ␛[48;5;161m ␛[m ␛[38;5;59mReload ssh.service: not run (NOT_RUN)␛[m$
 
 === 256-light-unicode-80: width 80, height 24, profile 256, light, glyphs unicode
@@ -219,7 +219,7 @@ $
   ␛[38;5;59mTo go on: set the nameservers in NetworkManager.␛[m$
 $
 ␛[48;5;161m ␛[m ␛[1;38;5;161mOperation Failed␛[m$
-␛[48;5;161m ␛[m ␛[38;5;59mAllow 2230/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
+␛[48;5;161m ␛[m ␛[38;5;59mAllow 2020/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
 ␛[48;5;161m ␛[m ␛[38;5;59mReload ssh.service: not run (NOT_RUN)␛[m$
 
 === 256-light-unicode-120: width 120, height 24, profile 256, light, glyphs unicode
@@ -230,7 +230,7 @@ $
   ␛[38;5;59mTo go on: set the nameservers in NetworkManager.␛[m$
 $
 ␛[48;5;161m ␛[m ␛[1;38;5;161mOperation Failed␛[m$
-␛[48;5;161m ␛[m ␛[38;5;59mAllow 2230/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
+␛[48;5;161m ␛[m ␛[38;5;59mAllow 2020/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
 ␛[48;5;161m ␛[m ␛[38;5;59mReload ssh.service: not run (NOT_RUN)␛[m$
 
 === 256-light-ascii-60: width 60, height 24, profile 256, light, glyphs ascii
@@ -241,7 +241,7 @@ $
   ␛[38;5;59mTo go on: set the nameservers in NetworkManager.␛[m$
 $
 ␛[48;5;161m ␛[m ␛[1;38;5;161mOperation Failed␛[m$
-␛[48;5;161m ␛[m ␛[38;5;59mAllow 2230/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
+␛[48;5;161m ␛[m ␛[38;5;59mAllow 2020/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
 ␛[48;5;161m ␛[m ␛[38;5;59mReload ssh.service: not run (NOT_RUN)␛[m$
 
 === 256-light-ascii-80: width 80, height 24, profile 256, light, glyphs ascii
@@ -252,7 +252,7 @@ $
   ␛[38;5;59mTo go on: set the nameservers in NetworkManager.␛[m$
 $
 ␛[48;5;161m ␛[m ␛[1;38;5;161mOperation Failed␛[m$
-␛[48;5;161m ␛[m ␛[38;5;59mAllow 2230/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
+␛[48;5;161m ␛[m ␛[38;5;59mAllow 2020/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
 ␛[48;5;161m ␛[m ␛[38;5;59mReload ssh.service: not run (NOT_RUN)␛[m$
 
 === 256-light-ascii-120: width 120, height 24, profile 256, light, glyphs ascii
@@ -263,7 +263,7 @@ $
   ␛[38;5;59mTo go on: set the nameservers in NetworkManager.␛[m$
 $
 ␛[48;5;161m ␛[m ␛[1;38;5;161mOperation Failed␛[m$
-␛[48;5;161m ␛[m ␛[38;5;59mAllow 2230/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
+␛[48;5;161m ␛[m ␛[38;5;59mAllow 2020/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
 ␛[48;5;161m ␛[m ␛[38;5;59mReload ssh.service: not run (NOT_RUN)␛[m$
 
 === 16-dark-unicode-60: width 60, height 24, profile 16, dark, glyphs unicode
@@ -274,7 +274,7 @@ $
   ␛[90mTo go on: set the nameservers in NetworkManager.␛[m$
 $
 ␛[101m ␛[m ␛[1;91mOperation Failed␛[m$
-␛[101m ␛[m ␛[90mAllow 2230/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
+␛[101m ␛[m ␛[90mAllow 2020/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
 ␛[101m ␛[m ␛[90mReload ssh.service: not run (NOT_RUN)␛[m$
 
 === 16-dark-unicode-80: width 80, height 24, profile 16, dark, glyphs unicode
@@ -285,7 +285,7 @@ $
   ␛[90mTo go on: set the nameservers in NetworkManager.␛[m$
 $
 ␛[101m ␛[m ␛[1;91mOperation Failed␛[m$
-␛[101m ␛[m ␛[90mAllow 2230/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
+␛[101m ␛[m ␛[90mAllow 2020/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
 ␛[101m ␛[m ␛[90mReload ssh.service: not run (NOT_RUN)␛[m$
 
 === 16-dark-unicode-120: width 120, height 24, profile 16, dark, glyphs unicode
@@ -296,7 +296,7 @@ $
   ␛[90mTo go on: set the nameservers in NetworkManager.␛[m$
 $
 ␛[101m ␛[m ␛[1;91mOperation Failed␛[m$
-␛[101m ␛[m ␛[90mAllow 2230/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
+␛[101m ␛[m ␛[90mAllow 2020/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
 ␛[101m ␛[m ␛[90mReload ssh.service: not run (NOT_RUN)␛[m$
 
 === 16-dark-ascii-60: width 60, height 24, profile 16, dark, glyphs ascii
@@ -307,7 +307,7 @@ $
   ␛[90mTo go on: set the nameservers in NetworkManager.␛[m$
 $
 ␛[101m ␛[m ␛[1;91mOperation Failed␛[m$
-␛[101m ␛[m ␛[90mAllow 2230/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
+␛[101m ␛[m ␛[90mAllow 2020/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
 ␛[101m ␛[m ␛[90mReload ssh.service: not run (NOT_RUN)␛[m$
 
 === 16-dark-ascii-80: width 80, height 24, profile 16, dark, glyphs ascii
@@ -318,7 +318,7 @@ $
   ␛[90mTo go on: set the nameservers in NetworkManager.␛[m$
 $
 ␛[101m ␛[m ␛[1;91mOperation Failed␛[m$
-␛[101m ␛[m ␛[90mAllow 2230/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
+␛[101m ␛[m ␛[90mAllow 2020/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
 ␛[101m ␛[m ␛[90mReload ssh.service: not run (NOT_RUN)␛[m$
 
 === 16-dark-ascii-120: width 120, height 24, profile 16, dark, glyphs ascii
@@ -329,7 +329,7 @@ $
   ␛[90mTo go on: set the nameservers in NetworkManager.␛[m$
 $
 ␛[101m ␛[m ␛[1;91mOperation Failed␛[m$
-␛[101m ␛[m ␛[90mAllow 2230/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
+␛[101m ␛[m ␛[90mAllow 2020/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
 ␛[101m ␛[m ␛[90mReload ssh.service: not run (NOT_RUN)␛[m$
 
 === 16-light-unicode-60: width 60, height 24, profile 16, light, glyphs unicode
@@ -340,7 +340,7 @@ $
   ␛[90mTo go on: set the nameservers in NetworkManager.␛[m$
 $
 ␛[41m ␛[m ␛[1;31mOperation Failed␛[m$
-␛[41m ␛[m ␛[90mAllow 2230/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
+␛[41m ␛[m ␛[90mAllow 2020/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
 ␛[41m ␛[m ␛[90mReload ssh.service: not run (NOT_RUN)␛[m$
 
 === 16-light-unicode-80: width 80, height 24, profile 16, light, glyphs unicode
@@ -351,7 +351,7 @@ $
   ␛[90mTo go on: set the nameservers in NetworkManager.␛[m$
 $
 ␛[41m ␛[m ␛[1;31mOperation Failed␛[m$
-␛[41m ␛[m ␛[90mAllow 2230/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
+␛[41m ␛[m ␛[90mAllow 2020/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
 ␛[41m ␛[m ␛[90mReload ssh.service: not run (NOT_RUN)␛[m$
 
 === 16-light-unicode-120: width 120, height 24, profile 16, light, glyphs unicode
@@ -362,7 +362,7 @@ $
   ␛[90mTo go on: set the nameservers in NetworkManager.␛[m$
 $
 ␛[41m ␛[m ␛[1;31mOperation Failed␛[m$
-␛[41m ␛[m ␛[90mAllow 2230/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
+␛[41m ␛[m ␛[90mAllow 2020/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
 ␛[41m ␛[m ␛[90mReload ssh.service: not run (NOT_RUN)␛[m$
 
 === 16-light-ascii-60: width 60, height 24, profile 16, light, glyphs ascii
@@ -373,7 +373,7 @@ $
   ␛[90mTo go on: set the nameservers in NetworkManager.␛[m$
 $
 ␛[41m ␛[m ␛[1;31mOperation Failed␛[m$
-␛[41m ␛[m ␛[90mAllow 2230/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
+␛[41m ␛[m ␛[90mAllow 2020/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
 ␛[41m ␛[m ␛[90mReload ssh.service: not run (NOT_RUN)␛[m$
 
 === 16-light-ascii-80: width 80, height 24, profile 16, light, glyphs ascii
@@ -384,7 +384,7 @@ $
   ␛[90mTo go on: set the nameservers in NetworkManager.␛[m$
 $
 ␛[41m ␛[m ␛[1;31mOperation Failed␛[m$
-␛[41m ␛[m ␛[90mAllow 2230/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
+␛[41m ␛[m ␛[90mAllow 2020/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
 ␛[41m ␛[m ␛[90mReload ssh.service: not run (NOT_RUN)␛[m$
 
 === 16-light-ascii-120: width 120, height 24, profile 16, light, glyphs ascii
@@ -395,7 +395,7 @@ $
   ␛[90mTo go on: set the nameservers in NetworkManager.␛[m$
 $
 ␛[41m ␛[m ␛[1;31mOperation Failed␛[m$
-␛[41m ␛[m ␛[90mAllow 2230/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
+␛[41m ␛[m ␛[90mAllow 2020/tcp in UFW: ufw is not installed (UFW_MISSING)␛[m$
 ␛[41m ␛[m ␛[90mReload ssh.service: not run (NOT_RUN)␛[m$
 
 === none-dark-unicode-60: width 60, height 24, profile none, dark, glyphs unicode
@@ -406,7 +406,7 @@ $
   To go on: set the nameservers in NetworkManager.$
 $
 █ ␛[1mOperation Failed␛[m$
-█ Allow 2230/tcp in UFW: ufw is not installed (UFW_MISSING)$
+█ Allow 2020/tcp in UFW: ufw is not installed (UFW_MISSING)$
 █ Reload ssh.service: not run (NOT_RUN)$
 
 === none-dark-unicode-80: width 80, height 24, profile none, dark, glyphs unicode
@@ -417,7 +417,7 @@ $
   To go on: set the nameservers in NetworkManager.$
 $
 █ ␛[1mOperation Failed␛[m$
-█ Allow 2230/tcp in UFW: ufw is not installed (UFW_MISSING)$
+█ Allow 2020/tcp in UFW: ufw is not installed (UFW_MISSING)$
 █ Reload ssh.service: not run (NOT_RUN)$
 
 === none-dark-unicode-120: width 120, height 24, profile none, dark, glyphs unicode
@@ -428,7 +428,7 @@ $
   To go on: set the nameservers in NetworkManager.$
 $
 █ ␛[1mOperation Failed␛[m$
-█ Allow 2230/tcp in UFW: ufw is not installed (UFW_MISSING)$
+█ Allow 2020/tcp in UFW: ufw is not installed (UFW_MISSING)$
 █ Reload ssh.service: not run (NOT_RUN)$
 
 === none-dark-ascii-60: width 60, height 24, profile none, dark, glyphs ascii
@@ -439,7 +439,7 @@ $
   To go on: set the nameservers in NetworkManager.$
 $
 # ␛[1mOperation Failed␛[m$
-# Allow 2230/tcp in UFW: ufw is not installed (UFW_MISSING)$
+# Allow 2020/tcp in UFW: ufw is not installed (UFW_MISSING)$
 # Reload ssh.service: not run (NOT_RUN)$
 
 === none-dark-ascii-80: width 80, height 24, profile none, dark, glyphs ascii
@@ -450,7 +450,7 @@ $
   To go on: set the nameservers in NetworkManager.$
 $
 # ␛[1mOperation Failed␛[m$
-# Allow 2230/tcp in UFW: ufw is not installed (UFW_MISSING)$
+# Allow 2020/tcp in UFW: ufw is not installed (UFW_MISSING)$
 # Reload ssh.service: not run (NOT_RUN)$
 
 === none-dark-ascii-120: width 120, height 24, profile none, dark, glyphs ascii
@@ -461,7 +461,7 @@ $
   To go on: set the nameservers in NetworkManager.$
 $
 # ␛[1mOperation Failed␛[m$
-# Allow 2230/tcp in UFW: ufw is not installed (UFW_MISSING)$
+# Allow 2020/tcp in UFW: ufw is not installed (UFW_MISSING)$
 # Reload ssh.service: not run (NOT_RUN)$
 
 === none-light-unicode-60: width 60, height 24, profile none, light, glyphs unicode
@@ -472,7 +472,7 @@ $
   To go on: set the nameservers in NetworkManager.$
 $
 █ ␛[1mOperation Failed␛[m$
-█ Allow 2230/tcp in UFW: ufw is not installed (UFW_MISSING)$
+█ Allow 2020/tcp in UFW: ufw is not installed (UFW_MISSING)$
 █ Reload ssh.service: not run (NOT_RUN)$
 
 === none-light-unicode-80: width 80, height 24, profile none, light, glyphs unicode
@@ -483,7 +483,7 @@ $
   To go on: set the nameservers in NetworkManager.$
 $
 █ ␛[1mOperation Failed␛[m$
-█ Allow 2230/tcp in UFW: ufw is not installed (UFW_MISSING)$
+█ Allow 2020/tcp in UFW: ufw is not installed (UFW_MISSING)$
 █ Reload ssh.service: not run (NOT_RUN)$
 
 === none-light-unicode-120: width 120, height 24, profile none, light, glyphs unicode
@@ -494,7 +494,7 @@ $
   To go on: set the nameservers in NetworkManager.$
 $
 █ ␛[1mOperation Failed␛[m$
-█ Allow 2230/tcp in UFW: ufw is not installed (UFW_MISSING)$
+█ Allow 2020/tcp in UFW: ufw is not installed (UFW_MISSING)$
 █ Reload ssh.service: not run (NOT_RUN)$
 
 === none-light-ascii-60: width 60, height 24, profile none, light, glyphs ascii
@@ -505,7 +505,7 @@ $
   To go on: set the nameservers in NetworkManager.$
 $
 # ␛[1mOperation Failed␛[m$
-# Allow 2230/tcp in UFW: ufw is not installed (UFW_MISSING)$
+# Allow 2020/tcp in UFW: ufw is not installed (UFW_MISSING)$
 # Reload ssh.service: not run (NOT_RUN)$
 
 === none-light-ascii-80: width 80, height 24, profile none, light, glyphs ascii
@@ -516,7 +516,7 @@ $
   To go on: set the nameservers in NetworkManager.$
 $
 # ␛[1mOperation Failed␛[m$
-# Allow 2230/tcp in UFW: ufw is not installed (UFW_MISSING)$
+# Allow 2020/tcp in UFW: ufw is not installed (UFW_MISSING)$
 # Reload ssh.service: not run (NOT_RUN)$
 
 === none-light-ascii-120: width 120, height 24, profile none, light, glyphs ascii
@@ -527,5 +527,5 @@ $
   To go on: set the nameservers in NetworkManager.$
 $
 # ␛[1mOperation Failed␛[m$
-# Allow 2230/tcp in UFW: ufw is not installed (UFW_MISSING)$
+# Allow 2020/tcp in UFW: ufw is not installed (UFW_MISSING)$
 # Reload ssh.service: not run (NOT_RUN)$

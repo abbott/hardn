@@ -43,7 +43,7 @@ func TestEngineOptions(t *testing.T) {
 	// alice's SSH session: sshd, its session, a shell, sudo, hardn.
 	revertProc(h.System, 900, 1, "sshd")
 	revertProc(h.System, 3970, 900, "sshd-session")
-	revertProc(h.System, 3980, 3970, "bash", "SSH_CONNECTION=192.0.2.10 50123 192.0.2.20 2230")
+	revertProc(h.System, 3980, 3970, "bash", "SSH_CONNECTION=192.0.2.10 50123 192.0.2.20 2020")
 	revertProc(h.System, 3990, 3980, "sudo")
 	revertProc(h.System, dnsTestPID, 3990, "hardn")
 	ctx := context.Background()

@@ -28,8 +28,8 @@ import (
 const testID = "20261018T120000Z-1a2b3c4d"
 
 func held(firewall ...string) Held {
-	h := Held{Change: revert.Journal{ID: testID, Summary: "SSH port 22 to 2230",
-		ConfirmVia: []revert.Listener{{Addr: netip.IPv4Unspecified(), Port: 2230}, {Addr: netip.IPv6Unspecified(), Port: 2230}}},
+	h := Held{Change: revert.Journal{ID: testID, Summary: "SSH port 22 to 2020",
+		ConfirmVia: []revert.Listener{{Addr: netip.IPv4Unspecified(), Port: 2020}, {Addr: netip.IPv6Unspecified(), Port: 2020}}},
 		Cleanup: steps.Cleanup{Drop: []uint16{22}}}
 	for _, p := range firewall {
 		h.Cleanup.Firewall = append(h.Cleanup.Firewall, []string{"ufw", "delete", "allow", p})
@@ -92,11 +92,11 @@ func TestReport(t *testing.T) {
 			return h
 		}(), left: []string{"Port 22, which change " + testID + ", the last one confirmed, held during its confirm window, stays open: the `Port 22` line stays in",
 			"this session cannot finish its clean-up", "this is the SSH connection that applied the change"},
-			finish: []string{"Run `sudo hardn confirm` from a new SSH connection to port 2230, made from another machine.", doasNote}, noDone: true},
+			finish: []string{"Run `sudo hardn confirm` from a new SSH connection to port 2020, made from another machine.", doasNote}, noDone: true},
 		{name: "carried, a console", h: carried(console(held("22/tcp"))),
 			left: []string{"Port 22, which change " + testID + ", confirmed before change " + later + ", held during its confirm window, stays open",
 				"a console shows nothing about SSH", "now that change " + later + " is the last one confirmed, `hardn confirm` no longer finds it"},
-			finish: []string{"To drop it, from a new SSH connection to port 2230, made from another machine, by hand: delete the `Port 22` line",
+			finish: []string{"To drop it, from a new SSH connection to port 2020, made from another machine, by hand: delete the `Port 22` line",
 				"`sudo ufw delete allow 22/tcp`", doasNote},
 			not: []string{"hardn confirm` from", "hardn confirm` again"}, noDone: true},
 		{name: "carried, a session that could not have confirmed it", h: func() Held {
@@ -107,13 +107,13 @@ func TestReport(t *testing.T) {
 			finish: []string{"by hand: delete the `Port 22` line"}, not: []string{"hardn confirm` again"}, noDone: true},
 		{name: "carried, rolled back", h: carried(held()), o: Outcome{Plan: plan(debian), Result: &engine.Result{Failed: rolledBack}, Err: rolledBack},
 			left:   []string{"Port 22, which change " + testID + ", confirmed before change " + later + ", held during its confirm window, is still open"},
-			finish: []string{"drop it by hand, from a new SSH connection to port 2230", "`hardn confirm` no longer finds it", "`sudo systemctl reload ssh.service`"},
+			finish: []string{"drop it by hand, from a new SSH connection to port 2020", "`hardn confirm` no longer finds it", "`sudo systemctl reload ssh.service`"},
 			not:    []string{"hardn confirm` again", doasNote}, noDone: true},
-		{name: "applied, the rule hardn added deleted", h: held("2230/tcp", "22/tcp"), o: Outcome{Plan: plan(debian),
+		{name: "applied, the rule hardn added deleted", h: held("2020/tcp", "22/tcp"), o: Outcome{Plan: plan(debian),
 			Result: &engine.Result{Applied: []engine.Applied{{Change: ControlID + "/firewall"}, {Change: ControlID + "/files"}}}},
 			done:   []string{"is dropped from /etc/ssh/sshd_config.d/00-hardn.conf", "ufw's rule for 22/tcp, which hardn added, is deleted."},
 			noLeft: true, end: true},
-		{name: "applied, a rule hardn did not add kept", h: held("2230/tcp"), o: Outcome{Plan: plan(debian),
+		{name: "applied, a rule hardn did not add kept", h: held("2020/tcp"), o: Outcome{Plan: plan(debian),
 			Result: &engine.Result{Applied: []engine.Applied{{Change: ControlID + "/files"}}}},
 			done:   []string{"is dropped", "ufw keeps any rule for 22/tcp: hardn did not add it", "`sudo ufw delete allow 22/tcp` removes it"},
 			noLeft: true, end: true},
@@ -124,11 +124,11 @@ func TestReport(t *testing.T) {
 		{name: "refused, Debian's ssh.service", h: held("22/tcp"), o: Outcome{Plan: plan(debian), Err: refused},
 			left: []string{"Port 22, which change " + testID + " held during its confirm window, is still open: the `Port 22` line stays in",
 				"and ufw keeps its rule for 22/tcp, which hardn added"},
-			finish: []string{"run `sudo hardn confirm` again from a new SSH connection to port 2230",
+			finish: []string{"run `sudo hardn confirm` again from a new SSH connection to port 2020",
 				"delete the `Port 22` line from /etc/ssh/sshd_config.d/00-hardn.conf, check the configuration with `sudo sshd -t`, then `sudo systemctl reload ssh.service`, and `sudo ufw delete allow 22/tcp`."},
 			not: []string{doasNote}, noDone: true},
 		{name: "refused, a host with neither sudo nor doas", h: held("22/tcp"), o: Outcome{Plan: plan(bareHost), Err: refused},
-			finish: []string{"run `hardn confirm` again from a new SSH connection to port 2230",
+			finish: []string{"run `hardn confirm` again from a new SSH connection to port 2020",
 				"check the configuration with `sshd -t`, then `systemctl reload ssh.service`, and `ufw delete allow 22/tcp`."},
 			not: []string{"sudo", "doas"}, noDone: true},
 		{name: "another hardn changed the host, neither sudo nor doas", h: held(), o: Outcome{Plan: plan(bareHost), Result: &engine.Result{}, Err: fmt.Errorf("engine: change x: %w", engine.ErrPlanChanged)},
@@ -150,7 +150,7 @@ func TestReport(t *testing.T) {
 			left: []string{"is not established"}, not: []string{"is still open:"}, noDone: true},
 		{name: "a change journalled", h: held(), o: Outcome{Plan: plan(debian), Err: fmt.Errorf("%w: %w", engine.ErrRefused, &revert.PendingError{})},
 			left: []string{"is not established"}, not: []string{"is still open:"}, noDone: true},
-		{name: "Proxmox VE's port 22", h: held(), o: Outcome{Plan: plan(debian), Err: fmt.Errorf("%w: ssh.cleanup: pve: port [2230]: %w", engine.ErrRefused, pve.ErrPortChange)},
+		{name: "Proxmox VE's port 22", h: held(), o: Outcome{Plan: plan(debian), Err: fmt.Errorf("%w: ssh.cleanup: pve: port [2020]: %w", engine.ErrRefused, pve.ErrPortChange)},
 			left: []string{"Port 22, which change " + testID + " held during its confirm window, stays open: on Proxmox VE the SSH port stays 22"},
 			not:  []string{"delete the `Port 22` line", "hardn confirm"}, noDone: true, end: true},
 		{name: "no port left", h: held(), o: Outcome{Plan: plan(debian), Err: fmt.Errorf("%w: %w", engine.ErrRefused, reload.ErrDropsListener)},
@@ -158,7 +158,7 @@ func TestReport(t *testing.T) {
 			not:  []string{"delete the `Port 22` line", "hardn confirm"}, noDone: true, end: true},
 		{name: "the session on the port dropped", h: held(), o: Outcome{Plan: plan(debian), Err: fmt.Errorf("%w: %w", engine.ErrRefused, steps.ErrSessionNotKept)},
 			left:   []string{"stays open: this session is not connected to a port the clean-up keeps"},
-			finish: []string{"Run `sudo hardn confirm` again from a new SSH connection to port 2230, made from another machine."},
+			finish: []string{"Run `sudo hardn confirm` again from a new SSH connection to port 2020, made from another machine."},
 			not:    []string{"delete the `Port 22` line"}, noDone: true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -240,9 +240,9 @@ func TestStillHeld(t *testing.T) {
 		want []uint16
 	}{
 		{"no file", "", []uint16{22}, nil},
-		{"held", "# Managed by hardn.\nPort 22\nPort 2230\n", []uint16{22}, []uint16{22}},
-		{"dropped", "# Managed by hardn.\nPort 2230\n", []uint16{22}, nil},
-		{"any case, comments skipped", "# Port 2222\nport 2222\nPORT 22\nPort 2230\n", []uint16{22, 2222, 2224}, []uint16{22, 2222}},
+		{"held", "# Managed by hardn.\nPort 22\nPort 2020\n", []uint16{22}, []uint16{22}},
+		{"dropped", "# Managed by hardn.\nPort 2020\n", []uint16{22}, nil},
+		{"any case, comments skipped", "# Port 2222\nport 2222\nPORT 22\nPort 2020\n", []uint16{22, 2222, 2224}, []uint16{22, 2222}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			f := hostfake.New(host.Options{})

@@ -21,7 +21,7 @@ func TestMigrateConfigFile(t *testing.T) {
 
 // TestPortBeforeField: Change SSH port is refused before its field only
 // where any port would be: the check plans the port sshd listens on, not
-// 22, so another program on 22 of a host moved to 2230 does not refuse it.
+// 22, so another program on 22 of a host moved to 2020 does not refuse it.
 func TestPortBeforeField(t *testing.T) {
 	h := ready(t, "hardened")
 	h.bound = append(h.bound, "0.0.0.0:22")

@@ -67,7 +67,7 @@ func TestRevertDir(t *testing.T) {
 		Backups: backup.Settings{Path: h.cfg.BackupPath, Enabled: h.cfg.EnableBackups},
 	})
 	ctx := context.Background()
-	plan, err := e.Plan(ctx, []engine.Control{sshchange.Port{To: 2230}}, &config.Config{})
+	plan, err := e.Plan(ctx, []engine.Control{sshchange.Port{To: 2020}}, &config.Config{})
 	if err != nil || len(plan.Refused) > 0 {
 		t.Fatalf("plan: %v, refused %v", err, plan.Refused)
 	}

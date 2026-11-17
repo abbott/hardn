@@ -26,7 +26,7 @@ import (
 // are the ones the checks' and the probe's own tests pin (their site
 // builders and testdata), written again here: a main package cannot share
 // them. Nothing is run, written or read on this machine. Synthetic values
-// only: alice, web-01 at 192.0.2.20, port 2230.
+// only: alice, web-01 at 192.0.2.20, port 2020.
 
 // readings is what a status host answers the checks and the probe besides
 // the scenarios' commands: systemctl's states of the units they ask about,
@@ -479,17 +479,17 @@ func (h *fakeHost) unattendedUpgrades() {
 }
 
 // harden makes the host what hardn's baseline wants (checks.md §1.3), as
-// hardn's 2230 change, key-only login and root's login refused leave it
-// once confirmed: 00-hardn.conf with Port 2230, PermitRootLogin no,
+// hardn's 2020 change, key-only login and root's login refused leave it
+// once confirmed: 00-hardn.conf with Port 2020, PermitRootLogin no,
 // PasswordAuthentication no and KbdInteractiveAuthentication no, sshd
-// reloaded onto 2230, ufw allowing 2230 alone, and unattended-upgrades on;
+// reloaded onto 2020, ufw allowing 2020 alone, and unattended-upgrades on;
 // and DNS as Configure DNS leaves Debian 13 (dnsConfigured: hardn.yml's
 // nameservers in use, next/s2-menu-live); and the kernel settings as Apply
 // settings leaves them (ksApplied).
 func (h *fakeHost) harden() {
-	h.f.AddFile(sshd.DropInDir+"/00-hardn.conf", []byte("Port 2230\nPermitRootLogin no\nPasswordAuthentication no\nKbdInteractiveAuthentication no\n"), 0o644, 0, 0)
+	h.f.AddFile(sshd.DropInDir+"/00-hardn.conf", []byte("Port 2020\nPermitRootLogin no\nPasswordAuthentication no\nKbdInteractiveAuthentication no\n"), 0o644, 0, 0)
 	h.boot()
-	h.allowed = []uint16{2230}
+	h.allowed = []uint16{2020}
 	h.saveRules()
 	h.unattendedUpgrades()
 	h.dnsConfigured()

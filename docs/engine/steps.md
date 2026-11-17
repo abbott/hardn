@@ -39,7 +39,7 @@
    - a new file starts with migrate's header, `# Managed by hardn.`;
    - a `Match` or `Include` line, and an argument that would need quoting, are refused (`fs.ErrInvalid`).
 
-   **A port change** writes `reload.HoldPorts` of the listeners sshd configures now and the new port: `Port 22` and `Port 2230` during the confirm window.
+   **A port change** writes `reload.HoldPorts` of the listeners sshd configures now and the new port: `Port 22` and `Port 2020` during the confirm window.
 
    **On Proxmox VE** every write goes through `pve.PlanSSH` over the whole file it leaves, the kept lines too (`pveSet`). A migrated `AllowUsers alice` becomes `AllowUsers alice root`.
 
@@ -83,8 +83,8 @@
 
    Tested: `TestEngineMigrate` covers:
    - Debian;
-   - Ubuntu's `ssh.socket`: the journal names `listen.conf` and `[::]:2230`;
-   - `sshd -T` not showing the migration after the socket restart: `listen.conf` and `manage.conf` restored, `00-hardn.conf` gone, `ssh.socket` back on `[::]:2230`.
+   - Ubuntu's `ssh.socket`: the journal names `listen.conf` and `[::]:2020`;
+   - `sshd -T` not showing the migration after the socket restart: `listen.conf` and `manage.conf` restored, `00-hardn.conf` gone, `ssh.socket` back on `[::]:2020`.
 7. **`migrate.Apply` takes the engine's backups (decision of this unit; [README](../safety/README.md): "`migrate.Apply` takes its own backups").** `migrate.Options` gains `Taken`, the backups the caller has taken by path. With it, `Apply` takes no backup of its own. It refuses a file a step changes that `Taken` lacks (`fs.ErrInvalid`, before anything is written). It checks each entry against the plan as it checks its own (`ErrChanged`). It reports those entries as `Report.Backups`.
 
    The engine backs up `Plan.Sources` (`Change.Backups`) and journals them before `Apply` runs. The journal therefore names every backup of every file the migration changes before any of them changes ([revert.md](../safety/revert.md) §7 item 1). The run holds one copy of each file, where p2drive's holds two, the second unjournalled. The journal is p2drive's (`Backup.Seqs` `[1, 2, 3]` on the v0.3.2 Debian host).
@@ -159,9 +159,9 @@
 
     A socket configured for more than `listen.conf` gives is refused by `CheckRollback` with its own words; it is not D9, and gets no report.
 
-    Tested: `TestNotInEffect`, and `TestEngineRefusedBeforeArm`, where every row of p2drive's `TestRefusedBeforeArm` is refused by the engine's plan with no change outside the run directory and no run lock taken. Among them: D9, the socket configured for more, configured 2230 and bound 22 with the session on 22 and on 2230, `sshd -T` showing 2231 while sshd listens on 22, and a session whose connection is not known.
+    Tested: `TestNotInEffect`, and `TestEngineRefusedBeforeArm`, where every row of p2drive's `TestRefusedBeforeArm` is refused by the engine's plan with no change outside the run directory and no run lock taken. Among them: D9, the socket configured for more, configured 2020 and bound 22 with the session on 22 and on 2020, `sshd -T` showing 2231 while sshd listens on 22, and a session whose connection is not known.
 13. **A port change must reach a listener**, before and after:
-    - before: the new port among `reload.Plan.Adds` (`ErrNoNewListener`, naming each `ListenAddress` with its own port by file and line: the R8 path, a migrated `ListenAddress 0.0.0.0:2230`);
+    - before: the new port among `reload.Plan.Adds` (`ErrNoNewListener`, naming each `ListenAddress` with its own port by file and line: the R8 path, a migrated `ListenAddress 0.0.0.0:2020`);
     - after the reload: on one of `sshd -T`'s listeners, not only in its Port set (§2.5).
 14. **Proxmox VE.**
     - `pve.CheckPort` before a port change (`pve.ErrPortChange`, §3.18; `TestEngineRefusedBeforeArm`), and over the ports a clean-up leaves;
@@ -187,12 +187,12 @@
 
 ### Parity with p2drive
 
-20. **The brief's 2230 scenario, `keyonly`, `ufw-enable` and the sudoers grant** run through the engine on p2drive's own fake VM, beside p2drive on a twin VM (`TestEngineParity`). The platforms:
+20. **The brief's 2020 scenario, `keyonly`, `ufw-enable` and the sudoers grant** run through the engine on p2drive's own fake VM, beside p2drive on a twin VM (`TestEngineParity`). The platforms:
     - Debian's `ssh.service`;
     - Ubuntu's `ssh.socket`;
     - Alpine's OpenRC (no ufw installed).
 
-    2230 and `keyonly` run on all three; `ufw-enable` and the sudoers grant on Debian and Ubuntu (Alpine has neither ufw nor sudo in p2drive's fake, whose `doas` is not modelled).
+    2020 and `keyonly` run on all three; `ufw-enable` and the sudoers grant on Debian and Ubuntu (Alpine has neither ufw nor sudo in p2drive's fake, whose `doas` is not modelled).
 
     **Compared:**
     - the commands that change the host, in order: every command run or started (the `systemd-run` timer, the OpenRC sleeper, `ufw allow`, `systemctl reload ssh.service`, `daemon-reload`, `restart ssh.socket`, `rc-service sshd reload`, `visudo`), the change's id read as `<id>`;
@@ -206,7 +206,7 @@
     - for a change without lockout risk, the journal's `session`: the engine journals the applying session for every change, p2drive only where a confirmation needs it;
     - `00-hardn.conf`'s header and label (hardn's, migrate's; p2drive's name itself).
 
-    `TestEngineOrder` pins the order on Debian's `ssh.service` as `TestPort2230` does: armed, `ufw allow 2230/tcp`, the backup, the journal with the reload `IfUp` before the write, the write, the reload. `TestEngineRollsBack` covers p2drive's `TestPortRollsBack`, `TestFailedAfterArm` and `TestCancelledDuringReload` under the engine's signal hold.
+    `TestEngineOrder` pins the order on Debian's `ssh.service` as `TestPort2020` does: armed, `ufw allow 2020/tcp`, the backup, the journal with the reload `IfUp` before the write, the write, the reload. `TestEngineRollsBack` covers p2drive's `TestPortRollsBack`, `TestFailedAfterArm` and `TestCancelledDuringReload` under the engine's signal hold.
 
     **p2drive itself is unchanged**: the comparison is a test file in its package (`internal/tools/p2drive/engine_test.go`) that drives the engine over its fake. Since `next/p3-revert-boot` p2drive installs the boot unit before it arms a lockout-risk change, and since `next/p3-engine-boot` the engine does too, so the commands compared include that install ([engine-boot.md](engine-boot.md) §2.5). `setDirectives`, `pveSet`, `wanted` and `sameEffective` are copied from it: a `main` package cannot be imported. Moving p2drive onto this package is left for a later revision of the driver.
 
@@ -216,7 +216,7 @@
 
 ### Several controls in one plan
 
-22. **Two controls that would plan the same thing are refused at plan time** (`engine.ErrConflict`, a change of the engine's, §5). Each planner reads the host as it is, not as another control's change in the same plan leaves it. Two SSH planners each wrote `00-hardn.conf` from the same old content, and the second write failed (`ErrChanged`) after the timer was armed and ufw changed. `PlanUFWEnable` beside `PlanSSH{Port: 2230}` on an inactive ufw applied as a success: the SSH planner, seeing ufw inactive, allowed nothing, and ufw's enable allowed 22 alone, so a confirmation on 2230 could never arrive and the timer reverted the change. The engine now refuses, before anything changes:
+22. **Two controls that would plan the same thing are refused at plan time** (`engine.ErrConflict`, a change of the engine's, §5). Each planner reads the host as it is, not as another control's change in the same plan leaves it. Two SSH planners each wrote `00-hardn.conf` from the same old content, and the second write failed (`ErrChanged`) after the timer was armed and ufw changed. `PlanUFWEnable` beside `PlanSSH{Port: 2020}` on an inactive ufw applied as a success: the SSH planner, seeing ufw inactive, allowed nothing, and ufw's enable allowed 22 alone, so a confirmation on 2020 could never arrive and the timer reverted the change. The engine now refuses, before anything changes:
     - **two changes that back up the same file** (`Change.Backups`), from one control or two;
     - **two controls whose changes name the same resource** (`Change.Resources`, new): every change of `PlanSSH`, `PlanUFWEnable`, `PlanMigration` and `PlanCleanup` names `sshd` and `ufw` (`ResourceSSHD`, `ResourceUFW`), since each reads both (an inactive ufw decides that no rule is saved); the unit changes name their unit (`sudoers`, `dns`, `alpine-updates`, `pve-keys`). One control's changes may share them.
 
@@ -257,18 +257,18 @@
 
 Nothing here has run on Linux or as root, and no change has gone through the engine on a host. On the VMs of [vmtest.md](../safety/vmtest.md), once a command puts the engine and these planners behind it (`p3-output` or slice 6), these are still to run:
 
-- **2230 through the engine** on Debian 13 (`ssh.service`), Ubuntu 26.04 (`ssh.socket`) and Alpine 3.24 (OpenRC), with and without an active ufw. The new port confirmed from a new connection; the timer's rollback at the deadline; the four refusals of `hardn confirm` ([vmtest.md](../safety/vmtest.md) §4.4).
+- **2020 through the engine** on Debian 13 (`ssh.service`), Ubuntu 26.04 (`ssh.socket`) and Alpine 3.24 (OpenRC), with and without an active ufw. The new port confirmed from a new connection; the timer's rollback at the deadline; the four refusals of `hardn confirm` ([vmtest.md](../safety/vmtest.md) §4.4).
 - **`keyonly`, `ufw-enable` and the sudoers grant** through the engine, as vmtest.md §4.4 steps 3, 10 and 13.
-- **The clean-up** after a confirmed 2230 on Debian 13 and Ubuntu 26.04:
-  - 22 dropped, `ss` showing 2230 alone;
+- **The clean-up** after a confirmed 2020 on Debian 13 and Ubuntu 26.04:
+  - 22 dropped, `ss` showing 2020 alone;
   - the session that applied it, on 22, surviving `systemctl reload ssh.service` and `restart ssh.socket` **[I]**;
   - hardn's ufw rule for 22 deleted and a pre-existing one kept;
-  - its own confirmation from a new connection to 2230.
-- **The migration** on the v0.3.2-hardened images ([vmtest.md](../safety/vmtest.md) §4.8), Debian and Ubuntu, through the engine. Also **the D9 refusal and its report** on a v0.3.2 Ubuntu not rebooted since, then the report's fix (`systemctl daemon-reload`, `systemctl restart ssh.socket`, a new connection to 2230), and the migration then applied.
+  - its own confirmation from a new connection to 2020.
+- **The migration** on the v0.3.2-hardened images ([vmtest.md](../safety/vmtest.md) §4.8), Debian and Ubuntu, through the engine. Also **the D9 refusal and its report** on a v0.3.2 Ubuntu not rebooted since, then the report's fix (`systemctl daemon-reload`, `systemctl restart ssh.socket`, a new connection to 2020), and the migration then applied.
 - **`/run/sshd`** on Ubuntu 26.04 from the console before any SSH connection since boot: refused with the report; planned once a connection has started `ssh.service`.
 - **Proxmox VE 9 by hand** ([vmtest.md](../safety/vmtest.md) §4.7, [pve.md](../safety/pve.md) §4): `PermitRootLogin prohibit-password` through `pve.PlanSSH`, `pve.CheckSSH` after the reload; a port change refused at plan time.
 - **DNS, Alpine's updates and Proxmox VE's keys** through the engine, with their registered rollbacks from the timer and from `hardn rollback <id>` ([revert-plans.md](../safety/revert-plans.md) §4): no driver command makes these changes yet.
-- **The review's refusals** (§2.1, §2.12, §2.14): `keyonly` on Debian 13 and Alpine 3.24 after `Port 2230` is added to `sshd_config` and not reloaded, refused with sshd still on 22; a port 2230 in `00-hardn.conf` that sshd has not read, refused; on Proxmox VE 9, `PermitRootLogin prohibit-password` beside a drop-in with `AllowUsers alice`, refused at plan time.
+- **The review's refusals** (§2.1, §2.12, §2.14): `keyonly` on Debian 13 and Alpine 3.24 after `Port 2020` is added to `sshd_config` and not reloaded, refused with sshd still on 22; a port 2020 in `00-hardn.conf` that sshd has not read, refused; on Proxmox VE 9, `PermitRootLogin prohibit-password` beside a drop-in with `AllowUsers alice`, refused at plan time.
 - **ufw's enable through `PlanSSH`** with `keyonly` on an inactive ufw, and **the clean-up's read-back** of ufw after `ufw delete allow` on Debian 13.
 
 ## 5. Changes to other units' code

@@ -20,7 +20,7 @@ var (
 		{Key: SSHPortKey, Value: "22"}, {Key: SSHUsersKey, Value: "Anyone"}, {Key: SSHYouKey, Value: "george, by key"}}
 	sshTestDebian = SSH{Status: sshTestStatus, Rows: sshTestRows, PasswordsOff: true, Ports: "22"}
 	sshTestLegacy = SSH{Status: sshTestStatus, Rows: append([]component.KeyValue{{Key: SSHMatchKey, Value: "Lets more in", Note: "20-site.conf"},
-		{Key: SSHOldKey, Value: "manage.conf, listen.conf"}}, sshTestRows...), Root: SSHAllowRootKeyOnly, Ports: "22 and 2230", OldFiles: true}
+		{Key: SSHOldKey, Value: "manage.conf, listen.conf"}}, sshTestRows...), Root: SSHAllowRootKeyOnly, Ports: "22 and 2020", OldFiles: true}
 	sshTestNotRead = SSH{Status: sshTestStatus, Rows: sshTestRows[:3], NotRead: true}
 )
 
@@ -69,7 +69,7 @@ func TestSSHItems(t *testing.T) {
 		want string
 	}{
 		{"debian13", sshTestDebian.SubMenu(), "1 Disallow root login: Root can't log in over SSH, 2 Password login on: Let passwords log in again, 3 Change SSH port: Now 22"},
-		{"legacy", sshTestLegacy.SubMenu(), "1 Allow root key-only: Root logs in by key alone, 2 Key-only login: Turn password login off, 3 Change SSH port: Now 22 and 2230, " +
+		{"legacy", sshTestLegacy.SubMenu(), "1 Allow root key-only: Root logs in by key alone, 2 Key-only login: Turn password login off, 3 Change SSH port: Now 22 and 2020, " +
 			"4 Move old settings: Into 00-hardn.conf"},
 		{"proxmox", SSH{Root: SSHPVERoot, Ports: "22"}.SubMenu(), "1 Root key-only: Kept for the Proxmox VE cluster, 2 Key-only login: Turn password login off, 3 Change SSH port: Now 22"},
 		{"not read", sshTestNotRead.SubMenu(), "1 Disallow root login: Can't read, 2 Key-only login: Can't read, 3 Change SSH port: Can't read"},

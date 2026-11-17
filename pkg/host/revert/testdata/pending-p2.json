@@ -4,7 +4,7 @@
   "created": "2026-10-18T12:00:00Z",
   "timeoutSeconds": 180,
   "risk": "lockout",
-  "summary": "SSH port 22 to 2230 on web-01.example.net",
+  "summary": "SSH port 22 to 2020 on web-01.example.net",
   "session": {
     "remote": true,
     "conn": "192.0.2.10 50022 192.0.2.20 22",
@@ -17,7 +17,7 @@
   "confirmVia": [
     {
       "addr": "0.0.0.0",
-      "port": 2230
+      "port": 2020
     }
   ],
   "timer": {

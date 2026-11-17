@@ -153,7 +153,7 @@ func TestHostAndConfirm(t *testing.T) {
 		t.Errorf("host %+v", h)
 	}
 	if c := d.Result.Confirm; c == nil || c.Command != "doas hardn confirm" || c.Undo != "doas hardn rollback "+fixtureID ||
-		!c.Approximate || len(c.Via) != 2 || c.Via[0] != "0.0.0.0:2230" || c.Via[1] != "[::]:2230" {
+		!c.Approximate || len(c.Via) != 2 || c.Via[0] != "0.0.0.0:2020" || c.Via[1] != "[::]:2020" {
 		t.Errorf("confirm %+v", c)
 	}
 	if d := output.Build(fixtures()[3].run); d.Result.Confirm.Command != "sudo hardn confirm" {

@@ -17,7 +17,7 @@ import (
 
 const (
 	askState  = revert.DefaultDir + "/" + version.AskName
-	legacyYML = "# hardn's settings\nusername: alice # the admin\n\n# SSH\nsshPort: 2230\n"
+	legacyYML = "# hardn's settings\nusername: alice # the admin\n\n# SSH\nsshPort: 2020\n"
 	ymlPath   = "/etc/hardn/hardn.yml"
 )
 

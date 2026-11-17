@@ -2,7 +2,7 @@
 // Phase 2 (next/p2-vmtest). It composes the safety primitives under pkg/host
 // without the Phase 3 engine, in the order brief 2.3 and docs/safety/revert.md
 // §7 give the engine, so that brief Phase 2's scenario can run on a
-// disposable VM before the slices exist: the SSH port moved to 2230 under
+// disposable VM before the slices exist: the SSH port moved to 2020 under
 // confirm-or-revert (both Port lines during the window, ssh.socket on
 // Ubuntu), validated in context, reloaded and its listener verified, then
 // either confirmed from a new session with `hardn confirm` or rolled back by
@@ -32,7 +32,7 @@
 //	            change journal
 //	broken      validate a broken 00-hardn.conf and show it refused before
 //	            it takes effect; changes nothing
-//	port        move SSH to --port (2230) under confirm-or-revert, the old
+//	port        move SSH to --port (2020) under confirm-or-revert, the old
 //	            port held until the change is confirmed
 //	keyonly     PasswordAuthentication and KbdInteractiveAuthentication no,
 //	            under confirm-or-revert (after key login is confirmed)

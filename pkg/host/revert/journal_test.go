@@ -22,7 +22,7 @@ func valid() Journal {
 		Hardn: testHardn, HardnSHA256: strings.Repeat("ab", 32), Boot: testBootID}
 	j.Backup = &Backups{Dir: "/var/backups/hardn/" + testID, Seqs: []int{1, 3}}
 	j.Undo = []Step{
-		{Op: OpRun, Argv: []string{"ufw", "delete", "allow", "2230/tcp"}},
+		{Op: OpRun, Argv: []string{"ufw", "delete", "allow", "2020/tcp"}},
 		{Op: OpRun, Argv: []string{"/usr/sbin/ufw", "disable"}},
 		{Op: OpChmod, Path: "/home/alice/.ssh", Mode: permT(0o755)},
 		{Op: OpChown, Path: "/home/alice/.ssh", Owner: &Owner{UID: 1000, GID: -1}},
@@ -60,7 +60,7 @@ func TestJournalCheck(t *testing.T) {
 		{"bad session", func(j *Journal) { j.Session.Conn = "192.0.2.10" }},
 		{"session not read", func(j *Journal) { j.Session = Session{} }},
 		{"confirmVia port 0", func(j *Journal) { j.ConfirmVia = []Listener{{Addr: netip.IPv4Unspecified()}} }},
-		{"confirmVia no address", func(j *Journal) { j.ConfirmVia = []Listener{{Port: 2230}} }},
+		{"confirmVia no address", func(j *Journal) { j.ConfirmVia = []Listener{{Port: 2020}} }},
 		{"timer of another change", func(j *Journal) { j.Timer.Unit = UnitPrefix + otherID }},
 		{"timer kind", func(j *Journal) { j.Timer.Kind = "at" }},
 		{"timer no argv", func(j *Journal) { j.Timer.Argv = nil }},
@@ -189,8 +189,8 @@ func TestDecodeOutcome(t *testing.T) {
 }
 
 func TestListenersOf(t *testing.T) {
-	got := ListenersOf([]sshd.Listener{{Addr: netip.IPv6Unspecified(), Port: 2230, RDomain: "mgmt"}})
-	if len(got) != 1 || got[0] != (Listener{Addr: netip.IPv6Unspecified(), Port: 2230, RDomain: "mgmt"}) || got[0].String() != "[::]:2230" {
+	got := ListenersOf([]sshd.Listener{{Addr: netip.IPv6Unspecified(), Port: 2020, RDomain: "mgmt"}})
+	if len(got) != 1 || got[0] != (Listener{Addr: netip.IPv6Unspecified(), Port: 2020, RDomain: "mgmt"}) || got[0].String() != "[::]:2020" {
 		t.Errorf("ListenersOf = %+v", got)
 	}
 }

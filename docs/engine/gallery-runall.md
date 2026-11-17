@@ -1,6 +1,6 @@
 # Run All mock (slice 8, unit (a))
 
-*Since `next/ssh-row` (2026-11-15; [gallery-menu-layout.md](gallery-menu-layout.md) §7): Run All's rows are unchanged, SSH Login, SSH Auth and SSH Port each its own. The port left to the screen reads "SSH's: 2230", the screen now being "SSH"; it read "SSH Login's: 2230".*
+*Since `next/ssh-row` (2026-11-15; [gallery-menu-layout.md](gallery-menu-layout.md) §7): Run All's rows are unchanged, SSH Login, SSH Auth and SSH Port each its own. The port left to the screen reads "SSH's: 2020", the screen now being "SSH"; it read "SSH Login's: 2020".*
 
 *Since `next/menu-layout` (2026-11-14; [gallery-menu-layout.md](gallery-menu-layout.md)): Run All's rows are unchanged, v0.10.0's: User, SSH Login, SSH Auth, SSH Port, Firewall, DNS, Auto Updates, AppArmor, then Syslog, NTP and Kernel where hardn.yml asks, then Backup. They are no longer the main menu's rows (`runall.IDs`).*
 
@@ -44,7 +44,7 @@ Each row is Run All's outcome alone (decision 10 (a)); the states are the main m
 | fresh | Root alone, logged in by key. Plans george with passwordless sudo (george logs in by key and has no password; decision 4), Auto Updates, the nameservers (plain, still typed). Firewall refused (ufw not installed); SSH Login refused: root's own login (decision 3) |
 | hardened | Everything as asked: "Apply all" unavailable, "Nothing to change" |
 | partial | debian13 with the nameservers set: root login off alone |
-| port | `sshPort: 2230`: the SSH Port row says "SSH Login's: 2230"; the rest as debian13 |
+| port | `sshPort: 2020`: the SSH Port row says "SSH Login's: 2020"; the rest as debian13 |
 | pve9 | Root key-only and the nameservers. User refused (no sudo on Proxmox VE), Firewall refused (pve-firewall is read only), Auto Updates Not Applicable |
 | container | LXC: root login off alone. DNS Not Applicable; the firewall applies and is on |
 | nothing-asked | A default hardn.yml: every row "Nothing asked", the item unavailable |
@@ -117,7 +117,7 @@ In dependency order. The brief's (5) "refuses or doesn't apply" comes second her
 - The revert state is read once, before any plan: a change waiting marks every row asked of and the item "Change pending", with SSH Login's words, whatever each control would plan.
 - The User row with the user there: "Already as asked" only where `users.Read` has it an admin with every asked key; else "User Management's:" and what is missing ("not an admin", "1 key missing").
 - The port row compares `sshd -T`'s listeners with `sshPort`; the control is never planned.
-- The applying session matters: hardened's is on 2230, else the firewall plans 22.
+- The applying session matters: hardened's is on 2020, else the firewall plans 22.
 - `play/user-management` opens 7 and goes back, rather than dropping the step.
 
 ## 6. Words
@@ -127,7 +127,7 @@ Decided (2026-11-04, decision 9):
 | Where | Words |
 |---|---|
 | Title, item | Run All; Controls (the rows' section); 1) Apply all, "Plan, review, confirm"; "Nothing to change" (unavailable); "Refused"; "Change pending" |
-| A row's outcome | the change ("Create george, 1 key", "Root login off", "Root key-only", "Enable, SSH allowed", "Set 2 nameservers", "Turn on"); Already as asked; Nothing asked; Status only; Used, not changed; "Refused: <words>"; SSH Login's: 2230; User Management's: not an admin, 1 key missing; Change pending; a Not Applicable control's own reason |
+| A row's outcome | the change ("Create george, 1 key", "Root login off", "Root key-only", "Enable, SSH allowed", "Set 2 nameservers", "Turn on"); Already as asked; Nothing asked; Status only; Used, not changed; "Refused: <words>"; SSH Login's: 2020; User Management's: not an admin, 1 key missing; Change pending; a Not Applicable control's own reason |
 | Before the review | "<Row> skipped: <the control's refusal>" |
 | Confirmation | "Apply this plan?" above "Type the hostname" |
 | `hardn -r` | "hardn -r asks you to type the hostname, and this isn't a terminal (PLAN_REFUSED)", "To go on: run hardn -r from a terminal."; "hardn -r runs alone: it can't be combined with -c, -d, -w, -g or -e." |

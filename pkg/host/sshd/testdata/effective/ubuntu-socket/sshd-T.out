@@ -1,7 +1,7 @@
-port 2230
+port 2020
 addressfamily any
-listenaddress [::]:2230
-listenaddress 0.0.0.0:2230
+listenaddress [::]:2020
+listenaddress 0.0.0.0:2020
 usepam yes
 permitrootlogin prohibit-password
 pubkeyauthentication yes

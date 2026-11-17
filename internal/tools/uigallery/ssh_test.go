@@ -33,16 +33,16 @@ func TestPlaySSHGolden(t *testing.T) {
 		{"ssh-pve-root", []string{"ssh/pve9"}, []string{"1", hostName, "0"}, nil},
 		{"ssh-key-only", []string{"ssh/pve9"}, []string{"2", hostName, "0"}, nil},
 		{"ssh-password-on", []string{"ssh/hardened"}, []string{"2", hostName, "0"}, nil},
-		{"ssh-port", []string{"ssh/debian13"}, []string{"3", "22", "x", "2230", hostName, "0"}, append(uitest.Core(), asciiColour)},
-		{"ssh-port-socket", []string{"ssh/ubuntu2604"}, []string{"3", "2230", hostName, "0"}, nil},
-		{"ssh-port-alpine", []string{"ssh/alpine323"}, []string{"3", "2230", hostName, "0"}, nil},
-		{"ssh-port-sources", []string{"ssh/ufw-two-sources"}, []string{"3", "2230", hostName, "0"}, nil},
-		{"ssh-port-sources-one", []string{"ssh/ufw-restricted"}, []string{"3", "2230", hostName, "0"}, nil},
-		{"ssh-port-sources-part", []string{"ssh/ufw-sources-part"}, []string{"3", "2230", hostName, "0"}, nil},
-		{"ssh-port-sources-there", []string{"ssh/ufw-sources-there"}, []string{"3", "2230", hostName, "0"}, nil},
-		{"ssh-port-wider", []string{"-sequence", "dry-run", "ssh/ufw-port-wider"}, []string{"3", "2230", "0"}, nil},
-		{"ssh-port-deny", []string{"-sequence", "dry-run", "ssh/ufw-deny-22"}, []string{"3", "2230", "0"}, nil},
-		{"ssh-port-any-port", []string{"ssh/ufw-any-port"}, []string{"3", "2230", hostName, "0"}, nil},
+		{"ssh-port", []string{"ssh/debian13"}, []string{"3", "22", "x", "2020", hostName, "0"}, append(uitest.Core(), asciiColour)},
+		{"ssh-port-socket", []string{"ssh/ubuntu2604"}, []string{"3", "2020", hostName, "0"}, nil},
+		{"ssh-port-alpine", []string{"ssh/alpine323"}, []string{"3", "2020", hostName, "0"}, nil},
+		{"ssh-port-sources", []string{"ssh/ufw-two-sources"}, []string{"3", "2020", hostName, "0"}, nil},
+		{"ssh-port-sources-one", []string{"ssh/ufw-restricted"}, []string{"3", "2020", hostName, "0"}, nil},
+		{"ssh-port-sources-part", []string{"ssh/ufw-sources-part"}, []string{"3", "2020", hostName, "0"}, nil},
+		{"ssh-port-sources-there", []string{"ssh/ufw-sources-there"}, []string{"3", "2020", hostName, "0"}, nil},
+		{"ssh-port-wider", []string{"-sequence", "dry-run", "ssh/ufw-port-wider"}, []string{"3", "2020", "0"}, nil},
+		{"ssh-port-deny", []string{"-sequence", "dry-run", "ssh/ufw-deny-22"}, []string{"3", "2020", "0"}, nil},
+		{"ssh-port-any-port", []string{"ssh/ufw-any-port"}, []string{"3", "2020", hostName, "0"}, nil},
 		{"ssh-port-source-port", []string{"ssh/ufw-source-port"}, []string{"3", "0"}, nil},
 		{"ssh-port-session-out", []string{"ssh/ufw-session-out"}, []string{"3", "0"}, nil},
 		{"ssh-migrate-v032", []string{"ssh/legacy-v032"}, []string{"1", "4", "0"}, nil},
@@ -51,7 +51,7 @@ func TestPlaySSHGolden(t *testing.T) {
 		{"ssh-password-session", []string{"ssh/password-session"}, []string{"2", "0"}, nil},
 		{"ssh-not-read", []string{"ssh/not-read"}, []string{"1", "2", "3", "0"}, nil},
 		{"ssh-confirm-window", []string{"ssh/confirm-window"}, []string{"1", "0"}, nil},
-		{"ssh-plan-only", []string{"-sequence", "dry-run", "ssh/debian13"}, []string{"1", "2", "3", "2230", "0"}, nil},
+		{"ssh-plan-only", []string{"-sequence", "dry-run", "ssh/debian13"}, []string{"1", "2", "3", "2020", "0"}, nil},
 		{"ssh-hosts", []string{"ssh"}, []string{"4", "0", "0"}, nil},
 	}
 	for _, tt := range tests {
@@ -75,7 +75,7 @@ func TestPlaySSHGolden(t *testing.T) {
 // with sshd -T read but on not-read, the ports sshd listens on its note's,
 // and every call a read the model answers.
 func TestSSHHosts(t *testing.T) {
-	ports := map[string]string{"hardened": "2230", "legacy-v032": "22, 2230", "confirm-window": "22, 2230", "not-read": ""}
+	ports := map[string]string{"hardened": "2020", "legacy-v032": "22, 2020", "confirm-window": "22, 2020", "not-read": ""}
 	if n := len(sshHosts()); n != 19 {
 		t.Fatalf("%d hosts, 19 wanted", n)
 	}
@@ -112,7 +112,7 @@ func TestSSHHosts(t *testing.T) {
 func TestSSHPortSocket(t *testing.T) {
 	ctx := context.Background()
 	h := sshUbuntu()
-	c := sshchange.Port{To: 2230}
+	c := sshchange.Port{To: 2020}
 	p, err := sshEngine(h, applySession, nil).Plan(ctx, []engine.Control{c}, config.DefaultConfig())
 	if err != nil || len(p.Refused) > 0 || len(p.Changes) == 0 {
 		t.Fatalf("ubuntu2604, %s: %v, refused %v", c.ID(), err, p.Refused)

@@ -32,13 +32,13 @@ import (
 // The hosts the screen's tests run on: host_test.go's fake, set as the gallery's
 // Firewall hosts were (gallery-firewall.md §3, fwHosts), and the states its
 // listing drew beside them. Synthetic values only: alice, host-01, 192.0.2.0/24,
-// 198.51.100.0/24, 2001:db8::/32, port 2230. hardn.yml is the parity table's
-// none.yml (sshPort: 2230, which no row reads) or two.yml.
+// 198.51.100.0/24, 2001:db8::/32, port 2020. hardn.yml is the parity table's
+// none.yml (sshPort: 2020, which no row reads) or two.yml.
 
 // screenHosts are the hosts by name, in the gallery's order, then the rest.
 var screenHosts = []string{
-	"debian13", "ubuntu2604", "active22", "hardened", "allow-policy", "lockout", "lockout-at-start", "allowlist", "blocklist", "edit-2230",
-	"moved-2230", "denied", "alpine324", "alpine-stock", "alpine-runlevel", "unit-off", "pve9", "pve9-drop", "profiles",
+	"debian13", "ubuntu2604", "active22", "hardened", "allow-policy", "lockout", "lockout-at-start", "allowlist", "blocklist", "edit-2020",
+	"moved-2020", "denied", "alpine324", "alpine-stock", "alpine-runlevel", "unit-off", "pve9", "pve9-drop", "profiles",
 	"pve-stopped", "pve-moved", "pve-blacklist", "pve-ufw-left", "pve-ufw-unread", "pve-unmounted",
 	"no-ss", "no-ss-active", "ss-failed", "garbled", "status-fails", "proxmox-unknown", "ipv6-off", "ipv6-off-active", "one-family",
 	"apt-not-found", "apt-removes", "bound-elsewhere-inactive", "active-no-rule", "profiles-inactive",
@@ -57,22 +57,22 @@ func screenHost(t *testing.T, name string) (*fwHost, *config.Config) {
 		st.missing = true
 	case "ubuntu2604":
 		distro = "ubuntu"
-	case "active22", "moved-2230", "unit-off", "boot-masked", "boot-not-found", "boot-unread", "profiles":
+	case "active22", "moved-2020", "unit-off", "boot-masked", "boot-not-found", "boot-unread", "profiles":
 		st.active, st.ruleOn22 = true, true
 	case "garbled":
 		st.active, st.ruleOn22 = true, true
 		set = func(h *fwHost) { h.statusOut = "Status: active\ngarbage\n" }
 	case "hardened":
-		st.active, st.sshd = true, 2230
-		set = func(h *fwHost) { h.rules = []fwRule{{port: "2230"}} }
+		st.active, st.sshd = true, 2020
+		set = func(h *fwHost) { h.rules = []fwRule{{port: "2020"}} }
 	case "allow-policy":
 		st.active = true
 		set = func(h *fwHost) { h.incoming = "allow" }
 	case "lockout":
-		st.active, st.sshd = true, 2230
+		st.active, st.sshd = true, 2020
 		set = func(h *fwHost) { h.rules = []fwRule{{port: "443"}} }
 	case "lockout-at-start":
-		st.sshd = 2230
+		st.sshd = 2020
 		set = func(h *fwHost) { h.stale, h.rules = true, []fwRule{{port: "443"}} }
 	case "allowlist":
 		st.active = true
@@ -93,11 +93,11 @@ func screenHost(t *testing.T, name string) (*fwHost, *config.Config) {
 		set = func(h *fwHost) {
 			h.rules = []fwRule{{port: "22", action: "deny", src: "198.51.100.0/24"}, {port: "22"}}
 		}
-	case "edit-2230":
-		st.sshd = 2230
+	case "edit-2020":
+		st.sshd = 2020
 		set = func(h *fwHost) { h.bound = []uint16{22} }
 	case "bound-elsewhere-inactive":
-		set = func(h *fwHost) { h.bound = []uint16{2230} }
+		set = func(h *fwHost) { h.bound = []uint16{2020} }
 	case "denied":
 		st.active = true
 		set = func(h *fwHost) { h.rules = []fwRule{{port: "22", action: "deny"}} }
@@ -161,8 +161,8 @@ func screenHost(t *testing.T, name string) (*fwHost, *config.Config) {
 		h.unit = "fails"
 	case "unit-off":
 		h.unit = "disabled"
-	case "moved-2230":
-		h.bound = []uint16{2230}
+	case "moved-2020":
+		h.bound = []uint16{2020}
 	case "pve9-drop", "pve-stopped", "pve-moved", "pve-ufw-unread":
 		h.AddFile(pve.ClusterFW, []byte("[OPTIONS]\nenable: 1\npolicy_in: DROP\n\n[IPSET management]\n192.0.2.0/24\n"), 0o640, 0, 33)
 	case "pve-blacklist":
@@ -180,8 +180,8 @@ func screenHost(t *testing.T, name string) (*fwHost, *config.Config) {
 		h.pveDown = true
 	}
 	if name == "pve-moved" {
-		h.ports = []uint16{2230}
-		h.AddFile("/etc/ssh/sshd_config.d/00-hardn.conf", []byte("Port 2230\n"), 0o644, 0, 0)
+		h.ports = []uint16{2020}
+		h.AddFile("/etc/ssh/sshd_config.d/00-hardn.conf", []byte("Port 2020\n"), 0o644, 0, 0)
 	}
 	if set != nil {
 		set(h)

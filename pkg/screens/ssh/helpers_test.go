@@ -101,13 +101,13 @@ func newEngine(h *sshHost) func(progress func(engine.Event)) *engine.Engine {
 	}
 }
 
-// confirmWindow applies the port change to 2230 on h, not confirmed: 22
-// and 2230 held, hardn confirm pending, as the gallery's confirm-window.
+// confirmWindow applies the port change to 2020 on h, not confirmed: 22
+// and 2020 held, hardn confirm pending, as the gallery's confirm-window.
 func confirmWindow(t *testing.T, h *sshHost) {
 	t.Helper()
 	ctx := context.Background()
 	e := newEngine(h)(nil)
-	p, err := e.Plan(ctx, []engine.Control{sshchange.Port{To: 2230}}, &config.Config{})
+	p, err := e.Plan(ctx, []engine.Control{sshchange.Port{To: 2020}}, &config.Config{})
 	if err != nil || len(p.Refused) > 0 {
 		t.Fatalf("confirm-window: plan: %v, refused %v", err, p.Refused)
 	}

@@ -21,4 +21,4 @@ where a case installs `openssh-server-pam`, its `sshd.pam` answers `-G` and
 `-T` as a build with PAM),
 `systemctl show -p Listen ssh.socket` and `ss -Htln` from the model's
 listeners unless a case says otherwise. Synthetic values only: alice,
-web-01.example.net, 192.0.2.0/24, port 2230.
+web-01.example.net, 192.0.2.0/24, port 2020.

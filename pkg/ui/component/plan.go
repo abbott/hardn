@@ -17,7 +17,7 @@ const dryRunDone = "No actual changes were made to your system."
 // Change gives through its Summary, Diff and Risk, with the target and the
 // commands it runs.
 type PlanChange struct {
-	// Title says what the change does, such as "Set Port 2230". A plan
+	// Title says what the change does, such as "Set Port 2020". A plan
 	// never hides a change, so an empty title shows "Unknown".
 	Title string
 	// Target is the file or service the change acts on, such as
@@ -50,13 +50,13 @@ type PlanChange struct {
 //
 //	0 2   6
 //	  [ ] Lockout risk
-//	      Set Port 2230
+//	      Set Port 2020
 //
 //	      /etc/ssh/sshd_config.d/00-hardn.conf
 //	      @@ -1,2 +1,2 @@
 //	       # Managed by hardn
 //	      -Port 22
-//	      +Port 2230
+//	      +Port 2020
 //	      $ systemctl reload ssh
 //
 // Each change starts with Glyphs.Bullet in the marker column and its title

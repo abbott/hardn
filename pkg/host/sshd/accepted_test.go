@@ -21,7 +21,7 @@ const (
 	journalLog = `2026-11-03T21:10:40+00:00 web-01 sshd-session[3101]: Accepted password for alice from 192.0.2.10 port 54804 ssh2
 2026-11-03T21:11:02+00:00 web-01 sshd-session[3120]: Accepted publickey for george from 198.51.100.7 port 54806 ssh2: ED25519 SHA256:AAAAgeorgeAAAAsyntheticAAAAAAAAAAAAAAAAAAA
 2026-11-03T21:11:05+00:00 web-01 sshd-session[3130]: Accepted publickey for carol from 192.0.2.11 port 54806 ssh2: RSA SHA256:BBBBcarolBBBBsyntheticBBBBBBBBBBBBBBBBBBBBB
-2026-11-03T21:11:09+00:00 web-01 sshd-session[3140]: Accepted keyboard-interactive/pam for alice from 2001:db8::5 port 2230 ssh2
+2026-11-03T21:11:09+00:00 web-01 sshd-session[3140]: Accepted keyboard-interactive/pam for alice from 2001:db8::5 port 2020 ssh2
 `
 	messages = `Nov  3 21:11:02 web-01 auth.info sshd-session[3120]: Accepted publickey for george from 198.51.100.7 port 54806 ssh2: ED25519 SHA256:AAAAgeorgeAAAAsyntheticAAAAAAAAAAAAAAAAAAA
 Nov  3 21:11:03 web-01 auth.info sshd-session[3121]: Connection closed by 192.0.2.10 port 54804
@@ -43,7 +43,7 @@ func TestReadAcceptedJournal(t *testing.T) {
 		{"the other address", "192.0.2.11 54806 192.0.2.1 22",
 			sshd.Accepted{User: "carol", Method: "publickey", KeyType: "RSA", Fingerprint: "SHA256:BBBBcarolBBBBsyntheticBBBBBBBBBBBBBBBBBBBBB"}},
 		{"by password", "192.0.2.10 54804 192.0.2.1 22", sshd.Accepted{User: "alice", Method: "password"}},
-		{"IPv6", "2001:db8::5 2230 2001:db8::1 2230", sshd.Accepted{User: "alice", Method: "keyboard-interactive/pam"}},
+		{"IPv6", "2001:db8::5 2020 2001:db8::1 2020", sshd.Accepted{User: "alice", Method: "keyboard-interactive/pam"}},
 	} {
 		a, err := sshd.ReadAccepted(ctx, h, false, tc.conn, nil)
 		if err != nil || a != tc.want {

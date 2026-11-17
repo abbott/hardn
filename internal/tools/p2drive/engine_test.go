@@ -57,7 +57,7 @@ func sshControl(s steps.SSH) stepsControl {
 	}}
 }
 
-func port2230() stepsControl { return sshControl(steps.SSH{Port: 2230}) }
+func port2020() stepsControl { return sshControl(steps.SSH{Port: 2020}) }
 
 func keyOnly() stepsControl {
 	return sshControl(steps.SSH{Set: []migrate.Directive{{Keyword: "PasswordAuthentication", Args: []string{"no"}},
@@ -98,10 +98,10 @@ func sudoersGrant() stepsControl {
 	}}
 }
 
-// held2230 is a host in 2230's confirm window: 00-hardn.conf holds 22
-// beside 2230, and sshd listens on both.
-func held2230(v *vm) {
-	v.f.AddFile(sshd.HardnDropIn, []byte("# Managed by hardn.\n# Set by hardn:\nPort 22\nPort 2230\n"), 0o644, 0, 0)
+// held2020 is a host in 2020's confirm window: 00-hardn.conf holds 22
+// beside 2020, and sshd listens on both.
+func held2020(v *vm) {
+	v.f.AddFile(sshd.HardnDropIn, []byte("# Managed by hardn.\n# Set by hardn:\nPort 22\nPort 2020\n"), 0o644, 0, 0)
 	v.boot()
 }
 
@@ -243,11 +243,11 @@ func TestEngineParity(t *testing.T) {
 		c     engine.Control
 		want  []string // the commands, as a check that the scenario ran
 	}{
-		{"2230, Debian 13 ssh.service", newVM, nil, debian13, []string{"port", "--port", "2230", "--hardn", testHardn}, port2230(),
-			[]string{"ufw allow 2230/tcp", "systemctl reload ssh.service"}},
-		{"2230, Ubuntu 26.04 ssh.socket", socketVM, nil, ubuntu2604(), []string{"port", "--port", "2230", "--hardn", testHardn}, port2230(),
-			[]string{"ufw allow 2230/tcp", "systemctl daemon-reload", "systemctl restart ssh.socket"}},
-		{"2230, Alpine 3.24 OpenRC", newVM, noUFW, alpine324(), []string{"port", "--port", "2230", "--hardn", testHardn}, port2230(),
+		{"2020, Debian 13 ssh.service", newVM, nil, debian13, []string{"port", "--port", "2020", "--hardn", testHardn}, port2020(),
+			[]string{"ufw allow 2020/tcp", "systemctl reload ssh.service"}},
+		{"2020, Ubuntu 26.04 ssh.socket", socketVM, nil, ubuntu2604(), []string{"port", "--port", "2020", "--hardn", testHardn}, port2020(),
+			[]string{"ufw allow 2020/tcp", "systemctl daemon-reload", "systemctl restart ssh.socket"}},
+		{"2020, Alpine 3.24 OpenRC", newVM, noUFW, alpine324(), []string{"port", "--port", "2020", "--hardn", testHardn}, port2020(),
 			[]string{"rc-service sshd reload"}},
 		{"keyonly, Debian 13", newVM, nil, debian13, []string{"keyonly", "--hardn", testHardn}, keyOnly(),
 			[]string{"systemctl reload ssh.service"}},
@@ -311,14 +311,14 @@ func TestEngineParity(t *testing.T) {
 	}
 }
 
-// TestEngineOrder: on Debian's ssh.service, the 2230 change through the
-// engine keeps brief 2.3's order, as TestPort2230 pins it for p2drive:
+// TestEngineOrder: on Debian's ssh.service, the 2020 change through the
+// engine keeps brief 2.3's order, as TestPort2020 pins it for p2drive:
 // armed, ufw allow, the backup, the journal (with the reload, IfUp, before
 // the write), the write, the reload; and the journal ends with the reload
-// without IfUp, confirmed by 2230.
+// without IfUp, confirmed by 2020.
 func TestEngineOrder(t *testing.T) {
 	v := newVM(t)
-	if _, _, err := v.viaEngine(context.Background(), debian13, port2230()); err != nil {
+	if _, _, err := v.viaEngine(context.Background(), debian13, port2020()); err != nil {
 		t.Fatal(err)
 	}
 	pending := path.Join(revert.DefaultDir, revert.PendingName)
@@ -333,13 +333,13 @@ func TestEngineOrder(t *testing.T) {
 			journalled = backedUp + 1 + i
 		}
 	}
-	order := []int{v.index(armed), v.index(runIs("ufw allow 2230/tcp")), backedUp, journalled, written,
+	order := []int{v.index(armed), v.index(runIs("ufw allow 2020/tcp")), backedUp, journalled, written,
 		v.index(runIs("systemctl reload ssh.service"))}
 	if !slices.IsSorted(order) || slices.Contains(order, -1) {
 		t.Errorf("order: armed, ufw allow, backup, journal with the reload IfUp, write, reload at %v; want ascending", order)
 	}
 	j := v.journal(revert.PendingName)
-	if j.Applied == nil || len(j.Reload) != 1 || j.Reload[0].IfUp || len(j.ConfirmVia) != 2 || j.ConfirmVia[0].Port != 2230 {
+	if j.Applied == nil || len(j.Reload) != 1 || j.Reload[0].IfUp || len(j.ConfirmVia) != 2 || j.ConfirmVia[0].Port != 2020 {
 		t.Errorf("journal applied %v, reload %+v, confirmVia %v", j.Applied != nil, j.Reload, j.ConfirmVia)
 	}
 }
@@ -349,7 +349,7 @@ func TestEngineOrder(t *testing.T) {
 // outside the run directory; the D9 host and sshd -T without /run/sshd come
 // with a report (steps.Refusal and its code).
 func TestEngineRefusedBeforeArm(t *testing.T) {
-	migrated := "# Managed by hardn.\n# From /etc/ssh/sshd_config.d/manage.conf:\nListenAddress 0.0.0.0:2230\nPort 2230\n"
+	migrated := "# Managed by hardn.\n# From /etc/ssh/sshd_config.d/manage.conf:\nListenAddress 0.0.0.0:2020\nPort 2020\n"
 	for _, tc := range []struct {
 		name  string
 		facts detect.Facts
@@ -359,16 +359,16 @@ func TestEngineRefusedBeforeArm(t *testing.T) {
 		code  string // a steps.Refusal's
 		is    error
 	}{
-		{"a port change on Proxmox VE (§3.18)", proxmox9(), nil, port2230(), "port [2230]", "", pve.ErrPortChange},
+		{"a port change on Proxmox VE (§3.18)", proxmox9(), nil, port2020(), "port [2020]", "", pve.ErrPortChange},
 		{"a ListenAddress in sshd_config pins port 22", debian13, func(v *vm) {
 			v.f.AddFile(sshd.MainConfig, []byte(stockMain+"ListenAddress 0.0.0.0:22\n"), 0o644, 0, 0)
 			v.boot()
-		}, port2230(), `pinned by /etc/ssh/sshd_config:4 "ListenAddress 0.0.0.0:22"`, "", steps.ErrNoNewListener},
-		{"a migrated 00-hardn.conf pins 2230", debian13, func(v *vm) {
+		}, port2020(), `pinned by /etc/ssh/sshd_config:4 "ListenAddress 0.0.0.0:22"`, "", steps.ErrNoNewListener},
+		{"a migrated 00-hardn.conf pins 2020", debian13, func(v *vm) {
 			v.f.AddFile(sshd.HardnDropIn, []byte(migrated), 0o644, 0, 0)
 			v.boot()
-		}, sshControl(steps.SSH{Port: 2231}), `pinned by /etc/ssh/sshd_config.d/00-hardn.conf:3 "ListenAddress 0.0.0.0:2230"`, "", steps.ErrNoNewListener},
-		{"another service holds the new port", debian13, func(v *vm) { v.other = []string{"0.0.0.0:2230"} }, port2230(), "already", "", nil},
+		}, sshControl(steps.SSH{Port: 2231}), `pinned by /etc/ssh/sshd_config.d/00-hardn.conf:3 "ListenAddress 0.0.0.0:2020"`, "", steps.ErrNoNewListener},
+		{"another service holds the new port", debian13, func(v *vm) { v.other = []string{"0.0.0.0:2020"} }, port2020(), "already", "", nil},
 		{"legacy hardn files", debian13, func(v *vm) {
 			v.f.AddFile(migrate.ManageConf, fixture(v.t, "v032-manage.conf"), 0o644, 0, 0)
 			v.boot()
@@ -384,34 +384,34 @@ func TestEngineRefusedBeforeArm(t *testing.T) {
 		}, migration(), "systemctl daemon-reload` and `systemctl restart ssh.socket`", steps.CodeListenConfNotInEffect, steps.ErrListenConfNotInEffect},
 		{"the migration where ssh.socket is configured for more than listen.conf", ubuntu2604(), func(v *vm) {
 			v032Files(v)
-			v.configured = []string{"[::]:22", "0.0.0.0:22", "[::]:2230", "0.0.0.0:2230"}
+			v.configured = []string{"[::]:22", "0.0.0.0:22", "[::]:2020", "0.0.0.0:2020"}
 			v.bound = slices.Clone(v.configured)
 		}, migration(), "do not give [::]:22, which the socket had", "", nil},
-		{"the migration where ssh.socket is configured for 2230 and bound on 22", ubuntu2604(), func(v *vm) {
+		{"the migration where ssh.socket is configured for 2020 and bound on 22", ubuntu2604(), func(v *vm) {
 			v032Files(v)
-			v.configured = []string{"[::]:2230"}
+			v.configured = []string{"[::]:2020"}
 			v.bound = []string{"[::]:22", "0.0.0.0:22"}
 		}, migration(), "this session is connected to 192.0.2.20:22", "", nil},
-		{"the migration, configured for 2230, bound on 22, a session on 2230", ubuntu2604(), func(v *vm) {
+		{"the migration, configured for 2020, bound on 22, a session on 2020", ubuntu2604(), func(v *vm) {
 			v032Files(v)
-			v.configured = []string{"[::]:2230"}
+			v.configured = []string{"[::]:2020"}
 			v.bound = []string{"[::]:22", "0.0.0.0:22"}
-			v.conn = conn2230
-		}, migration(), "[[::]:2230] configured, not bound", "", nil},
+			v.conn = conn2020
+		}, migration(), "[[::]:2020] configured, not bound", "", nil},
 		{"a port change where sshd -T is not what sshd listens on", debian13, func(v *vm) {
 			v.f.AddFile(sshd.MainConfig, []byte(stockMain+"Port 2231\n"), 0o644, 0, 0)
-		}, port2230(), "this session is connected to 192.0.2.20:22", "", nil},
+		}, port2020(), "this session is connected to 192.0.2.20:22", "", nil},
 		{"a port change from a session whose connection is not known", debian13, func(v *vm) { v.conn = "" },
-			port2230(), "the port this session is connected to is not established", "", nil},
+			port2020(), "the port this session is connected to is not established", "", nil},
 		// A reload of ssh.service or OpenRC's sshd rereads every file, so a
 		// change with no listener keyword still moves sshd to a port its
 		// files name and it has not bound (next/p3-steps review).
 		{"keyonly where sshd_config names a port sshd has not read, Debian 13", debian13, func(v *vm) {
-			v.f.AddFile(sshd.MainConfig, []byte(stockMain+"Port 2230\n"), 0o644, 0, 0)
+			v.f.AddFile(sshd.MainConfig, []byte(stockMain+"Port 2020\n"), 0o644, 0, 0)
 		}, keyOnly(), "this session is connected to 192.0.2.20:22", "", reload.ErrNotInEffect},
 		{"keyonly where sshd_config names a port sshd has not read, Alpine 3.24", alpine324(), func(v *vm) {
 			v.f.AddFile(detect.OpenRCStarted+"/sshd", nil, 0o644, 0, 0)
-			v.f.AddFile(sshd.MainConfig, []byte(stockMain+"Port 2230\n"), 0o644, 0, 0)
+			v.f.AddFile(sshd.MainConfig, []byte(stockMain+"Port 2020\n"), 0o644, 0, 0)
 		}, keyOnly(), "this session is connected to 192.0.2.20:22", "", reload.ErrNotInEffect},
 		{"keyonly where the listeners are not established (ssh.service not up)", sshServiceDown(), nil,
 			keyOnly(), "which the reload (ssh.service) makes it bind", "", reload.ErrListenersUnknown},
@@ -425,23 +425,23 @@ func TestEngineRefusedBeforeArm(t *testing.T) {
 		// A port in 00-hardn.conf that sshd has not bound is not "already
 		// there": p2drive refused it, and the engine does too.
 		{"a port 00-hardn.conf names and sshd has not bound, with another directive", debian13, func(v *vm) {
-			v.f.AddFile(sshd.HardnDropIn, []byte("# Managed by hardn.\nPort 2230\n"), 0o644, 0, 0)
-		}, sshControl(steps.SSH{Port: 2230, Set: []migrate.Directive{{Keyword: "PasswordAuthentication", Args: []string{"no"}}}}),
-			"port 2230 is configured, not in effect", "", reload.ErrNotInEffect},
+			v.f.AddFile(sshd.HardnDropIn, []byte("# Managed by hardn.\nPort 2020\n"), 0o644, 0, 0)
+		}, sshControl(steps.SSH{Port: 2020, Set: []migrate.Directive{{Keyword: "PasswordAuthentication", Args: []string{"no"}}}}),
+			"port 2020 is configured, not in effect", "", reload.ErrNotInEffect},
 		{"a port 00-hardn.conf names beside 22 and sshd has not bound", debian13, func(v *vm) {
-			v.f.AddFile(sshd.HardnDropIn, []byte("# Managed by hardn.\nPort 22\nPort 2230\n"), 0o644, 0, 0)
-		}, port2230(), "[[::]:2230 0.0.0.0:2230] configured, not bound", "", reload.ErrNotInEffect},
+			v.f.AddFile(sshd.HardnDropIn, []byte("# Managed by hardn.\nPort 22\nPort 2020\n"), 0o644, 0, 0)
+		}, port2020(), "[[::]:2020 0.0.0.0:2020] configured, not bound", "", reload.ErrNotInEffect},
 		{"a port on disk ssh.socket has not read (no daemon-reload)", ubuntu2604(), func(v *vm) {
 			v.socket = true
 			v.f.AddFile(detect.SocketGenerator, []byte("ELF"), 0o755, 0, 0)
-			v.f.AddFile(sshd.HardnDropIn, []byte("# Managed by hardn.\nPort 22\nPort 2230\n"), 0o644, 0, 0)
-		}, port2230(), "the listeners sshd configures now", "", reload.ErrListenersUnknown},
+			v.f.AddFile(sshd.HardnDropIn, []byte("# Managed by hardn.\nPort 22\nPort 2020\n"), 0o644, 0, 0)
+		}, port2020(), "the listeners sshd configures now", "", reload.ErrListenersUnknown},
 		{"sshd_config with no Include", debian13, func(v *vm) {
 			v.f.AddFile(sshd.MainConfig, []byte("UsePAM yes\n"), 0o644, 0, 0)
 			v.boot()
 		}, keyOnly(), "has no Include", "", steps.ErrNoWriteStrategy},
 		{"a port change where the listeners are not established", sshServiceDown(), nil,
-			port2230(), "the listeners sshd configures now", "", reload.ErrListenersUnknown},
+			port2020(), "the listeners sshd configures now", "", reload.ErrListenersUnknown},
 		{"ufw's enable where the listeners are not established", sshServiceDown(), func(v *vm) {
 			v.allowed, v.inactive = nil, true
 			v.saveRules()
@@ -452,15 +452,15 @@ func TestEngineRefusedBeforeArm(t *testing.T) {
 			}
 		}, ufwEnableControl(), "ufw is not installed", "", ufw.ErrNotInstalled},
 		// The clean-up's own refusals.
-		{"a clean-up that would leave sshd no port", debian13, held2230, cleanupOf(22, 2230),
+		{"a clean-up that would leave sshd no port", debian13, held2020, cleanupOf(22, 2020),
 			"would leave sshd no port", "", reload.ErrDropsListener},
 		{"a clean-up of a port sshd_config keeps", debian13, func(v *vm) {
 			v.f.AddFile(sshd.MainConfig, []byte(stockMain+"Port 22\n"), 0o644, 0, 0)
-			held2230(v)
+			held2020(v)
 		}, cleanupOf(22), "still configured outside", "", steps.ErrNoWriteStrategy},
-		{"a clean-up on Proxmox VE that leaves a port other than 22", proxmox9(), held2230, cleanupOf(22),
-			"port [2230]", "", pve.ErrPortChange},
-		{"a clean-up where the listeners are not established", sshServiceDown(), held2230, cleanupOf(22),
+		{"a clean-up on Proxmox VE that leaves a port other than 22", proxmox9(), held2020, cleanupOf(22),
+			"port [2020]", "", pve.ErrPortChange},
+		{"a clean-up where the listeners are not established", sshServiceDown(), held2020, cleanupOf(22),
 			"the ports sshd configures now", "", reload.ErrListenersUnknown},
 		{"sshd -T without /run/sshd (Ubuntu before its first connection)", ubuntu2604(), func(v *vm) {
 			v.hook = func(cmd string) (hostfake.Response, bool) {
@@ -519,14 +519,14 @@ func TestEngineRollsBack(t *testing.T) {
 		setup func(v *vm, cancel context.CancelFunc)
 		want  error
 	}{
-		{"the reload refused", port2230(), func(v *vm, _ context.CancelFunc) { v.failReloads = 1 }, engine.ErrRolledBack},
+		{"the reload refused", port2020(), func(v *vm, _ context.CancelFunc) { v.failReloads = 1 }, engine.ErrRolledBack},
 		{"sshd -T does not show the values", keyOnly(), func(v *vm, _ context.CancelFunc) {
 			v.hook = func(cmd string) (hostfake.Response, bool) {
 				v.stale = v.stale || cmd == "systemctl reload ssh.service"
 				return hostfake.Response{}, false
 			}
 		}, steps.ErrNotInEffect},
-		{"Ctrl-C during the reload", port2230(), func(v *vm, cancel context.CancelFunc) {
+		{"Ctrl-C during the reload", port2020(), func(v *vm, cancel context.CancelFunc) {
 			v.hook = func(cmd string) (hostfake.Response, bool) {
 				if cmd != "systemctl reload ssh.service" || v.down {
 					return hostfake.Response{}, false
@@ -567,7 +567,7 @@ func TestEngineRollsBack(t *testing.T) {
 // TestFirewallChangeRisk: the ufw change of an SSH port's plan is lockout-risk by
 // itself, whatever else the plan holds.
 func TestFirewallChangeRisk(t *testing.T) {
-	p, _, err := newVM(t).viaEngine(context.Background(), debian13, port2230())
+	p, _, err := newVM(t).viaEngine(context.Background(), debian13, port2020())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -597,7 +597,7 @@ func TestEngineMigrate(t *testing.T) {
 		if err != nil || len(m.Entries) != 3 {
 			t.Errorf("the run holds %d backups (%v), want 3: migrate.Apply took the engine's", len(m.Entries), err)
 		}
-		if _, ok := v.f.Entry(migrate.ManageConf); ok || !strings.Contains(v.dropIn(), "ListenAddress 0.0.0.0:2230\n") {
+		if _, ok := v.f.Entry(migrate.ManageConf); ok || !strings.Contains(v.dropIn(), "ListenAddress 0.0.0.0:2020\n") {
 			t.Errorf("not migrated:\n%s", v.dropIn())
 		}
 	})
@@ -608,10 +608,10 @@ func TestEngineMigrate(t *testing.T) {
 		}
 		j := v.journal(revert.PendingName)
 		if j.Applied == nil || len(j.Reload) != 1 || j.Reload[0].IfUp || !slices.Equal(j.Reload[0].SocketDropIns, []string{migrate.ListenConf}) ||
-			len(j.Reload[0].After) != 1 || j.Reload[0].After[0].String() != "[::]:2230" {
+			len(j.Reload[0].After) != 1 || j.Reload[0].After[0].String() != "[::]:2020" {
 			t.Errorf("journal applied %v, reload %+v", j.Applied != nil, j.Reload)
 		}
-		if _, ok := v.f.Entry(migrate.ListenConf); ok || !sameStrings(v.bound, []string{"0.0.0.0:2230", "[::]:2230"}) {
+		if _, ok := v.f.Entry(migrate.ListenConf); ok || !sameStrings(v.bound, []string{"0.0.0.0:2020", "[::]:2020"}) {
 			t.Errorf("listen.conf left, or ssh.socket on %v", v.bound)
 		}
 	})
@@ -624,7 +624,7 @@ func TestEngineMigrate(t *testing.T) {
 		if _, _, err := v.viaEngine(context.Background(), ubuntu2604(), migration()); !errors.Is(err, engine.ErrRolledBack) {
 			t.Fatalf("err = %v, want rolled back", err)
 		}
-		if _, ok := v.f.Entry(migrate.ListenConf); !ok || v.dropIn() != "" || !sameStrings(v.bound, []string{"[::]:2230"}) {
+		if _, ok := v.f.Entry(migrate.ListenConf); !ok || v.dropIn() != "" || !sameStrings(v.bound, []string{"[::]:2020"}) {
 			t.Errorf("listen.conf restored %v, 00-hardn.conf %q, ssh.socket on %v", ok, v.dropIn(), v.bound)
 		}
 		v.cleared()
@@ -728,7 +728,7 @@ func TestEngineSudoersRefused(t *testing.T) {
 	v.cleared()
 }
 
-// TestEngineCleanup: once the 2230 change is confirmed, the clean-up is a
+// TestEngineCleanup: once the 2020 change is confirmed, the clean-up is a
 // change of its own: port 22 dropped from 00-hardn.conf, the reload with
 // reload.Change.Confirmed, and the ufw rule for 22 deleted only where hardn
 // added it; planned again, it is empty.
@@ -739,11 +739,11 @@ func TestEngineCleanup(t *testing.T) {
 		c       engine.Control
 		allowed []uint16 // ufw's rules at the end
 	}{
-		{"ufw allowed 22 already: its rule stays", nil, port2230(), []uint16{22, 2230}},
+		{"ufw allowed 22 already: its rule stays", nil, port2020(), []uint16{22, 2020}},
 		{"hardn allowed 22: its rule goes", func(v *vm) {
 			v.allowed, v.inactive = nil, true
 			v.saveRules()
-		}, sshControl(steps.SSH{Port: 2230, UFW: steps.UFWEnable}), []uint16{2230}},
+		}, sshControl(steps.SSH{Port: 2020, UFW: steps.UFWEnable}), []uint16{2020}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			v := newVM(t)
@@ -766,15 +766,15 @@ func TestEngineCleanup(t *testing.T) {
 			cleanup := stepsControl{"ssh", func(ctx context.Context, sys host.System, in engine.Input) ([]engine.Change, error) {
 				return steps.PlanCleanup(ctx, sys, in, "ssh", c)
 			}}
-			v.conn = "192.0.2.10 50023 192.0.2.20 2230"
+			v.conn = "192.0.2.10 50023 192.0.2.20 2020"
 			if _, _, err := v.viaEngine(ctx, debian13, cleanup); err != nil {
 				t.Fatal(err)
 			}
-			if got := v.directives(); got != "Port 2230" {
-				t.Errorf("00-hardn.conf's directives %q, want Port 2230 alone", got)
+			if got := v.directives(); got != "Port 2020" {
+				t.Errorf("00-hardn.conf's directives %q, want Port 2020 alone", got)
 			}
-			if !sameStrings(v.bound, []string{"[::]:2230", "0.0.0.0:2230"}) || !slices.Equal(v.allowed, tc.allowed) {
-				t.Errorf("sshd on %v, ufw %v; want 2230 alone, ufw %v", v.bound, v.allowed, tc.allowed)
+			if !sameStrings(v.bound, []string{"[::]:2020", "0.0.0.0:2020"}) || !slices.Equal(v.allowed, tc.allowed) {
+				t.Errorf("sshd on %v, ufw %v; want 2020 alone, ufw %v", v.bound, v.allowed, tc.allowed)
 			}
 			if j := v.journal(revert.PendingName); j.Applied == nil || len(j.ConfirmVia) != 0 {
 				t.Errorf("the clean-up's journal %+v: want applied, under confirm-or-revert", j)
@@ -798,7 +798,7 @@ func TestEngineIdempotent(t *testing.T) {
 		setup func(*vm)
 		c     engine.Control
 	}{
-		{"2230", nil, port2230()},
+		{"2020", nil, port2020()},
 		{"keyonly", nil, keyOnly()},
 		{"ufw-enable", func(v *vm) {
 			v.allowed, v.inactive = nil, true
@@ -849,7 +849,7 @@ func TestEngineCombined(t *testing.T) {
 		return steps.PlanCleanup(ctx, sys, in, "ssh.cleanup", steps.Cleanup{Drop: []uint16{22}})
 	}}
 	held := func(v *vm) {
-		v.f.AddFile(sshd.HardnDropIn, []byte("# Managed by hardn.\n# Set by hardn:\nPort 22\nPort 2230\n"), 0o644, 0, 0)
+		v.f.AddFile(sshd.HardnDropIn, []byte("# Managed by hardn.\n# Set by hardn:\nPort 22\nPort 2020\n"), 0o644, 0, 0)
 		v.boot()
 	}
 	for _, tc := range []struct {
@@ -861,9 +861,9 @@ func TestEngineCombined(t *testing.T) {
 		active  bool     // ufw active at the end
 	}{
 		{"two SSH controls", nil, []engine.Control{keyOnly(), stepsControl{"ssh.port", func(ctx context.Context, sys host.System, in engine.Input) ([]engine.Change, error) {
-			return steps.PlanSSH(ctx, sys, in, steps.SSH{Prefix: "ssh.port", Port: 2230})
+			return steps.PlanSSH(ctx, sys, in, steps.SSH{Prefix: "ssh.port", Port: 2020})
 		}}}, `both back up /etc/ssh/sshd_config.d/00-hardn.conf`, nil, true},
-		{"ufw's enable beside a port change", inactive, []engine.Control{ufwEnableControl(), port2230()},
+		{"ufw's enable beside a port change", inactive, []engine.Control{ufwEnableControl(), port2020()},
 			`controls "ufw" and "ssh" both plan changes of sshd and ufw`, nil, false},
 		{"the clean-up beside an SSH change", held, []engine.Control{cleanup, keyOnly()},
 			`controls "ssh.cleanup" and "ssh" both plan changes of sshd and ufw`, nil, true},
@@ -921,7 +921,7 @@ func TestEngineAlreadyAsked(t *testing.T) {
 	}{
 		{"a migrated 00-hardn.conf with keyonly's lines under its own label",
 			"# Managed by hardn.\n# From /etc/ssh/sshd_config.d/manage.conf:\nPasswordAuthentication no\nKbdInteractiveAuthentication no\n", keyOnly()},
-		{"port 2230 configured and in effect", "# Managed by hardn.\n# Set by hardn:\nPort 22\nPort 2230\n", port2230()},
+		{"port 2020 configured and in effect", "# Managed by hardn.\n# Set by hardn:\nPort 22\nPort 2020\n", port2020()},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			v := newVM(t)
@@ -956,10 +956,10 @@ func TestEngineFindings(t *testing.T) {
 			v.boot()
 		}, proxmox9(), sshControl(steps.SSH{Set: []migrate.Directive{{Keyword: "PermitRootLogin", Args: []string{"no"}}}}),
 			"ssh/files", "PVE_ROOT_KEY_ONLY"},
-		{"2230 beside an inactive ufw", func(v *vm) {
+		{"2020 beside an inactive ufw", func(v *vm) {
 			v.allowed, v.inactive = nil, true
 			v.saveRules()
-		}, debian13, port2230(), "ssh/files", "UFW_SSH_NOT_ALLOWED_AT_START"},
+		}, debian13, port2020(), "ssh/files", "UFW_SSH_NOT_ALLOWED_AT_START"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			v := newVM(t)
@@ -984,14 +984,14 @@ func TestEngineCleanupVerified(t *testing.T) {
 	v.allowed, v.inactive = nil, true
 	v.saveRules()
 	ctx := context.Background()
-	if _, _, err := v.viaEngine(ctx, debian13, sshControl(steps.SSH{Port: 2230, UFW: steps.UFWEnable})); err != nil {
+	if _, _, err := v.viaEngine(ctx, debian13, sshControl(steps.SSH{Port: 2020, UFW: steps.UFWEnable})); err != nil {
 		t.Fatal(err)
 	}
 	c := steps.CleanupOf(v.journal(revert.PendingName))
 	if err := v.f.Rename(ctx, path.Join(revert.DefaultDir, revert.PendingName), path.Join(revert.DefaultDir, revert.ConfirmedName)); err != nil {
 		t.Fatal(err)
 	}
-	v.conn = "192.0.2.10 50023 192.0.2.20 2230"
+	v.conn = "192.0.2.10 50023 192.0.2.20 2020"
 	v.hook = func(cmd string) (hostfake.Response, bool) {
 		// ufw answers, and keeps the rule.
 		return hostfake.Response{Stdout: "Rule deleted\nRule deleted (v6)\n"}, cmd == "ufw delete allow 22/tcp"
@@ -1005,26 +1005,26 @@ func TestEngineCleanupVerified(t *testing.T) {
 	}
 	// The rollback's `ufw allow 22/tcp` meets the rule ufw kept: ufw skips
 	// an existing rule, which the fake does not model, so it is counted once.
-	if got := v.directives(); got != "Port 22\nPort 2230" || !slices.Equal(slices.Compact(v.allowed), []uint16{22, 2230}) {
+	if got := v.directives(); got != "Port 22\nPort 2020" || !slices.Equal(slices.Compact(v.allowed), []uint16{22, 2020}) {
 		t.Errorf("00-hardn.conf's directives %q, ufw %v; want both ports held", got, v.allowed)
 	}
 }
 
 // TestEngineChangedBeforeWrite: 00-hardn.conf written by someone else
 // after the plan made under the run lock, before the engine's write (here
-// while ufw lets 2230 through): its backup shows another content, so the
+// while ufw lets 2020 through): its backup shows another content, so the
 // write is refused (steps.ErrChanged) and the change rolled back, the
 // other writer's file kept.
 func TestEngineChangedBeforeWrite(t *testing.T) {
 	v := newVM(t)
 	const theirs = "PasswordAuthentication no\n"
 	v.hook = func(cmd string) (hostfake.Response, bool) {
-		if cmd == "ufw allow 2230/tcp" {
+		if cmd == "ufw allow 2020/tcp" {
 			v.f.AddFile(sshd.HardnDropIn, []byte(theirs), 0o644, 0, 0)
 		}
 		return hostfake.Response{}, false
 	}
-	_, _, err := v.viaEngine(context.Background(), debian13, port2230())
+	_, _, err := v.viaEngine(context.Background(), debian13, port2020())
 	if !errors.Is(err, engine.ErrRolledBack) || !errors.Is(err, steps.ErrChanged) {
 		t.Fatalf("err = %v, want rolled back: changed since the plan", err)
 	}

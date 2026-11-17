@@ -197,7 +197,7 @@ func rowIDs(r runall.Reading) []string {
 func TestAsked(t *testing.T) {
 	key := synthKey(1, "george@laptop-1")
 	full := func() *config.Config {
-		return &config.Config{Username: "george", SshKeys: []string{key}, SshPort: 2230, EnableUfwSshPolicy: true, ConfigureDns: true,
+		return &config.Config{Username: "george", SshKeys: []string{key}, SshPort: 2020, EnableUfwSshPolicy: true, ConfigureDns: true,
 			Nameservers: nameservers, DisableRootSSH: true, EnableAutoUpdates: true}
 	}
 	debian := detect.Facts{Platform: detect.Platform{Distro: detect.DistroDebian}}
@@ -219,7 +219,7 @@ func TestAsked(t *testing.T) {
 		{"root login off", login, debian, nil, sshchange.Disallow{Root: sshchange.Root{Want: "no"}}, "Root login off", 0},
 		{"root key-only", login, pve, nil, sshchange.Disallow{Root: sshchange.Root{Want: "no"}}, "Root key-only", 0},
 		{"disableRootSSH false", login, debian, func(c *config.Config) { c.DisableRootSSH = false }, nil, "", 0},
-		{"port", port, debian, nil, nil, "", 2230},
+		{"port", port, debian, nil, nil, "", 2020},
 		{"port 0", port, debian, func(c *config.Config) { c.SshPort = 0 }, nil, "", 0},
 		{"port out of range", port, debian, func(c *config.Config) { c.SshPort = 65536 }, nil, "", 0},
 		{"port 70000", port, debian, func(c *config.Config) { c.SshPort = 70000 }, nil, "", 0},
@@ -366,7 +366,7 @@ func TestPortRow(t *testing.T) {
 	}
 
 	logs := func(sess revert.Session) int {
-		h := withYML(t, vm(debian13()).withLog("publickey", "george", 1), "sshPort: 2230\n")
+		h := withYML(t, vm(debian13()).withLog("publickey", "george", 1), "sshPort: 2020\n")
 		in := h.input()
 		in.Session = sess
 		n := len(h.Calls())
@@ -585,7 +585,7 @@ func TestPortRocky(t *testing.T) {
 	p := debian13()
 	p.facts.Platform = detect.Platform{Distro: detect.DistroRocky, Version: "10", Support: detect.Supported}
 	p.facts.SSH.SSHDUnits = true
-	h := withYML(t, vm(p), "sshPort: 2230\n")
+	h := withYML(t, vm(p), "sshPort: 2020\n")
 	r, err := runall.Read(context.Background(), h.input())
 	if err != nil {
 		t.Fatal(err)

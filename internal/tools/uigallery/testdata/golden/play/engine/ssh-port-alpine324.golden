@@ -15,7 +15,7 @@ $
 ␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mInfo: engine/ssh-port-alpine324␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mweb-01.example.net runs Alpine 3.24; sshd is OpenRC's, and ufw␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mis not installed. Elevation is doas.␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mThe change: SSH port 2230, port 22 held until confirmed. Type␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mThe change: SSH port 2020, port 22 held until confirmed. Type␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mthe hostname, web-01, to apply it; 0 declines.␛[m$
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mInstall hardn's boot unit␛[m$
@@ -56,14 +56,14 @@ $
       ␛[38;2;129;134;156m$ rc-update add hardn-boot default␛[m$
 $
    ␛[1;38;2;219;184;83m⭘␛[m  ␛[1;38;2;219;184;83mLockout risk␛[m$
-      ␛[38;2;192;196;216mAdd SSH port 2230␛[m$
+      ␛[38;2;192;196;216mAdd SSH port 2020␛[m$
 $
       ␛[38;2;129;134;156m/etc/ssh/sshd_config.d/00-hardn.conf␛[m$
       ␛[38;2;86;91;107m@@ -0,0 +1,4 @@␛[m$
       ␛[38;2;112;212;127m+# Managed by hardn.␛[m$
       ␛[38;2;112;212;127m+# Set by hardn:␛[m$
       ␛[38;2;112;212;127m+Port 22␛[m$
-      ␛[38;2;112;212;127m+Port 2230␛[m$
+      ␛[38;2;112;212;127m+Port 2020␛[m$
 $
    ␛[1;38;2;219;184;83m⭘␛[m  ␛[1;38;2;219;184;83mLockout risk␛[m$
       ␛[38;2;192;196;216mReload sshd (openrc sshd)␛[m$
@@ -72,25 +72,25 @@ $
       ␛[38;2;129;134;156m$ rc-service sshd reload␛[m$
 $
    ␛[1;38;2;219;184;83m⭘␛[m  ␛[1;38;2;219;184;83mLockout risk␛[m$
-      ␛[38;2;192;196;216msshd -T shows ports 22, 2230␛[m$
+      ␛[38;2;192;196;216msshd -T shows ports 22, 2020␛[m$
 $
       ␛[38;2;129;134;156msshd -T␛[m$
       ␛[38;2;129;134;156m$ sshd -T␛[m$
 $
-  ␛[38;2;192;196;216mChange the SSH port to 2230?␛[m$
+  ␛[38;2;192;196;216mChange the SSH port to 2020?␛[m$
 $
   ␛[38;2;192;196;216mType the hostname␛[m ␛[38;2;192;196;216m[web-01, 0 or q]:␛[m web-01$
 $
    ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mInstall hardn's boot unit␛[m     ␛[38;2;112;212;127mDone␛[m$
-   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mAdd SSH port 2230␛[m             ␛[38;2;112;212;127mDone␛[m$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mAdd SSH port 2020␛[m             ␛[38;2;112;212;127mDone␛[m$
    ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mReload sshd (openrc sshd)␛[m     ␛[38;2;112;212;127mDone␛[m$
-   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216msshd -T shows ports 22, 2230␛[m  ␛[38;2;112;212;127mDone␛[m$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216msshd -T shows ports 22, 2020␛[m  ␛[38;2;112;212;127mDone␛[m$
 $
 ␛[48;2;0;138;0m ␛[m ␛[1;38;2;112;212;127mOperation Successful␛[m$
 $
 ␛[48;2;210;188;19m ␛[m ␛[1;38;2;219;184;83mWarning␛[m$
 ␛[48;2;210;188;19m ␛[m ␛[38;2;129;134;156mThis change reverts automatically in ␛[m␛[1;38;2;219;184;83m3:00␛[m$
-␛[48;2;210;188;19m ␛[m ␛[38;2;129;134;156mTo keep it, open a new SSH session on port 2230 and run:␛[m$
+␛[48;2;210;188;19m ␛[m ␛[38;2;129;134;156mTo keep it, open a new SSH session on port 2020 and run:␛[m$
 $
       ␛[38;2;129;134;156m$ ␛[m␛[1;38;2;192;196;216mdoas hardn confirm␛[m$
 $
@@ -113,7 +113,7 @@ $
       ␛[38;2;129;134;156m$ /bin/sh -c "sleep \"$1\" && \"$0\" rollback \"$2\""␛[m$
       ␛[38;2;129;134;156m↪ /usr/local/bin/hardn 180 20261020T120000Z-xxxxxxxx␛[m$
 $
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mApplied: Add SSH port 2230␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mApplied: Add SSH port 2020␛[m$
       ␛[38;2;129;134;156m/etc/ssh/sshd_config.d/00-hardn.conf␛[m$
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mApplied: Reload sshd (openrc sshd)␛[m$
@@ -133,7 +133,7 @@ $
 # Info: engine/ssh-port-alpine324$
 # web-01.example.net runs Alpine 3.24; sshd is OpenRC's, and ufw$
 # is not installed. Elevation is doas.$
-# The change: SSH port 2230, port 22 held until confirmed. Type$
+# The change: SSH port 2020, port 22 held until confirmed. Type$
 # the hostname, web-01, to apply it; 0 declines.$
 $
    -  Install hardn's boot unit$
@@ -174,14 +174,14 @@ $
       $ rc-update add hardn-boot default$
 $
   [ ] Lockout risk$
-      Add SSH port 2230$
+      Add SSH port 2020$
 $
       /etc/ssh/sshd_config.d/00-hardn.conf$
       @@ -0,0 +1,4 @@$
       +# Managed by hardn.$
       +# Set by hardn:$
       +Port 22$
-      +Port 2230$
+      +Port 2020$
 $
   [ ] Lockout risk$
       Reload sshd (openrc sshd)$
@@ -190,25 +190,25 @@ $
       $ rc-service sshd reload$
 $
   [ ] Lockout risk$
-      sshd -T shows ports 22, 2230$
+      sshd -T shows ports 22, 2020$
 $
       sshd -T$
       $ sshd -T$
 $
-  Change the SSH port to 2230?$
+  Change the SSH port to 2020?$
 $
   Type the hostname [web-01, 0 or q]: web-01$
 $
   [+] Install hardn's boot unit     Done$
-  [+] Add SSH port 2230             Done$
+  [+] Add SSH port 2020             Done$
   [+] Reload sshd (openrc sshd)     Done$
-  [+] sshd -T shows ports 22, 2230  Done$
+  [+] sshd -T shows ports 22, 2020  Done$
 $
 # Operation Successful$
 $
 # Warning$
 # This change reverts automatically in 3:00$
-# To keep it, open a new SSH session on port 2230 and run:$
+# To keep it, open a new SSH session on port 2020 and run:$
 $
       $ doas hardn confirm$
 $
@@ -231,7 +231,7 @@ $
       $ /bin/sh -c "sleep \"$1\" && \"$0\" rollback \"$2\""$
       | /usr/local/bin/hardn 180 20261020T120000Z-xxxxxxxx$
 $
-   -  Applied: Add SSH port 2230$
+   -  Applied: Add SSH port 2020$
       /etc/ssh/sshd_config.d/00-hardn.conf$
 $
    -  Applied: Reload sshd (openrc sshd)$
@@ -252,7 +252,7 @@ $
 ␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mInfo: engine/ssh-port-alpine324␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mweb-01.example.net runs Alpine 3.24; sshd is OpenRC's, and␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mufw is not installed. Elevation is doas.␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mThe change: SSH port 2230, port 22 held until confirmed.␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mThe change: SSH port 2020, port 22 held until confirmed.␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mType the hostname, web-01, to apply it; 0 declines.␛[m$
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mInstall hardn's boot unit␛[m$
@@ -295,14 +295,14 @@ $
       ␛[38;2;129;134;156m$ rc-update add hardn-boot default␛[m$
 $
    ␛[1;38;2;219;184;83m⭘␛[m  ␛[1;38;2;219;184;83mLockout risk␛[m$
-      ␛[38;2;192;196;216mAdd SSH port 2230␛[m$
+      ␛[38;2;192;196;216mAdd SSH port 2020␛[m$
 $
       ␛[38;2;129;134;156m/etc/ssh/sshd_config.d/00-hardn.conf␛[m$
       ␛[38;2;86;91;107m@@ -0,0 +1,4 @@␛[m$
       ␛[38;2;112;212;127m+# Managed by hardn.␛[m$
       ␛[38;2;112;212;127m+# Set by hardn:␛[m$
       ␛[38;2;112;212;127m+Port 22␛[m$
-      ␛[38;2;112;212;127m+Port 2230␛[m$
+      ␛[38;2;112;212;127m+Port 2020␛[m$
 $
    ␛[1;38;2;219;184;83m⭘␛[m  ␛[1;38;2;219;184;83mLockout risk␛[m$
       ␛[38;2;192;196;216mReload sshd (openrc sshd)␛[m$
@@ -311,29 +311,29 @@ $
       ␛[38;2;129;134;156m$ rc-service sshd reload␛[m$
 $
    ␛[1;38;2;219;184;83m⭘␛[m  ␛[1;38;2;219;184;83mLockout risk␛[m$
-      ␛[38;2;192;196;216msshd -T shows ports 22, 2230␛[m$
+      ␛[38;2;192;196;216msshd -T shows ports 22, 2020␛[m$
 $
       ␛[38;2;129;134;156msshd -T␛[m$
       ␛[38;2;129;134;156m$ sshd -T␛[m$
 $
-  ␛[38;2;192;196;216mChange the SSH port to 2230?␛[m$
+  ␛[38;2;192;196;216mChange the SSH port to 2020?␛[m$
 $
   ␛[38;2;192;196;216mType the hostname␛[m ␛[38;2;192;196;216m[web-01, 0 or q]:␛[m web-01$
 $
    ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mInstall hardn's boot unit␛[m$
       ␛[38;2;112;212;127mDone␛[m$
-   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mAdd SSH port 2230␛[m$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mAdd SSH port 2020␛[m$
       ␛[38;2;112;212;127mDone␛[m$
    ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mReload sshd (openrc sshd)␛[m$
       ␛[38;2;112;212;127mDone␛[m$
-   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216msshd -T shows ports 22, 2230␛[m$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216msshd -T shows ports 22, 2020␛[m$
       ␛[38;2;112;212;127mDone␛[m$
 $
 ␛[48;2;0;138;0m ␛[m ␛[1;38;2;112;212;127mOperation Successful␛[m$
 $
 ␛[48;2;210;188;19m ␛[m ␛[1;38;2;219;184;83mWarning␛[m$
 ␛[48;2;210;188;19m ␛[m ␛[38;2;129;134;156mThis change reverts automatically in ␛[m␛[1;38;2;219;184;83m3:00␛[m$
-␛[48;2;210;188;19m ␛[m ␛[38;2;129;134;156mTo keep it, open a new SSH session on port 2230 and run:␛[m$
+␛[48;2;210;188;19m ␛[m ␛[38;2;129;134;156mTo keep it, open a new SSH session on port 2020 and run:␛[m$
 $
       ␛[38;2;129;134;156m$ ␛[m␛[1;38;2;192;196;216mdoas hardn confirm␛[m$
 $
@@ -356,7 +356,7 @@ $
       ␛[38;2;129;134;156m$ /bin/sh -c "sleep \"$1\" && \"$0\" rollback \"$2\""␛[m$
       ␛[38;2;129;134;156m↪ /usr/local/bin/hardn 180 20261020T120000Z-xxxxxxxx␛[m$
 $
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mApplied: Add SSH port 2230␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mApplied: Add SSH port 2020␛[m$
       ␛[38;2;129;134;156m/etc/ssh/sshd_config.d/00-hardn.conf␛[m$
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mApplied: Reload sshd (openrc sshd)␛[m$

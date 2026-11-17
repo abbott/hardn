@@ -68,7 +68,7 @@ type ConfirmCountdown struct {
 	// less than zero shows 0:00.
 	Remaining int
 	// Port is the SSH port to connect to when the change moved it, such as
-	// 2230; zero or less names no port.
+	// 2020; zero or less names no port.
 	Port int
 	// Command is the command to run from the new session; empty shows
 	// brief §2's "sudo hardn confirm".

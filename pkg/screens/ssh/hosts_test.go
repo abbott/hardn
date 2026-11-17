@@ -49,8 +49,8 @@ func newHost(t *testing.T, name string) *sshHost {
 	case "alpine323":
 		return alpineVM().withLog("publickey", "george", 1)
 	case "hardened":
-		h := vm(deb).sshFile(sshd.HardnDropIn, "Port 2230\nPermitRootLogin no\nPasswordAuthentication no\n", 0o644)
-		h.rules, h.sess = []rule{{port: 2230}}, confirmSession
+		h := vm(deb).sshFile(sshd.HardnDropIn, "Port 2020\nPermitRootLogin no\nPasswordAuthentication no\n", 0o644)
+		h.rules, h.sess = []rule{{port: 2020}}, confirmSession
 		h.saveRules()
 		return h.withLog("publickey", "george", 1)
 	case "password-login":
@@ -66,15 +66,15 @@ func newHost(t *testing.T, name string) *sshHost {
 	case "legacy-v032":
 		h := vm(ubu).sshFile(sshd.DropInDir+"/60-cloudimg-settings.conf", "PasswordAuthentication no\n", 0o644)
 		h.AddFile(migrate.ManageConf, []byte("### Reference\n### https://cryptsus.com/blog/how-to-secure-your-ssh-server-with-public-key-elliptic-curve-ed25519-crypto.html\n"+
-			"Protocol 2\nStrictModes yes\n\nListenAddress 0.0.0.0:2230\n\nAuthenticationMethods publickey\nPubkeyAuthentication yes\n\n"+
+			"Protocol 2\nStrictModes yes\n\nListenAddress 0.0.0.0:2020\n\nAuthenticationMethods publickey\nPubkeyAuthentication yes\n\n"+
 			"PermitRootLogin no\nAllowUsers george\n\nPasswordAuthentication no\nPermitEmptyPasswords no\n\nAuthorizedKeysFile    .ssh/authorized_keys    .ssh_%u/authorized_keys\n"), 0o644, 0, 0)
-		h.AddFile(migrate.ListenConf, []byte("[Socket]\nListenStream=\nListenStream=2230\n"), 0o644, 0, 0)
+		h.AddFile(migrate.ListenConf, []byte("[Socket]\nListenStream=\nListenStream=2020\n"), 0o644, 0, 0)
 		// v0.3.2's keys: the user's ~/.ssh_<user>/authorized_keys.
 		data, _ := h.ReadFile(ctx, "/home/george/.ssh/authorized_keys")
 		_ = h.Remove(ctx, "/home/george/.ssh/authorized_keys")
 		h.AddDir("/home/george/.ssh_george", 0o700, 1000, 1000)
 		h.AddFile("/home/george/.ssh_george/authorized_keys", data, 0o600, 1000, 1000)
-		h.rules = []rule{{port: 22}, {port: 2230}}
+		h.rules = []rule{{port: 22}, {port: 2020}}
 		h.saveRules()
 		h.configured = []string{"[::]:22", "0.0.0.0:22"}
 		h.bound = []string{"[::]:22", "0.0.0.0:22"}
@@ -113,9 +113,9 @@ func newHost(t *testing.T, name string) *sshHost {
 		h.rules = []rule{{port: 22, src: "192.0.2.0/24"}, {port: 22, src: "198.51.100.0/24"}}
 		h.saveRules()
 		return h.withLog("publickey", "george", 1)
-	case "ufw-sources-there": // both sources on 2230 by hand
+	case "ufw-sources-there": // both sources on 2020 by hand
 		h := vm(deb)
-		h.rules = []rule{{port: 22, src: "192.0.2.0/24"}, {port: 22, src: "198.51.100.0/24"}, {port: 2230, src: "192.0.2.0/24"}, {port: 2230, src: "198.51.100.0/24"}}
+		h.rules = []rule{{port: 22, src: "192.0.2.0/24"}, {port: 22, src: "198.51.100.0/24"}, {port: 2020, src: "192.0.2.0/24"}, {port: 2020, src: "198.51.100.0/24"}}
 		h.saveRules()
 		return h.withLog("publickey", "george", 1)
 	case "ufw-source-port":

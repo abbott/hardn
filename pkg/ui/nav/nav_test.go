@@ -181,7 +181,7 @@ func TestNavigate(t *testing.T) {
 
 func TestCheckPhrase(t *testing.T) {
 	for phrase, ok := range map[string]bool{
-		"bos-san-l01": true, "web-01.example.net": true, "BOS-SAN-L01": true, "2230": true, "disable root": true,
+		"bos-san-l01": true, "web-01.example.net": true, "BOS-SAN-L01": true, "2020": true, "disable root": true,
 		"": false, "0": false, "q": false, "Q": false, "web,01": false, "web/01": false, "[web]": false, "web-01 or 02": false,
 		"b": true, "B": true, // back is 0 only (P-25)
 		"order": true, " web-01": false, "web-01 ": false,

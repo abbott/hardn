@@ -1,5 +1,5 @@
 username: alice
-sshPort: 2230
+sshPort: 2020
 ufwAppProfiles:
   - name: WebServer
     title: Web Server

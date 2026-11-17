@@ -35,7 +35,7 @@ import (
 // are (internal/tools/uigallery/sshhost.go, fakehost.go and usershost.go;
 // what is needed copied here, as a test cannot import the gallery).
 // Synthetic values only: george the login user, alice a second one, web-01,
-// 192.0.2.x, 198.51.100.x, 2230. What the fake answers beyond its files is
+// 192.0.2.x, 198.51.100.x, 2020. What the fake answers beyond its files is
 // a model, each answer's source beside it: sshd -T and -T -C over the files
 // (sshd.ReadOrder; the Match blocks applied for -C), sshd's log of the
 // session's login, ss, ufw, systemctl and OpenRC as the engine runs them.
@@ -46,12 +46,12 @@ const (
 	// syntheticHash is a password set: no hash of anything.
 	syntheticHash = "$y$synthetic$not-a-hash"
 	// applyConn is george's connection to port 22 that applies a change,
-	// and confirmConn one to 2230.
+	// and confirmConn one to 2020.
 	applyConn   = "192.0.2.10 50022 192.0.2.20 22"
-	confirmConn = "192.0.2.10 50123 192.0.2.20 2230"
+	confirmConn = "192.0.2.10 50123 192.0.2.20 2020"
 )
 
-// The sessions: george's over SSH (applyConn), the same on 2230
+// The sessions: george's over SSH (applyConn), the same on 2020
 // (confirmConn), and root's on the console.
 var (
 	applySession   = revert.Session{Remote: true, Conn: applyConn, Source: "SSH_CONNECTION"}

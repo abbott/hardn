@@ -91,7 +91,7 @@ The revert timer is runtime state: a transient systemd timer, or an OpenRC sleep
     - **Never while a change is journalled:** `pending.json` or `rollback.json` there is a `*PendingError` (`Is(ErrPending)`), and nothing changes.
     - **Not removed by `hardn confirm` or `hardn rollback <id>`**, a decision of this unit. Those run while an engine may be about to `Arm` the next change (the run lock is `p3-steps`'), and the boot unit is harmless when nothing is journalled.
     - An uninstall (`p7-install`) calls the same primitive.
-18. **`p2drive` installs it with every lockout-risk command** (`port`, `keyonly`, `pve-root`, `ufw-enable`, `migrate --apply`, and `sudoers` when its plan is lockout-risk), shown in the plan and run after the backup run is opened and before `Arm` (`TestPort2230`, `TestPortOpenRC`, `TestBootUnitInstalled`):
+18. **`p2drive` installs it with every lockout-risk command** (`port`, `keyonly`, `pve-root`, `ufw-enable`, `migrate --apply`, and `sudoers` when its plan is lockout-risk), shown in the plan and run after the backup run is opened and before `Arm` (`TestPort2020`, `TestPortOpenRC`, `TestBootUnitInstalled`):
     - `--plan-only` and every plan-time refusal install nothing;
     - a change journalled already refuses the plan ("refused before anything changed", the `*PendingError`), before the unit is shown or touched: a second command with another `--hardn` leaves the first change's unit as it was ("a change journalled already");
     - an installed unit is left as it is;

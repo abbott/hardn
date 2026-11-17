@@ -33,7 +33,7 @@ var (
 
 func setupPort(fs *flag.FlagSet) func(context.Context, *driver) error {
 	o := lockoutFlags(fs)
-	port := fs.Uint("port", 2230, "the new SSH port")
+	port := fs.Uint("port", 2020, "the new SSH port")
 	mode := ufwFlag(fs)
 	return func(ctx context.Context, d *driver) error {
 		m, err := parseUFW(*mode)

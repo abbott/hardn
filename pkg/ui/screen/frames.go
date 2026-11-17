@@ -35,7 +35,7 @@ func returnItem() component.MenuItem { return component.MenuItem{Key: "0", Label
 func sshSettings() []component.KeyValue {
 	return []component.KeyValue{
 		{Key: "Root SSH Login", Value: "Enabled", State: component.ValueBad},
-		{Key: "SSH Port", Value: "2230"},
+		{Key: "SSH Port", Value: "2020"},
 		{Key: "Allowed Users", Value: "alice"},
 	}
 }
@@ -43,7 +43,7 @@ func sshSettings() []component.KeyValue {
 // sshPortRow is the SSH Port status row of Figma's sub-menus, the port
 // shown as the state's word.
 func sshPortRow() component.StatusRow {
-	return component.StatusRow{Label: "SSH Port", State: component.StatusConfigured, Word: "2230/tcp", Detail: "non-default"}
+	return component.StatusRow{Label: "SSH Port", State: component.StatusConfigured, Word: "2020/tcp", Detail: "non-default"}
 }
 
 // sshLoginFixture returns the SSH Login sub-menu as Figma's 02-SSH_LOGIN
@@ -152,8 +152,8 @@ func rootLoginPlan() flow.Plan {
 	return flow.Plan{Risk: flow.RiskLockout, View: component.PlanView{Changes: []component.PlanChange{{
 		Title: "Set PermitRootLogin no", Target: dropIn, LockoutRisk: true,
 		Diff: diff.Unified(dropIn, dropIn,
-			"# Managed by hardn\nPort 2230\nPermitRootLogin yes\n",
-			"# Managed by hardn\nPort 2230\nPermitRootLogin no\n"),
+			"# Managed by hardn\nPort 2020\nPermitRootLogin yes\n",
+			"# Managed by hardn\nPort 2020\nPermitRootLogin no\n"),
 		Commands: []string{"sshd -t"},
 	}, {
 		Title:    "Reload the SSH service",

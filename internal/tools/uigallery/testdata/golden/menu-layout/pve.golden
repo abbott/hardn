@@ -21,7 +21,7 @@ $
 $
    ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mUser␛[m                 ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mnon-root, sudo␛[m$
                              ␛[38;2;219;184;83m~ passwordless sudo␛[m$
-   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mSSH␛[m                  ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mkey-only, root key-only, port 2230␛[m$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mSSH␛[m                  ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mkey-only, root key-only, port 2020␛[m$
    ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mFirewall␛[m             ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mdrop policy␛[m$
    ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mKernel␛[m               ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107m4 items applied␛[m$
    ␛[38;2;129;134;156m–␛[m  ␛[38;2;192;196;216mAuto Updates␛[m         ␛[38;2;86;91;107mupdated by hand␛[m$
@@ -67,7 +67,7 @@ $
 $
   [+] User                 + non-root, sudo$
                              ~ passwordless sudo$
-  [+] SSH                  + key-only, root key-only, port 2230$
+  [+] SSH                  + key-only, root key-only, port 2020$
   [+] Firewall             + drop policy$
   [+] Kernel               + 4 items applied$
   [-] Auto Updates         updated by hand$
@@ -118,7 +118,7 @@ $
       ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mnon-root, sudo␛[m$
         ␛[38;2;219;184;83m~ passwordless sudo␛[m$
    ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mSSH␛[m$
-      ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mkey-only, root key-only, port 2230␛[m$
+      ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mkey-only, root key-only, port 2020␛[m$
    ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mFirewall␛[m$
       ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mdrop policy␛[m$
    ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mKernel␛[m$
@@ -180,7 +180,7 @@ $
 $
   ␛[38;2;112;212;127m[+]␛[m ␛[38;2;192;196;216mUser␛[m                 ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mnon-root, sudo␛[m$
                              ␛[38;2;219;184;83m~ passwordless sudo␛[m$
-  ␛[38;2;112;212;127m[+]␛[m ␛[38;2;192;196;216mSSH␛[m                  ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mkey-only, root key-only, port 2230␛[m$
+  ␛[38;2;112;212;127m[+]␛[m ␛[38;2;192;196;216mSSH␛[m                  ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mkey-only, root key-only, port 2020␛[m$
   ␛[38;2;112;212;127m[+]␛[m ␛[38;2;192;196;216mFirewall␛[m             ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mdrop policy␛[m$
   ␛[38;2;112;212;127m[+]␛[m ␛[38;2;192;196;216mKernel␛[m               ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107m4 items applied␛[m$
   ␛[38;2;129;134;156m[-]␛[m ␛[38;2;192;196;216mAuto Updates␛[m         ␛[38;2;86;91;107mupdated by hand␛[m$

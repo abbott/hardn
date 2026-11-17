@@ -65,7 +65,7 @@ func hardened() []engine.Report {
 		rep(idFW, engine.Configured, "deny policy"),
 		rep(idLogin, engine.Configured, "root disallowed"),
 		rep(idAuth, engine.Configured, "key-only auth"),
-		rep(idPort, engine.Configured, "non-default (2230)"),
+		rep(idPort, engine.Configured, "non-default (2020)"),
 		rep(idAA, engine.Configured, "34 profiles enforced"),
 		rep(idUpdate, engine.Configured, updates.DetailUnattended),
 		rep(idKernel, engine.Configured, kernelsettings.Applied(6)),

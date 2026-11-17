@@ -16,7 +16,7 @@ import (
 )
 
 // configYML is a typical hardn.yml, with one key nothing reads.
-const configYML = "username: alice\nsshPort: 2230\ndisableRootSSH: true\nconfigureDns: true\nnameservers:\n  - 192.0.2.53\n  - 192.0.2.54\nenableLynis: true\n"
+const configYML = "username: alice\nsshPort: 2020\ndisableRootSSH: true\nconfigureDns: true\nnameservers:\n  - 192.0.2.53\n  - 192.0.2.54\nenableLynis: true\n"
 
 // configReport is hardn config off a terminal for configYML at PATH, found on the
 // search path.
@@ -35,7 +35,7 @@ const configReport = `# Configuration ##########################################
 
   SSH ----------------------------------------------------------
 
-   -  sshPort              2230
+   -  sshPort              2020
    -  disableRootSSH       true
    -  sshConfigFile        /etc/ssh/sshd_config.d/hardn.conf (default)
 
@@ -128,15 +128,15 @@ func TestConfigCommand(t *testing.T) {
 		want  []string
 		lacks string
 	}{
-		{"the search path", onSearchPath, nil, []string{"   -  Path                 " + path + "\n", "   -  From                 Search path\n", "   -  sshPort              2230\n"}, "not found"},
-		{"-f", nil, []string{"-f", path}, []string{"   -  From                 -f\n", "   -  sshPort              2230\n"}, "not found"},
-		{"HARDN_CONFIG", func() { t.Setenv("HARDN_CONFIG", path) }, nil, []string{"   -  From                 HARDN_CONFIG\n", "   -  sshPort              2230\n"}, "not found"},
+		{"the search path", onSearchPath, nil, []string{"   -  Path                 " + path + "\n", "   -  From                 Search path\n", "   -  sshPort              2020\n"}, "not found"},
+		{"-f", nil, []string{"-f", path}, []string{"   -  From                 -f\n", "   -  sshPort              2020\n"}, "not found"},
+		{"HARDN_CONFIG", func() { t.Setenv("HARDN_CONFIG", path) }, nil, []string{"   -  From                 HARDN_CONFIG\n", "   -  sshPort              2020\n"}, "not found"},
 		{"no file", func() {
 			findConfig = func(string) config.Found { return config.Found{} }
 			loadExisting = func(string) (*config.Config, error) { return config.DefaultConfig(), nil }
 		}, nil, []string{"   -  Path                 None found\n", "   -  hardn is using its defaults.\n", "   -  sshPort              22 (default)\n"}, "From"},
-		{"-f, not there", nil, []string{"-f", missing}, []string{missing, "not found", "   -  From                 -f\n", "   -  hardn is using its defaults.\n", "   -  sshPort              22 (default)\n"}, "2230"},
-		{"HARDN_CONFIG, not there", func() { t.Setenv("HARDN_CONFIG", missing) }, nil, []string{"not found", "   -  From                 HARDN_CONFIG\n", "   -  hardn is using its defaults.\n"}, "2230"},
+		{"-f, not there", nil, []string{"-f", missing}, []string{missing, "not found", "   -  From                 -f\n", "   -  hardn is using its defaults.\n", "   -  sshPort              22 (default)\n"}, "2020"},
+		{"HARDN_CONFIG, not there", func() { t.Setenv("HARDN_CONFIG", missing) }, nil, []string{"not found", "   -  From                 HARDN_CONFIG\n", "   -  hardn is using its defaults.\n"}, "2020"},
 		{"-n and -u change nothing", onSearchPath, []string{"-n", "-u", "carol"}, []string{"   -  username             alice\n", "   -  dryRun               false (default)\n"}, "carol"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -259,7 +259,7 @@ func TestConfigCommandWritesNothing(t *testing.T) {
 	r := runStartWith(t, hostfake.New(host.Options{}), func() {
 		loadExisting, findConfig = config.LoadExisting, config.FindConfigFile
 	}, "config", "-f", path)
-	if r.ended || r.stderr != "" || !strings.HasPrefix(r.stdout, "# Configuration ###") || !strings.Contains(r.stdout, "   -  sshPort              2230\n") {
+	if r.ended || r.stderr != "" || !strings.HasPrefix(r.stdout, "# Configuration ###") || !strings.Contains(r.stdout, "   -  sshPort              2020\n") {
 		t.Errorf("ended %v (%d); stdout:\n%s\nstderr:\n%s", r.ended, r.code, r.stdout, r.stderr)
 	}
 	if w := r.written(t); len(w) != 0 || logOpened {

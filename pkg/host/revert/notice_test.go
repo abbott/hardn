@@ -31,7 +31,7 @@ func TestNotices(t *testing.T) {
 		{"nothing", State{}, testNow, nil, nil},
 		{"waiting", State{Pending: &j}, testNow.Add(time.Minute), []NoticeKind{NoticePending}, []string{
 			"is waiting for confirmation: it will be rolled back at 2026-10-18 12:03:00 UTC (in 2m0s)",
-			"unless you run `sudo hardn confirm` from a new SSH connection to port 2230",
+			"unless you run `sudo hardn confirm` from a new SSH connection to port 2020",
 			"`sudo hardn rollback " + testID + "`",
 		}},
 		{"still being applied", State{Pending: &applying}, testNow.Add(time.Minute), []NoticeKind{NoticeApplying}, []string{
@@ -57,7 +57,7 @@ func TestNotices(t *testing.T) {
 		}},
 		{"rolled back by the timer", State{Reverted: &Outcome{SchemaVersion: SchemaVersion, ID: testID, Summary: j.Summary,
 			TimeoutSeconds: 180, Reason: ReasonTimeout, Finished: testNow.Add(3 * time.Minute)}}, testNow, []NoticeKind{NoticeReverted}, []string{
-			"Change " + testID + " (SSH port 22 to 2230 on web-01.example.net) was rolled back at 2026-10-18 12:03:00 UTC, because it was not confirmed within 180s.",
+			"Change " + testID + " (SSH port 22 to 2020 on web-01.example.net) was rolled back at 2026-10-18 12:03:00 UTC, because it was not confirmed within 180s.",
 		}},
 	}
 	for _, tt := range tests {
@@ -140,15 +140,15 @@ func TestHostsToolInTheWords(t *testing.T) {
 
 		markApplied(t, f, c)
 		_, err = Arm(ctx, f, second, systemd, testOptions(c, nil))
-		check(t, "the refusal while it waits", err.Error(), "confirm it with `doas hardn confirm` from a new SSH connection to port 2230, or undo it with `doas hardn rollback "+testID+"`")
+		check(t, "the refusal while it waits", err.Error(), "confirm it with `doas hardn confirm` from a new SSH connection to port 2020, or undo it with `doas hardn rollback "+testID+"`")
 		_, err = Confirm(ctx, f, remote(applyConn, applySSHD), testOptions(c, nil))
-		check(t, "hardn confirm's refusal", err.Error(), "run `doas hardn confirm` from a new SSH connection to port 2230, made from another machine, before")
+		check(t, "hardn confirm's refusal", err.Error(), "run `doas hardn confirm` from a new SSH connection to port 2020, made from another machine, before")
 		_, err = Confirm(ctx, f, Session{Remote: true, Source: "/proc/11025/stat"}, testOptions(c, nil))
-		check(t, "hardn confirm's refusal, the connection not known", err.Error(), "log in over a new SSH connection to port 2230, made from another machine, and run `doas hardn confirm` at the prompt")
+		check(t, "hardn confirm's refusal, the connection not known", err.Error(), "log in over a new SSH connection to port 2020, made from another machine, and run `doas hardn confirm` at the prompt")
 		if st, err = ReadState(ctx, f, testOptions(c, nil)); err != nil {
 			t.Fatal(err)
 		}
-		check(t, "the notice while it waits", Notices(st, c.t)[0].Text, "unless you run `doas hardn confirm` from a new SSH connection to port 2230", "`doas hardn rollback "+testID+"`")
+		check(t, "the notice while it waits", Notices(st, c.t)[0].Text, "unless you run `doas hardn confirm` from a new SSH connection to port 2020", "`doas hardn rollback "+testID+"`")
 		check(t, "the notice past its deadline", Notices(st, st.Pending.Deadline().Add(time.Hour))[0].Text, "`doas hardn rollback "+testID+"`", "`doas hardn confirm`")
 		_, err = Abandon(ctx, f, testID, testOptions(c, nil))
 		check(t, "a refused abandon", err.Error(), "to undo it, run `doas hardn rollback "+testID+"`")
@@ -168,7 +168,7 @@ func TestHostsToolInTheWords(t *testing.T) {
 	t.Run("a rollback that stops part-way", func(t *testing.T) {
 		ch := newChange(t)
 		asDoas(t, ch.f)
-		ch.f.Respond(hostfake.Response{ExitCode: 1, Stderr: "ERROR: Could not delete non-existent rule\n"}, "ufw", "delete", "allow", "2230/tcp")
+		ch.f.Respond(hostfake.Response{ExitCode: 1, Stderr: "ERROR: Could not delete non-existent rule\n"}, "ufw", "delete", "allow", "2020/tcp")
 		ch.c.t = ch.j.Deadline()
 		_, err := Rollback(ctx, ch.f, testID, ch.opts)
 		check(t, "the error", err.Error(), "run `doas hardn rollback "+testID+"` to take it up again", "with `doas hardn rollback --abandon "+testID+"`")
@@ -182,7 +182,7 @@ func TestHostsToolInTheWords(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		check(t, "the re-arm", res.Why, "unless confirmed with `doas hardn confirm` from a new SSH connection to port 2230")
+		check(t, "the re-arm", res.Why, "unless confirmed with `doas hardn confirm` from a new SSH connection to port 2020")
 
 		ch = newChangeBare(t)
 		asDoas(t, ch.f)
@@ -228,11 +228,11 @@ func TestHostsToolInTheWords(t *testing.T) {
 		}
 		markApplied(t, f, c)
 		_, err = Arm(ctx, f, second, systemd, testOptions(c, nil))
-		check(t, "the refusal while it waits", err.Error(), "confirm it with `hardn confirm` from a new SSH connection to port 2230, or undo it with `hardn rollback "+testID+"`")
+		check(t, "the refusal while it waits", err.Error(), "confirm it with `hardn confirm` from a new SSH connection to port 2020, or undo it with `hardn rollback "+testID+"`")
 		if st, err = ReadState(ctx, f, testOptions(c, nil)); err != nil {
 			t.Fatal(err)
 		}
-		check(t, "the notice while it waits", Notices(st, c.t)[0].Text, "unless you run `hardn confirm` from a new SSH connection to port 2230", "`hardn rollback "+testID+"`")
+		check(t, "the notice while it waits", Notices(st, c.t)[0].Text, "unless you run `hardn confirm` from a new SSH connection to port 2020", "`hardn rollback "+testID+"`")
 		if strings.Contains(Notices(st, c.t)[0].Text, "doas") {
 			t.Errorf("the notice names doas: %s", Notices(st, c.t)[0].Text)
 		}

@@ -39,7 +39,7 @@ func TestWindow(t *testing.T) {
 			o := testOptions(h, hs, nil, debian13)
 			o.Revert.Now = clk.now
 			e := New(h, o)
-			fw := command("example.port/allow", StageFirewall, RiskLockout, argv(allow2230), argv(delete2230))
+			fw := command("example.port/allow", StageFirewall, RiskLockout, argv(allow2020), argv(delete2020))
 			inner := fw.Apply
 			fw.Apply = func(ctx context.Context, sys host.System, run Run) (Ran, error) {
 				ran, err := inner(ctx, sys, run)
@@ -48,7 +48,7 @@ func TestWindow(t *testing.T) {
 			}
 			old := oldConf
 			w := writeChange("example.port/write", confPath, &old, newConf, RiskLockout)
-			check := Change{ID: "example.port/check", Summary: "Check 2230", Risk: RiskLockout, Stage: StageVerify,
+			check := Change{ID: "example.port/check", Summary: "Check 2020", Risk: RiskLockout, Stage: StageVerify,
 				Apply: func(ctx context.Context, _ host.System, _ Run) (Ran, error) {
 					if c.checkAt != 0 {
 						clk.set(testNow.Add(c.checkAt))
@@ -86,7 +86,7 @@ func TestWindow(t *testing.T) {
 					t.Errorf("%s: %q; the write ran in the margin", confPath, got)
 				}
 			}
-			if got, want := h.runs(p.ID), "ufw delete allow 2230/tcp\nsystemctl stop hardn-revert-<id>.timer\n"; !strings.HasSuffix(got, want) {
+			if got, want := h.runs(p.ID), "ufw delete allow 2020/tcp\nsystemctl stop hardn-revert-<id>.timer\n"; !strings.HasSuffix(got, want) {
 				t.Errorf("commands:\n%s\nwant them to end with:\n%s", got, want)
 			}
 			for _, name := range []string{revert.PendingName, revert.RollbackName, revert.RevertedName} {
@@ -112,7 +112,7 @@ func TestTimerRollbackOverlaps(t *testing.T) {
 	h.AddFile(confPath, []byte(oldConf), 0o644, 0, 0)
 	hs := &holds{}
 	e := New(h, testOptions(h, hs, nil, debian13))
-	fw := command("example.port/allow", StageFirewall, RiskLockout, argv(allow2230), argv(delete2230))
+	fw := command("example.port/allow", StageFirewall, RiskLockout, argv(allow2020), argv(delete2020))
 	old := oldConf
 	w := writeChange("example.port/write", confPath, &old, newConf, RiskLockout)
 	inner := w.Apply
@@ -149,7 +149,7 @@ func TestTimerRollbackOverlaps(t *testing.T) {
 	if got, _ := h.content(t, confPath); got != newConf {
 		t.Errorf("%s: %q", confPath, got)
 	}
-	want := "ufw allow 2230/tcp\nufw delete allow 2230/tcp\n"
+	want := "ufw allow 2020/tcp\nufw delete allow 2020/tcp\n"
 	if got := h.runs(p.ID); !strings.HasSuffix(got, want) || strings.Contains(got, reloadWeb) {
 		t.Errorf("commands:\n%s\nwant them to end with:\n%s", got, want)
 	}

@@ -46,7 +46,7 @@ const mlMenuText = `   ⛬  Risk Level           Low ≈ strong security
 
    ⛛  User                 + non-root, sudo
                              ~ passwordless sudo
-   ⛛  SSH                  + key-only, no root, port 2230
+   ⛛  SSH                  + key-only, no root, port 2020
    ⛛  Firewall             + deny policy
    ⛛  Kernel               + 6 items applied
    ⛛  Auto Updates         + unattended-upgrades
@@ -115,27 +115,27 @@ func TestMenuLayoutMixed(t *testing.T) {
 func TestMenuLayoutSSH(t *testing.T) {
 	draw := mlDraw(t, "ssh") + "\n\n"
 	wants := []string{
-		"All three configured:\n  [+] SSH                  + key-only, no root, port 2230\n",
+		"All three configured:\n  [+] SSH                  + key-only, no root, port 2020\n",
 		"The port left on 22:\n  [ ] SSH                  Partial ~ default port (22)\n",
 		"Root by key, port 22:\n  [ ] SSH                  Partial ~ root key-only\n                             ~ Default port (22)\n",
 		"Passwords on, port 22:\n  [ ] SSH                  Review ~ password auth on\n                             ~ Default port (22)\n",
-		"Passwords on, port 2230:\n  [ ] SSH                  Review ~ password auth on\n",
+		"Passwords on, port 2020:\n  [ ] SSH                  Review ~ password auth on\n",
 		"Root may log in, port 22:\n  [ ] SSH                  Review ~ root allowed\n                             ~ Default port (22)\n",
 		"Login and auth off, one worse:\n  [ ] SSH                  Review ~ password auth on\n                             ~ Default port (22)\n",
 		"Login and auth off alike:\n  [ ] SSH                  Review ~ root allowed, password au...\n                             ~ Default port (22)\n",
 		"A long detail:\n  [ ] SSH                  Partial ~ match block allows passw...\n",
-		"Ports 22 and 2230:\n  [ ] SSH                  Partial ~ ports 22 and 2230\n",
-		"Root by key, ports 22 and 2230:\n  [ ] SSH                  Partial ~ root key-only\n                             ~ Ports 22 and 2230\n",
+		"Ports 22 and 2020:\n  [ ] SSH                  Partial ~ ports 22 and 2020\n",
+		"Root by key, ports 22 and 2020:\n  [ ] SSH                  Partial ~ root key-only\n                             ~ Ports 22 and 2020\n",
 		"Two ports, neither 22:\n  [+] SSH                  + key-only, no root, 2 ports\n",
-		"Key and password:\n  [+] SSH                  + key+password, no root, port 2230\n",
-		"The port not read:\n  [?] SSH                  Unknown ~ port: not listening on 2230\n                             ~ Counted as not configured\n",
+		"Key and password:\n  [+] SSH                  + key+password, no root, port 2020\n",
+		"The port not read:\n  [?] SSH                  Unknown ~ port: not listening on 2020\n                             ~ Counted as not configured\n",
 		"Passwords on, the port not read:\n  [ ] SSH                  Review ~ password auth on\n                             ~ Counted as not configured\n",
 		"Passwords on, root not read, port 22:\n  [ ] SSH                  Review ~ password auth on\n                             ~ Default port (22)\n                             ~ Counted as not configured\n",
 		"sshd not read:\n  [?] SSH                  Unknown ~ can't read\n                             ~ Counted as not configured\n",
 		"No SSH server:\n  [-] SSH                  no SSH server\n",
 		"Proxmox VE, all three configured:\n  [+] SSH                  + key-only, root key-only, port 22\n",
 		"Proxmox VE as installed:\n  [ ] SSH                  Review ~ root allowed, password au...\n",
-		"Proxmox VE, off port 22:\n  [ ] SSH                  Partial ~ port 2230, not 22\n",
+		"Proxmox VE, off port 22:\n  [ ] SSH                  Partial ~ port 2020, not 22\n",
 	}
 	if len(wants) != len(mlSSHCases) {
 		t.Fatalf("%d cases, %d wanted", len(mlSSHCases), len(wants))

@@ -119,9 +119,9 @@ The playable main menu's 5 still opens the Figma frame's mock (`sub-menu/05-back
 
 ### 3.2 The frame's two status rows (the copied-row drift)
 
-05-BACKUP draws two status rows, "Backups Enabled UFW installed, deny policy" and "SSH Port 2230/tcp non-default" (read: `05-backup-tree.v2.json`, `05-backup-spec.v2.md`). Both are other screens' (read: the export's trees):
+05-BACKUP draws two status rows, "Backups Enabled UFW installed, deny policy" and "SSH Port 2020/tcp non-default" (read: `05-backup-tree.v2.json`, `05-backup-spec.v2.md`). Both are other screens' (read: the export's trees):
 
-- **"SSH Port 2230/tcp non-default"** is 02-SSH_LOGIN's second status row, whole: label, value and detail (`02-ssh-login-tree.v2.json`, beside "SSH Login Configured root disallowed"). In both frames its value and detail sit in a layer named FIREWALL.
+- **"SSH Port 2020/tcp non-default"** is 02-SSH_LOGIN's second status row, whole: label, value and detail (`02-ssh-login-tree.v2.json`, beside "SSH Login Configured root disallowed"). In both frames its value and detail sit in a layer named FIREWALL.
 - **"Backups Enabled"** is the row's own, but its detail, "UFW installed, deny policy", is a firewall's, in no other frame; the main menu's Firewall row says "Configured deny policy" (`00-tui-main-tree.v2.json`). Its value and detail sit in a layer named USERS.
 
 A Backup screen can say neither the SSH port nor the firewall's policy. **The mocks treat them so:** `screen-*` draws no status row, its section saying the state and the path once each (decision 1 (a)); `status-row` draws one of its own, the state alone, the section keeping the path (b); `figma` draws the frame as Figma has it (c). `TestBackupFigmaDrift` holds the three.

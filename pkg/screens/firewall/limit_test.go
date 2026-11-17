@@ -105,22 +105,22 @@ func TestLimitFails(t *testing.T) {
 	}
 }
 
-// TestLimitTwoPorts: sshd on 22 and 2230, each allowed: the review names
+// TestLimitTwoPorts: sshd on 22 and 2020, each allowed: the review names
 // both, in ufw status' order, and one answer limits both.
 func TestLimitTwoPorts(t *testing.T) {
 	h, cfg := screenHost(t, "active22")
-	h.ports, h.rules = []uint16{22, 2230}, []fwRule{{port: "22"}, {port: "2230"}}
-	h.AddFile("/etc/ssh/sshd_config.d/00-hardn.conf", []byte("Port 22\nPort 2230\n"), 0o644, 0, 0)
+	h.ports, h.rules = []uint16{22, 2020}, []fwRule{{port: "22"}, {port: "2020"}}
+	h.AddFile("/etc/ssh/sshd_config.d/00-hardn.conf", []byte("Port 22\nPort 2020\n"), 0o644, 0, 0)
 	h.syncFiles()
 	n := len(h.Runs())
 	p := play(h, h, cfg, false, "5", "y", "0")
 	if p.err != nil || p.unread != 0 || len(p.runs) != 1 || p.runs[0].Err != nil {
 		t.Fatalf("Run = %v, %d unread, runs %+v:\n%s", p.err, p.unread, p.runs, p.out)
 	}
-	if w := inOrder(p.out, "Limit SSH #", "22/tcp Limit", "2230/tcp Limit", "22/tcp (v6) Limit", "2230/tcp (v6) Limit", "Limit 22/tcp, 2230/tcp", limitAsk); w != "" {
+	if w := inOrder(p.out, "Limit SSH #", "22/tcp Limit", "2020/tcp Limit", "22/tcp (v6) Limit", "2020/tcp (v6) Limit", "Limit 22/tcp, 2020/tcp", limitAsk); w != "" {
 		t.Errorf("%q not shown after what came before it:\n%s", w, p.out)
 	}
-	if got := limitRan(h, n); !slices.Equal(got, []string{"ufw limit 22/tcp", "ufw limit 2230/tcp"}) {
+	if got := limitRan(h, n); !slices.Equal(got, []string{"ufw limit 22/tcp", "ufw limit 2020/tcp"}) {
 		t.Errorf("ran %q", got)
 	}
 }
@@ -136,8 +136,8 @@ func TestLimitNotOffered(t *testing.T) {
 		"active22":   limited,
 		"allowlist":  nil,
 		"denied":     nil,
-		"lockout":    nil, // 443 allowed, sshd on 2230
-		"moved-2230": nil, "no-ss-active": nil, "garbled": nil, "status-fails": nil, "proxmox-unknown": nil,
+		"lockout":    nil, // 443 allowed, sshd on 2020
+		"moved-2020": nil, "no-ss-active": nil, "garbled": nil, "status-fails": nil, "proxmox-unknown": nil,
 		"profiles":     func(h *fwHost) { h.rules = []fwRule{{port: "22", app: "OpenSSH"}} },
 		"pve-ufw-left": nil, "pve9": nil,
 		"rocky-missing": nil, "rocky-stopped": nil, "rocky-at-boot": nil, "rocky-running": nil,

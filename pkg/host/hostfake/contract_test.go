@@ -122,10 +122,10 @@ func TestContract(t *testing.T) {
 		}},
 		{"atomic write replaces content and mode", func(t *testing.T, w world) {
 			w.file("00-hardn.conf", "Port 22\n", 0o644)
-			if err := w.sys.WriteFileAtomic(ctx, w.path("00-hardn.conf"), []byte("Port 2230\n"), 0o600, -1, -1); err != nil {
+			if err := w.sys.WriteFileAtomic(ctx, w.path("00-hardn.conf"), []byte("Port 2020\n"), 0o600, -1, -1); err != nil {
 				t.Fatal(err)
 			}
-			wantFile(t, w, "00-hardn.conf", "Port 2230\n", 0o600)
+			wantFile(t, w, "00-hardn.conf", "Port 2020\n", 0o600)
 			wantNames(t, w, "", "00-hardn.conf")
 		}},
 		{"atomic write refuses a directory and a missing parent", func(t *testing.T, w world) {

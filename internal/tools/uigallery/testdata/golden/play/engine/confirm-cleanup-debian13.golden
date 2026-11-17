@@ -15,10 +15,10 @@ $
 ␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mInfo: engine/confirm-cleanup-debian13␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mweb-01.example.net runs Debian 13; sshd listens on port 22,␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mand ufw is installed, inactive, with no rules.␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mThe change: SSH port 2230 with ufw enabled, port 22 and its␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mThe change: SSH port 2020 with ufw enabled, port 22 and its␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mrule held until confirmed. Type the hostname, web-01, to apply␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mit; 0 declines.␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mThen a new SSH connection to port 2230 confirms it with hardn␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mThen a new SSH connection to port 2020 confirms it with hardn␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mconfirm, which drops port 22 and the rule hardn added for it␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156m(P-40).␛[m$
 $
@@ -62,24 +62,24 @@ $
       ␛[38;2;129;134;156m$ systemctl --no-reload enable hardn-boot.service␛[m$
 $
    ␛[1;38;2;219;184;83m⭘␛[m  ␛[1;38;2;219;184;83mLockout risk␛[m$
-      ␛[38;2;192;196;216mufw: allow 22/tcp, 2230/tcp; enable␛[m$
+      ␛[38;2;192;196;216mufw: allow 22/tcp, 2020/tcp; enable␛[m$
 $
       ␛[38;2;129;134;156mufw␛[m$
       ␛[38;2;231;70;105m-inactive␛[m$
       ␛[38;2;112;212;127m+active␛[m$
       ␛[38;2;129;134;156m$ ufw allow 22/tcp␛[m$
-      ␛[38;2;129;134;156m$ ufw allow 2230/tcp␛[m$
+      ␛[38;2;129;134;156m$ ufw allow 2020/tcp␛[m$
       ␛[38;2;129;134;156m$ ufw --force enable␛[m$
 $
    ␛[1;38;2;219;184;83m⭘␛[m  ␛[1;38;2;219;184;83mLockout risk␛[m$
-      ␛[38;2;192;196;216mAdd SSH port 2230␛[m$
+      ␛[38;2;192;196;216mAdd SSH port 2020␛[m$
 $
       ␛[38;2;129;134;156m/etc/ssh/sshd_config.d/00-hardn.conf␛[m$
       ␛[38;2;86;91;107m@@ -0,0 +1,4 @@␛[m$
       ␛[38;2;112;212;127m+# Managed by hardn.␛[m$
       ␛[38;2;112;212;127m+# Set by hardn:␛[m$
       ␛[38;2;112;212;127m+Port 22␛[m$
-      ␛[38;2;112;212;127m+Port 2230␛[m$
+      ␛[38;2;112;212;127m+Port 2020␛[m$
 $
    ␛[1;38;2;219;184;83m⭘␛[m  ␛[1;38;2;219;184;83mLockout risk␛[m$
       ␛[38;2;192;196;216mReload sshd (ssh.service)␛[m$
@@ -88,26 +88,26 @@ $
       ␛[38;2;129;134;156m$ systemctl reload ssh.service␛[m$
 $
    ␛[1;38;2;219;184;83m⭘␛[m  ␛[1;38;2;219;184;83mLockout risk␛[m$
-      ␛[38;2;192;196;216msshd -T shows ports 22, 2230␛[m$
+      ␛[38;2;192;196;216msshd -T shows ports 22, 2020␛[m$
 $
       ␛[38;2;129;134;156msshd -T␛[m$
       ␛[38;2;129;134;156m$ sshd -T␛[m$
 $
-  ␛[38;2;192;196;216mChange the SSH port to 2230 and enable ufw?␛[m$
+  ␛[38;2;192;196;216mChange the SSH port to 2020 and enable ufw?␛[m$
 $
   ␛[38;2;192;196;216mType the hostname␛[m ␛[38;2;192;196;216m[web-01, 0 or q]:␛[m web-01$
 $
    ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mInstall hardn's boot unit␛[m            ␛[38;2;112;212;127mDone␛[m$
-   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mufw: allow 22/tcp, 2230/tcp; enable␛[m  ␛[38;2;112;212;127mDone␛[m$
-   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mAdd SSH port 2230␛[m                    ␛[38;2;112;212;127mDone␛[m$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mufw: allow 22/tcp, 2020/tcp; enable␛[m  ␛[38;2;112;212;127mDone␛[m$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mAdd SSH port 2020␛[m                    ␛[38;2;112;212;127mDone␛[m$
    ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mReload sshd (ssh.service)␛[m            ␛[38;2;112;212;127mDone␛[m$
-   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216msshd -T shows ports 22, 2230␛[m         ␛[38;2;112;212;127mDone␛[m$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216msshd -T shows ports 22, 2020␛[m         ␛[38;2;112;212;127mDone␛[m$
 $
 ␛[48;2;0;138;0m ␛[m ␛[1;38;2;112;212;127mOperation Successful␛[m$
 $
 ␛[48;2;210;188;19m ␛[m ␛[1;38;2;219;184;83mWarning␛[m$
 ␛[48;2;210;188;19m ␛[m ␛[38;2;129;134;156mThis change reverts automatically in ␛[m␛[1;38;2;219;184;83m3:01␛[m$
-␛[48;2;210;188;19m ␛[m ␛[38;2;129;134;156mTo keep it, open a new SSH session on port 2230 and run:␛[m$
+␛[48;2;210;188;19m ␛[m ␛[38;2;129;134;156mTo keep it, open a new SSH session on port 2020 and run:␛[m$
 $
       ␛[38;2;129;134;156m$ ␛[m␛[1;38;2;192;196;216msudo hardn confirm␛[m$
 $
@@ -115,9 +115,9 @@ $
   ␛[38;2;129;134;156mback at 12:03:01 UTC. To undo it now, run␛[m$
   ␛[38;2;129;134;156m`sudo hardn rollback 20261020T120000Z-xxxxxxxx`.␛[m$
 $
-␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mInfo: hardn confirm, from a new connection to port 2230␛[m$
+␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mInfo: hardn confirm, from a new connection to port 2020␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156malice opens a new SSH connection to web-01.example.net on port␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156m2230, from 192.0.2.10, and runs sudo hardn confirm.␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156m2020, from 192.0.2.10, and runs sudo hardn confirm.␛[m$
 $
 ␛[48;2;0;138;0m ␛[m ␛[1;38;2;112;212;127mOperation Successful␛[m$
 ␛[48;2;0;138;0m ␛[m ␛[38;2;129;134;156mChange 20261020T120000Z-xxxxxxxx confirmed (4 changes: SSH):␛[m$
@@ -126,7 +126,7 @@ $
    ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mufw: drop 22/tcp␛[m           ␛[38;2;112;212;127mDone␛[m$
    ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mDrop SSH port 22␛[m           ␛[38;2;112;212;127mDone␛[m$
    ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mReload sshd (ssh.service)␛[m  ␛[38;2;112;212;127mDone␛[m$
-   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216msshd -T shows port 2230␛[m    ␛[38;2;112;212;127mDone␛[m$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216msshd -T shows port 2020␛[m    ␛[38;2;112;212;127mDone␛[m$
 $
 ␛[48;2;0;138;0m ␛[m ␛[1;38;2;112;212;127mOperation Successful␛[m$
 $
@@ -159,18 +159,18 @@ $
       ␛[38;2;129;134;156m↪ --on-active=180s --timer-property=AccuracySec=1s␛[m$
       ␛[38;2;129;134;156m↪ /usr/local/bin/hardn rollback 20261020T120000Z-xxxxxxxx␛[m$
 $
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mApplied: ufw: allow 22/tcp, 2230/tcp; enable␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mApplied: ufw: allow 22/tcp, 2020/tcp; enable␛[m$
       ␛[38;2;129;134;156m$ ufw allow 22/tcp␛[m$
-      ␛[38;2;129;134;156m$ ufw allow 2230/tcp␛[m$
+      ␛[38;2;129;134;156m$ ufw allow 2020/tcp␛[m$
       ␛[38;2;129;134;156m$ ufw --force enable␛[m$
 $
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mApplied: Add SSH port 2230␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mApplied: Add SSH port 2020␛[m$
       ␛[38;2;129;134;156m/etc/ssh/sshd_config.d/00-hardn.conf␛[m$
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mApplied: Reload sshd (ssh.service)␛[m$
       ␛[38;2;129;134;156m$ systemctl reload ssh.service␛[m$
 $
-␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mInfo: hardn confirm, from a new connection to port 2230␛[m$
+␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mInfo: hardn confirm, from a new connection to port 2020␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mRecorded by the fake, not done: what each step ran on␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mweb-01.example.net, and the files it changed, in order;␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mhardn's own journal, run directory and backups left out.␛[m$
@@ -202,10 +202,10 @@ $
 # Info: engine/confirm-cleanup-debian13$
 # web-01.example.net runs Debian 13; sshd listens on port 22,$
 # and ufw is installed, inactive, with no rules.$
-# The change: SSH port 2230 with ufw enabled, port 22 and its$
+# The change: SSH port 2020 with ufw enabled, port 22 and its$
 # rule held until confirmed. Type the hostname, web-01, to apply$
 # it; 0 declines.$
-# Then a new SSH connection to port 2230 confirms it with hardn$
+# Then a new SSH connection to port 2020 confirms it with hardn$
 # confirm, which drops port 22 and the rule hardn added for it$
 # (P-40).$
 $
@@ -249,24 +249,24 @@ $
       $ systemctl --no-reload enable hardn-boot.service$
 $
   [ ] Lockout risk$
-      ufw: allow 22/tcp, 2230/tcp; enable$
+      ufw: allow 22/tcp, 2020/tcp; enable$
 $
       ufw$
       -inactive$
       +active$
       $ ufw allow 22/tcp$
-      $ ufw allow 2230/tcp$
+      $ ufw allow 2020/tcp$
       $ ufw --force enable$
 $
   [ ] Lockout risk$
-      Add SSH port 2230$
+      Add SSH port 2020$
 $
       /etc/ssh/sshd_config.d/00-hardn.conf$
       @@ -0,0 +1,4 @@$
       +# Managed by hardn.$
       +# Set by hardn:$
       +Port 22$
-      +Port 2230$
+      +Port 2020$
 $
   [ ] Lockout risk$
       Reload sshd (ssh.service)$
@@ -275,26 +275,26 @@ $
       $ systemctl reload ssh.service$
 $
   [ ] Lockout risk$
-      sshd -T shows ports 22, 2230$
+      sshd -T shows ports 22, 2020$
 $
       sshd -T$
       $ sshd -T$
 $
-  Change the SSH port to 2230 and enable ufw?$
+  Change the SSH port to 2020 and enable ufw?$
 $
   Type the hostname [web-01, 0 or q]: web-01$
 $
   [+] Install hardn's boot unit            Done$
-  [+] ufw: allow 22/tcp, 2230/tcp; enable  Done$
-  [+] Add SSH port 2230                    Done$
+  [+] ufw: allow 22/tcp, 2020/tcp; enable  Done$
+  [+] Add SSH port 2020                    Done$
   [+] Reload sshd (ssh.service)            Done$
-  [+] sshd -T shows ports 22, 2230         Done$
+  [+] sshd -T shows ports 22, 2020         Done$
 $
 # Operation Successful$
 $
 # Warning$
 # This change reverts automatically in 3:01$
-# To keep it, open a new SSH session on port 2230 and run:$
+# To keep it, open a new SSH session on port 2020 and run:$
 $
       $ sudo hardn confirm$
 $
@@ -302,9 +302,9 @@ $
   back at 12:03:01 UTC. To undo it now, run$
   `sudo hardn rollback 20261020T120000Z-xxxxxxxx`.$
 $
-# Info: hardn confirm, from a new connection to port 2230$
+# Info: hardn confirm, from a new connection to port 2020$
 # alice opens a new SSH connection to web-01.example.net on port$
-# 2230, from 192.0.2.10, and runs sudo hardn confirm.$
+# 2020, from 192.0.2.10, and runs sudo hardn confirm.$
 $
 # Operation Successful$
 # Change 20261020T120000Z-xxxxxxxx confirmed (4 changes: SSH):$
@@ -313,7 +313,7 @@ $
   [+] ufw: drop 22/tcp           Done$
   [+] Drop SSH port 22           Done$
   [+] Reload sshd (ssh.service)  Done$
-  [+] sshd -T shows port 2230    Done$
+  [+] sshd -T shows port 2020    Done$
 $
 # Operation Successful$
 $
@@ -346,18 +346,18 @@ $
       | --on-active=180s --timer-property=AccuracySec=1s$
       | /usr/local/bin/hardn rollback 20261020T120000Z-xxxxxxxx$
 $
-   -  Applied: ufw: allow 22/tcp, 2230/tcp; enable$
+   -  Applied: ufw: allow 22/tcp, 2020/tcp; enable$
       $ ufw allow 22/tcp$
-      $ ufw allow 2230/tcp$
+      $ ufw allow 2020/tcp$
       $ ufw --force enable$
 $
-   -  Applied: Add SSH port 2230$
+   -  Applied: Add SSH port 2020$
       /etc/ssh/sshd_config.d/00-hardn.conf$
 $
    -  Applied: Reload sshd (ssh.service)$
       $ systemctl reload ssh.service$
 $
-# Info: hardn confirm, from a new connection to port 2230$
+# Info: hardn confirm, from a new connection to port 2020$
 # Recorded by the fake, not done: what each step ran on$
 # web-01.example.net, and the files it changed, in order;$
 # hardn's own journal, run directory and backups left out.$
@@ -390,10 +390,10 @@ $
 ␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mInfo: engine/confirm-cleanup-debian13␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mweb-01.example.net runs Debian 13; sshd listens on port␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156m22, and ufw is installed, inactive, with no rules.␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mThe change: SSH port 2230 with ufw enabled, port 22 and␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mThe change: SSH port 2020 with ufw enabled, port 22 and␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mits rule held until confirmed. Type the hostname, web-01,␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mto apply it; 0 declines.␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mThen a new SSH connection to port 2230 confirms it with␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mThen a new SSH connection to port 2020 confirms it with␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mhardn confirm, which drops port 22 and the rule hardn␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156madded for it (P-40).␛[m$
 $
@@ -439,24 +439,24 @@ $
       ␛[38;2;129;134;156m$ systemctl --no-reload enable hardn-boot.service␛[m$
 $
    ␛[1;38;2;219;184;83m⭘␛[m  ␛[1;38;2;219;184;83mLockout risk␛[m$
-      ␛[38;2;192;196;216mufw: allow 22/tcp, 2230/tcp; enable␛[m$
+      ␛[38;2;192;196;216mufw: allow 22/tcp, 2020/tcp; enable␛[m$
 $
       ␛[38;2;129;134;156mufw␛[m$
       ␛[38;2;231;70;105m-inactive␛[m$
       ␛[38;2;112;212;127m+active␛[m$
       ␛[38;2;129;134;156m$ ufw allow 22/tcp␛[m$
-      ␛[38;2;129;134;156m$ ufw allow 2230/tcp␛[m$
+      ␛[38;2;129;134;156m$ ufw allow 2020/tcp␛[m$
       ␛[38;2;129;134;156m$ ufw --force enable␛[m$
 $
    ␛[1;38;2;219;184;83m⭘␛[m  ␛[1;38;2;219;184;83mLockout risk␛[m$
-      ␛[38;2;192;196;216mAdd SSH port 2230␛[m$
+      ␛[38;2;192;196;216mAdd SSH port 2020␛[m$
 $
       ␛[38;2;129;134;156m/etc/ssh/sshd_config.d/00-hardn.conf␛[m$
       ␛[38;2;86;91;107m@@ -0,0 +1,4 @@␛[m$
       ␛[38;2;112;212;127m+# Managed by hardn.␛[m$
       ␛[38;2;112;212;127m+# Set by hardn:␛[m$
       ␛[38;2;112;212;127m+Port 22␛[m$
-      ␛[38;2;112;212;127m+Port 2230␛[m$
+      ␛[38;2;112;212;127m+Port 2020␛[m$
 $
    ␛[1;38;2;219;184;83m⭘␛[m  ␛[1;38;2;219;184;83mLockout risk␛[m$
       ␛[38;2;192;196;216mReload sshd (ssh.service)␛[m$
@@ -465,31 +465,31 @@ $
       ␛[38;2;129;134;156m$ systemctl reload ssh.service␛[m$
 $
    ␛[1;38;2;219;184;83m⭘␛[m  ␛[1;38;2;219;184;83mLockout risk␛[m$
-      ␛[38;2;192;196;216msshd -T shows ports 22, 2230␛[m$
+      ␛[38;2;192;196;216msshd -T shows ports 22, 2020␛[m$
 $
       ␛[38;2;129;134;156msshd -T␛[m$
       ␛[38;2;129;134;156m$ sshd -T␛[m$
 $
-  ␛[38;2;192;196;216mChange the SSH port to 2230 and enable ufw?␛[m$
+  ␛[38;2;192;196;216mChange the SSH port to 2020 and enable ufw?␛[m$
 $
   ␛[38;2;192;196;216mType the hostname␛[m ␛[38;2;192;196;216m[web-01, 0 or q]:␛[m web-01$
 $
    ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mInstall hardn's boot unit␛[m$
       ␛[38;2;112;212;127mDone␛[m$
-   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mufw: allow 22/tcp, 2230/tcp; enable␛[m$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mufw: allow 22/tcp, 2020/tcp; enable␛[m$
       ␛[38;2;112;212;127mDone␛[m$
-   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mAdd SSH port 2230␛[m$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mAdd SSH port 2020␛[m$
       ␛[38;2;112;212;127mDone␛[m$
    ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mReload sshd (ssh.service)␛[m$
       ␛[38;2;112;212;127mDone␛[m$
-   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216msshd -T shows ports 22, 2230␛[m$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216msshd -T shows ports 22, 2020␛[m$
       ␛[38;2;112;212;127mDone␛[m$
 $
 ␛[48;2;0;138;0m ␛[m ␛[1;38;2;112;212;127mOperation Successful␛[m$
 $
 ␛[48;2;210;188;19m ␛[m ␛[1;38;2;219;184;83mWarning␛[m$
 ␛[48;2;210;188;19m ␛[m ␛[38;2;129;134;156mThis change reverts automatically in ␛[m␛[1;38;2;219;184;83m3:01␛[m$
-␛[48;2;210;188;19m ␛[m ␛[38;2;129;134;156mTo keep it, open a new SSH session on port 2230 and run:␛[m$
+␛[48;2;210;188;19m ␛[m ␛[38;2;129;134;156mTo keep it, open a new SSH session on port 2020 and run:␛[m$
 $
       ␛[38;2;129;134;156m$ ␛[m␛[1;38;2;192;196;216msudo hardn confirm␛[m$
 $
@@ -497,9 +497,9 @@ $
   ␛[38;2;129;134;156mrolled back at 12:03:01 UTC. To undo it now, run␛[m$
   ␛[38;2;129;134;156m`sudo hardn rollback 20261020T120000Z-xxxxxxxx`.␛[m$
 $
-␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mInfo: hardn confirm, from a new connection to port 2230␛[m$
+␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mInfo: hardn confirm, from a new connection to port 2020␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156malice opens a new SSH connection to web-01.example.net on␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mport 2230, from 192.0.2.10, and runs sudo hardn confirm.␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mport 2020, from 192.0.2.10, and runs sudo hardn confirm.␛[m$
 $
 ␛[48;2;0;138;0m ␛[m ␛[1;38;2;112;212;127mOperation Successful␛[m$
 ␛[48;2;0;138;0m ␛[m ␛[38;2;129;134;156mChange 20261020T120000Z-xxxxxxxx confirmed (4 changes:␛[m$
@@ -511,7 +511,7 @@ $
       ␛[38;2;112;212;127mDone␛[m$
    ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mReload sshd (ssh.service)␛[m$
       ␛[38;2;112;212;127mDone␛[m$
-   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216msshd -T shows port 2230␛[m$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216msshd -T shows port 2020␛[m$
       ␛[38;2;112;212;127mDone␛[m$
 $
 ␛[48;2;0;138;0m ␛[m ␛[1;38;2;112;212;127mOperation Successful␛[m$
@@ -546,18 +546,18 @@ $
       ␛[38;2;129;134;156m↪ /usr/local/bin/hardn rollback␛[m$
       ␛[38;2;129;134;156m↪ 20261020T120000Z-xxxxxxxx␛[m$
 $
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mApplied: ufw: allow 22/tcp, 2230/tcp; enable␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mApplied: ufw: allow 22/tcp, 2020/tcp; enable␛[m$
       ␛[38;2;129;134;156m$ ufw allow 22/tcp␛[m$
-      ␛[38;2;129;134;156m$ ufw allow 2230/tcp␛[m$
+      ␛[38;2;129;134;156m$ ufw allow 2020/tcp␛[m$
       ␛[38;2;129;134;156m$ ufw --force enable␛[m$
 $
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mApplied: Add SSH port 2230␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mApplied: Add SSH port 2020␛[m$
       ␛[38;2;129;134;156m/etc/ssh/sshd_config.d/00-hardn.conf␛[m$
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mApplied: Reload sshd (ssh.service)␛[m$
       ␛[38;2;129;134;156m$ systemctl reload ssh.service␛[m$
 $
-␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mInfo: hardn confirm, from a new connection to port 2230␛[m$
+␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mInfo: hardn confirm, from a new connection to port 2020␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mRecorded by the fake, not done: what each step ran on␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mweb-01.example.net, and the files it changed, in order;␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mhardn's own journal, run directory and backups left out.␛[m$

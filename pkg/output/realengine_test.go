@@ -114,11 +114,11 @@ func runChange(id, summary string, stage engine.Stage, risk engine.RiskClass, ar
 		}}
 }
 
-// allow2230 is ufw's change of the 2230 scenario.
-func allow2230(risk engine.RiskClass) engine.Change {
-	return runChange("ssh.port/firewall", "Allow 2230/tcp in ufw before sshd listens on it", engine.StageFirewall, risk,
-		[]string{"ufw", "allow", "2230/tcp"},
-		revert.Step{Op: revert.OpRun, Argv: []string{"ufw", "delete", "allow", "2230/tcp"}, Why: "delete the ufw rule for 2230/tcp that hardn added"})
+// allow2020 is ufw's change of the 2020 scenario.
+func allow2020(risk engine.RiskClass) engine.Change {
+	return runChange("ssh.port/firewall", "Allow 2020/tcp in ufw before sshd listens on it", engine.StageFirewall, risk,
+		[]string{"ufw", "allow", "2020/tcp"},
+		revert.Step{Op: revert.OpRun, Argv: []string{"ufw", "delete", "allow", "2020/tcp"}, Why: "delete the ufw rule for 2020/tcp that hardn added"})
 }
 
 // armAdapter is a FlowEngine over sys for changes, the engine's clock at
@@ -214,7 +214,7 @@ func stable(run output.Run) output.Run {
 // report and the flow's failure; one code for the failed step everywhere.
 func TestRealUnjournalled(t *testing.T) {
 	sys := newArmHost(t)
-	before, after := "# Managed by hardn\nPort 22\n", "# Managed by hardn\nPort 22\nPort 2230\n"
+	before, after := "# Managed by hardn\nPort 22\n", "# Managed by hardn\nPort 22\nPort 2020\n"
 	files := engine.Change{ID: "ssh.port/files", Control: "ssh.port", Summary: "Write 00-hardn.conf",
 		Target: fixtureDropIn, Diff: engine.FileDiff(fixtureDropIn, &before, &after), Risk: engine.RiskPlain, Stage: engine.StageFiles,
 		Backups: []string{fixtureDropIn},
@@ -226,7 +226,7 @@ func TestRealUnjournalled(t *testing.T) {
 			undo := revert.Step{Op: revert.OpRun, Argv: []string{"systemctl", "reload", "ssh.service"}, Why: "reload sshd with the drop-in put back"}
 			return engine.Ran{Detail: "written", Rollback: &engine.Undo{Steps: []revert.Step{undo}}}, nil
 		}}
-	a := armAdapter(sys, []engine.Change{allow2230(engine.RiskPlain), files})
+	a := armAdapter(sys, []engine.Change{allow2020(engine.RiskPlain), files})
 	run, events, applyErr := applyAll(context.Background(), t, a)
 	if run.Result == nil || run.Result.Failed == nil || run.Result.Failed.Unjournalled == nil || run.Result.Failed.RollbackErr != nil {
 		t.Fatalf("not the unjournalled case: %v", run.Err)
@@ -250,7 +250,7 @@ func TestRealUnjournalled(t *testing.T) {
 		t.Errorf("errors %+v, want CHANGE_UNJOURNALLED with %q", d.Errors, undo)
 	}
 	h := squash(humanText(t, run))
-	for _, want := range []string{"Allow 2230/tcp in ufw before sshd listens on it Rolled back", undo, "Write 00-hardn.conf Failed " + code} {
+	for _, want := range []string{"Allow 2020/tcp in ufw before sshd listens on it Rolled back", undo, "Write 00-hardn.conf Failed " + code} {
 		if !strings.Contains(h, squash(want)) {
 			t.Errorf("the human report has no %q:\n%s", want, humanText(t, run))
 		}
@@ -281,7 +281,7 @@ func TestRealCancelBetweenSteps(t *testing.T) {
 	sys := newArmHost(t)
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	first := allow2230(engine.RiskPlain)
+	first := allow2020(engine.RiskPlain)
 	apply := first.Apply
 	first.Apply = func(c context.Context, s host.System, r engine.Run) (engine.Ran, error) {
 		ran, err := apply(c, s, r)
@@ -321,7 +321,7 @@ func TestRealCancelBetweenSteps(t *testing.T) {
 // fake) and how to undo it now.
 func TestRealLockoutFlow(t *testing.T) {
 	sys := newArmHost(t)
-	a := armAdapter(sys, []engine.Change{allow2230(engine.RiskLockout)})
+	a := armAdapter(sys, []engine.Change{allow2020(engine.RiskLockout)})
 	env := plainEnv()
 	var out bytes.Buffer
 	p := nav.Prompter{Ctx: component.NewCtx(env), In: prompt.New(uitest.NewTypist(&out, "web-01"), false), Out: env.Writer(&out)}

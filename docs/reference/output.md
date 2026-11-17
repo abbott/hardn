@@ -64,7 +64,7 @@ A change that ran whose undo the journal did not hold once it had run (its journ
 | Field | Meaning |
 |---|---|
 | `change` | the change's id |
-| `undo` | what undoes it, in the order to run: each command as its argv (`ufw delete allow 2230/tcp`), a unit's kept plan as `the <unit> plan's rollback`, another step as its operation and path, then each reload (`reload ssh`) |
+| `undo` | what undoes it, in the order to run: each command as its argv (`ufw delete allow 2020/tcp`), a unit's kept plan as `the <unit> plan's rollback`, another step as its operation and path, then each reload (`reload ssh`) |
 | `backups` | the files it wrote, each `path` with its `seq`, the backup in `dir` that restores it |
 | `dir` | the change's backup run directory (`<backupPath>/<id>`) |
 | `why` | why the journal does not hold it |
@@ -100,7 +100,7 @@ A check with a risk level (`Run.RiskLevel`, added by `next/p4-risk`) also carrie
 
 ### 1.9 The documents
 
-The goldens are the reference, each a whole document: `pkg/output/testdata/json/check.json` (a check: drift, a finding, a deprecated value; exit 3), `plan.json` (the 2230 scenario's plan on Debian 13, the boot unit first; exit 3), `refused.json` (the D9 host refused with its report, [P-39](../refactor/proposals.md#p-39) (a); exit 1), `awaiting-confirmation.json` (applied, the deadline approximate; exit 0), `rolled-back.json` (the reload failed, the rollback finished; exit 1) and `unjournalled.json` (from the engine's own run: the journal after a step failed, the change before it rolled back, the change itself with what undoes it; exit 1). The `result` of the one waiting for confirmation:
+The goldens are the reference, each a whole document: `pkg/output/testdata/json/check.json` (a check: drift, a finding, a deprecated value; exit 3), `plan.json` (the 2020 scenario's plan on Debian 13, the boot unit first; exit 3), `refused.json` (the D9 host refused with its report, [P-39](../refactor/proposals.md#p-39) (a); exit 1), `awaiting-confirmation.json` (applied, the deadline approximate; exit 0), `rolled-back.json` (the reload failed, the rollback finished; exit 1) and `unjournalled.json` (from the engine's own run: the journal after a step failed, the change before it rolled back, the change itself with what undoes it; exit 1). The `result` of the one waiting for confirmation:
 
 ```json
 {
@@ -111,7 +111,7 @@ The goldens are the reference, each a whole document: `pkg/output/testdata/json/
   "confirm": {
     "deadline": "2026-10-19T12:03:00Z",
     "approximate": true,
-    "via": ["0.0.0.0:2230", "[::]:2230"],
+    "via": ["0.0.0.0:2020", "[::]:2020"],
     "command": "sudo hardn confirm",
     "undo": "sudo hardn rollback 20261019T120000Z-1a2b3c4d"
   },
@@ -722,12 +722,12 @@ The record has the nine fields, `changes`, `status` and `findings` empty; `host`
     "user": "root",
     "session": "unknown",
     "client": "",
-    "summary": "SSH port 22 to 2230 on web-01.example.net",
+    "summary": "SSH port 22 to 2020 on web-01.example.net",
     "reason": "timeout",
     "resumed": false,
     "parts": [
       { "kind": "restore", "index": 1, "done": true, "what": "/var/backups/hardn/20261019T120000Z-1a2b3c4d" },
-      { "kind": "undo", "index": 1, "done": true, "what": "ufw delete allow 2230/tcp" },
+      { "kind": "undo", "index": 1, "done": true, "what": "ufw delete allow 2020/tcp" },
       { "kind": "reload", "index": 1, "done": true, "what": "ssh" }
     ],
     "kept": "",

@@ -184,7 +184,7 @@ func TestArmRefuses(t *testing.T) {
 	}
 	markApplied(t, f, c)
 	_, err = Arm(ctx, f, j, systemd, testOptions(c, nil))
-	if !errors.As(err, &pe) || !strings.Contains(err.Error(), "sudo hardn confirm` from a new SSH connection to port 2230") || !strings.Contains(err.Error(), "sudo hardn rollback "+testID) {
+	if !errors.As(err, &pe) || !strings.Contains(err.Error(), "sudo hardn confirm` from a new SSH connection to port 2020") || !strings.Contains(err.Error(), "sudo hardn rollback "+testID) {
 		t.Errorf("PendingError once applied = %v", err)
 	}
 }
@@ -303,8 +303,8 @@ func TestRecord(t *testing.T) {
 	j := armed(t, f, c)
 
 	j.Backup = &Backups{Dir: "/var/backups/hardn/" + testID, Seqs: []int{1, 2}}
-	j.Undo = []Step{{Op: OpRun, Argv: []string{"ufw", "delete", "allow", "2230/tcp"}, Why: "the rule p2-ufw added"}}
-	j.Reload = []Reload{{Service: ReloadSSH, Keywords: []string{"Port"}, After: []Listener{{Addr: any2230.Addr, Port: 22}}}}
+	j.Undo = []Step{{Op: OpRun, Argv: []string{"ufw", "delete", "allow", "2020/tcp"}, Why: "the rule p2-ufw added"}}
+	j.Reload = []Reload{{Service: ReloadSSH, Keywords: []string{"Port"}, After: []Listener{{Addr: any2020.Addr, Port: 22}}}}
 	// What Arm set cannot be changed by a Record.
 	j.TimeoutSeconds, j.Timer = 600, nil
 	if err := Record(ctx, f, j, opts); err != nil {
@@ -323,7 +323,7 @@ func TestRecord(t *testing.T) {
 	if err := Record(ctx, f, j, opts); !errors.Is(err, ErrJournal) {
 		t.Errorf("Record(listener reload without After) = %v", err)
 	}
-	j.Reload = []Reload{{Service: ReloadSSH, Keywords: []string{"Port"}, After: []Listener{{Addr: any2230.Addr, Port: 22}}, IfUp: true}}
+	j.Reload = []Reload{{Service: ReloadSSH, Keywords: []string{"Port"}, After: []Listener{{Addr: any2020.Addr, Port: 22}}, IfUp: true}}
 	j.Undo = append(j.Undo, Step{Op: OpPlan, Unit: "sudoers", Plan: []byte(`{"tool":"sudo"}`)})
 	if err := Record(ctx, f, j, opts); !errors.Is(err, ErrNoPlanRollback) {
 		t.Errorf("Record(a plan with no rollback registered) = %v", err)
@@ -357,7 +357,7 @@ func TestRecordClaimedMeanwhile(t *testing.T) {
 	c := &clock{testNow}
 	j := armed(t, f.System, c)
 	f.from, f.to = stateFile(PendingName), stateFile(RollbackName)
-	j.Undo = []Step{{Op: OpRun, Argv: []string{"ufw", "delete", "allow", "2230/tcp"}}}
+	j.Undo = []Step{{Op: OpRun, Argv: []string{"ufw", "delete", "allow", "2020/tcp"}}}
 	if err := Record(ctx, f, j, testOptions(c, nil)); !errors.Is(err, ErrRollingBack) {
 		t.Fatalf("Record = %v, want ErrRollingBack", err)
 	}
@@ -502,10 +502,10 @@ func TestConfirm(t *testing.T) {
 		want    error
 		hint    string
 	}{
-		{"the session that applied it", remote(applyConn, applySSHD), true, ErrSameSession, "a new SSH connection to port 2230, made from another machine"},
-		{"a connection kept open since before", remote("192.0.2.10 49001 192.0.2.20 2230", keptSSHD), true, ErrOldConnection, "a new SSH connection to port 2230"},
-		{"ssh -p 2230 localhost", remote("127.0.0.1 40000 127.0.0.1 2230", newSSHD), true, ErrLocalConn, "made from another machine"},
-		{"an unknown session", Session{Remote: true}, true, ErrSessionUnknown, "log in over a new SSH connection to port 2230, made from another machine, and run `sudo hardn confirm` at the prompt, not inside tmux or screen, before 2026-10-18 12:03:00 UTC"},
+		{"the session that applied it", remote(applyConn, applySSHD), true, ErrSameSession, "a new SSH connection to port 2020, made from another machine"},
+		{"a connection kept open since before", remote("192.0.2.10 49001 192.0.2.20 2020", keptSSHD), true, ErrOldConnection, "a new SSH connection to port 2020"},
+		{"ssh -p 2020 localhost", remote("127.0.0.1 40000 127.0.0.1 2020", newSSHD), true, ErrLocalConn, "made from another machine"},
+		{"an unknown session", Session{Remote: true}, true, ErrSessionUnknown, "log in over a new SSH connection to port 2020, made from another machine, and run `sudo hardn confirm` at the prompt, not inside tmux or screen, before 2026-10-18 12:03:00 UTC"},
 		{"tmux: no sshd among the ancestors", Session{Remote: true, Conn: newConn, Source: "/proc/3980/environ"}, true, ErrSessionUnknown, "not inside tmux or screen"},
 		{"before the apply has finished", newSession, false, ErrNotConfirmable, "unless its apply finishes and it is confirmed, it is rolled back at 2026-10-18 12:03:00 UTC"},
 	} {

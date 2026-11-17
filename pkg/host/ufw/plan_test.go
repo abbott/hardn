@@ -56,14 +56,14 @@ func TestPlanFor(t *testing.T) {
 		want    []string
 		finding []string
 	}{
-		{"fresh and inactive: SSH and the new port, then enable", nil, []uint16{2230}, hardening,
-			[]string{"ufw allow 22/tcp", "ufw allow 2230/tcp", "ufw --force enable"}, nil},
+		{"fresh and inactive: SSH and the new port, then enable", nil, []uint16{2020}, hardening,
+			[]string{"ufw allow 22/tcp", "ufw allow 2020/tcp", "ufw --force enable"}, nil},
 		{"active, both let through: nothing to do", func(m *model) {
 			m.active = true
-			m.rules = append(both("22"), both("2230")...)
-		}, []uint16{2230}, hardening, nil, nil},
+			m.rules = append(both("22"), both("2020")...)
+		}, []uint16{2020}, hardening, nil, nil},
 		{"active, default allow: rules before the default deny", func(m *model) { m.active, m.incoming = true, "allow" },
-			[]uint16{2230}, hardening, []string{"ufw allow 22/tcp", "ufw allow 2230/tcp", "ufw default deny incoming"}, nil},
+			[]uint16{2020}, hardening, []string{"ufw allow 22/tcp", "ufw allow 2020/tcp", "ufw default deny incoming"}, nil},
 		{"inactive and staying so: the rules are saved for a later enable", nil, nil, ufw.Desired{},
 			[]string{"ufw allow 22/tcp"}, nil},
 		{"an existing limit rule counts", func(m *model) {
@@ -116,7 +116,7 @@ func checkPlan(t *testing.T, p ufw.Plan, want, finding []string) {
 func TestPlanForRules(t *testing.T) {
 	v4 := []sshd.Listener{listener("0.0.0.0", 22)}
 	v4only := sshd.Listeners{SSHD: v4, All: v4, Known: true}
-	lo := []sshd.Listener{listener("127.0.0.1", 22), listener("0.0.0.0", 2230), listener("::", 2230)}
+	lo := []sshd.Listener{listener("127.0.0.1", 22), listener("0.0.0.0", 2020), listener("::", 2020)}
 	deny := func(fam ufw.Family, port string) modelRule { return modelRule{fam: fam, action: "deny", port: port} }
 	allow := func(fam ufw.Family, port string) modelRule { return modelRule{fam: fam, action: "allow", port: port} }
 	for _, tc := range []struct {
@@ -135,29 +135,29 @@ func TestPlanForRules(t *testing.T) {
 			m.rules = []modelRule{{fam: ufw.IPv4, tuple: "### tuple ### limit tcp 22 0.0.0.0/0 any 0.0.0.0/0 OpenSSH - in"}}
 		}, desired: hardening, want: []string{"ufw allow 22/tcp", "ufw --force enable"}},
 		{name: "a new port under a saved deny, ufw staying inactive: reported", setup: func(m *model) {
-			m.rules = []modelRule{deny(ufw.IPv4, "2230"), deny(ufw.IPv6, "2230")}
-		}, add: []uint16{2230}, want: []string{"ufw allow 22/tcp"},
-			finding: []string{"ssh-not-allowed-at-start IPv4 2230", "ssh-not-allowed-at-start IPv6 2230"}},
-		{name: "NoSaveWhileInactive: nothing saved, and what a start would block reported", add: []uint16{2230},
+			m.rules = []modelRule{deny(ufw.IPv4, "2020"), deny(ufw.IPv6, "2020")}
+		}, add: []uint16{2020}, want: []string{"ufw allow 22/tcp"},
+			finding: []string{"ssh-not-allowed-at-start IPv4 2020", "ssh-not-allowed-at-start IPv6 2020"}},
+		{name: "NoSaveWhileInactive: nothing saved, and what a start would block reported", add: []uint16{2020},
 			desired: ufw.Desired{NoSaveWhileInactive: true}, finding: []string{"ssh-not-allowed-at-start IPv4 22",
-				"ssh-not-allowed-at-start IPv6 22", "ssh-not-allowed-at-start IPv4 2230", "ssh-not-allowed-at-start IPv6 2230"}},
+				"ssh-not-allowed-at-start IPv6 22", "ssh-not-allowed-at-start IPv4 2020", "ssh-not-allowed-at-start IPv6 2020"}},
 		{name: "NoSaveWhileInactive does not stop an enable's rules", desired: ufw.Desired{Enable: true, NoSaveWhileInactive: true},
 			want: []string{"ufw allow 22/tcp", "ufw --force enable"}},
 		{name: "a loopback listener: before.rules lets it through", setup: func(m *model) {
 			m.active = true
-			m.rules = []modelRule{allow(ufw.IPv4, "2230"), allow(ufw.IPv6, "2230")}
+			m.rules = []modelRule{allow(ufw.IPv4, "2020"), allow(ufw.IPv6, "2020")}
 		}, ls: sshd.Listeners{SSHD: lo, All: lo, Known: true}, desired: hardening},
-		{name: "no IPv6 in the kernel: IPv6 needs nothing", setup: func(m *model) { m.noKernel6 = true }, add: []uint16{2230},
-			desired: hardening, want: []string{"ufw allow 22/tcp", "ufw allow 2230/tcp", "ufw --force enable"}},
+		{name: "no IPv6 in the kernel: IPv6 needs nothing", setup: func(m *model) { m.noKernel6 = true }, add: []uint16{2020},
+			desired: hardening, want: []string{"ufw allow 22/tcp", "ufw allow 2020/tcp", "ufw --force enable"}},
 		{name: "the new port opened wider than the current one, which has an exception", setup: func(m *model) {
 			m.active, m.ipv6 = true, false
 			m.rules = []modelRule{saved(ufw.IPv4, "deny tcp 22 0.0.0.0/0 any 192.0.2.9 in"), allow(ufw.IPv4, "22")}
-		}, ls: v4only, add: []uint16{2230}, desired: hardening, want: []string{"ufw allow 2230/tcp"},
-			finding: []string{"ssh-allowed-except IPv4 22", "ssh-new-port-wider IPv4 2230"}},
+		}, ls: v4only, add: []uint16{2020}, desired: hardening, want: []string{"ufw allow 2020/tcp"},
+			finding: []string{"ssh-allowed-except IPv4 22", "ssh-new-port-wider IPv4 2020"}},
 		{name: "the current port from some sources alone: its rule is carried, the new port no wider", setup: func(m *model) {
 			m.active, m.ipv6 = true, false
 			m.rules = []modelRule{saved(ufw.IPv4, "allow tcp 22 0.0.0.0/0 any 192.0.2.0/24 in")}
-		}, ls: v4only, add: []uint16{2230}, desired: hardening, want: []string{"ufw allow from 192.0.2.0/24 to any port 2230 proto tcp"}},
+		}, ls: v4only, add: []uint16{2020}, desired: hardening, want: []string{"ufw allow from 192.0.2.0/24 to any port 2020 proto tcp"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			m := newModel(t)
@@ -216,8 +216,8 @@ func TestPlanForRefuses(t *testing.T) {
 		{"IPV6=no: enabling drops sshd's [::]:22", notPVE, stock22(), stateOf(func(m *model) { m.ipv6 = false }), nil, hardening, ufw.ErrBlocks},
 		{"the new port is denied", notPVE, stock22(), stateOf(func(m *model) {
 			m.active = true
-			m.rules = []modelRule{{fam: ufw.IPv4, action: "deny", port: "2230"}}
-		}), []uint16{2230}, hardening, ufw.ErrBlocks},
+			m.rules = []modelRule{{fam: ufw.IPv4, action: "deny", port: "2020"}}
+		}), []uint16{2020}, hardening, ufw.ErrBlocks},
 		{"a saved limit in IPv4 only: the allow would replace it", notPVE, stock22(), stateOf(func(m *model) {
 			m.rules = []modelRule{{fam: ufw.IPv4, action: "limit", port: "22"}}
 		}), nil, hardening, ufw.ErrBlocks},
@@ -290,7 +290,7 @@ func TestPlanForNoSSH(t *testing.T) {
 
 // TestPlanForProxmox: never touched (brief §2; V10), whatever is asked.
 func TestPlanForProxmox(t *testing.T) {
-	p, err := ufw.PlanFor(ufw.Input{Proxmox: detect.Proxmox{Installed: detect.Yes}, Desired: hardening, Add: []uint16{2230}})
+	p, err := ufw.PlanFor(ufw.Input{Proxmox: detect.Proxmox{Installed: detect.Yes}, Desired: hardening, Add: []uint16{2020}})
 	if err != nil || !p.NotApplicable || !p.Empty() {
 		t.Fatalf("PlanFor: %+v, %v", p, err)
 	}

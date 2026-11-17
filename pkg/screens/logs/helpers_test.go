@@ -36,7 +36,7 @@ func lessEnv(term string) []string {
 
 // logSample is a log as hardn's lines look, ending with a start's own lines.
 var logSample = []string{
-	"2026/10/20 12:00:01 INFO: run 1: $ ufw allow 2230/tcp",
+	"2026/10/20 12:00:01 INFO: run 1: $ ufw allow 2020/tcp",
 	"2026/10/20 12:00:01 INFO: run 1: | Rule added",
 	"2026/10/20 12:00:01 INFO: run 1: exit 0",
 	"2026/10/20 12:00:03 SUCCESS: Firewall configured successfully",

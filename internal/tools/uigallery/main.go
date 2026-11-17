@@ -66,11 +66,11 @@
 // "play engine/<scenario>" one: the real plan/apply engine (pkg/engine),
 // its change kinds (pkg/engine/steps) and pkg/output's flow adapter, on a
 // simulated host: hostfake's recording host.System, whose commands a model
-// of the host answers (fakehost.go). The 2230 change on Debian 13's
+// of the host answers (fakehost.go). The 2020 change on Debian 13's
 // ssh.service, Ubuntu 26.04's ssh.socket and Alpine 3.24's OpenRC;
 // key-only login; ufw enabled; a sudo grant; a refused plan (the D9
 // migration's report, P-39); an apply that fails and is rolled back; the
-// 2230 change confirmed from a new connection and cleaned up by hardn
+// 2020 change confirmed from a new connection and cleaned up by hardn
 // confirm (P-40); a plan on a best-effort release, with its warning
 // (P-41); and the DNS control (pkg/engine/controls/dns) on the resolver
 // model (resolver.go): Configure DNS on Ubuntu 26.04 and 24.04, Alpine

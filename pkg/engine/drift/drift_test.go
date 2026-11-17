@@ -121,11 +121,11 @@ func TestDifferences(t *testing.T) {
 		{name: "root login turned off, the safer direction", change: func(h *simHost) { h.rootLogin = "no" },
 			want: []string{"ssh.rootLogin changed [prohibit-password] [no]"}},
 		{name: "the port changed", change: func(h *simHost) {
-			h.port, h.rules, h.listen = 2230, []string{"2230/tcp"}, []string{"0.0.0.0:2230", "[::]:2230"}
-		}, want: []string{"ssh.ports changed [22] [2230]", "ssh.listeners changed [0.0.0.0:22, [::]:22] [0.0.0.0:2230, [::]:2230]",
+			h.port, h.rules, h.listen = 2020, []string{"2020/tcp"}, []string{"0.0.0.0:2020", "[::]:2020"}
+		}, want: []string{"ssh.ports changed [22] [2020]", "ssh.listeners changed [0.0.0.0:22, [::]:22] [0.0.0.0:2020, [::]:2020]",
 			"firewall.rules removed [allow in 22/tcp] []", "firewall.rules removed [allow in 22/tcp (IPv6)] []",
-			"firewall.rules added [] [allow in 2230/tcp]", "firewall.rules added [] [allow in 2230/tcp (IPv6)]",
-			"firewall.ports removed [22/tcp] []", "firewall.ports added [] [2230/tcp]"}},
+			"firewall.rules added [] [allow in 2020/tcp]", "firewall.rules added [] [allow in 2020/tcp (IPv6)]",
+			"firewall.ports removed [22/tcp] []", "firewall.ports added [] [2020/tcp]"}},
 		{name: "an admin added", change: func(h *simHost) {
 			h.users = append(h.users, simUser{name: "carol", uid: 1002, groups: []string{"sudo"}, pw: syntheticHash})
 		}, want: []string{"users.admins added [] [carol]"}},

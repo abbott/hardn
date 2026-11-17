@@ -30,20 +30,20 @@ func undos(rep ufw.Report) []string {
 	return out
 }
 
-// TestExecute2230: the brief's scenario on a fresh, inactive ufw. SSH on
-// 22 (IPv4 and IPv6) and the new 2230 are let through before ufw starts,
+// TestExecute2020: the brief's scenario on a fresh, inactive ufw. SSH on
+// 22 (IPv4 and IPv6) and the new 2020 are let through before ufw starts,
 // the status shows all four, the second plan is empty, and the undo puts
 // the host back.
-func TestExecute2230(t *testing.T) {
+func TestExecute2020(t *testing.T) {
 	ctx := context.Background()
 	m := newModel(t)
 	h := m.host()
-	p := plan(t, m, stock22(), []uint16{2230})
+	p := plan(t, m, stock22(), []uint16{2020})
 	rep, err := ufw.Execute(ctx, h, p)
 	if err != nil || !rep.Verified {
 		t.Fatalf("Execute: %v, Verified %t (%s)", err, rep.Verified, rep.Unverified)
 	}
-	want := []string{"ufw allow 22/tcp", "ufw allow 2230/tcp", "ufw --force enable", "ufw status verbose"}
+	want := []string{"ufw allow 22/tcp", "ufw allow 2020/tcp", "ufw --force enable", "ufw status verbose"}
 	if got := runs(h); !slices.Equal(got, want) {
 		t.Errorf("runs\n got %q\nwant %q", got, want)
 	}
@@ -55,10 +55,10 @@ func TestExecute2230(t *testing.T) {
 	if len(rep.Coverage) != 4 || len(rep.Status.Rules) != 4 {
 		t.Errorf("coverage %d, rules %d; want 4 and 4", len(rep.Coverage), len(rep.Status.Rules))
 	}
-	if again := plan(t, m, stock22(), []uint16{2230}); !again.Empty() {
+	if again := plan(t, m, stock22(), []uint16{2020}); !again.Empty() {
 		t.Errorf("second plan %q, want empty", argvs(again.Steps))
 	}
-	wantUndo := []string{"ufw disable", "ufw delete allow 2230/tcp", "ufw delete allow 22/tcp"}
+	wantUndo := []string{"ufw disable", "ufw delete allow 2020/tcp", "ufw delete allow 22/tcp"}
 	if got := undos(rep); !slices.Equal(got, wantUndo) {
 		t.Errorf("undo %q, want %q", got, wantUndo)
 	}
@@ -120,7 +120,7 @@ func TestExecuteFailures(t *testing.T) {
 	t.Run("a rollback stops at the first failed undo: the SSH rules stay", func(t *testing.T) {
 		m := newModel(t)
 		h := m.host()
-		rep, err := ufw.Execute(ctx, h, plan(t, m, stock22(), []uint16{2230}))
+		rep, err := ufw.Execute(ctx, h, plan(t, m, stock22(), []uint16{2020}))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -136,7 +136,7 @@ func TestExecuteFailures(t *testing.T) {
 		for _, argv := range re.NotRun {
 			notRun = append(notRun, strings.Join(argv, " "))
 		}
-		if !slices.Equal(notRun, []string{"ufw delete allow 2230/tcp", "ufw delete allow 22/tcp"}) {
+		if !slices.Equal(notRun, []string{"ufw delete allow 2020/tcp", "ufw delete allow 22/tcp"}) {
 			t.Errorf("not run %q", notRun)
 		}
 		// Deleting them with ufw still up and dropping would block SSH.
@@ -171,12 +171,12 @@ func TestExecuteFailures(t *testing.T) {
 		m := newModel(t)
 		m.partial = "ufw --force enable"
 		h := m.host()
-		rep, err := ufw.Execute(ctx, h, plan(t, m, stock22(), []uint16{2230}))
+		rep, err := ufw.Execute(ctx, h, plan(t, m, stock22(), []uint16{2020}))
 		var xe *host.ExitError
 		if !errors.As(err, &xe) || !m.active {
 			t.Fatalf("Execute: %v, model active %t", err, m.active)
 		}
-		want := []string{"ufw disable", "ufw delete allow 2230/tcp", "ufw delete allow 22/tcp"}
+		want := []string{"ufw disable", "ufw delete allow 2020/tcp", "ufw delete allow 22/tcp"}
 		if got := undos(rep); !slices.Equal(got, want) {
 			t.Errorf("undo %q, want %q", got, want)
 		}
@@ -189,14 +189,14 @@ func TestExecuteFailures(t *testing.T) {
 	})
 	t.Run("a step fails: later steps do not run", func(t *testing.T) {
 		m := newModel(t)
-		m.fail = "ufw allow 2230/tcp"
+		m.fail = "ufw allow 2020/tcp"
 		h := m.host()
-		rep, err := ufw.Execute(ctx, h, plan(t, m, stock22(), []uint16{2230}))
+		rep, err := ufw.Execute(ctx, h, plan(t, m, stock22(), []uint16{2020}))
 		var xe *host.ExitError
 		if !errors.As(err, &xe) || xe.ExitCode != 1 {
 			t.Fatalf("Execute: %v, want *host.ExitError", err)
 		}
-		if got := runs(h); !slices.Equal(got, []string{"ufw allow 22/tcp", "ufw allow 2230/tcp"}) {
+		if got := runs(h); !slices.Equal(got, []string{"ufw allow 22/tcp", "ufw allow 2020/tcp"}) {
 			t.Errorf("runs %q", got)
 		}
 		if got := undos(rep); !slices.Equal(got, []string{"ufw delete allow 22/tcp"}) {
@@ -274,7 +274,7 @@ func TestExecuteFailures(t *testing.T) {
 // TestPreUndo: what p2-revert journals before Execute runs.
 func TestPreUndo(t *testing.T) {
 	m := newModel(t)
-	if got := plan(t, m, stock22(), []uint16{2230}).PreUndo(); len(got) != 1 || strings.Join(got[0], " ") != "ufw disable" {
+	if got := plan(t, m, stock22(), []uint16{2020}).PreUndo(); len(got) != 1 || strings.Join(got[0], " ") != "ufw disable" {
 		t.Errorf("inactive: PreUndo %q", got)
 	}
 	m.active, m.incoming = true, "allow"

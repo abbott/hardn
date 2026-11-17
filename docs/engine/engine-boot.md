@@ -45,7 +45,7 @@
    - on OpenRC, `sh -n /run/hardn/<id>/hardn-boot`, then `rc-update add hardn-boot default`;
    - then the timer.
 
-   This holds on Debian 13, Ubuntu 26.04 and Alpine 3.24, for 2230, `keyonly` and `ufw-enable`. The sudoers grant has no lockout risk, so neither side installs the unit there. `TestEngineCombined` expects the boot unit's change first, since p2drive's fake host has none installed.
+   This holds on Debian 13, Ubuntu 26.04 and Alpine 3.24, for 2020, `keyonly` and `ufw-enable`. The sudoers grant has no lockout risk, so neither side installs the unit there. `TestEngineCombined` expects the boot unit's change first, since p2drive's fake host has none installed.
 
 ### The journal lock (`pkg/host/revert`)
 

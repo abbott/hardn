@@ -16,7 +16,7 @@ $
    \x1b[38;5;78m⛬\x1b[m  \x1b[1;38;5;251mRisk Level\x1b[m           \x1b[38;5;78mMinimal\x1b[m \x1b[38;5;59m≈ hardened security\x1b[m$
 $
    \x1b[38;5;78m⛛\x1b[m  \x1b[38;5;251mUser\x1b[m                 \x1b[38;5;78m+\x1b[m \x1b[38;5;59mnon-root, sudo\x1b[m$
-   \x1b[38;5;78m⛛\x1b[m  \x1b[38;5;251mSSH\x1b[m                  \x1b[38;5;78m+\x1b[m \x1b[38;5;59mkey-only, no root, port 2230\x1b[m$
+   \x1b[38;5;78m⛛\x1b[m  \x1b[38;5;251mSSH\x1b[m                  \x1b[38;5;78m+\x1b[m \x1b[38;5;59mkey-only, no root, port 2020\x1b[m$
    \x1b[38;5;78m⛛\x1b[m  \x1b[38;5;251mFirewall\x1b[m             \x1b[38;5;78m+\x1b[m \x1b[38;5;59mdeny policy\x1b[m$
    \x1b[38;5;78m⛛\x1b[m  \x1b[38;5;251mKernel\x1b[m               \x1b[38;5;78m+\x1b[m \x1b[38;5;59m5 items applied\x1b[m$
    \x1b[38;5;78m⛛\x1b[m  \x1b[38;5;251mAuto Updates\x1b[m         \x1b[38;5;78m+\x1b[m \x1b[38;5;59munattended-upgrades\x1b[m$

@@ -186,11 +186,11 @@ Read on rocky10-test-110, 2026-11-10, read only:
   - it ran `systemctl mask`, dnf (transaction 5: 6 packages, no weak dependencies, no kernel), then `systemctl unmask`;
   - firewalld was left installed, inactive and disabled, so the mask kept the preset from enabling it;
   - the main menu then said "Configure firewalld".
-- **SSH 22 to 2230:** firewalld stopped and disabled planned nothing but the SELinux label. Confirmed on 2230.
-- **Enable**, confirmed from a new connection on 2230:
-  - `firewall-offline-cmd --zone=public --add-port=2230/tcp`, then the start, then the enable;
+- **SSH 22 to 2020:** firewalld stopped and disabled planned nothing but the SELinux label. Confirmed on 2020.
+- **Enable**, confirmed from a new connection on 2020:
+  - `firewall-offline-cmd --zone=public --add-port=2020/tcp`, then the start, then the enable;
   - firewalld ran about 3 s after its start;
-  - public held 2230/tcp at runtime and permanently;
+  - public held 2020/tcp at runtime and permanently;
   - the zone file was created.
 - **Disable:** disable, then stop, plain.
 - **Enable left to its 1-minute timer:** started and enabled, then rolled back (stopped, disabled).
@@ -202,7 +202,7 @@ Read on rocky10-test-110, 2026-11-10, read only:
   5. removed the zone file the Enable had created, and was done by 12.7 s;
   6. then removed itself.
 
-  Nothing waited on anything. After the boot: sshd on 2230, firewalld inactive and disabled, the stock public zone.
+  Nothing waited on anything. After the boot: sshd on 2020, firewalld inactive and disabled, the stock public zone.
 - **Without its weak dependencies,** firewalld logged no warning on any of its starts.
 - **Put back:** sshd on 22, the label gone, dnf transaction 5 undone, `/etc/firewalld` and `/var/log/firewalld` removed, hardn removed. The kernel, GRUB's default and `/boot` were the same throughout: no kernel came or went.
 - **Not run:** a firewalld that fails at its start; CleanupOnExit=no; a zone NetworkManager binds; another firewall unit. The fake covers each.

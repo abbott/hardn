@@ -106,14 +106,14 @@ func TestReadEffectiveSocketHost(t *testing.T) {
 		t.Errorf("settings = %+v %+v %+v %+v %+v (without PAM %v)", e.PermitRootLogin, e.PasswordAuthentication, e.KbdInteractiveAuthentication,
 			e.PubkeyAuthentication, e.UsePAM, e.BuiltWithoutPAM)
 	}
-	checkSet(t, "Port", e.Port, "2230")
+	checkSet(t, "Port", e.Port, "2020")
 	checkSet(t, "AllowUsers", e.AllowUsers, "alice")
 	checkSet(t, "AcceptEnv", e.AcceptEnv, "LANG", "LC_*")
 	checkSet(t, "DenyUsers", e.DenyUsers)
 	if !e.AllowUsers.Has("alice") || e.AllowUsers.Has("bob") {
 		t.Errorf("AllowUsers.Has: %+v", e.AllowUsers)
 	}
-	if l := e.Listeners; !l.Known || !l.SocketRead || len(l.SSHD) != 2 || len(l.Socket) != 2 || len(l.All) != 2 || !slices.Equal(l.Ports(), []uint16{2230}) {
+	if l := e.Listeners; !l.Known || !l.SocketRead || len(l.SSHD) != 2 || len(l.Socket) != 2 || len(l.All) != 2 || !slices.Equal(l.Ports(), []uint16{2020}) {
 		t.Errorf("Listeners = %+v", l)
 	}
 	want := []sshd.Conflict{{Kind: sshd.FindingShadowed, Keyword: "passwordauthentication",
@@ -194,9 +194,9 @@ func TestReadEffectiveAccumulateMatch(t *testing.T) {
 	}
 	checkRuns(t, h, sshdT, append(slices.Clone(sshdT), "-C", def.Spec()), append(slices.Clone(sshdT), "-C", bob.Spec()))
 	checkReadOnly(t, h)
-	checkSet(t, "Port", e.Port, "22", "2230")
+	checkSet(t, "Port", e.Port, "22", "2020")
 	checkSet(t, "AllowUsers", e.AllowUsers, "alice", "bob")
-	if !e.Listeners.Known || !slices.Equal(e.Listeners.Ports(), []uint16{22, 2230}) || e.Listeners.Socket != nil || e.Listeners.SocketRead {
+	if !e.Listeners.Known || !slices.Equal(e.Listeners.Ports(), []uint16{22, 2020}) || e.Listeners.Socket != nil || e.Listeners.SocketRead {
 		t.Errorf("Listeners = %+v", e.Listeners)
 	}
 	port22 := sshd.Origin{File: sshd.HardnDropIn, Line: 1, Text: "Port 22"}
@@ -305,13 +305,13 @@ func TestEvaluateOutput(t *testing.T) {
 		{name: "nothing", out: "", unknown: 1, check: func(e sshd.Effective) bool { return !e.Port.Known }},
 		{name: "a port that is not a number", out: base + "port ssh\n", unknown: 1,
 			check: func(e sshd.Effective) bool { return !e.Port.Known && e.Port.Values == nil }},
-		{name: "rdomain", out: strings.Replace(base, "listenaddress 0.0.0.0:22", "listenaddress 192.0.2.10:2230 rdomain 5", 1),
+		{name: "rdomain", out: strings.Replace(base, "listenaddress 0.0.0.0:22", "listenaddress 192.0.2.10:2020 rdomain 5", 1),
 			check: func(e sshd.Effective) bool {
-				return e.Listeners.Known && e.Listeners.SSHD[1].String() == "192.0.2.10:2230 rdomain 5" && slices.Equal(e.Listeners.Ports(), []uint16{22, 2230})
+				return e.Listeners.Known && e.Listeners.SSHD[1].String() == "192.0.2.10:2020 rdomain 5" && slices.Equal(e.Listeners.Ports(), []uint16{22, 2020})
 			}},
-		{name: "a listenaddress that is not an address keeps the others", out: "listenaddress web-01.example.net\n" + base + "listenaddress 0.0.0.0:2230\n", unknown: 1,
+		{name: "a listenaddress that is not an address keeps the others", out: "listenaddress web-01.example.net\n" + base + "listenaddress 0.0.0.0:2020\n", unknown: 1,
 			check: func(e sshd.Effective) bool {
-				return !e.Listeners.Known && slices.Equal(e.Listeners.Ports(), []uint16{22, 2230})
+				return !e.Listeners.Known && slices.Equal(e.Listeners.Ports(), []uint16{22, 2020})
 			}},
 		{name: "no listenaddress", out: strings.Replace(strings.Replace(base, "listenaddress [::]:22\n", "", 1), "listenaddress 0.0.0.0:22\n", "", 1), unknown: 1,
 			check: func(e sshd.Effective) bool { return !e.Listeners.Known && e.Listeners.All == nil && e.Port.Known }},
@@ -384,8 +384,8 @@ func TestEvaluateSocket(t *testing.T) {
 		{name: "one dual-stack socket", socket: "Listen=[::]:22 (Stream)\n", known: true, ports: []uint16{22}},
 		{name: "both families", socket: "Listen=0.0.0.0:22 (Stream)\nListen=[::]:22 (Stream)\n", known: true, ports: []uint16{22}},
 		{name: "another address", socket: "Listen=192.0.2.10:22 (Stream)\n", kinds: []sshd.FindingKind{sshd.FindingDisagree}, ports: []uint16{22}},
-		{name: "a port change not yet in the socket's configuration", socket: "Listen=[::]:2230 (Stream)\n",
-			kinds: []sshd.FindingKind{sshd.FindingDisagree}, ports: []uint16{22, 2230}},
+		{name: "a port change not yet in the socket's configuration", socket: "Listen=[::]:2020 (Stream)\n",
+			kinds: []sshd.FindingKind{sshd.FindingDisagree}, ports: []uint16{22, 2020}},
 		{name: "no listener", kinds: []sshd.FindingKind{sshd.FindingUnknown}, ports: []uint16{22}},
 		{name: "an empty property", socket: "Listen=\n", kinds: []sshd.FindingKind{sshd.FindingUnknown}, ports: []uint16{22}},
 		{name: "a path", socket: "Listen=/run/sshd.sock (Stream)\n", kinds: []sshd.FindingKind{sshd.FindingUnknown}, ports: []uint16{22}},
@@ -458,7 +458,7 @@ func TestEvaluateDisagree(t *testing.T) {
 			}},
 		{"a set", "AllowUsers alice\n", base + "allowusers bob\n", true,
 			func(e sshd.Effective) bool { return !e.AllowUsers.Known && e.AllowUsers.Values == nil }},
-		{"the port set, and so the listeners", "Port 22\nPort 2230\n", base, true,
+		{"the port set, and so the listeners", "Port 22\nPort 2020\n", base, true,
 			func(e sshd.Effective) bool { return !e.Port.Known && !e.Listeners.Known && len(e.Listeners.All) == 2 }},
 		{"a port given as a service name is not predicted", "Port ssh\n", base, false,
 			func(e sshd.Effective) bool { return e.Port.Known && e.Listeners.Known }},

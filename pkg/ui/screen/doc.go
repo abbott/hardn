@@ -89,5 +89,5 @@
 // plans (Sequence.Play), shown step by step. Nothing but the tests and the
 // gallery uses them. Figma's mock host BOS-SAN-L01 and user george are
 // mock data; the other user is alice, the hosts' addresses are from
-// 192.0.2.0/24 and the SSH port is 2230.
+// 192.0.2.0/24 and the SSH port is 2020.
 package screen

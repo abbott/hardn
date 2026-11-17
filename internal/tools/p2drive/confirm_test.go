@@ -26,15 +26,15 @@ import (
 
 // `hardn confirm` with its clean-up (refactor plan P3,
 // next/p3-confirm-cleanup; P-40, decided 2026-10-19), on p2drive's fake VM:
-// the 2230 change made as vmtest.md §4.4 makes it (p2drive's port, or the
+// the 2020 change made as vmtest.md §4.4 makes it (p2drive's port, or the
 // engine's), then pkg/engine/confirm's Claim and Cleanup from a new
-// connection to 2230, as cmd/hardn's runConfirm calls them. Nothing runs a
+// connection to 2020, as cmd/hardn's runConfirm calls them. Nothing runs a
 // real command: the VM is hostfake's.
 
-// newConn is alice's new SSH connection from the runner to 2230, made
+// newConn is alice's new SSH connection from the runner to 2020, made
 // after the apply (its sshd-session started then, so it was not running
 // when MarkApplied listed them).
-const newConn = "192.0.2.10 50123 192.0.2.20 2230"
+const newConn = "192.0.2.10 50123 192.0.2.20 2020"
 
 func confirmingSession() revert.Session {
 	return revert.Session{Remote: true, Conn: newConn, SSHD: revert.ProcStart{PID: 4100, Start: 410000}, Source: "SSH_CONNECTION"}
@@ -55,11 +55,11 @@ func inactiveUFW(v *vm) {
 	v.saveRules()
 }
 
-// port2230 makes the 2230 change on v as vmtest.md §4.4 step 6 does, with
+// port2020 makes the 2020 change on v as vmtest.md §4.4 step 6 does, with
 // p2drive's port command, and fails unless it is applied and waiting.
-func (v *vm) port2230(facts detect.Facts, args ...string) revert.Journal {
+func (v *vm) port2020(facts detect.Facts, args ...string) revert.Journal {
 	v.t.Helper()
-	if code, out, errOut := v.do(context.Background(), facts, append([]string{"port", "--port", "2230", "--hardn", testHardn}, args...)...); code != 0 {
+	if code, out, errOut := v.do(context.Background(), facts, append([]string{"port", "--port", "2020", "--hardn", testHardn}, args...)...); code != 0 {
 		v.t.Fatalf("p2drive port: exit %d; stderr %s\nstdout %s", code, errOut, out)
 	}
 	return v.journal(revert.PendingName)
@@ -114,7 +114,7 @@ func (v *vm) changingSince(from int) []string {
 	return out
 }
 
-// TestConfirmCleanup: once a new connection to 2230 confirms the change,
+// TestConfirmCleanup: once a new connection to 2020 confirms the change,
 // hardn confirm drops port 22 from 00-hardn.conf, reloads sshd and deletes
 // ufw's rule for 22 when the change added it, through the engine, with no
 // revert timer of its own, on Debian's ssh.service, Ubuntu's ssh.socket
@@ -135,17 +135,17 @@ func TestConfirmCleanup(t *testing.T) {
 		bound   []string
 	}{
 		{"Debian 13 ssh.service, ufw allowed 22 before: its rule stays", newVM, nil, debian13, nil, false,
-			[]string{"systemctl reload ssh.service"}, []uint16{22, 2230}, []string{"[::]:2230", "0.0.0.0:2230"}},
+			[]string{"systemctl reload ssh.service"}, []uint16{22, 2020}, []string{"[::]:2020", "0.0.0.0:2020"}},
 		{"Debian 13 ssh.service, --ufw enable from no rules: hardn's rule for 22 goes", newVM, inactiveUFW, debian13, []string{"--ufw", "enable"}, false,
-			[]string{"ufw delete allow 22/tcp", "systemctl reload ssh.service"}, []uint16{2230}, []string{"[::]:2230", "0.0.0.0:2230"}},
+			[]string{"ufw delete allow 22/tcp", "systemctl reload ssh.service"}, []uint16{2020}, []string{"[::]:2020", "0.0.0.0:2020"}},
 		{"Debian 13 ssh.service, the change made through the engine", newVM, inactiveUFW, debian13, nil, true,
-			[]string{"ufw delete allow 22/tcp", "systemctl reload ssh.service"}, []uint16{2230}, []string{"[::]:2230", "0.0.0.0:2230"}},
+			[]string{"ufw delete allow 22/tcp", "systemctl reload ssh.service"}, []uint16{2020}, []string{"[::]:2020", "0.0.0.0:2020"}},
 		{"Ubuntu 26.04 ssh.socket", socketVM, nil, ubuntu2604(), nil, false,
-			[]string{"systemctl daemon-reload", "systemctl restart ssh.socket"}, []uint16{22, 2230}, []string{"[::]:2230", "0.0.0.0:2230"}},
+			[]string{"systemctl daemon-reload", "systemctl restart ssh.socket"}, []uint16{22, 2020}, []string{"[::]:2020", "0.0.0.0:2020"}},
 		{"Ubuntu 26.04 ssh.socket, --ufw enable from no rules", socketVM, inactiveUFW, ubuntu2604(), []string{"--ufw", "enable"}, false,
-			[]string{"ufw delete allow 22/tcp", "systemctl daemon-reload", "systemctl restart ssh.socket"}, []uint16{2230}, []string{"[::]:2230", "0.0.0.0:2230"}},
+			[]string{"ufw delete allow 22/tcp", "systemctl daemon-reload", "systemctl restart ssh.socket"}, []uint16{2020}, []string{"[::]:2020", "0.0.0.0:2020"}},
 		{"Alpine 3.24 OpenRC, no ufw", newVM, noUFW, alpine324(), nil, false,
-			[]string{"rc-service sshd reload"}, []uint16{22}, []string{"[::]:2230", "0.0.0.0:2230"}},
+			[]string{"rc-service sshd reload"}, []uint16{22}, []string{"[::]:2020", "0.0.0.0:2020"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			v := tc.vm(t)
@@ -154,12 +154,12 @@ func TestConfirmCleanup(t *testing.T) {
 			}
 			var j revert.Journal
 			if tc.engine {
-				if _, _, err := v.viaEngine(context.Background(), tc.facts, sshControl(steps.SSH{Port: 2230, UFW: steps.UFWEnable})); err != nil {
+				if _, _, err := v.viaEngine(context.Background(), tc.facts, sshControl(steps.SSH{Port: 2020, UFW: steps.UFWEnable})); err != nil {
 					t.Fatal(err)
 				}
 				j = v.journal(revert.PendingName)
 			} else {
-				j = v.port2230(tc.facts, tc.args...)
+				j = v.port2020(tc.facts, tc.args...)
 			}
 			from := len(v.f.Calls())
 			h, err, o := v.confirmNow(v.f, tc.facts, confirmingSession())
@@ -180,10 +180,10 @@ func TestConfirmCleanup(t *testing.T) {
 					t.Errorf("a revert timer for the clean-up: %s", c)
 				}
 			}
-			if got := v.directives(); got != "Port 2230" {
-				t.Errorf("00-hardn.conf's directives %q, want Port 2230 alone", got)
+			if got := v.directives(); got != "Port 2020" {
+				t.Errorf("00-hardn.conf's directives %q, want Port 2020 alone", got)
 			}
-			if out, _ := sshdT(v.files(sshd.MainConfig, false)); strings.Contains(out, "port 22\n") || !strings.Contains(out, "port 2230\n") {
+			if out, _ := sshdT(v.files(sshd.MainConfig, false)); strings.Contains(out, "port 22\n") || !strings.Contains(out, "port 2020\n") {
 				t.Errorf("sshd -T after the clean-up:\n%s", out)
 			}
 			if !sameStrings(v.bound, tc.bound) || !slices.Equal(v.allowed, tc.allowed) {
@@ -294,14 +294,14 @@ func TestConfirmCleanupFails(t *testing.T) {
 				return hostfake.Response{Stderr: "ERROR: fixture\n", ExitCode: 1}, cmd == "ufw delete allow 22/tcp"
 			}
 			return v.f, func() { v.hook = nil }
-		}, "ssh.cleanup/firewall", nil, []string{debianHand}, []uint16{2230}},
+		}, "ssh.cleanup/firewall", nil, []string{debianHand}, []uint16{2020}},
 		{"the write of 00-hardn.conf", newVM, inactiveUFW, debian13, func(v *vm) (host.System, func()) {
 			return failWrite{v.f, sshd.HardnDropIn}, func() {}
-		}, "ssh.cleanup/files", nil, []string{debianHand}, []uint16{2230}},
+		}, "ssh.cleanup/files", nil, []string{debianHand}, []uint16{2020}},
 		{"the reload", newVM, inactiveUFW, debian13, func(v *vm) (host.System, func()) {
 			v.failReloads = 1
 			return v.f, func() {}
-		}, "ssh.cleanup/reload", nil, []string{debianHand}, []uint16{2230}},
+		}, "ssh.cleanup/reload", nil, []string{debianHand}, []uint16{2020}},
 		{"the check after the reload: sshd -T still shows 22", newVM, inactiveUFW, debian13, func(v *vm) (host.System, func()) {
 			v.hook = func(cmd string) (hostfake.Response, bool) {
 				if cmd == "systemctl reload ssh.service" {
@@ -310,14 +310,14 @@ func TestConfirmCleanupFails(t *testing.T) {
 				return hostfake.Response{}, false
 			}
 			return v.f, func() { v.hook, v.stale = nil, false }
-		}, "ssh.cleanup/verify", steps.ErrNotInEffect, []string{debianHand}, []uint16{2230}},
+		}, "ssh.cleanup/verify", steps.ErrNotInEffect, []string{debianHand}, []uint16{2020}},
 		{"Ubuntu 26.04: the restart of ssh.socket", socketVM, func(v *vm) {
 			inactiveUFW(v)
 			v.f.AddFile(detect.SocketGenerator, []byte("ELF"), 0o755, 0, 0) // the rollback detects the SSH facts again
 		}, ubuntu2604(), func(v *vm) (host.System, func()) {
 			failOnce(v, "systemctl restart ssh.socket")
 			return v.f, func() {}
-		}, "ssh.cleanup/reload", nil, []string{"`sudo systemctl daemon-reload` and `sudo systemctl restart ssh.socket`, and `sudo ufw delete allow 22/tcp`"}, []uint16{2230}},
+		}, "ssh.cleanup/reload", nil, []string{"`sudo systemctl daemon-reload` and `sudo systemctl restart ssh.socket`, and `sudo ufw delete allow 22/tcp`"}, []uint16{2020}},
 		{"Alpine 3.24: OpenRC's reload", newVM, func(v *vm) {
 			// OpenRC's alone, with sshd's script: the rollback detects how
 			// sshd is started again.
@@ -338,7 +338,7 @@ func TestConfirmCleanupFails(t *testing.T) {
 			if tc.facts.SSH.Mode != detect.SSHOpenRC {
 				args = []string{"--ufw", "enable"}
 			}
-			j := v.port2230(tc.facts, args...)
+			j := v.port2020(tc.facts, args...)
 			before, allowed := v.dropIn(), slices.Clone(v.allowed)
 			sys, fix := tc.fail(v)
 			h, err, o := v.confirmNow(sys, tc.facts, confirmingSession())
@@ -356,7 +356,7 @@ func TestConfirmCleanupFails(t *testing.T) {
 			// The rollback's `ufw allow 22/tcp` meets a rule ufw kept when its
 			// delete failed: ufw skips an existing rule, which the fake does
 			// not model, so it is counted once.
-			if v.dropIn() != before || !slices.Equal(slices.Compact(slices.Clone(v.allowed)), allowed) || !sameStrings(v.bound, []string{"[::]:22", "0.0.0.0:22", "[::]:2230", "0.0.0.0:2230"}) {
+			if v.dropIn() != before || !slices.Equal(slices.Compact(slices.Clone(v.allowed)), allowed) || !sameStrings(v.bound, []string{"[::]:22", "0.0.0.0:22", "[::]:2020", "0.0.0.0:2020"}) {
 				t.Errorf("after the rollback: 00-hardn.conf %q, ufw %v, sshd on %v; want as before the clean-up", v.dropIn(), v.allowed, v.bound)
 			}
 			if _, ok := v.f.Entry(path.Join(revert.DefaultDir, revert.PendingName)); ok {
@@ -367,7 +367,7 @@ func TestConfirmCleanupFails(t *testing.T) {
 			}
 			r := h.Report(o)
 			if len(r.Left) != 1 || !strings.Contains(r.Left[0], "Port 22, which change "+j.ID+" held during its confirm window, is still open") ||
-				!strings.Contains(r.Finish, "hardn confirm` again from a new SSH connection to port 2230") ||
+				!strings.Contains(r.Finish, "hardn confirm` again from a new SSH connection to port 2020") ||
 				!strings.Contains(r.Finish, "delete the `Port 22` line from "+sshd.HardnDropIn) {
 				t.Errorf("Report = %+v", r)
 			}
@@ -382,7 +382,7 @@ func TestConfirmCleanupFails(t *testing.T) {
 			if !errors.Is(err, revert.ErrNothingPending) || !h.Finishing || !h.Run() || !o.Done() || o.Result.Nothing {
 				t.Fatalf("confirm again: %+v, %v, %+v; want the clean-up finished", h, err, o)
 			}
-			if v.directives() != "Port 2230" || !slices.Equal(v.allowed, tc.ufw) {
+			if v.directives() != "Port 2020" || !slices.Equal(v.allowed, tc.ufw) {
 				t.Errorf("finished: 00-hardn.conf %q, ufw %v", v.directives(), v.allowed)
 			}
 		})
@@ -409,21 +409,21 @@ func TestConfirmCleanupRefused(t *testing.T) {
 			v.f.AddFile(sshd.MainConfig, []byte(stockMain+"Port 22\n"), 0o644, 0, 0)
 			v.boot()
 		}, nil, debian13, steps.ErrNoWriteStrategy, "is still open: the `Port 22` line stays in", "or by hand: delete the `Port 22` line"},
-		{"no port left: 2230 taken out of 00-hardn.conf by hand", nil, func(v *vm, _ *confirm.Held, _ *revert.Session) {
+		{"no port left: 2020 taken out of 00-hardn.conf by hand", nil, func(v *vm, _ *confirm.Held, _ *revert.Session) {
 			v.f.AddFile(sshd.HardnDropIn, []byte("# Managed by hardn.\n# Set by p2drive:\nPort 22\n"), 0o644, 0, 0)
 		}, debian13, reload.ErrDropsListener, "stays open: sshd is configured for no other port now", ""},
 		{"Proxmox VE's port 22", nil, nil, proxmox9(), pve.ErrPortChange, "stays open: on Proxmox VE the SSH port stays 22", ""},
 		{"a session on the port the clean-up drops", nil, func(_ *vm, h *confirm.Held, s *revert.Session) {
 			s.Conn = "192.0.2.10 50123 192.0.2.20 22"
 		}, debian13, steps.ErrSessionNotKept, "stays open: this session is not connected to a port the clean-up keeps",
-			"Run `sudo hardn confirm` again from a new SSH connection to port 2230, made from another machine."},
+			"Run `sudo hardn confirm` again from a new SSH connection to port 2020, made from another machine."},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			v := newVM(t)
 			if tc.before != nil {
 				tc.before(v)
 			}
-			j := v.port2230(debian13)
+			j := v.port2020(debian13)
 			var log bytes.Buffer
 			ro, co := v.confirmOptions(tc.facts, &log)
 			s := confirmingSession()
@@ -464,12 +464,12 @@ func TestConfirmCrashAfterClaim(t *testing.T) {
 	ctx := context.Background()
 	v := newVM(t)
 	inactiveUFW(v)
-	j := v.port2230(debian13, "--ufw", "enable")
+	j := v.port2020(debian13, "--ufw", "enable")
 	// The claim alone, as hardn confirm makes it, then nothing: killed.
 	if _, err := revert.Confirm(ctx, v.f, confirmingSession(), revert.Options{Now: func() time.Time { return testNow }}); err != nil {
 		t.Fatal(err)
 	}
-	if v.directives() != "Port 22\nPort 2230" || !slices.Equal(v.allowed, []uint16{22, 2230}) {
+	if v.directives() != "Port 22\nPort 2020" || !slices.Equal(v.allowed, []uint16{22, 2020}) {
 		t.Fatalf("after the claim: %q, ufw %v; want both held", v.directives(), v.allowed)
 	}
 	c, err := revert.ReadConfirmed(ctx, v.f, revert.Options{})
@@ -483,7 +483,7 @@ func TestConfirmCrashAfterClaim(t *testing.T) {
 	}{
 		{"the session that applied the change", revert.Session{Remote: true, Conn: applyConn, SSHD: revert.ProcStart{PID: 3970, Start: 397000}, Source: "SSH_CONNECTION"},
 			revert.ErrSameSession},
-		{"a connection from the host itself", revert.Session{Remote: true, Conn: "127.0.0.1 50124 127.0.0.1 2230", SSHD: revert.ProcStart{PID: 4200, Start: 420000}, Source: "SSH_CONNECTION"},
+		{"a connection from the host itself", revert.Session{Remote: true, Conn: "127.0.0.1 50124 127.0.0.1 2020", SSHD: revert.ProcStart{PID: 4200, Start: 420000}, Source: "SSH_CONNECTION"},
 			revert.ErrLocalConn},
 		{"a console", revert.Session{Source: "login"}, nil},
 	} {
@@ -499,7 +499,7 @@ func TestConfirmCrashAfterClaim(t *testing.T) {
 			if ch := v.hostChangesSince(from); len(ch) > 0 {
 				t.Errorf("changed: %q", ch)
 			}
-			if r := h.Report(o); len(r.Left) != 1 || !strings.Contains(r.Left[0]+" "+r.Finish, "a new SSH connection to port 2230, made from another machine") {
+			if r := h.Report(o); len(r.Left) != 1 || !strings.Contains(r.Left[0]+" "+r.Finish, "a new SSH connection to port 2020, made from another machine") {
 				t.Errorf("Report = %+v", r)
 			}
 		})
@@ -508,7 +508,7 @@ func TestConfirmCrashAfterClaim(t *testing.T) {
 	if !errors.Is(err, revert.ErrNothingPending) || !h.Finishing || !h.Run() || h.Change.ID != j.ID || !o.Done() || o.Result.Nothing {
 		t.Fatalf("Claim = %+v, %v; Cleanup %+v: want the clean-up finished", h, err, o)
 	}
-	if v.directives() != "Port 2230" || !slices.Equal(v.allowed, []uint16{2230}) || !sameStrings(v.bound, []string{"[::]:2230", "0.0.0.0:2230"}) {
+	if v.directives() != "Port 2020" || !slices.Equal(v.allowed, []uint16{2020}) || !sameStrings(v.bound, []string{"[::]:2020", "0.0.0.0:2020"}) {
 		t.Errorf("finished: 00-hardn.conf %q, ufw %v, sshd on %v", v.directives(), v.allowed, v.bound)
 	}
 	if _, err := ufw.Read(ctx, v.f, debian13.Proxmox); err != nil {
@@ -516,30 +516,30 @@ func TestConfirmCrashAfterClaim(t *testing.T) {
 	}
 }
 
-// consoleConfirmed is v after the 2230 change, made with --ufw enable from
+// consoleConfirmed is v after the 2020 change, made with --ufw enable from
 // no rules (so hardn added 22's rule), confirmed at a console: port 22
 // stays held, by design, recorded in confirmed.json alone.
 func consoleConfirmed(t *testing.T) (*vm, revert.Journal) {
 	t.Helper()
 	v := newVM(t)
 	inactiveUFW(v)
-	a := v.port2230(debian13, "--ufw", "enable")
+	a := v.port2020(debian13, "--ufw", "enable")
 	if h, err, o := v.confirmNow(v.f, debian13, revert.Session{Source: "login"}); err != nil || !h.Console || h.Run() || o.Plan != nil {
 		t.Fatalf("console confirm = %+v, %v, %+v", h, err, o)
 	}
 	return v, a
 }
 
-// TestConfirmCarried: the 2230 change's clean-up is left (confirmed at a
+// TestConfirmCarried: the 2020 change's clean-up is left (confirmed at a
 // console), then keyonly, which holds no port, is applied. Its claim
-// replaces the 2230 change's record in confirmed.json, so hardn confirm
-// takes that clean-up over: from a new connection to 2230 it runs (22
+// replaces the 2020 change's record in confirmed.json, so hardn confirm
+// takes that clean-up over: from a new connection to 2020 it runs (22
 // dropped, hardn's rule for it deleted), and no later hardn confirm has
 // anything left; from a console, or from a connection to 22 (keyonly may
-// be confirmed there, the 2230 change may not), it is not run, and the
+// be confirmed there, the 2020 change may not), it is not run, and the
 // report says what stays and how to finish it by hand, since no later
 // hardn confirm finds it. A port change after it holds 22 itself, and its
-// clean-up deletes the rules hardn added for 22 and 2230 with the 2230
+// clean-up deletes the rules hardn added for 22 and 2020 with the 2020
 // change.
 func TestConfirmCarried(t *testing.T) {
 	ctx := context.Background()
@@ -550,18 +550,18 @@ func TestConfirmCarried(t *testing.T) {
 		}
 		return v.journal(revert.PendingName)
 	}
-	t.Run("keyonly confirmed from a new connection to 2230", func(t *testing.T) {
+	t.Run("keyonly confirmed from a new connection to 2020", func(t *testing.T) {
 		v, a := consoleConfirmed(t)
 		b := keyonly(t, v)
 		h, err, o := v.confirmNow(v.f, debian13, confirmingSession())
 		if err != nil || !h.Carried || !h.Run() || h.Change.ID != a.ID || h.Confirmed.Journal.ID != b.ID || !slices.Equal(h.Cleanup.Drop, []uint16{22}) {
-			t.Fatalf("Claim = %+v, %v; want keyonly confirmed and the 2230 change's clean-up carried", h, err)
+			t.Fatalf("Claim = %+v, %v; want keyonly confirmed and the 2020 change's clean-up carried", h, err)
 		}
 		if !o.Done() || o.Result.Nothing {
 			t.Fatalf("Cleanup = %+v, %v", o, o.Err)
 		}
-		if d := v.directives(); !strings.HasPrefix(d, "Port 2230\n") || strings.Contains(d, "Port 22\n") || !slices.Equal(v.allowed, []uint16{2230}) ||
-			!sameStrings(v.bound, []string{"[::]:2230", "0.0.0.0:2230"}) {
+		if d := v.directives(); !strings.HasPrefix(d, "Port 2020\n") || strings.Contains(d, "Port 22\n") || !slices.Equal(v.allowed, []uint16{2020}) ||
+			!sameStrings(v.bound, []string{"[::]:2020", "0.0.0.0:2020"}) {
 			t.Errorf("00-hardn.conf %q, ufw %v, sshd on %v; want 22 gone", d, v.allowed, v.bound)
 		}
 		if c := v.journal(revert.ConfirmedName); c.ID != b.ID {
@@ -591,7 +591,7 @@ func TestConfirmCarried(t *testing.T) {
 			from := len(v.f.Calls())
 			h, err, o := v.confirmNow(v.f, debian13, tc.s)
 			if err != nil || !h.Carried || h.Run() || h.Change.ID != a.ID || h.Console != (tc.refused == nil) || tc.refused != nil && !errors.Is(h.Refused, tc.refused) || o.Plan != nil {
-				t.Fatalf("Claim = %+v, %v; Cleanup %+v: want keyonly confirmed, the 2230 change's clean-up not run here", h, err, o)
+				t.Fatalf("Claim = %+v, %v; Cleanup %+v: want keyonly confirmed, the 2020 change's clean-up not run here", h, err, o)
 			}
 			if ch := slices.DeleteFunc(v.hostChangesSince(from), func(c string) bool {
 				return strings.Contains(c, revert.DefaultDir) || strings.Contains(c, "systemctl stop")
@@ -603,7 +603,7 @@ func TestConfirmCarried(t *testing.T) {
 			}
 			r := h.Report(o)
 			if len(r.Left) != 1 || !strings.Contains(r.Left[0], "now that change "+b.ID+" is the last one confirmed, `hardn confirm` no longer finds it") ||
-				!strings.Contains(r.Finish, "from a new SSH connection to port 2230, made from another machine, by hand: delete the `Port 22` line") ||
+				!strings.Contains(r.Finish, "from a new SSH connection to port 2020, made from another machine, by hand: delete the `Port 22` line") ||
 				!strings.Contains(r.Finish, "`sudo ufw delete allow 22/tcp`") || strings.Contains(r.Finish, "hardn confirm") {
 				t.Errorf("Report = %+v", r)
 			}
@@ -617,16 +617,16 @@ func TestConfirmCarried(t *testing.T) {
 		b := v.journal(revert.PendingName)
 		s := revert.Session{Remote: true, Conn: "192.0.2.10 50125 192.0.2.20 2240", SSHD: revert.ProcStart{PID: 4300, Start: 430000}, Source: "SSH_CONNECTION"}
 		h, err, o := v.confirmNow(v.f, debian13, s)
-		if err != nil || h.Carried || !h.Run() || h.Change.ID != b.ID || !slices.Equal(h.Cleanup.Drop, []uint16{22, 2230}) {
-			t.Fatalf("Claim = %+v, %v; want the 2240 change, holding 22 and 2230", h, err)
+		if err != nil || h.Carried || !h.Run() || h.Change.ID != b.ID || !slices.Equal(h.Cleanup.Drop, []uint16{22, 2020}) {
+			t.Fatalf("Claim = %+v, %v; want the 2240 change, holding 22 and 2020", h, err)
 		}
 		if !o.Done() || o.Result.Nothing {
 			t.Fatalf("Cleanup = %+v, %v", o, o.Err)
 		}
 		if v.directives() != "Port 2240" || !slices.Equal(v.allowed, []uint16{2240}) || !sameStrings(v.bound, []string{"[::]:2240", "0.0.0.0:2240"}) {
-			t.Errorf("00-hardn.conf %q, ufw %v, sshd on %v; want 2240 alone, hardn's rules for 22 and 2230 (change %s's) deleted", v.directives(), v.allowed, v.bound, a.ID)
+			t.Errorf("00-hardn.conf %q, ufw %v, sshd on %v; want 2240 alone, hardn's rules for 22 and 2020 (change %s's) deleted", v.directives(), v.allowed, v.bound, a.ID)
 		}
-		if r := h.Report(o); len(r.Done) != 2 || !strings.Contains(r.Done[1], "ufw's rules for 22/tcp and 2230/tcp, which hardn added, are deleted") {
+		if r := h.Report(o); len(r.Done) != 2 || !strings.Contains(r.Done[1], "ufw's rules for 22/tcp and 2020/tcp, which hardn added, are deleted") {
 			t.Errorf("Report = %+v", r)
 		}
 	})
@@ -647,7 +647,7 @@ func (l *lockFirst) Lock(ctx context.Context, name string, holder []byte) (func(
 }
 
 // TestConfirmConcurrent: two hardn confirm from two new connections to
-// 2230, the second finding nothing pending and 22 still in 00-hardn.conf
+// 2020, the second finding nothing pending and 22 still in 00-hardn.conf
 // (Finishing), and planning before the first applies: the second's apply
 // finds the host changed, and its report does not say that 22 is still
 // open, which the first has dropped, but that whether it is open is not
@@ -656,11 +656,11 @@ func TestConfirmConcurrent(t *testing.T) {
 	ctx := context.Background()
 	v := newVM(t)
 	inactiveUFW(v)
-	v.port2230(debian13, "--ufw", "enable")
+	v.port2020(debian13, "--ufw", "enable")
 	var log bytes.Buffer
 	ro, co := v.confirmOptions(debian13, &log)
 	s1 := confirmingSession()
-	s2 := revert.Session{Remote: true, Conn: "192.0.2.11 50200 192.0.2.20 2230", SSHD: revert.ProcStart{PID: 4300, Start: 430000}, Source: "SSH_CONNECTION"}
+	s2 := revert.Session{Remote: true, Conn: "192.0.2.11 50200 192.0.2.20 2020", SSHD: revert.ProcStart{PID: 4300, Start: 430000}, Source: "SSH_CONNECTION"}
 	h1, err := confirm.Claim(ctx, v.f, s1, ro)
 	if err != nil || !h1.Run() {
 		t.Fatalf("first claim: %+v, %v", h1, err)
@@ -671,7 +671,7 @@ func TestConfirmConcurrent(t *testing.T) {
 	}
 	var o1 confirm.Outcome
 	o2 := confirm.Cleanup(ctx, &lockFirst{System: v.f, first: func() { o1 = confirm.Cleanup(ctx, v.f, h1, s1, co) }}, h2, s2, co)
-	if !o1.Done() || !errors.Is(o2.Err, engine.ErrPlanChanged) || v.directives() != "Port 2230" {
+	if !o1.Done() || !errors.Is(o2.Err, engine.ErrPlanChanged) || v.directives() != "Port 2020" {
 		t.Fatalf("first %+v, second %v; 00-hardn.conf %q", o1, o2.Err, v.directives())
 	}
 	if r := h2.Report(o2); len(r.Left) != 1 || !strings.Contains(r.Left[0], "whether it is still open is not established") || strings.Contains(r.Left[0], "is still open:") ||

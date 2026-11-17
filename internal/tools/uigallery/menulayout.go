@@ -78,7 +78,7 @@ func mlProblem(c engine.Control, s engine.State, problem, value string) engine.R
 func mlConfigured() []engine.Report {
 	user := mlOK(mlUser, "non-root, sudo")
 	user.Status.Findings = []engine.Finding{{Code: users.CodeNoPassword}}
-	return []engine.Report{user, mlOK(mlLogin, "root disallowed"), mlOK(mlAuth, "key-only auth"), mlOK(mlPort, "non-default (2230)"),
+	return []engine.Report{user, mlOK(mlLogin, "root disallowed"), mlOK(mlAuth, "key-only auth"), mlOK(mlPort, "non-default (2020)"),
 		mlOK(mlFirewall, "deny policy"), mlOK(mlKernel, kernelsettings.Applied(6)), mlOK(mlUpdates, "unattended-upgrades"),
 		mlOK(mlAppArmor, "10 profiles enforced"), mlOK(mlDNS, mlServer), mlOK(mlNTP, mlServer), mlOK(mlLogs, mlSyslog)}
 }
@@ -204,27 +204,27 @@ var mlSSHCases = []struct {
 	label             string
 	login, auth, port engine.Report
 }{
-	{"All three configured", mlOK(mlLogin, ssh.DetailRootDisallowed), mlOK(mlAuth, ssh.DetailKeyOnly), mlOK(mlPort, "non-default (2230)")},
+	{"All three configured", mlOK(mlLogin, ssh.DetailRootDisallowed), mlOK(mlAuth, ssh.DetailKeyOnly), mlOK(mlPort, "non-default (2020)")},
 	{"The port left on 22", mlOK(mlLogin, ssh.DetailRootDisallowed), mlOK(mlAuth, ssh.DetailKeyOnly), mlDefaultPort},
 	{"Root by key, port 22", mlReport(mlLogin, engine.Partial, "root key-only"), mlOK(mlAuth, ssh.DetailKeyOnly), mlDefaultPort},
 	{"Passwords on, port 22", mlOK(mlLogin, ssh.DetailRootDisallowed), mlReport(mlAuth, engine.NotConfigured, "password auth on"), mlDefaultPort},
-	{"Passwords on, port 2230", mlOK(mlLogin, ssh.DetailRootDisallowed), mlReport(mlAuth, engine.NotConfigured, "password auth on"), mlOK(mlPort, "non-default (2230)")},
+	{"Passwords on, port 2020", mlOK(mlLogin, ssh.DetailRootDisallowed), mlReport(mlAuth, engine.NotConfigured, "password auth on"), mlOK(mlPort, "non-default (2020)")},
 	{"Root may log in, port 22", mlReport(mlLogin, engine.NotConfigured, "root allowed"), mlOK(mlAuth, ssh.DetailKeyOnly), mlDefaultPort},
 	{"Login and auth off, one worse", mlReport(mlLogin, engine.Partial, "root key-only"), mlReport(mlAuth, engine.NotConfigured, "password auth on"), mlDefaultPort},
 	{"Login and auth off alike", mlReport(mlLogin, engine.NotConfigured, "root allowed"), mlReport(mlAuth, engine.NotConfigured, "password auth on"), mlDefaultPort},
-	{"A long detail", mlOK(mlLogin, ssh.DetailRootDisallowed), mlReport(mlAuth, engine.Partial, "match block allows passwords"), mlOK(mlPort, "non-default (2230)")},
-	{"Ports 22 and 2230", mlOK(mlLogin, ssh.DetailRootDisallowed), mlOK(mlAuth, ssh.DetailKeyOnly), mlReport(mlPort, engine.Partial, "22 and 2230")},
-	{"Root by key, ports 22 and 2230", mlReport(mlLogin, engine.Partial, "root key-only"), mlOK(mlAuth, ssh.DetailKeyOnly), mlReport(mlPort, engine.Partial, "22 and 2230")},
-	{"Two ports, neither 22", mlOK(mlLogin, ssh.DetailRootDisallowed), mlOK(mlAuth, ssh.DetailKeyOnly), mlOK(mlPort, "non-default (2230, 2231)")},
-	{"Key and password", mlOK(mlLogin, ssh.DetailRootDisallowed), mlOK(mlAuth, ssh.DetailKeyAndPassword), mlOK(mlPort, "non-default (2230)")},
-	{"The port not read", mlOK(mlLogin, ssh.DetailRootDisallowed), mlOK(mlAuth, ssh.DetailKeyOnly), mlReport(mlPort, engine.Unknown, "not listening on 2230")},
+	{"A long detail", mlOK(mlLogin, ssh.DetailRootDisallowed), mlReport(mlAuth, engine.Partial, "match block allows passwords"), mlOK(mlPort, "non-default (2020)")},
+	{"Ports 22 and 2020", mlOK(mlLogin, ssh.DetailRootDisallowed), mlOK(mlAuth, ssh.DetailKeyOnly), mlReport(mlPort, engine.Partial, "22 and 2020")},
+	{"Root by key, ports 22 and 2020", mlReport(mlLogin, engine.Partial, "root key-only"), mlOK(mlAuth, ssh.DetailKeyOnly), mlReport(mlPort, engine.Partial, "22 and 2020")},
+	{"Two ports, neither 22", mlOK(mlLogin, ssh.DetailRootDisallowed), mlOK(mlAuth, ssh.DetailKeyOnly), mlOK(mlPort, "non-default (2020, 2231)")},
+	{"Key and password", mlOK(mlLogin, ssh.DetailRootDisallowed), mlOK(mlAuth, ssh.DetailKeyAndPassword), mlOK(mlPort, "non-default (2020)")},
+	{"The port not read", mlOK(mlLogin, ssh.DetailRootDisallowed), mlOK(mlAuth, ssh.DetailKeyOnly), mlReport(mlPort, engine.Unknown, "not listening on 2020")},
 	{"Passwords on, the port not read", mlOK(mlLogin, ssh.DetailRootDisallowed), mlReport(mlAuth, engine.NotConfigured, "password auth on"), mlReport(mlPort, engine.Unknown, "can't read")},
 	{"Passwords on, root not read, port 22", mlReport(mlLogin, engine.Unknown, "can't tell if root key works"), mlReport(mlAuth, engine.NotConfigured, "password auth on"), mlDefaultPort},
 	{"sshd not read", mlReport(mlLogin, engine.Unknown, "can't read"), mlReport(mlAuth, engine.Unknown, "can't read"), mlReport(mlPort, engine.Unknown, "can't read")},
 	{"No SSH server", mlReport(mlLogin, engine.NotApplicable, ssh.DetailNoServer), mlReport(mlAuth, engine.NotApplicable, ssh.DetailNoServer), mlReport(mlPort, engine.NotApplicable, ssh.DetailNoServer)},
 	{"Proxmox VE, all three configured", mlOK(mlLogin, ssh.DetailProxmoxKeyOnly), mlOK(mlAuth, ssh.DetailKeyOnly), mlOK(mlPort, ssh.DetailDefaultPort)},
 	{"Proxmox VE as installed", mlReport(mlLogin, engine.NotConfigured, "root allowed"), mlReport(mlAuth, engine.NotConfigured, "password auth on"), mlOK(mlPort, ssh.DetailDefaultPort)},
-	{"Proxmox VE, off port 22", mlOK(mlLogin, ssh.DetailProxmoxKeyOnly), mlOK(mlAuth, ssh.DetailKeyOnly), mlReport(mlPort, engine.NotConfigured, "non-default (2230)")},
+	{"Proxmox VE, off port 22", mlOK(mlLogin, ssh.DetailProxmoxKeyOnly), mlOK(mlAuth, ssh.DetailKeyOnly), mlReport(mlPort, engine.NotConfigured, "non-default (2020)")},
 }
 
 // mlDefaultPort is SSH Port's report with every listener on 22, off

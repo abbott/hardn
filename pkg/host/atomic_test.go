@@ -22,7 +22,7 @@ func TestRealWriteFileAtomicStepOrder(t *testing.T) {
 	var got []string
 	r.fail = func(step string) error { got = append(got, step); return nil }
 	name := filepath.Join(t.TempDir(), "00-hardn.conf")
-	if err := r.WriteFileAtomic(context.Background(), name, []byte("Port 2230\n"), 0o644, os.Getuid(), os.Getgid()); err != nil {
+	if err := r.WriteFileAtomic(context.Background(), name, []byte("Port 2020\n"), 0o644, os.Getuid(), os.Getgid()); err != nil {
 		t.Fatal(err)
 	}
 	if !reflect.DeepEqual(got, allSteps) {
@@ -50,7 +50,7 @@ func TestRealWriteFileAtomicFailsClosed(t *testing.T) {
 					}
 					return nil
 				}
-				err := r.WriteFileAtomic(context.Background(), name, []byte("Port 2230\n"), 0o600, -1, -1)
+				err := r.WriteFileAtomic(context.Background(), name, []byte("Port 2020\n"), 0o600, -1, -1)
 				if !errors.Is(err, injected) {
 					t.Fatalf("err = %v, want the injected failure", err)
 				}
@@ -58,7 +58,7 @@ func TestRealWriteFileAtomicFailsClosed(t *testing.T) {
 					if !errors.Is(err, ErrNotDurable) {
 						t.Errorf("err = %v, want ErrNotDurable", err)
 					}
-					wantContent(t, name, "Port 2230\n", 0o600)
+					wantContent(t, name, "Port 2020\n", 0o600)
 					assertOnly(t, dir, "00-hardn.conf")
 					return
 				}

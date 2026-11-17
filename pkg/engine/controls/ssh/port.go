@@ -119,7 +119,7 @@ func portState(ports []uint16) (engine.State, string) {
 
 // SSH Port's details that name the ports, which the main menu's SSH row
 // words again (output.StatusViewOf): every listener on 22, and the start
-// of 22 beside other ports ("22 and 2230").
+// of 22 beside other ports ("22 and 2020").
 const (
 	DetailDefaultPort = "default (22)"
 	DetailWith22      = "22 and "
@@ -127,7 +127,7 @@ const (
 )
 
 // OtherPorts is the ports of SSH Port's detail d where it names listeners
-// off 22 alone, "2230" of "non-default (2230)", and whether d does.
+// off 22 alone, "2020" of "non-default (2020)", and whether d does.
 func OtherPorts(d string) (string, bool) {
 	rest, ok := strings.CutPrefix(d, nonDefault)
 	if !ok {

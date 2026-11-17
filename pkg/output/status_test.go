@@ -46,7 +46,7 @@ func figmaReports() []engine.Report {
 	return []engine.Report{
 		row("ssh.login", "SSH Login", engine.Configured, "root disallowed"),
 		row("ssh.auth", "SSH Auth", engine.Configured, "key-only auth"),
-		row("ssh.port", "SSH Port", engine.Configured, "non-default (2230)"),
+		row("ssh.port", "SSH Port", engine.Configured, "non-default (2020)"),
 		row("firewall.incoming", "Firewall", engine.Configured, "deny policy"),
 		row("users.admin", "User", engine.Configured, "non-root, sudo"),
 		row(apparmor.ID, "AppArmor", engine.NotConfigured, apparmor.DetailNoProfiles),
@@ -79,7 +79,7 @@ func TestStatusViewOfFigma(t *testing.T) {
 		Risk: component.RiskSummary{Band: component.RiskModerate, Level: "Moderate", Gloss: "medium security"},
 		Status: component.StatusList{Rows: []component.StatusRow{
 			{Label: "User", State: component.StatusConfigured, Detail: "non-root, sudo"},
-			{Label: "SSH", State: component.StatusConfigured, Detail: "key-only, no root, port 2230"},
+			{Label: "SSH", State: component.StatusConfigured, Detail: "key-only, no root, port 2020"},
 			{Label: "Firewall", State: component.StatusConfigured, Detail: "deny policy"},
 			{Label: "Kernel", State: component.StatusConfigured, Detail: "6 items applied"},
 			{Label: "Auto Updates", State: component.StatusNotConfigured, Detail: "no unattended-upgrades",
@@ -145,18 +145,18 @@ func TestMergeSSH(t *testing.T) {
 		line   string
 	}
 	const defaultLine = "Default port (22)"
-	set, def, unread := st{ok, "non-default (2230)"}, st{off, ssh.DetailDefaultPort}, st{unk, "can't read"}
+	set, def, unread := st{ok, "non-default (2020)"}, st{off, ssh.DetailDefaultPort}, st{unk, "can't read"}
 	// Every pair of login and auth, with the port off 22, on 22 and not read.
 	for _, c := range []struct {
 		login, auth      st
 		set, def, unread want
 	}{
 		{st{ok, "root disallowed"}, st{ok, "key-only auth"},
-			want{component.StatusConfigured, "key-only, no root, port 2230", ""},
+			want{component.StatusConfigured, "key-only, no root, port 2020", ""},
 			want{component.StatusPartial, "default port (22)", ""},
 			want{component.StatusUnknown, "port: can't read", ""}},
 		{st{ok, "root locked"}, st{ok, "key and password"},
-			want{component.StatusConfigured, "key+password, root locked, port 2230", ""},
+			want{component.StatusConfigured, "key+password, root locked, port 2020", ""},
 			want{component.StatusPartial, "default port (22)", ""},
 			want{component.StatusUnknown, "port: can't read", ""}},
 		{st{ok, "root disallowed"}, st{off, "password auth on"},
@@ -223,7 +223,7 @@ func TestMergeSSH(t *testing.T) {
 			want{component.StatusNotConfigured, "password auth on", defaultLine},
 			want{component.StatusNotConfigured, "password auth on", ""}},
 		{st{ok, ""}, st{ok, "key-only auth"},
-			want{component.StatusConfigured, "key-only, port 2230", ""},
+			want{component.StatusConfigured, "key-only, port 2020", ""},
 			want{component.StatusPartial, "default port (22)", ""},
 			want{component.StatusUnknown, "port: can't read", ""}},
 	} {
@@ -245,23 +245,23 @@ func TestMergeSSH(t *testing.T) {
 		port st
 		want want
 	}{
-		{both, st{ok, "non-default (2230, 2231)"}, want{component.StatusConfigured, "key-only, no root, 2 ports", ""}},
+		{both, st{ok, "non-default (2020, 2231)"}, want{component.StatusConfigured, "key-only, no root, 2 ports", ""}},
 		{both, st{ok, "non-default (22300)"}, want{component.StatusConfigured, "key-only, no root, port 22300", ""}},
-		{both, st{part, "22 and 2230"}, want{component.StatusPartial, "ports 22 and 2230", ""}},
-		{keyOnly, st{part, "22 and 2230"}, want{component.StatusPartial, "root key-only", "Ports 22 and 2230"}},
-		{both, st{unk, "not listening on 2230"}, want{component.StatusUnknown, "port: not listening on 2230", ""}},
+		{both, st{part, "22 and 2020"}, want{component.StatusPartial, "ports 22 and 2020", ""}},
+		{keyOnly, st{part, "22 and 2020"}, want{component.StatusPartial, "root key-only", "Ports 22 and 2020"}},
+		{both, st{unk, "not listening on 2020"}, want{component.StatusUnknown, "port: not listening on 2020", ""}},
 		{both, st{unk, ""}, want{component.StatusUnknown, "", ""}},
 		{both, st{na, "no SSH server"}, want{component.StatusNotApplicable, "no SSH server", ""}},
 		{keyOnly, st{na, "no SSH server"}, want{component.StatusPartial, "root key-only", ""}},
-		{[2]st{{na, "no SSH server"}, {na, "no SSH server"}}, st{ok, "non-default (2230)"}, want{component.StatusNotApplicable, "no SSH server", ""}},
+		{[2]st{{na, "no SSH server"}, {na, "no SSH server"}}, st{ok, "non-default (2020)"}, want{component.StatusNotApplicable, "no SSH server", ""}},
 		{[2]st{{na, "no SSH server"}, {na, "no SSH server"}}, st{na, "no SSH server"}, want{component.StatusNotApplicable, "no SSH server", ""}},
 		{pve, st{ok, ssh.DetailDefaultPort}, want{component.StatusConfigured, "key-only, root key-only, port 22", ""}},
-		{pve, st{off, "non-default (2230)"}, want{component.StatusPartial, "port 2230, not 22", ""}},
-		{pve, st{off, "non-default (2230, 2231)"}, want{component.StatusPartial, "ports 2230, 2231, not 22", ""}},
-		{pve, st{off, "22 and 2230"}, want{component.StatusPartial, "ports 22 and 2230", ""}},
+		{pve, st{off, "non-default (2020)"}, want{component.StatusPartial, "port 2020, not 22", ""}},
+		{pve, st{off, "non-default (2020, 2231)"}, want{component.StatusPartial, "ports 2020, 2231, not 22", ""}},
+		{pve, st{off, "22 and 2020"}, want{component.StatusPartial, "ports 22 and 2020", ""}},
 		{pve, st{off, "other ports configured"}, want{component.StatusPartial, "other ports configured", ""}},
 		{[2]st{{ok, ssh.DetailProxmoxKeyOnly}, {off, "password auth on"}}, st{ok, ssh.DetailDefaultPort}, want{component.StatusNotConfigured, "password auth on", ""}},
-		{[2]st{{part, "root key login blocked"}, {ok, "key-only auth"}}, st{off, "non-default (2230)"}, want{component.StatusPartial, "root key login blocked", "Port 2230, not 22"}},
+		{[2]st{{part, "root key login blocked"}, {ok, "key-only auth"}}, st{off, "non-default (2020)"}, want{component.StatusPartial, "root key login blocked", "Port 2020, not 22"}},
 	} {
 		if got := sshRow(t, c.pair[0], c.pair[1], c.port); got != c.want {
 			t.Errorf("login %+v, auth %+v, port %+v: %+v, want %+v", c.pair[0], c.pair[1], c.port, got, c.want)
@@ -273,12 +273,12 @@ func TestMergeSSH(t *testing.T) {
 	const cells = 35
 	type combo struct{ login, auth, port string }
 	long := map[combo]string{
-		{"root locked", ssh.DetailKeyAndPassword, "non-default (2230)"}:             "key+password, root locked, port 2230",
+		{"root locked", ssh.DetailKeyAndPassword, "non-default (2020)"}:             "key+password, root locked, port 2020",
 		{"root locked", ssh.DetailKeyAndPassword, "non-default (65535)"}:            "key+password, root locked, port 65535",
 		{ssh.DetailProxmoxKeyOnly, ssh.DetailKeyAndPassword, ssh.DetailDefaultPort}: "key+password, root key-only, port 22",
 	}
 	for _, login := range []string{ssh.DetailRootDisallowed, "root locked", ssh.DetailProxmoxKeyOnly} {
-		ports := []string{"non-default (2230)", "non-default (65535)", "non-default (65534, 65535)"}
+		ports := []string{"non-default (2020)", "non-default (65535)", "non-default (65534, 65535)"}
 		if login == ssh.DetailProxmoxKeyOnly {
 			ports = []string{ssh.DetailDefaultPort}
 		}
@@ -410,7 +410,7 @@ func TestReportRows(t *testing.T) {
 		}
 	}
 	want := []string{"User: Configured non-root, sudo", "SSH Login: Configured root disallowed", "SSH Auth: Configured key-only auth",
-		"SSH Port: Configured non-default (2230)", "Firewall: Configured deny policy", "Kernel: Configured 6 items applied",
+		"SSH Port: Configured non-default (2020)", "Firewall: Configured deny policy", "Kernel: Configured 6 items applied",
 		"Auto Updates: Not Configured no unattended-upgrades", "AppArmor: Not Configured no profiles loaded", "DNS: Configured 192.0.2.54, 2001:db8::54"}
 	if !slices.Equal(got, want) {
 		t.Errorf("got  %q\nwant %q", got, want)

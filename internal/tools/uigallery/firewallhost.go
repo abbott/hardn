@@ -27,7 +27,7 @@ import (
 // frontend.py), an application's rule (ufw-framework(8)), and the packages
 // that bring ufw (apt-get, apk add, ufw.md §3 for Alpine's community
 // package; the simulations below). Synthetic values only: 192.0.2.0/24, 198.51.100.0/24,
-// 2001:db8::/32, alice, port 2230.
+// 2001:db8::/32, alice, port 2020.
 
 // simRule is one saved rule of ufwSim: action on port/tcp, from anywhere
 // in both IP versions, or from src in src's alone; app names the
@@ -514,12 +514,12 @@ func fwWith(sim ufwSim) func() *fakeHost {
 	return func() *fakeHost { return simulateUFW(statusOn(debian13Platform).withHardnYML(fwYML), sim) }
 }
 
-// fwEdit is Debian 13 with Port 2230 in hardn's drop-in, sshd not reloaded,
-// so still on 22, ufw inactive with no rule: the configured set 2230, what
+// fwEdit is Debian 13 with Port 2020 in hardn's drop-in, sshd not reloaded,
+// so still on 22, ufw inactive with no rule: the configured set 2020, what
 // accepts connections 22 (check-firewall.md §2.3).
 func fwEdit() *fakeHost {
 	h := statusOn(debian13Platform).withHardnYML(fwYML)
-	h.f.AddFile(sshd.HardnDropIn, []byte("Port 2230\n"), 0o644, 0, 0)
+	h.f.AddFile(sshd.HardnDropIn, []byte("Port 2020\n"), 0o644, 0, 0)
 	h.ufwAsShipped()
 	return ufwOn(h)
 }
@@ -545,10 +545,10 @@ func fwPVEDrop() *fakeHost {
 }
 
 // fwMoved is Debian 13, ufw active allowing 22, sshd -T saying 22, and sshd
-// still bound on 2230: the stale listener the other way round.
+// still bound on 2020: the stale listener the other way round.
 func fwMoved() *fakeHost {
 	h := fwDebian()
-	h.bound = []string{"0.0.0.0:2230", "[::]:2230"}
+	h.bound = []string{"0.0.0.0:2020", "[::]:2020"}
 	return h
 }
 
@@ -613,10 +613,10 @@ func fwSSFailing() *fakeHost {
 	return h
 }
 
-// fwMovedInactive is fwMoved with ufw inactive: Enable would refuse 2230.
+// fwMovedInactive is fwMoved with ufw inactive: Enable would refuse 2020.
 func fwMovedInactive() *fakeHost {
 	h := fwWith(ufwSim{incoming: "deny"})()
-	h.bound = []string{"0.0.0.0:2230", "[::]:2230"}
+	h.bound = []string{"0.0.0.0:2020", "[::]:2020"}
 	return h
 }
 

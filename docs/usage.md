@@ -50,7 +50,7 @@ _The hardn status for **AppArmor** only displays current state, nothing more._
 - The same on every screen's own row. `hardn check`, the JSON and the Markdown report keep the words "Configured", "Not Configured" and "Not Applicable".
 - **A line starting with `~`** under a row says what else lowers the risk level, or what hardn could not read.
 - **SSH** is root login, password login and the port in one row.
-  - All three set: `+ key-only, no root, port 2230`.
+  - All three set: `+ key-only, no root, port 2020`.
   - Only the port left on 22: `Partial ~ default port (22)`.
   - Root or password login not set: the worse of the two and what is off, with `~ Default port (22)` under it where the port is 22.
   - `hardn check`, the JSON and the report keep the three controls, `ssh.login`, `ssh.auth` and `ssh.port`.

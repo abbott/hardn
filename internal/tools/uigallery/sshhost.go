@@ -213,8 +213,8 @@ func acceptedLine(openRC bool, method, user, port string, seed byte) string {
 func (h *fakeHost) withLog(method, user string, seed byte) *fakeHost {
 	port := sshSessionPort
 	if h.f != nil {
-		if e, ok := h.f.Entry(sshd.HardnDropIn); ok && strings.Contains(string(e.Data), "Port 2230") {
-			port = "50123" // confirmConn's: the session on 2230
+		if e, ok := h.f.Entry(sshd.HardnDropIn); ok && strings.Contains(string(e.Data), "Port 2020") {
+			port = "50123" // confirmConn's: the session on 2020
 		}
 	}
 	line := acceptedLine(h.openRC, method, user, port, seed)
@@ -319,12 +319,12 @@ func sshAlpine() *fakeHost {
 	return h.withLog("publickey", "george", 1)
 }
 
-// sshHardened is Figma's state: 00-hardn.conf with Port 2230,
-// PermitRootLogin no and PasswordAuthentication no, ufw allowing 2230.
+// sshHardened is Figma's state: 00-hardn.conf with Port 2020,
+// PermitRootLogin no and PasswordAuthentication no, ufw allowing 2020.
 func sshHardened() *fakeHost {
 	h := sshDebian13()
-	h.sshFile(sshd.HardnDropIn, "Port 2230\nPermitRootLogin no\nPasswordAuthentication no\n", 0o644)
-	h.allowed = []uint16{2230}
+	h.sshFile(sshd.HardnDropIn, "Port 2020\nPermitRootLogin no\nPasswordAuthentication no\n", 0o644)
+	h.allowed = []uint16{2020}
 	h.saveRules()
 	return h.withLog("publickey", "george", 1)
 }
@@ -345,21 +345,21 @@ func sshRootSession() *fakeHost { return sshDebian13().withLog("publickey", "roo
 
 // sshLegacyV032 is Ubuntu 26.04 hardened by v0.3.2: its manage.conf, with
 // v0.3.2's AuthorizedKeysFile line (v032-reference.md §4.2, V5) and
-// george's keys where v0.3.2 put them, and listen.conf for 2230 written
+// george's keys where v0.3.2 put them, and listen.conf for 2020 written
 // with no daemon-reload, as d9Host. george's key login is one sshd reads.
 func sshLegacyV032() *fakeHost {
 	h := sshUbuntu()
 	h.f.AddFile(migrate.ManageConf, []byte("### Reference\n### https://cryptsus.com/blog/how-to-secure-your-ssh-server-with-public-key-elliptic-curve-ed25519-crypto.html\n"+
-		"Protocol 2\nStrictModes yes\n\nListenAddress 0.0.0.0:2230\n\nAuthenticationMethods publickey\nPubkeyAuthentication yes\n\nPermitRootLogin no\nAllowUsers george\n\n"+
+		"Protocol 2\nStrictModes yes\n\nListenAddress 0.0.0.0:2020\n\nAuthenticationMethods publickey\nPubkeyAuthentication yes\n\nPermitRootLogin no\nAllowUsers george\n\n"+
 		"PasswordAuthentication no\nPermitEmptyPasswords no\n\nAuthorizedKeysFile    .ssh/authorized_keys    .ssh_%u/authorized_keys\n"), 0o644, 0, 0)
-	h.f.AddFile(migrate.ListenConf, []byte("[Socket]\nListenStream=\nListenStream=2230\n"), 0o644, 0, 0)
+	h.f.AddFile(migrate.ListenConf, []byte("[Socket]\nListenStream=\nListenStream=2020\n"), 0o644, 0, 0)
 	// v0.3.2's keys: the user's ~/.ssh_<user>/authorized_keys (v032-reference.md §4.1).
 	ctx := context.Background()
 	data, _ := h.f.ReadFile(ctx, "/home/george/.ssh/authorized_keys")
 	_ = h.f.Remove(ctx, "/home/george/.ssh/authorized_keys")
 	h.f.AddDir("/home/george/.ssh_george", 0o700, 1000, 1000)
 	h.f.AddFile("/home/george/.ssh_george/authorized_keys", data, 0o600, 1000, 1000)
-	h.allowed = []uint16{22, 2230}
+	h.allowed = []uint16{22, 2020}
 	h.saveRules()
 	h.configured = []string{"[::]:22", "0.0.0.0:22"}
 	h.bound = slices.Clone(h.configured)

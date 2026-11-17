@@ -32,7 +32,7 @@ func fixtureHeader() component.Header {
 
 // MainMenuFixture returns the main menu as Figma's 00-TUI-MAIN fills it,
 // with synthetic data: Figma's mock host BOS-SAN-L01 at 192.0.2.10, its
-// SSH port 2230, its Moderate risk, and the live mode. The rows and items
+// SSH port 2020, its Moderate risk, and the live mode. The rows and items
 // are hardn's, the maintainer's of 2026-11-14
 // (docs/engine/gallery-menu-layout.md), not the PNG's: the rows as the
 // main menu draws them (output.StatusViewOf), the one SSH row (2026-11-15)
@@ -56,7 +56,7 @@ func MainMenuFixture() MainMenu {
 		Risk:    component.RiskSummary{Band: component.RiskModerate, Level: "Moderate", Gloss: "medium security"},
 		Status: component.StatusList{Rows: []component.StatusRow{
 			configured("User", "non-root, sudo"),
-			configured(SSHTitle, "key-only, no root, port 2230"),
+			configured(SSHTitle, "key-only, no root, port 2020"),
 			configured("Firewall", "deny policy"),
 			configured("Kernel", "6 items applied"),
 			{Label: "Auto Updates", State: component.StatusNotConfigured},

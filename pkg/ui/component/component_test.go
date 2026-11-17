@@ -279,17 +279,17 @@ func TestLayout(t *testing.T) {
 		{"bar: view-model text is cleaned", ContextBar{Name: " Deb\x1b[31mian\x00\t", Version: "1\n2"}, 60, false,
 			"# Debian 1 2 " + strings.Repeat("#", 47)},
 		{"status: side by side from StackBelow", sshPort, from, false,
-			"  [+] SSH Port             + non-default (2230)"},
+			"  [+] SSH Port             + non-default (2020)"},
 		{"status: a Unicode glyph is centred in the marker column", figmaStatus.Rows[0], from, true,
 			"   ⛛  User                 + non-root, sudo"},
 		{"status: stacked below StackBelow", sshPort, below, false,
-			"  [+] SSH Port\n      + non-default (2230)"},
+			"  [+] SSH Port\n      + non-default (2020)"},
 		// "+" stands for "Configured" before a detail (the maintainer,
 		// 2026-11-14); every other row keeps its word.
 		{"status: a Configured row with no detail keeps its word", StatusRow{Label: "Kernel", State: StatusConfigured, Detail: " "}, from, false,
 			"  [+] Kernel               Configured"},
-		{"status: KeepWord keeps a Configured row's word", StatusRow{Label: "SSH Port", State: StatusConfigured, Detail: "non-default (2230)", KeepWord: true}, from, false,
-			"  [+] SSH Port             Configured non-default (2230)"},
+		{"status: KeepWord keeps a Configured row's word", StatusRow{Label: "SSH Port", State: StatusConfigured, Detail: "non-default (2020)", KeepWord: true}, from, false,
+			"  [+] SSH Port             Configured non-default (2020)"},
 		{"status: KeepWord keeps every state's word, and no mark before the detail", StatusList{Rows: []StatusRow{
 			{Label: "a", State: StatusNotConfigured, Detail: "x", KeepWord: true}, {Label: "b", State: StatusPartial, Detail: "x", KeepWord: true},
 			{Label: "c", State: StatusNotApplicable, Detail: "x", KeepWord: true}, {Label: "d", State: StatusNotConfigured, KeepWord: true},
@@ -319,8 +319,8 @@ func TestLayout(t *testing.T) {
 		}}, from, false,
 			"  [ ] a                    Review\n  [ ] b                    Partial\n" +
 				"  [-] c                    Not Applicable\n  [?] d                    Unknown"},
-		{"status: Word replaces the state's word", StatusRow{Label: "SSH Port", State: StatusConfigured, Word: " 2230/tcp ", Detail: "non-default"}, from, false,
-			"  [+] SSH Port             2230/tcp non-default"},
+		{"status: Word replaces the state's word", StatusRow{Label: "SSH Port", State: StatusConfigured, Word: " 2020/tcp ", Detail: "non-default"}, from, false,
+			"  [+] SSH Port             2020/tcp non-default"},
 		{"status: a shared marker keeps the state's word, not Word", StatusList{Rows: []StatusRow{
 			{Label: "Firewall", State: StatusPartial, Word: "Enabled", Detail: "no rules"},
 			{Label: "Firewall", State: StatusNotConfigured, Word: "Enabled", Detail: "no rules"},
@@ -417,9 +417,9 @@ func TestLayout(t *testing.T) {
 			"   1) Unattended Upgrades Mail Reports\n      Daily"},
 		{"menu: a long label stacks the whole menu", Menu{Items: []MenuItem{
 			{Key: "1", Label: "Firewall", Description: "Configure ufw rules"},
-			{Key: "2", Label: "Manage application profiles", Description: "Allow 2230/tcp"},
+			{Key: "2", Label: "Manage application profiles", Description: "Allow 2020/tcp"},
 		}, Exit: MenuItem{Key: "0", Label: "Return to the firewall menu"}}, 80, false,
-			"   1) Firewall\n      Configure ufw rules\n   2) Manage application profiles\n      Allow 2230/tcp" +
+			"   1) Firewall\n      Configure ufw rules\n   2) Manage application profiles\n      Allow 2020/tcp" +
 				strings.Repeat("\n", theme.SectionGap+1) + "   0) Return to the firewall menu"},
 		{"menu: a long label with nothing beside it stacks nothing", Menu{Items: []MenuItem{
 			{Key: "1", Label: "DNS", Description: "Configure nameservers"},
@@ -506,10 +506,10 @@ func TestLayout(t *testing.T) {
 			"  ... > Remove a key"},
 		{"breadcrumb: and last the current item is cut", Breadcrumb{Items: []string{"Firewall", "Firewall application profiles"}}, 20, false,
 			"  Firewall applic..."},
-		{"keyvalue: side by side from StackBelow", KeyValue{Key: "SSH Port", Value: "2230"}, from, false,
-			"   -  SSH Port             2230"},
-		{"keyvalue: stacked below StackBelow", KeyValue{Key: "SSH Port", Value: "2230"}, below, false,
-			"   -  SSH Port\n      2230"},
+		{"keyvalue: side by side from StackBelow", KeyValue{Key: "SSH Port", Value: "2020"}, from, false,
+			"   -  SSH Port             2020"},
+		{"keyvalue: stacked below StackBelow", KeyValue{Key: "SSH Port", Value: "2020"}, below, false,
+			"   -  SSH Port\n      2020"},
 		{"keyvalue: a state's marker replaces the bullet", BulletList{Items: []KeyValue{
 			{Key: "a", Value: "ok", State: ValueOK}, {Key: "b", Value: "warn", State: ValueWarn},
 			{Key: "c", Value: "bad", State: ValueBad}, {Key: "d", State: ValueUnknown},
@@ -556,8 +556,8 @@ func TestLayout(t *testing.T) {
 		{"keyvalue: no extra with a note", KeyValue{Key: "a", Note: "n", Extra: "x"}, from, false,
 			"   -  a" + strings.Repeat(" ", theme.ValueCol-7) + "n"},
 		{"keyvalue: a state with no value shows nothing", KeyValue{Key: "Sudo", State: ValueBad}, 80, false, "   -  Sudo"},
-		{"keyvalue: no key leaves the key column blank", KeyValue{Value: "2230"}, from, false,
-			"   -                       2230"},
+		{"keyvalue: no key leaves the key column blank", KeyValue{Value: "2020"}, from, false,
+			"   -                       2020"},
 		{"bulletlist: a long key stacks the whole list", BulletList{Items: []KeyValue{
 			{Key: "Backup State", Value: "Enabled", State: ValueOK},
 			{Key: "Unattended Upgrades Mail Reports", Value: "alice"},
@@ -565,8 +565,8 @@ func TestLayout(t *testing.T) {
 		}}, 80, false,
 			"  [+] Backup State\n      Enabled\n   -  Unattended Upgrades Mail Reports\n      alice\n   -  Non-root user has sudo privileges"},
 		// The next three hold whatever theme.StackBelow is.
-		{"bulletlist: no room beside for a letter stacks the list", BulletList{Items: []KeyValue{{Key: "SSH Port", Value: "2230"}}}, 29, false,
-			"   -  SSH Port\n      2230"},
+		{"bulletlist: no room beside for a letter stacks the list", BulletList{Items: []KeyValue{{Key: "SSH Port", Value: "2020"}}}, 29, false,
+			"   -  SSH Port\n      2020"},
 		{"bulletlist: a bullet item wraps under itself", BulletList{Items: []KeyValue{{Key: "If SSH fails, a fallback access method is available"}}}, 40, false,
 			"   -  If SSH fails, a fallback access\n      method is available"},
 		{"bulletlist: an empty list is nothing", BulletList{Items: []KeyValue{{}, {Key: " "}}}, 80, false, ""},
@@ -594,7 +594,7 @@ func TestLayout(t *testing.T) {
 		{"inline: no text is nothing", InlineResult{Kind: MessageOK, Text: " "}, 80, false, ""},
 		{"callout: bar, title and body, no glyph", figmaWarning, 80, false, "# Warning\n# Before disabling root SSH login, ensure:"},
 		{"callout: no title is the kind's own", Callout{Kind: MessageCancelled, Body: []string{""}}, 80, true, "█ Operation Cancelled"},
-		{"callout: a title of its own follows the kind's word", Callout{Kind: MessageBad, Title: " Port 2230 refused "}, 80, true, "█ Error: Port 2230 refused"},
+		{"callout: a title of its own follows the kind's word", Callout{Kind: MessageBad, Title: " Port 2020 refused "}, 80, true, "█ Error: Port 2020 refused"},
 		{"callout: a title that is the kind's word is not repeated", Callout{Kind: MessageOK, Title: "Success"}, 80, false, "# Success"},
 		{"callout: a body wraps beside the bar", Callout{Kind: MessageOK, Title: "Success", Body: []string{"aaa bbb ccc ddd"}}, 13, false,
 			"# Success\n# aaa bbb ccc\n# ddd"},
@@ -622,8 +622,8 @@ func TestLayout(t *testing.T) {
 			"  Disable SSH login for '... [y/N]: y"},
 		{"field: typographic quotes are shown as ASCII (C12)", AnsweredField{Label: "Disable SSH login for \u2018root\u2019?", Accepts: yesNo, Answer: "y"}, 80, true,
 			"  Disable SSH login for 'root'? [y/N]: y"},
-		{"message: typographic double quotes are shown as ASCII (C12)", Message{Kind: MessageBad, Text: "sshd: \u201cPort 2230\u201d is in use"}, 80, true,
-			"█ Operation Failed\n█ sshd: \"Port 2230\" is in use"},
+		{"message: typographic double quotes are shown as ASCII (C12)", Message{Kind: MessageBad, Text: "sshd: \u201cPort 2020\u201d is in use"}, 80, true,
+			"█ Operation Failed\n█ sshd: \"Port 2020\" is in use"},
 		{"field: a wide number pushes the question", AnsweredField{Number: 12345, Label: "Username"}, 80, false, "12345. Username:"},
 		{"field: too narrow for the colon, an unnumbered question is cut, not left as its indent", AnsweredField{Label: "Username", Answer: "george"}, 6, false,
 			"  U...\n..."},
@@ -1263,9 +1263,9 @@ func TestValueStates(t *testing.T) {
 	}
 	shown := map[string]bool{}
 	for _, tt := range tests {
-		vm := KeyValue{Key: "SSH Port", Value: "2230", State: tt.state}
+		vm := KeyValue{Key: "SSH Port", Value: "2020", State: tt.state}
 		got := vm.Render(colour)
-		if !strings.Contains(got, tt.style.Render("2230")) || !strings.Contains(got, tt.mark.Render(tt.glyph)) {
+		if !strings.Contains(got, tt.style.Render("2020")) || !strings.Contains(got, tt.mark.Render(tt.glyph)) {
 			t.Errorf("state %d with colour: got %q, want the marker %q and the value in their styles", tt.state, got, tt.glyph)
 		}
 		want := Marker(tt.glyph, lipgloss.NewStyle()).String() + " "
@@ -1340,7 +1340,7 @@ func TestMessageKinds(t *testing.T) {
 	} {
 		messages, callouts := map[string]bool{}, map[string]bool{}
 		for k := MessageInfo; k <= MessageCancelled; k++ {
-			messages[Message{Kind: k, Text: "Port 2230 changed"}.Render(NewCtx(env))] = true
+			messages[Message{Kind: k, Text: "Port 2020 changed"}.Render(NewCtx(env))] = true
 			callout := Callout{Kind: k, Title: "Changing the SSH port", Body: []string{"Keep this session open."}}.Render(NewCtx(env))
 			if !strings.Contains(ansi.Strip(callout), k.String()+": Changing the SSH port") {
 				t.Errorf("%v, unicode %v: callout %q, want the kind's word before its title", env.Profile, env.Unicode, callout)
@@ -1398,10 +1398,10 @@ func TestInlineKinds(t *testing.T) {
 // a word longer than the line still breaks as lipgloss.Wrap breaks it.
 func TestWrapAtSpaces(t *testing.T) {
 	c := NewCtx(term.Fixed(80, colorprofile.NoTTY, false, true))
-	got := InlineResult{Kind: MessageBad, Text: "SELinux is on, and semanage isn't installed to let sshd use port 2230. " +
+	got := InlineResult{Kind: MessageBad, Text: "SELinux is on, and semanage isn't installed to let sshd use port 2020. " +
 		"Install it (dnf install policycoreutils-python-utils), then plan again."}.Render(c)
 	want := "  (x) SELinux is on, and semanage isn't installed to let sshd\n" +
-		"      use port 2230. Install it (dnf install\n" +
+		"      use port 2020. Install it (dnf install\n" +
 		"      policycoreutils-python-utils), then plan again."
 	if got = ansi.Strip(got); got != want {
 		t.Errorf("got\n%s\nwant\n%s", got, want)
@@ -1436,10 +1436,10 @@ func TestWrapAtSpaces(t *testing.T) {
 // as before.
 func TestWrapKeepsCommands(t *testing.T) {
 	c := NewCtx(term.Fixed(80, colorprofile.NoTTY, false, true))
-	got := InlineResult{Kind: MessageBad, Text: "SELinux is on, and semanage isn't installed to let sshd use port 2230. " +
+	got := InlineResult{Kind: MessageBad, Text: "SELinux is on, and semanage isn't installed to let sshd use port 2020. " +
 		"Install it (`dnf install policycoreutils-python-utils`, which may upgrade SELinux packages), then plan again."}.Render(c)
 	want := "  (x) SELinux is on, and semanage isn't installed to let sshd\n" +
-		"      use port 2230. Install it\n" +
+		"      use port 2020. Install it\n" +
 		"      (`dnf install policycoreutils-python-utils`, which may\n" +
 		"      upgrade SELinux packages), then plan again."
 	if got = ansi.Strip(got); got != want {

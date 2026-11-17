@@ -18,7 +18,7 @@ import (
 )
 
 // The fixtures: synthetic values only (alice, web-01.example.net,
-// 192.0.2.0/24, port 2230). Each is a Run as the engine returns it, built
+// 192.0.2.0/24, port 2020). Each is a Run as the engine returns it, built
 // as data: the engine's types are what output maps, and its own tests
 // cover how it fills them.
 const (
@@ -28,7 +28,7 @@ const (
 	fixtureHardn    = "/usr/local/bin/hardn"
 	fixtureDropIn   = "/etc/ssh/sshd_config.d/00-hardn.conf"
 	fixtureConfig   = "/etc/hardn/hardn.yml"
-	fixtureListenOn = "2230"
+	fixtureListenOn = "2020"
 )
 
 // fixtureNow is the moment the fixtures' runs end: 15 s after the change
@@ -76,7 +76,7 @@ func noElevation() detect.Facts {
 
 func ptr[T any](v T) *T { return &v }
 
-// portChanges is the 2230 scenario's plan on Debian 13 with ufw active:
+// portChanges is the 2020 scenario's plan on Debian 13 with ufw active:
 // the boot unit first, then the firewall, the drop-in, the reload and the
 // check after it.
 func portChanges() []engine.Change {
@@ -84,31 +84,31 @@ func portChanges() []engine.Change {
 	if err != nil {
 		panic(err)
 	}
-	before, after := "# Managed by hardn\nPort 22\n", "# Managed by hardn\nPort 22\nPort 2230\n"
-	via := []revert.Listener{{Addr: netip.IPv4Unspecified(), Port: 2230}, {Addr: netip.IPv6Unspecified(), Port: 2230}}
+	before, after := "# Managed by hardn\nPort 22\n", "# Managed by hardn\nPort 22\nPort 2020\n"
+	via := []revert.Listener{{Addr: netip.IPv4Unspecified(), Port: 2020}, {Addr: netip.IPv6Unspecified(), Port: 2020}}
 	return []engine.Change{
 		{ID: engine.BootChangeID, Summary: "Install hardn's boot unit, which re-arms the revert timer after a reboot", Target: unit.Path,
 			Diff: engine.FileDiff(unit.Path, nil, ptr(string(unit.Data))), StateBefore: "not installed", StateAfter: "installed and enabled",
 			Commands: []string{"systemd-analyze verify --recursive-errors=no /run/hardn/" + fixtureID + "/hardn-boot.service",
 				"systemctl --no-reload enable hardn-boot.service"},
 			Risk: engine.RiskPlain, Stage: engine.StageBoot},
-		{ID: "ssh.port/firewall", Control: "ssh.port", Summary: "Allow 2230/tcp in ufw before sshd listens on it", Target: "ufw",
-			StateBefore: "22/tcp ALLOW IN Anywhere", StateAfter: "22/tcp ALLOW IN Anywhere\n2230/tcp ALLOW IN Anywhere",
-			Commands: []string{"ufw allow 2230/tcp"}, Risk: engine.RiskLockout, Stage: engine.StageFirewall,
+		{ID: "ssh.port/firewall", Control: "ssh.port", Summary: "Allow 2020/tcp in ufw before sshd listens on it", Target: "ufw",
+			StateBefore: "22/tcp ALLOW IN Anywhere", StateAfter: "22/tcp ALLOW IN Anywhere\n2020/tcp ALLOW IN Anywhere",
+			Commands: []string{"ufw allow 2020/tcp"}, Risk: engine.RiskLockout, Stage: engine.StageFirewall,
 			Resources: []string{steps.ResourceSSHD, steps.ResourceUFW}},
-		{ID: "ssh.port/files", Control: "ssh.port", Summary: "Set Port 2230 in " + fixtureDropIn + ", keeping Port 22 until confirmed",
+		{ID: "ssh.port/files", Control: "ssh.port", Summary: "Set Port 2020 in " + fixtureDropIn + ", keeping Port 22 until confirmed",
 			Target: fixtureDropIn, Diff: engine.FileDiff(fixtureDropIn, &before, &after), Risk: engine.RiskLockout, Stage: engine.StageFiles,
 			Backups: []string{fixtureDropIn}, Resources: []string{steps.ResourceSSHD, steps.ResourceUFW},
 			Findings: []engine.Finding{{Code: "SSHD_OVERRIDDEN", Detail: "PasswordAuthentication yes in 50-cloud-init.conf is read before 00-hardn.conf, so sshd uses it",
 				Source: "/etc/ssh/sshd_config.d/50-cloud-init.conf:1"}}},
 		{ID: "ssh.port/reload", Control: "ssh.port", Summary: "Reload ssh.service, which keeps established sessions", Target: "ssh.service",
 			Commands: []string{"systemctl reload ssh.service"}, Risk: engine.RiskLockout, Stage: engine.StageReload, ConfirmVia: via},
-		{ID: "ssh.port/verify", Control: "ssh.port", Summary: "Check that sshd listens on 22 and 2230", Target: "sshd",
+		{ID: "ssh.port/verify", Control: "ssh.port", Summary: "Check that sshd listens on 22 and 2020", Target: "sshd",
 			Commands: []string{"sshd -T", "ss -Htlnp"}, Risk: engine.RiskLockout, Stage: engine.StageVerify},
 	}
 }
 
-// portPlan is the 2230 scenario's plan, as Engine.Plan returns it.
+// portPlan is the 2020 scenario's plan, as Engine.Plan returns it.
 func portPlan() *engine.Plan {
 	cs := portChanges()
 	var ids []string
@@ -123,7 +123,7 @@ func portPlan() *engine.Plan {
 // boot unit's.
 func applied() []engine.Applied {
 	return []engine.Applied{{Change: "ssh.port/firewall", Detail: "firewall: verified"}, {Change: "ssh.port/files", Detail: "written"},
-		{Change: "ssh.port/reload", Detail: "reload: verified"}, {Change: "ssh.port/verify", Detail: "sshd -T: port 22, 2230"}}
+		{Change: "ssh.port/reload", Detail: "reload: verified"}, {Change: "ssh.port/verify", Detail: "sshd -T: port 22, 2020"}}
 }
 
 var deprecation = config.Deprecation{Key: "permitRootLogin", Line: 12, Found: "false", Use: "no"}
@@ -137,7 +137,7 @@ func fixtures() []struct {
 } {
 	facts := debian13()
 	reports := []engine.Report{
-		{Control: "ssh.port", Title: "SSH Port", Status: engine.Status{State: engine.NotConfigured, Detail: "port 22; hardn.yml asks for 2230",
+		{Control: "ssh.port", Title: "SSH Port", Status: engine.Status{State: engine.NotConfigured, Detail: "port 22; hardn.yml asks for 2020",
 			Evidence: []string{"sshd -T: port 22"}}},
 		{Control: "ssh.root-login", Title: "Root Login", Status: engine.Status{State: engine.Configured, Detail: "key-only",
 			Evidence: []string{"sshd -T: permitrootlogin without-password"},
@@ -161,8 +161,8 @@ func fixtures() []struct {
 	failed := &engine.ApplyError{ID: fixtureID, Change: "ssh.port/reload", Step: engine.StepApply, Err: reloadErr,
 		Rollback: revert.RollbackResult{
 			Restored: []backup.Restored{{Seq: 1, Path: fixtureDropIn}},
-			Undone: []revert.StepResult{{Step: revert.Step{Op: revert.OpRun, Argv: []string{"ufw", "delete", "allow", "2230/tcp"},
-				Why: "delete the ufw rule for 2230/tcp that hardn added"}}}}}
+			Undone: []revert.StepResult{{Step: revert.Step{Op: revert.OpRun, Argv: []string{"ufw", "delete", "allow", "2020/tcp"},
+				Why: "delete the ufw rule for 2020/tcp that hardn added"}}}}}
 	boot := &engine.BootInstall{Detail: "wrote /etc/systemd/system/hardn-boot.service; enabled it"}
 	confirm := &engine.Confirm{ID: fixtureID, Deadline: time.Date(2026, 10, 19, 12, 3, 0, 0, time.UTC), Approximate: true,
 		Via: portChanges()[3].ConfirmVia}

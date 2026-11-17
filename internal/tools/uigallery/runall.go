@@ -95,11 +95,11 @@ func raHosts() []raHost {
 		{name: "fresh", label: "Fresh", about: "No admin yet", host: raFresh,
 			note: deb + "Root alone, logged in by key; no ufw, no unattended-upgrades. " + yml + "The design problem: george doesn't exist when root login is planned."},
 		{name: "hardened", label: "Hardened", about: "Nothing to change", host: raHardened,
-			note: deb + "Everything already as hardn.yml asks: root login off, ufw on, the nameservers set, updates on. sshPort 2230, as sshd has it."},
+			note: deb + "Everything already as hardn.yml asks: root login off, ufw on, the nameservers set, updates on. sshPort 2020, as sshd has it."},
 		{name: "partial", label: "Partly done", about: "Some controls done", host: raPartial,
 			note: deb + "debian13 with the nameservers already set: root login off is the one change left. " + yml},
-		{name: "port", label: "Port asked", about: "sshPort 2230", host: raPort,
-			note: deb + "debian13 with sshPort: 2230. Run All leaves the port to SSH Login (decision 3)."},
+		{name: "port", label: "Port asked", about: "sshPort 2020", host: raPort,
+			note: deb + "debian13 with sshPort: 2020. Run All leaves the port to SSH Login (decision 3)."},
 		{name: "pve9", label: "Proxmox VE 9", about: "Root key-only", host: raPVE,
 			note: hostFQDN + " is a Proxmox VE 9 node: root alone, by key, PermitRootLogin yes; no ufw. " + yml + "hardn runs from root's login."},
 		{name: "container", label: "LXC container", about: "DNS N/A", host: raContainer,
@@ -109,7 +109,7 @@ func raHosts() []raHost {
 		{name: "refused", label: "One refuses", about: "Auto Updates refuses", host: raRefusedHost,
 			note: deb + "debian13 with apt-daily-upgrade.timer disabled by the administrator: Auto Updates refuses; Run All plans the rest (decision 2)."},
 		{name: "pending", label: "Confirm pending", about: "A change waits", host: raPendingHost,
-			note: deb + "debian13 a minute after an SSH port change to 2230, not yet confirmed: nothing is planned until hardn confirm."},
+			note: deb + "debian13 a minute after an SSH port change to 2020, not yet confirmed: nothing is planned until hardn confirm."},
 		{name: "ufw-inactive", label: "ufw inactive", about: "Firewall and root login", host: raUFWInactive,
 			note: deb + "debian13 with ufw installed and inactive, no rule, and the nameservers set: Enable and root login off in one plan. " + yml},
 		{name: "new-admin", label: "New admin", about: "carol and root login", host: raNewAdmin,
@@ -144,12 +144,12 @@ func raFresh() *fakeHost {
 }
 
 func raHardened() *fakeHost {
-	return raResolved(withApt(sshHardened(), autoOn).withHardnYML(raYML(2230)))
+	return raResolved(withApt(sshHardened(), autoOn).withHardnYML(raYML(2020)))
 }
 
 func raPartial() *fakeHost { return raResolved(raDebian13()) }
 
-func raPort() *fakeHost { return withApt(sshDebian13(), autoOn).withHardnYML(raYML(2230)) }
+func raPort() *fakeHost { return withApt(sshDebian13(), autoOn).withHardnYML(raYML(2020)) }
 
 func raPVE() *fakeHost { return withApt(sshPVE(), "").withHardnYML(raYML(22)) }
 
@@ -189,7 +189,7 @@ func raGeorgeNoSudo() *fakeHost {
 
 // raEnvOf is hardn's environment on the host named name: root's own login
 // on fresh and Proxmox VE, root's through su on george-no-sudo, george's
-// on 2230 where sshd listens there.
+// on 2020 where sshd listens there.
 func raEnvOf(name string) map[string]string {
 	switch name {
 	case "fresh", "pve9", "george-no-sudo":

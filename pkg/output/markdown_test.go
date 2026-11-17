@@ -27,8 +27,8 @@ var markdownNow = time.Date(2026, 10, 20, 12, 30, 0, 0, time.UTC)
 func handOverRun() output.Run {
 	rs := figmaReports()
 	rs = replaced(rs, row("users.admin", "User", engine.Configured, "non-root, sudo", users.CodeUID0))
-	rs[2].Status.Evidence = []string{"sshd -T: port 2230"}
-	rs[3].Status.Evidence = []string{"ufw status verbose: Default: deny (incoming)", "ufw status verbose: 2230/tcp ALLOW IN Anywhere"}
+	rs[2].Status.Evidence = []string{"sshd -T: port 2020"}
+	rs[3].Status.Evidence = []string{"ufw status verbose: Default: deny (incoming)", "ufw status verbose: 2020/tcp ALLOW IN Anywhere"}
 	h := upFor(figmaUptime)
 	h.Reboot = header.Reboot{Pending: detect.Yes, Findings: []engine.Finding{{Code: header.CodeRebootRequired, Detail: header.DetailRebootRequired,
 		Source: header.RebootRequiredFile}}}

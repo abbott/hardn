@@ -154,7 +154,7 @@ func TestHumanAwaitingConfirmation(t *testing.T) {
 // its code and source (findingsBlock); the document keeps one per change
 // or control. Another source is another line.
 func TestHumanSaysAFindingOnce(t *testing.T) {
-	f := engine.Finding{Code: "SSH_NOT_IN_EFFECT", Detail: "sshd listens on 22, not 2230", Source: "ss -Htln"}
+	f := engine.Finding{Code: "SSH_NOT_IN_EFFECT", Detail: "sshd listens on 22, not 2020", Source: "ss -Htln"}
 	other := f
 	other.Source = "sshd -T"
 	p := portPlan()

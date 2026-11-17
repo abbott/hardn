@@ -28,14 +28,14 @@ import (
 // hostfake's, and its commands are answered by vm.run below, written from
 // the formats the units' own tests pin (sshd -T, ss, systemctl show -p
 // Listen, ufw 0.36.2). Synthetic values only: alice, web-01.example.net,
-// 192.0.2.0/24, 2230.
+// 192.0.2.0/24, 2020.
 
 const (
 	testHardn = "/usr/local/bin/hardn"
 	applyConn = "192.0.2.10 50022 192.0.2.20 22"
-	// conn2230 is a session to a v0.3.2-hardened host, whose sshd listens
-	// on 2230.
-	conn2230 = "192.0.2.10 50022 192.0.2.20 2230"
+	// conn2020 is a session to a v0.3.2-hardened host, whose sshd listens
+	// on 2020.
+	conn2020 = "192.0.2.10 50022 192.0.2.20 2020"
 )
 
 var testNow = time.Date(2026, 10, 18, 12, 0, 0, 0, time.UTC)

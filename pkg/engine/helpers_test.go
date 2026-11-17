@@ -19,7 +19,7 @@ import (
 )
 
 // Synthetic values only: alice, web-01.example.net, 192.0.2.0/24, port
-// 2230.
+// 2020.
 const (
 	testHardn = "/usr/local/bin/hardn"
 	confPath  = "/etc/example/web.conf"
@@ -39,7 +39,7 @@ var (
 	}
 	applySession = revert.Session{Remote: true, Conn: "192.0.2.10 50022 192.0.2.20 22",
 		SSHD: revert.ProcStart{PID: applySSHD, Start: applySSHD * 100}, Source: "SSH_CONNECTION"}
-	any2230 = revert.Listener{Addr: netip.IPv4Unspecified(), Port: 2230}
+	any2020 = revert.Listener{Addr: netip.IPv4Unspecified(), Port: 2020}
 )
 
 // testHost is a fake Debian 13 host with hardn installed, the parents of

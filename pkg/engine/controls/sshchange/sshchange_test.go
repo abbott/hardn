@@ -146,31 +146,31 @@ func TestStepsRefuseOnRocky(t *testing.T) {
 		return engine.Input{ID: "x", RunDir: "/run/hardn/x", Facts: v.facts, Config: &config.Config{}, Session: v.session}
 	}
 	v := rockyVM(t) // no SELinux, no firewalld: the port needs neither
-	if cs, err := steps.PlanSSH(ctx, v.sys(), in(v), steps.SSH{Prefix: "t", Port: 2230}); err != nil ||
+	if cs, err := steps.PlanSSH(ctx, v.sys(), in(v), steps.SSH{Prefix: "t", Port: 2020}); err != nil ||
 		slices.ContainsFunc(cs, func(c engine.Change) bool {
 			return strings.Contains(c.ID, "selinux") || strings.Contains(c.ID, "firewalld")
 		}) {
 		t.Errorf("port, no SELinux or firewalld: %v, %d changes", err, len(cs))
 	}
 	v = elPorts(t)
-	cs, err := steps.PlanSSH(ctx, v.sys(), in(v), steps.SSH{Prefix: "t", Port: 2230})
+	cs, err := steps.PlanSSH(ctx, v.sys(), in(v), steps.SSH{Prefix: "t", Port: 2020})
 	var ids []string
 	for _, c := range cs {
 		ids = append(ids, c.ID)
 	}
-	if err != nil || !slices.Contains(ids, "t/selinux-2230") || !slices.Contains(ids, "t/firewalld") {
+	if err != nil || !slices.Contains(ids, "t/selinux-2020") || !slices.Contains(ids, "t/firewalld") {
 		t.Errorf("port, SELinux and firewalld: %v, changes %q", err, ids)
 	}
 	v = elPorts(t) // EPEL's ufw, active, beside firewalld: the port is let through both
 	v.noUFW, v.rules = false, []ufwRule{{port: 22}}
 	v.saveRules()
-	cs, err = steps.PlanSSH(ctx, v.sys(), in(v), steps.SSH{Prefix: "t", Port: 2230})
+	cs, err = steps.PlanSSH(ctx, v.sys(), in(v), steps.SSH{Prefix: "t", Port: 2020})
 	if err != nil || !slices.ContainsFunc(cs, func(c engine.Change) bool { return c.Target == "ufw" }) || !slices.ContainsFunc(cs, func(c engine.Change) bool { return c.Target == "firewalld" }) {
 		t.Errorf("port, EPEL's ufw beside firewalld: %v, %d changes", err, len(cs))
 	}
 	v = elPorts(t)
 	v.fw.stopped = true // and disabled: it filters nothing, now or after a reboot
-	cs, err = steps.PlanSSH(ctx, v.sys(), in(v), steps.SSH{Prefix: "t", Port: 2230})
+	cs, err = steps.PlanSSH(ctx, v.sys(), in(v), steps.SSH{Prefix: "t", Port: 2020})
 	if err != nil || slices.ContainsFunc(cs, func(c engine.Change) bool { return strings.Contains(c.ID, "firewalld") }) || len(v.fw.added) != 0 {
 		t.Errorf("port, firewalld stopped and disabled: %v, %d changes", err, len(cs))
 	}
@@ -418,7 +418,7 @@ var (
 	disallow  = sshchange.Root{Want: "no", Getenv: sudoGeorge}
 	keyOnly   = sshchange.Auth{Action: sshchange.AuthKeyOnly, Getenv: sudoGeorge}
 	passOn    = sshchange.Auth{Action: sshchange.AuthPasswordsOn, Getenv: sudoGeorge}
-	port2230  = sshchange.Port{To: 2230}
+	port2020  = sshchange.Port{To: 2020}
 	allowRoot = sshchange.Root{Want: "prohibit-password", Getenv: sudoGeorge}
 )
 
@@ -446,7 +446,7 @@ const legacyMain = "# SSH configuration managed by Hardn\n\nProtocol 2\nStrictMo
 	"PasswordAuthentication no\nPermitEmptyPasswords no\n\nAuthorizedKeysFile .ssh/authorized_keys\n"
 
 // d9 is Ubuntu 26.04 hardened by v0.3.2 with listen.conf never read: the
-// socket on 22, listen.conf naming 2230 (P-39).
+// socket on 22, listen.conf naming 2020 (P-39).
 func d9(t *testing.T) *vm {
 	v := newVM(t, ubuntu2604(), true, george, alice)
 	v.socket = true
@@ -518,7 +518,7 @@ func TestRefusals(t *testing.T) {
 			"sshd has no host keys, so hardn can't read its settings. Run ssh-keygen -A, then try again.", false},
 		{"no host keys, sshd off", func(t *testing.T) *vm { return noKeys(debianVM(t), true) }, keyOnly, steps.CodeNoHostKeys, steps.ErrNoHostKeys,
 			"sshd has no host keys, so hardn can't read its settings. Run ssh-keygen -A and systemctl start ssh, or apt remove openssh-server, then try again.", false},
-		{"no host keys, sshd off, the port", func(t *testing.T) *vm { return noKeys(debianVM(t), true) }, port2230, steps.CodeNoHostKeys, steps.ErrNoHostKeys,
+		{"no host keys, sshd off, the port", func(t *testing.T) *vm { return noKeys(debianVM(t), true) }, port2020, steps.CodeNoHostKeys, steps.ErrNoHostKeys,
 			"sshd has no host keys, so hardn can't read its settings. Run ssh-keygen -A and systemctl start ssh, or apt remove openssh-server, then try again.", false},
 		{"no host keys, sshd off on Rocky Linux", func(t *testing.T) *vm { return noKeys(rockyVM(t), true) }, disallow, steps.CodeNoHostKeys, steps.ErrNoHostKeys,
 			"sshd has no host keys, so hardn can't read its settings. Run ssh-keygen -A and systemctl start sshd, or dnf remove openssh-server, then try again.", false},
@@ -581,55 +581,55 @@ func TestRefusals(t *testing.T) {
 			return v
 		}, keyOnly, "SSH_PVE_NO_ROOT_KEY", sshchange.ErrPVENoRootKey,
 			"Root would lose SSH login: root has no key sshd reads. Add a key for root first.", false},
-		{"the port on Proxmox VE", pveVM, port2230, "PVE_PORT_CHANGE_REFUSED", nil,
+		{"the port on Proxmox VE", pveVM, port2020, "PVE_PORT_CHANGE_REFUSED", nil,
 			"The SSH port stays 22 on Proxmox VE: the cluster and pve-firewall use it.", false},
 		{"the port on Rocky Linux, SELinux on, no semanage", func(t *testing.T) *vm {
 			v := elPorts(t)
 			v.sshPorts = nil
 			return v
-		}, port2230, "SELINUX_NO_SEMANAGE", selinux.ErrNoSemanage, "SELinux is on, and semanage isn't installed to let sshd use port 2230. Install it (`dnf install policycoreutils-python-utils`, which may upgrade SELinux packages), then plan again.", false},
+		}, port2020, "SELINUX_NO_SEMANAGE", selinux.ErrNoSemanage, "SELinux is on, and semanage isn't installed to let sshd use port 2020. Install it (`dnf install policycoreutils-python-utils`, which may upgrade SELinux packages), then plan again.", false},
 		{"the port on Rocky Linux, SELinux gives it to another service", func(t *testing.T) *vm {
 			v := elPorts(t)
-			v.otherPorts = map[uint16]string{2230: "http_port_t"}
+			v.otherPorts = map[uint16]string{2020: "http_port_t"}
 			return v
-		}, port2230, "SELINUX_PORT_TAKEN", selinux.ErrPortTaken, "SELinux gives port 2230 to another service", true},
+		}, port2020, "SELINUX_PORT_TAKEN", selinux.ErrPortTaken, "SELinux gives port 2020 to another service", true},
 		{"the port on Rocky Linux, no zone carries SSH", func(t *testing.T) *vm {
 			v := elPorts(t)
 			v.fw.services = []string{"cockpit"}
 			return v
-		}, port2230, "FIREWALLD_NO_SSH_PATH", firewalld.ErrNoSSHPath, "hardn can't tell how SSH gets through firewalld here", true},
+		}, port2020, "FIREWALLD_NO_SSH_PATH", firewalld.ErrNoSSHPath, "hardn can't tell how SSH gets through firewalld here", true},
 		{"the port on Rocky Linux, firewalld stopped and starting at boot", func(t *testing.T) *vm {
 			v := elPorts(t)
 			v.fw.stopped, v.fw.enabled = true, true
 			return v
-		}, port2230, "FIREWALLD_STOPPED", firewalld.ErrStartsAtBoot, "firewalld is stopped and starts at boot", true},
+		}, port2020, "FIREWALLD_STOPPED", firewalld.ErrStartsAtBoot, "firewalld is stopped and starts at boot", true},
 		{"ufw lets 22 in by a rule with a source port: it can't be copied", func(t *testing.T) *vm {
 			v := debianVM(t)
 			v.rules = []ufwRule{{port: 22, src: "192.0.2.0/24"}, {port: 22, src: "192.0.2.0/24", sport: "1024"}}
 			v.saveRules()
 			return v
-		}, port2230, "SSH_PORT_SOURCE_RESTRICTED", sshchange.ErrPortRestricted,
+		}, port2020, "SSH_PORT_SOURCE_RESTRICTED", sshchange.ErrPortRestricted,
 			"hardn can't copy this ufw rule to a new port: 22/tcp from 192.0.2.0/24 port 1024. Replace it with a rule by address, then try again.", false},
 		{"the session's address is in no rule for 22", func(t *testing.T) *vm {
 			v := debianVM(t)
 			v.rules = []ufwRule{{port: 22, src: "198.51.100.0/24"}, {port: 22, src: "203.0.113.7"}}
 			v.saveRules()
 			return v
-		}, port2230, "SSH_PORT_SESSION_SOURCE", sshchange.ErrPortSession,
+		}, port2020, "SSH_PORT_SESSION_SOURCE", sshchange.ErrPortSession,
 			"No ufw rule for port 22 covers 192.0.2.10, where you're logged in from. You couldn't reach the new port. Add a rule for it first.", false},
-		{"the session's address is in no rule for 2230, where sshd listens now", func(t *testing.T) *vm {
-			v := debianVM(t).file(sshd.HardnDropIn, "Port 2230\n")
-			v.rules = []ufwRule{{port: 22}, {port: 2230, src: "198.51.100.0/24"}}
+		{"the session's address is in no rule for 2020, where sshd listens now", func(t *testing.T) *vm {
+			v := debianVM(t).file(sshd.HardnDropIn, "Port 2020\n")
+			v.rules = []ufwRule{{port: 22}, {port: 2020, src: "198.51.100.0/24"}}
 			v.saveRules()
 			return v
 		}, sshchange.Port{To: 2231}, "SSH_PORT_SESSION_SOURCE", sshchange.ErrPortSession,
-			"No ufw rule for port 2230 covers 192.0.2.10, where you're logged in from. You couldn't reach the new port. Add a rule for it first.", false},
+			"No ufw rule for port 2020 covers 192.0.2.10, where you're logged in from. You couldn't reach the new port. Add a rule for it first.", false},
 		{"22 let in on eth1 alone, the session's route over eth0", func(t *testing.T) *vm {
 			v := debianVM(t)
 			v.rules = []ufwRule{{port: 22, iface: "eth1"}}
 			v.saveRules()
 			return v
-		}, port2230, "SSH_PORT_SESSION_SOURCE", sshchange.ErrPortSession,
+		}, port2020, "SSH_PORT_SESSION_SOURCE", sshchange.ErrPortSession,
 			"No ufw rule for port 22 covers 192.0.2.10, where you're logged in from. You couldn't reach the new port. Add a rule for it first.", false},
 		{"a remote session whose address is not read", func(t *testing.T) *vm {
 			v := debianVM(t)
@@ -637,21 +637,21 @@ func TestRefusals(t *testing.T) {
 			v.saveRules()
 			v.session = revert.Session{Remote: true, Source: "/proc/4242/stat"}
 			return v
-		}, port2230, "SSH_PORT_SESSION_SOURCE", sshchange.ErrPortSession,
+		}, port2020, "SSH_PORT_SESSION_SOURCE", sshchange.ErrPortSession,
 			"hardn can't tell where you're logged in from, so it can't tell ufw would let you in on a new port. Run hardn from a console.", false},
 		{"ssh.socket and ssh.service both enabled", func(t *testing.T) *vm {
 			return bothUnits(debianVM(t))
-		}, port2230, "RELOAD_MODE_UNKNOWN", reload.ErrModeUnknown, bothUnitsWords, false},
+		}, port2020, "RELOAD_MODE_UNKNOWN", reload.ErrModeUnknown, bothUnitsWords, false},
 		{"both enabled, with v0.3.2's files: said before \"move them first\"", func(t *testing.T) *vm {
 			return bothUnits(d9(t))
-		}, port2230, "RELOAD_MODE_UNKNOWN", reload.ErrModeUnknown, bothUnitsWords, false},
+		}, port2020, "RELOAD_MODE_UNKNOWN", reload.ErrModeUnknown, bothUnitsWords, false},
 		{"both enabled: moving the old files", func(t *testing.T) *vm {
 			return bothUnits(d9(t))
 		}, sshchange.Migrate{}, "RELOAD_MODE_UNKNOWN", reload.ErrModeUnknown, bothUnitsWords, false},
-		{"the port with v0.3.2's files", d9, port2230, "SSH_MIGRATE_FIRST", steps.ErrMigrateFirst,
+		{"the port with v0.3.2's files", d9, port2020, "SSH_MIGRATE_FIRST", steps.ErrMigrateFirst,
 			"hardn's old SSH files are still here (manage.conf, listen.conf). Move them into 00-hardn.conf first: item 4.", false},
 		{"listen.conf never in effect (P-39)", d9, sshchange.Migrate{}, steps.CodeListenConfNotInEffect, steps.ErrListenConfNotInEffect,
-			"hardn v0.3.x's listen.conf (port 2230 for ssh.socket) never took effect: ssh.socket listens on 22. Moving it now couldn't be undone. Let 2230 through the firewall, run systemctl daemon-reload and systemctl restart ssh.socket, check a new connection to 2230 works, then try again.", false},
+			"hardn v0.3.x's listen.conf (port 2020 for ssh.socket) never took effect: ssh.socket listens on 22. Moving it now couldn't be undone. Let 2020 through the firewall, run systemctl daemon-reload and systemctl restart ssh.socket, check a new connection to 2020 works, then try again.", false},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			v := tt.host(t)
@@ -729,12 +729,12 @@ func TestPlans(t *testing.T) {
 		}, keyOnly, true},
 		{"Password login on", debianVM, passOn, true},
 		{"Password login on where on", passwordLogin, passOn, false},
-		{"the port", debianVM, port2230, true},
+		{"the port", debianVM, port2020, true},
 		{"the port, ufw not installed", func(t *testing.T) *vm {
 			v := debianVM(t)
 			v.noUFW = true
 			return v
-		}, port2230, true},
+		}, port2020, true},
 		{"origin/main's hardn.conf moved", func(t *testing.T) *vm {
 			return passwordLogin(t).file(sshd.DropInDir+"/hardn.conf", legacyMain)
 		}, sshchange.Migrate{}, true},
@@ -775,23 +775,23 @@ func sourcesVM(t *testing.T, more ...ufwRule) *vm {
 // before sshd moves, those already there left out; with both there by hand
 // (the host the bug was seen on) ufw has no step and the change goes on.
 func TestPortCarries(t *testing.T) {
-	const a, b = "ufw allow from 192.0.2.0/24 to any port 2230 proto tcp", "ufw allow from 198.51.100.0/24 to any port 2230 proto tcp"
+	const a, b = "ufw allow from 192.0.2.0/24 to any port 2020 proto tcp", "ufw allow from 198.51.100.0/24 to any port 2020 proto tcp"
 	for _, tt := range []struct {
 		name string
 		host func(*testing.T) *vm
 		want []string // ufw's commands; nil: no ufw change
 	}{
-		{"nothing on 2230", func(t *testing.T) *vm { return sourcesVM(t) }, []string{a, b}},
-		{"one of two there", func(t *testing.T) *vm { return sourcesVM(t, ufwRule{port: 2230, src: "198.51.100.0/24"}) }, []string{a}},
+		{"nothing on 2020", func(t *testing.T) *vm { return sourcesVM(t) }, []string{a, b}},
+		{"one of two there", func(t *testing.T) *vm { return sourcesVM(t, ufwRule{port: 2020, src: "198.51.100.0/24"}) }, []string{a}},
 		{"both there by hand", func(t *testing.T) *vm {
-			return sourcesVM(t, ufwRule{port: 2230, src: "192.0.2.0/24"}, ufwRule{port: 2230, src: "198.51.100.0/24"})
+			return sourcesVM(t, ufwRule{port: 2020, src: "192.0.2.0/24"}, ufwRule{port: 2020, src: "198.51.100.0/24"})
 		}, nil},
 		{"on eth0, both IP versions", func(t *testing.T) *vm {
 			v := debianVM(t)
 			v.rules = []ufwRule{{port: 22, iface: "eth0"}}
 			v.saveRules()
 			return v
-		}, []string{"ufw allow in on eth0 to any port 2230 proto tcp"}},
+		}, []string{"ufw allow in on eth0 to any port 2020 proto tcp"}},
 		{"from a console: no session to weigh", func(t *testing.T) *vm {
 			v := debianVM(t).console()
 			v.rules = []ufwRule{{port: 22, src: "198.51.100.0/24"}}
@@ -801,7 +801,7 @@ func TestPortCarries(t *testing.T) {
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			v := tt.host(t)
-			_, p := planOn(t, v, port2230)
+			_, p := planOn(t, v, port2020)
 			if err := p.Err(); err != nil || p.Empty() {
 				t.Fatalf("plan: %v, %d changes", err, len(p.Changes))
 			}
@@ -820,7 +820,7 @@ func TestPortCarries(t *testing.T) {
 				t.Errorf("ufw change %+v, want %q", fw, tt.want)
 			case fw != nil && (fw.Risk != engine.RiskLockout || fw.Stage != engine.StageFirewall || ids[fw.ID] > ids["ssh.port/files"] || ids[fw.ID] > ids["ssh.port/reload"]):
 				t.Errorf("ufw change %s: risk %v, stage %v, order %v", fw.ID, fw.Risk, fw.Stage, ids)
-			case fw != nil && fw.Title != "ufw: allow 2230/tcp from 22's sources":
+			case fw != nil && fw.Title != "ufw: allow 2020/tcp from 22's sources":
 				t.Errorf("title %q", fw.Title)
 			}
 			if _, ok := ids["ssh.port/files"]; !ok {
@@ -870,26 +870,26 @@ func TestApplyRollBack(t *testing.T) {
 	}{
 		{"Disallow", debianVM, disallow, "permitrootlogin no"},
 		{"Disallow on Rocky Linux, sshd.service", rockyVM, disallow, "permitrootlogin no"},
-		{"the port on Rocky Linux, SELinux and firewalld", elPorts, port2230, "port 2230"},
-		{"the port on Rocky Linux, firewalld down at the rollback", fwDown, port2230, "port 2230"},
+		{"the port on Rocky Linux, SELinux and firewalld", elPorts, port2020, "port 2020"},
+		{"the port on Rocky Linux, firewalld down at the rollback", fwDown, port2020, "port 2020"},
 		{"Key-only", func(t *testing.T) *vm {
 			a := alice
 			a.keys = []string{key(3, "alice@laptop-3")}
 			return newVM(t, debian13(), true, george, a).file(sshd.DropInDir+"/50-cloud-init.conf", "PasswordAuthentication yes\n")
 		}, keyOnly, "passwordauthentication no"},
-		{"the port", debianVM, port2230, "port 2230"},
+		{"the port", debianVM, port2020, "port 2020"},
 		{"the port, 22's two ufw sources carried: the rollback deletes the two", func(t *testing.T) *vm {
 			return sourcesVM(t)
-		}, port2230, "port 2230"},
-		{"the port, one source on 2230 by hand: the rollback leaves it", func(t *testing.T) *vm {
-			return sourcesVM(t, ufwRule{port: 2230, src: "198.51.100.0/24"})
-		}, port2230, "port 2230"},
+		}, port2020, "port 2020"},
+		{"the port, one source on 2020 by hand: the rollback leaves it", func(t *testing.T) *vm {
+			return sourcesVM(t, ufwRule{port: 2020, src: "198.51.100.0/24"})
+		}, port2020, "port 2020"},
 		{"the port, 22 let in on eth0 alone", func(t *testing.T) *vm {
 			v := debianVM(t)
 			v.rules = []ufwRule{{port: 22, iface: "eth0"}}
 			v.saveRules()
 			return v
-		}, port2230, "port 2230"},
+		}, port2020, "port 2020"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			v := tt.host(t)

@@ -23,8 +23,8 @@ func TestParseInclude(t *testing.T) {
 		{"stock", header + IncludeLine + "\n\nPermitRootLogin yes\n", Include{IncludeFirst, 4, IncludeLine}},
 		{"trailing whitespace", IncludeLine + " \t\r\n", Include{IncludeFirst, 1, IncludeLine}},
 		{"CRLF", "# x\r\n" + IncludeLine + "\r\n", Include{IncludeFirst, 2, IncludeLine}},
-		{"none", header + "Port 2230\n", Include{Mode: IncludeNone}},
-		{"commented out", "#" + IncludeLine + "\nPort 2230\n", Include{Mode: IncludeNone}},
+		{"none", header + "Port 2020\n", Include{Mode: IncludeNone}},
+		{"commented out", "#" + IncludeLine + "\nPort 2020\n", Include{Mode: IncludeNone}},
 		{"empty", "", Include{Mode: IncludeNone}},
 		{"not first", "Port 22\n" + IncludeLine + "\n", Include{IncludeOther, 2, IncludeLine}},
 		{"lower case", "include /etc/ssh/sshd_config.d/*.conf\n", Include{IncludeOther, 1, "include /etc/ssh/sshd_config.d/*.conf"}},
@@ -153,10 +153,10 @@ func TestTarget(t *testing.T) {
 		{"Address 2001:db8::/32", false, addr("2001:db8::"), ""},
 		{"Address !192.0.2.0/24", false, base, "only negated patterns"},
 		{"Address web*", false, base, "no address hardn tried matches"},
-		{"LocalAddress 192.0.2.10 LocalPort 2230", false, with(func(c *Conn) { c.LAddr, c.LPort = "192.0.2.10", "2230" }), ""},
+		{"LocalAddress 192.0.2.10 LocalPort 2020", false, with(func(c *Conn) { c.LAddr, c.LPort = "192.0.2.10", "2020" }), ""},
 		{"LocalPort ssh", false, base, "not a port number"},
 		{"LocalPort 0", false, base, "not a port number"},
-		{"LocalPort 22 LocalPort 2230", false, base, "different ports"},
+		{"LocalPort 22 LocalPort 2020", false, base, "different ports"},
 		{"RDomain red", false, with(func(c *Conn) { c.RDomain = "red" }), ""},
 		{"RDomain !red", false, base, "only negated patterns"},
 		{"User bob Address 192.0.2.128/25", false, with(func(c *Conn) { c.User, c.Addr = "bob", "192.0.2.128" }), ""},
@@ -290,8 +290,8 @@ func TestConnSpec(t *testing.T) {
 	if got, want := DefaultConn().Spec(), "user=hardn-probe,host=probe.invalid,addr=192.0.2.1"; got != want {
 		t.Errorf("DefaultConn().Spec() = %q, want %q", got, want)
 	}
-	c := Conn{User: "alice", Host: "web-01.example.net", Addr: "192.0.2.10", LPort: "2230"}
-	if got, want := c.Spec(), "user=alice,host=web-01.example.net,addr=192.0.2.10,lport=2230"; got != want {
+	c := Conn{User: "alice", Host: "web-01.example.net", Addr: "192.0.2.10", LPort: "2020"}
+	if got, want := c.Spec(), "user=alice,host=web-01.example.net,addr=192.0.2.10,lport=2020"; got != want {
 		t.Errorf("Spec() = %q, want %q", got, want)
 	}
 	for _, bad := range []Conn{{User: "alice"}, {User: "a,b", Host: "h", Addr: "192.0.2.1"}, {User: "a b", Host: "h", Addr: "192.0.2.1"}} {

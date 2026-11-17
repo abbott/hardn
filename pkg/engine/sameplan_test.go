@@ -11,7 +11,7 @@ func TestSamePlanVolatile(t *testing.T) {
 	}
 	vol := Finding{Code: "FIREWALL_PORTS_BLOCKED", Detail: "ufw will block 8000/tcp.", Volatile: true}
 	vol2 := Finding{Code: "FIREWALL_PORTS_BLOCKED", Detail: "ufw will block 9000/tcp.", Volatile: true}
-	ssh := Finding{Code: "SSH_NOT_IN_EFFECT", Detail: "sshd listens on 22, not 2230"}
+	ssh := Finding{Code: "SSH_NOT_IN_EFFECT", Detail: "sshd listens on 22, not 2020"}
 	for _, tc := range []struct {
 		name  string
 		shown *Plan
@@ -22,7 +22,7 @@ func TestSamePlanVolatile(t *testing.T) {
 		{"volatile appears", plan(), plan(vol), true},
 		{"volatile changes", plan(vol), plan(vol2), true},
 		{"volatile goes, the other stays", plan(ssh, vol), plan(ssh), true},
-		{"the other changes", plan(ssh), plan(Finding{Code: ssh.Code, Detail: "sshd listens on 2222, not 2230"}), false},
+		{"the other changes", plan(ssh), plan(Finding{Code: ssh.Code, Detail: "sshd listens on 2222, not 2020"}), false},
 		{"the other appears", plan(vol), plan(vol, ssh), false},
 		{"the other goes", plan(ssh), plan(), false},
 	} {

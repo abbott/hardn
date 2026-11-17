@@ -58,8 +58,8 @@ func TestPlayFirewallGolden(t *testing.T) {
 		{"firewall-lockout", []string{"firewall/lockout"}, []string{"1", hostName, "0"}, nil},
 		{"firewall-lockout-at-start", []string{"firewall/lockout-at-start"}, []string{"1", "0"}, nil},
 		{"firewall-blocklist", []string{"firewall/blocklist"}, []string{"1", "0"}, nil},
-		{"firewall-edit", []string{"firewall/edit-2230"}, []string{"1", "0"}, nil},
-		{"firewall-moved", []string{"firewall/moved-2230"}, []string{"1", "4", "y", "0"}, nil},
+		{"firewall-edit", []string{"firewall/edit-2020"}, []string{"1", "0"}, nil},
+		{"firewall-moved", []string{"firewall/moved-2020"}, []string{"1", "4", "y", "0"}, nil},
 		{"firewall-denied", []string{"firewall/denied"}, []string{"1", "0"}, nil},
 		{"firewall-unit-off", []string{"firewall/unit-off"}, []string{"1", "y", "0"}, nil},
 		{"firewall-lockout-disable", []string{"firewall/lockout"}, []string{"4", "y", "0"}, nil},
@@ -192,8 +192,8 @@ func TestFirewallHosts(t *testing.T) {
 		{host: "ipv4-allowlist", state: component.StatusPartial, detail: "ssh allowlist", first: firewall.ItemDisable},
 		{host: "ipv6-off", state: component.StatusPartial, detail: "ssh IPv4 only", first: firewall.ItemDisable},
 		{host: "blocklist", state: component.StatusNotConfigured, detail: "inactive", first: firewall.ItemEnable, refused: ufw.ErrBlocks},
-		{host: "edit-2230", state: component.StatusNotConfigured, detail: "inactive", first: firewall.ItemEnable, refused: firewall.ErrNotInEffect},
-		{host: "moved-2230", state: component.StatusUnknown, detail: "ssh config not in effect", first: firewall.ItemEnable, refused: firewall.ErrNotInEffect},
+		{host: "edit-2020", state: component.StatusNotConfigured, detail: "inactive", first: firewall.ItemEnable, refused: firewall.ErrNotInEffect},
+		{host: "moved-2020", state: component.StatusUnknown, detail: "ssh config not in effect", first: firewall.ItemEnable, refused: firewall.ErrNotInEffect},
 		{host: "denied", state: component.StatusPartial, detail: "ssh blocked", first: firewall.ItemEnable, refused: firewall.ErrRefused},
 		{host: "alpine324", state: component.StatusNotConfigured, detail: "no ufw", first: firewall.ItemInstall},
 		{host: "alpine-stock", state: component.StatusNotConfigured, detail: "no ufw", first: firewall.ItemInstall, refused: packages.ErrNotInRepos},
@@ -279,7 +279,7 @@ func TestFirewallPlans(t *testing.T) {
 		{"alpine324", firewall.ActionInstall, []string{"apk add ufw"}, engine.RiskPackageInstall},
 		{"ubuntu2604", firewall.ActionEnable, []string{"ufw allow 22/tcp", "ufw --force enable"}, engine.RiskLockout},
 		{"allow-policy", firewall.ActionEnable, []string{"ufw allow 22/tcp", "ufw default deny incoming"}, engine.RiskLockout},
-		{"lockout", firewall.ActionEnable, []string{"ufw allow 2230/tcp"}, engine.RiskLockout},
+		{"lockout", firewall.ActionEnable, []string{"ufw allow 2020/tcp"}, engine.RiskLockout},
 		{"alpine-runlevel", firewall.ActionEnable, []string{"rc-update add ufw default"}, engine.RiskPlain},
 		{"unit-off", firewall.ActionEnable, []string{"systemctl enable ufw.service"}, engine.RiskPlain},
 		{"active22", firewall.ActionDisable, []string{"ufw disable"}, engine.RiskPlain},
@@ -561,7 +561,7 @@ func TestFirewallRefusals(t *testing.T) {
 	}
 }
 
-// TestFirewallStaleListener pins why the screen refuses (decision 2): on an edit to 2230 not reloaded, sshd still on
+// TestFirewallStaleListener pins why the screen refuses (decision 2): on an edit to 2020 not reloaded, sshd still on
 // 22, the real PlanUFWEnable reads sshd -T alone. With an SSH session on 22 it
 // keeps 22 as the session's port; from a console it does not, so the listener
 // that accepts connections now is refused once ufw starts, where the Firewall
@@ -580,10 +580,10 @@ func TestFirewallStaleListener(t *testing.T) {
 		}
 		return fwCommands(changes)
 	}
-	if got := plan(applySession); !slices.Equal(got, []string{"ufw allow 22/tcp", "ufw allow 2230/tcp", "ufw --force enable"}) {
+	if got := plan(applySession); !slices.Equal(got, []string{"ufw allow 22/tcp", "ufw allow 2020/tcp", "ufw --force enable"}) {
 		t.Errorf("with a session: %q", got)
 	}
-	if got := plan(revert.Session{}); !slices.Equal(got, []string{"ufw allow 2230/tcp", "ufw --force enable"}) {
+	if got := plan(revert.Session{}); !slices.Equal(got, []string{"ufw allow 2020/tcp", "ufw --force enable"}) {
 		t.Errorf("from a console: %q", got)
 	}
 	// The row's reading has 22 among what must be let through.
@@ -593,7 +593,7 @@ func TestFirewallStaleListener(t *testing.T) {
 		t.Fatal(err)
 	}
 	ls, ok := firewall.ReadSockets(ctx, h.system(), f).Listeners()
-	if !ok || !slices.Contains(ls.Ports(), 22) || !slices.Contains(ls.Ports(), 2230) {
+	if !ok || !slices.Contains(ls.Ports(), 22) || !slices.Contains(ls.Ports(), 2020) {
 		t.Errorf("the row's listeners: %v", ls.Ports())
 	}
 	// The screen plans none of that, with a session or from a console.
@@ -648,11 +648,11 @@ func TestFirewallBoundUnread(t *testing.T) {
 	}
 }
 
-// TestFirewallBoundElsewhere: configured 22, sshd bound on 2230, is the stale
-// listener the other way round. ss says no socket's program, so 2230 is not
+// TestFirewallBoundElsewhere: configured 22, sshd bound on 2020, is the stale
+// listener the other way round. ss says no socket's program, so 2020 is not
 // sshd's: 22 is unbound, none is bound on SSH's ports, and Enable refuses.
 func TestFirewallBoundElsewhere(t *testing.T) {
-	r, _ := readFWHost(t, "moved-2230")
+	r, _ := readFWHost(t, "moved-2020")
 	if !slices.ContainsFunc(r.Sockets.Unbound, func(l sshd.Listener) bool { return l.String() == "0.0.0.0:22" }) || !r.Sockets.NoneBound() {
 		t.Errorf("sockets %+v", r.Sockets)
 	}

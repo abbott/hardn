@@ -23,13 +23,13 @@ import (
 const (
 	dropIn   = "/etc/ssh/sshd_config.d/00-hardn.conf"
 	before   = "PasswordAuthentication yes\n"
-	applied  = "Port 22\nPort 2230\nPasswordAuthentication no\n"
+	applied  = "Port 22\nPort 2020\nPasswordAuthentication no\n"
 	ss22     = "LISTEN 0      4096         0.0.0.0:22        0.0.0.0:*\n"
-	ufwUndo  = "ufw delete allow 2230/tcp"
+	ufwUndo  = "ufw delete allow 2020/tcp"
 	stopUnit = "systemctl stop hardn-revert-" + testID + ".timer"
 )
 
-// change is a host with a port change to 2230 applied and journalled, as
+// change is a host with a port change to 2020 applied and journalled, as
 // the engine would leave it: 00-hardn.conf backed up and rewritten, a ufw
 // rule added, ssh.service reloaded (Debian 13, sshd started by
 // ssh.service).
@@ -95,7 +95,7 @@ func (ch *change) dropIn(t *testing.T) string {
 func TestRollbackByTheTimer(t *testing.T) {
 	ctx := context.Background()
 	ch := newChange(t)
-	ch.f.Respond(hostfake.Response{Stdout: "Rule deleted\nRule deleted (v6)\n"}, "ufw", "delete", "allow", "2230/tcp")
+	ch.f.Respond(hostfake.Response{Stdout: "Rule deleted\nRule deleted (v6)\n"}, "ufw", "delete", "allow", "2020/tcp")
 	ch.c.t = ch.j.Deadline()
 
 	res, err := Rollback(ctx, ch.f, testID, ch.opts)
@@ -129,7 +129,7 @@ func TestRollbackByTheTimer(t *testing.T) {
 	if err != nil || st.Busy() || st.Reverted == nil || st.Reverted.ID != testID || len(st.Reverted.Errors) != 0 {
 		t.Fatalf("state after: %+v, %v", st, err)
 	}
-	for _, want := range []string{"rollback " + testID + " (SSH port 22 to 2230 on web-01.example.net): not confirmed within 180s",
+	for _, want := range []string{"rollback " + testID + " (SSH port 22 to 2020 on web-01.example.net): not confirmed within 180s",
 		"restore " + dropIn + ": rewritten", "undo 1 of 1: " + ufwUndo, "reload ssh ([Port PasswordAuthentication])", "rollback " + testID + ": done"} {
 		if !strings.Contains(ch.log.String(), want) {
 			t.Errorf("log lacks %q:\n%s", want, ch.log)
@@ -166,7 +166,7 @@ func TestRollbackRequested(t *testing.T) {
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			ch := newChange(t)
-			ch.f.Respond(hostfake.Response{Stdout: "Rule deleted\n"}, "ufw", "delete", "allow", "2230/tcp")
+			ch.f.Respond(hostfake.Response{Stdout: "Rule deleted\n"}, "ufw", "delete", "allow", "2020/tcp")
 			ch.c.t = ch.j.Created.Add(MinTimeout)
 			ch.opts.Reason = tt.reason
 			res, err := Rollback(ctx, ch.f, testID, ch.opts)
@@ -188,8 +188,8 @@ func TestRollbackRequested(t *testing.T) {
 func TestRollbackResumes(t *testing.T) {
 	ctx := context.Background()
 	ch := newChange(t)
-	ch.f.Respond(hostfake.Response{ExitCode: 1, Stderr: "ERROR: Could not delete non-existent rule\n"}, "ufw", "delete", "allow", "2230/tcp")
-	ch.f.Respond(hostfake.Response{Stdout: "Rule deleted\n"}, "ufw", "delete", "allow", "2230/tcp")
+	ch.f.Respond(hostfake.Response{ExitCode: 1, Stderr: "ERROR: Could not delete non-existent rule\n"}, "ufw", "delete", "allow", "2020/tcp")
+	ch.f.Respond(hostfake.Response{Stdout: "Rule deleted\n"}, "ufw", "delete", "allow", "2020/tcp")
 	ch.c.t = ch.j.Deadline()
 
 	res, err := Rollback(ctx, ch.f, testID, ch.opts)
@@ -246,7 +246,7 @@ func TestRollbackResumes(t *testing.T) {
 func TestRollbackRestoreFails(t *testing.T) {
 	ctx := context.Background()
 	ch := newChange(t)
-	ch.f.Respond(hostfake.Response{Stdout: "Rule deleted\n"}, "ufw", "delete", "allow", "2230/tcp")
+	ch.f.Respond(hostfake.Response{Stdout: "Rule deleted\n"}, "ufw", "delete", "allow", "2020/tcp")
 	m, err := backup.Load(ctx, ch.f, ch.j.Backup.Dir)
 	if err != nil {
 		t.Fatal(err)
@@ -300,7 +300,7 @@ func TestRollbackNothing(t *testing.T) {
 // deadline.
 func TestRollbackAfterCancel(t *testing.T) {
 	ch := newChange(t)
-	ch.f.Respond(hostfake.Response{Stdout: "Rule deleted\n"}, "ufw", "delete", "allow", "2230/tcp")
+	ch.f.Respond(hostfake.Response{Stdout: "Rule deleted\n"}, "ufw", "delete", "allow", "2020/tcp")
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 	if _, err := Rollback(ctx, ch.f, testID, ch.opts); err != nil {
@@ -430,8 +430,8 @@ func TestRollbackRunning(t *testing.T) {
 func TestRollbackRunner(t *testing.T) {
 	ctx := context.Background()
 	ch := newChange(t)
-	ch.f.Respond(hostfake.Response{ExitCode: 1, Stderr: "ERROR: Could not delete non-existent rule\n"}, "ufw", "delete", "allow", "2230/tcp")
-	ch.f.Respond(hostfake.Response{Stdout: "Rule deleted\n"}, "ufw", "delete", "allow", "2230/tcp")
+	ch.f.Respond(hostfake.Response{ExitCode: 1, Stderr: "ERROR: Could not delete non-existent rule\n"}, "ufw", "delete", "allow", "2020/tcp")
+	ch.f.Respond(hostfake.Response{Stdout: "Rule deleted\n"}, "ufw", "delete", "allow", "2020/tcp")
 	if _, err := Rollback(ctx, ch.f, testID, ch.opts); !errors.Is(err, ErrIncomplete) {
 		t.Fatalf("Rollback = %v", err)
 	}
@@ -467,7 +467,7 @@ func TestRollbackRunner(t *testing.T) {
 func TestRollbackReloadFails(t *testing.T) {
 	ctx := context.Background()
 	ch := newChangeBare(t)
-	ch.f.Respond(hostfake.Response{Stdout: "Rule deleted\n"}, "ufw", "delete", "allow", "2230/tcp")
+	ch.f.Respond(hostfake.Response{Stdout: "Rule deleted\n"}, "ufw", "delete", "allow", "2020/tcp")
 	ch.f.Respond(hostfake.Response{ExitCode: 1, Stderr: "Job for ssh.service failed.\n"}, "systemctl", "reload", "ssh.service")
 	ch.f.Respond(hostfake.Response{}, "systemctl", "reload", "ssh.service")
 	ch.f.Respond(hostfake.Response{Stdout: "active\n"}, "systemctl", "is-active", "ssh.service")
@@ -507,7 +507,7 @@ func TestRollbackIfUp(t *testing.T) {
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			ch := newChangeBare(t)
-			ch.f.Respond(hostfake.Response{Stdout: "Rule deleted\n"}, "ufw", "delete", "allow", "2230/tcp")
+			ch.f.Respond(hostfake.Response{Stdout: "Rule deleted\n"}, "ufw", "delete", "allow", "2020/tcp")
 			ch.j.Reload[0].IfUp = tt.ifUp
 			ch.j.Reload[0].Keywords = []string{"PasswordAuthentication"}
 			ch.j.Reload[0].After = nil
@@ -544,7 +544,7 @@ func TestRollbackSocketHost(t *testing.T) {
 	ch := newChange(t)
 	ch.opts.DetectSSH = nil
 	f := ch.f
-	f.Respond(hostfake.Response{Stdout: "Rule deleted\n"}, "ufw", "delete", "allow", "2230/tcp")
+	f.Respond(hostfake.Response{Stdout: "Rule deleted\n"}, "ufw", "delete", "allow", "2020/tcp")
 	f.AddDir(detect.SystemdRunDir, 0o755, 0, 0)
 	f.AddFile(detect.SocketGenerator, []byte("ELF"), 0o755, 0, 0)
 	f.Respond(hostfake.Response{Stdout: "enabled\n"}, "systemctl", "is-enabled", "ssh.socket")
@@ -579,16 +579,16 @@ func TestRollbackSocketHost(t *testing.T) {
 }
 
 // listenConf is v0.3.x's ssh.socket drop-in, as v0.3.2 writes it for port
-// 2230.
+// 2020.
 const (
 	listenConf     = "/etc/systemd/system/ssh.socket.d/listen.conf"
-	listenConfData = "[Socket]\nListenStream=\nListenStream=2230\n"
+	listenConfData = "[Socket]\nListenStream=\nListenStream=2020\n"
 )
 
 // migratedSocketHost is an Ubuntu host (ssh.socket, the generator) whose
 // listen.conf a migration removed, with 00-hardn.conf written in its place
 // and ssh.socket restarted: the journal names both backups and the reload,
-// whose After is the socket's listener before the migration ([::]:2230,
+// whose After is the socket's listener before the migration ([::]:2020,
 // listen.conf's). socketDropIns is the reload's SocketDropIns.
 func migratedSocketHost(t *testing.T, socketDropIns []string) *change {
 	t.Helper()
@@ -616,11 +616,11 @@ func migratedSocketHost(t *testing.T, socketDropIns []string) *change {
 	}
 	ch.j.Backup = &Backups{Dir: run.Dir(), Seqs: seqs}
 	ch.j.Reload = []Reload{{Service: ReloadSSH, Keywords: []string{"port", "listenaddress", "authorizedkeysfile"},
-		After: []Listener{{Addr: netip.IPv6Unspecified(), Port: 2230}}, SocketDropIns: socketDropIns}}
+		After: []Listener{{Addr: netip.IPv6Unspecified(), Port: 2020}}, SocketDropIns: socketDropIns}}
 	if err := Record(ctx, f, ch.j, ch.opts); err != nil {
 		t.Fatal(err)
 	}
-	f.AddFile(dropIn, []byte("ListenAddress 0.0.0.0:2230\nListenAddress [::]:2230\n"), 0o644, 0, 0)
+	f.AddFile(dropIn, []byte("ListenAddress 0.0.0.0:2020\nListenAddress [::]:2020\n"), 0o644, 0, 0)
 	if err := f.Remove(ctx, listenConf); err != nil {
 		t.Fatal(err)
 	}
@@ -641,10 +641,10 @@ func TestRollbackRestoresListenConf(t *testing.T) {
 	ch := migratedSocketHost(t, []string{listenConf})
 	f := ch.f
 	f.Respond(hostfake.Response{}, "systemctl", "daemon-reload")
-	f.Respond(hostfake.Response{Stdout: "Listen=[::]:2230 (Stream)\n"}, "systemctl", "show", "-p", "Listen", "ssh.socket")
+	f.Respond(hostfake.Response{Stdout: "Listen=[::]:2020 (Stream)\n"}, "systemctl", "show", "-p", "Listen", "ssh.socket")
 	f.Respond(hostfake.Response{Stdout: "active\n"}, "systemctl", "is-active", "ssh.socket")
 	f.Respond(hostfake.Response{}, "systemctl", "restart", "ssh.socket")
-	f.Respond(hostfake.Response{Stdout: "LISTEN 0      4096                *:2230              *:*\n"}, "ss", "-Htln")
+	f.Respond(hostfake.Response{Stdout: "LISTEN 0      4096                *:2020              *:*\n"}, "ss", "-Htln")
 	res, err := Rollback(ctx, f, testID, ch.opts)
 	if err != nil || len(res.Reloads) != 1 || !res.Reloads[0].Verified {
 		t.Fatalf("Rollback = %+v, %v\n%s", res, err, runs(f))
@@ -741,7 +741,7 @@ func TestBadOutcome(t *testing.T) {
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			ch := newChange(t)
-			ch.f.Respond(hostfake.Response{Stdout: "Rule deleted\n"}, "ufw", "delete", "allow", "2230/tcp")
+			ch.f.Respond(hostfake.Response{Stdout: "Rule deleted\n"}, "ufw", "delete", "allow", "2020/tcp")
 			tt.add(ch.f)
 			st, err := ReadState(ctx, ch.f, ch.opts)
 			if err != nil || st.OutcomeErr == nil || st.Reverted != nil || st.Pending == nil {
@@ -779,7 +779,7 @@ func TestBadOutcome(t *testing.T) {
 func TestRollbackPlan(t *testing.T) {
 	ctx := context.Background()
 	ch := newChange(t)
-	ch.f.Respond(hostfake.Response{Stdout: "Rule deleted\n"}, "ufw", "delete", "allow", "2230/tcp")
+	ch.f.Respond(hostfake.Response{Stdout: "Rule deleted\n"}, "ufw", "delete", "allow", "2020/tcp")
 	var got []byte
 	ch.opts.Plans = map[string]PlanRollback{"sudoers": func(_ context.Context, _ host.System, plan json.RawMessage) error {
 		got = plan
@@ -823,7 +823,7 @@ func TestRollbackPlan(t *testing.T) {
 func TestAbandon(t *testing.T) {
 	ctx := context.Background()
 	ch := newChange(t)
-	ch.f.Respond(hostfake.Response{Stdout: "Rule deleted\n"}, "ufw", "delete", "allow", "2230/tcp")
+	ch.f.Respond(hostfake.Response{Stdout: "Rule deleted\n"}, "ufw", "delete", "allow", "2020/tcp")
 	if err := ch.f.RemoveAll(ctx, ch.j.Backup.Dir); err != nil {
 		t.Fatal(err)
 	}
@@ -868,7 +868,7 @@ func TestAbandon(t *testing.T) {
 	if want := []string{"restore the backups in " + ch.j.Backup.Dir + " (entry 1)", "reload ssh (Port, PasswordAuthentication)"}; !reflect.DeepEqual(left, want) {
 		t.Errorf("left %q, want %q", left, want)
 	}
-	if !strings.Contains(ch.log.String(), "rollback "+testID+" (SSH port 22 to 2230 on web-01.example.net) abandoned: backups restored false, 1 of 1 undo steps and 0 of 1 reloads done; kept in "+stateFile(AbandonedName(testID))) {
+	if !strings.Contains(ch.log.String(), "rollback "+testID+" (SSH port 22 to 2020 on web-01.example.net) abandoned: backups restored false, 1 of 1 undo steps and 0 of 1 reloads done; kept in "+stateFile(AbandonedName(testID))) {
 		t.Errorf("log:\n%s", ch.log)
 	}
 	// Once abandoned, there is nothing left to give up, and it says where
@@ -920,7 +920,7 @@ func changes(calls []hostfake.Call) []string {
 func unfinishedRollback(t *testing.T) *change {
 	t.Helper()
 	ch := newChange(t)
-	ch.f.Respond(hostfake.Response{Stdout: "Rule deleted\n"}, "ufw", "delete", "allow", "2230/tcp")
+	ch.f.Respond(hostfake.Response{Stdout: "Rule deleted\n"}, "ufw", "delete", "allow", "2020/tcp")
 	if err := ch.f.RemoveAll(context.Background(), ch.j.Backup.Dir); err != nil {
 		t.Fatal(err)
 	}
@@ -936,7 +936,7 @@ func unfinishedRollback(t *testing.T) *change {
 func timerUnfinished(t *testing.T) *change {
 	t.Helper()
 	ch := newChange(t)
-	ch.f.Respond(hostfake.Response{Stdout: "Rule deleted\n"}, "ufw", "delete", "allow", "2230/tcp")
+	ch.f.Respond(hostfake.Response{Stdout: "Rule deleted\n"}, "ufw", "delete", "allow", "2020/tcp")
 	if err := ch.f.RemoveAll(context.Background(), ch.j.Backup.Dir); err != nil {
 		t.Fatal(err)
 	}
@@ -987,7 +987,7 @@ func TestAbandonRefused(t *testing.T) {
 		}, otherID, ErrNothingPending, NoRollbackOtherRunning, testID, "change " + testID + ", not this one, is being rolled back now by process 5000 (started 2026-10-18 12:00:00 UTC); wait for that rollback to end"},
 		{"the timer rolled it back", func(t *testing.T) (*hostfake.System, Options) {
 			ch := newChange(t)
-			ch.f.Respond(hostfake.Response{Stdout: "Rule deleted\n"}, "ufw", "delete", "allow", "2230/tcp")
+			ch.f.Respond(hostfake.Response{Stdout: "Rule deleted\n"}, "ufw", "delete", "allow", "2020/tcp")
 			ch.c.t = ch.j.Deadline()
 			if _, err := Rollback(ctx, ch.f, testID, ch.opts); err != nil {
 				t.Fatal(err)
@@ -1181,13 +1181,13 @@ func TestAbandonTimersRollback(t *testing.T) {
 				t.Fatal(err)
 			}
 		}, kept, "its rollback did not finish and was given up (`hardn rollback --abandon`), leaving the host as that rollback left it; its record is kept in " + kept,
-			"change " + testID + " (SSH port 22 to 2230 on web-01.example.net) was not confirmed within 180s, and its rollback did not finish and was given up"},
+			"change " + testID + " (SSH port 22 to 2020 on web-01.example.net) was not confirmed within 180s, and its rollback did not finish and was given up"},
 		{"by hand", func(t *testing.T, ch *change) {
 			if err := ch.f.Rename(ctx, stateFile(RollbackName), stateFile("rollback.json.aside")); err != nil {
 				t.Fatal(err)
 			}
 		}, "", "the timer's rollback of it did not finish (" + timerErr + ") and was given up, leaving the host as that rollback left it",
-			"change " + testID + " (SSH port 22 to 2230 on web-01.example.net) was not confirmed within 180s, and the timer's rollback of it did not finish (" + timerErr + ")"},
+			"change " + testID + " (SSH port 22 to 2020 on web-01.example.net) was not confirmed within 180s, and the timer's rollback of it did not finish (" + timerErr + ")"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			ch := timerUnfinished(t)
@@ -1214,7 +1214,7 @@ func TestAbandonTimersRollback(t *testing.T) {
 
 // Unfinished splits the rollback's parts, in its order, by its record.
 func TestUnfinished(t *testing.T) {
-	j := Journal{ID: testID, Summary: "SSH port 22 to 2230 on web-01.example.net",
+	j := Journal{ID: testID, Summary: "SSH port 22 to 2020 on web-01.example.net",
 		Backup: &Backups{Dir: "/var/backups/hardn/" + testID, Seqs: []int{1, 2}},
 		Undo: []Step{{Op: OpRun, Argv: strings.Fields(ufwUndo)}, {Op: OpPlan, Unit: "sudoers", Plan: json.RawMessage(`{}`)},
 			{Op: OpRemoveDir, Path: "/home/alice/.ssh"}},

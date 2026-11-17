@@ -29,7 +29,7 @@ import (
 	"github.com/abbott/hardn/pkg/host/ufw"
 )
 
-// Synthetic values only: alice, web-01.example.net, 192.0.2.0/24, 2230.
+// Synthetic values only: alice, web-01.example.net, 192.0.2.0/24, 2020.
 // The planners' scenarios run through the engine on p2drive's fake VM
 // (internal/tools/p2drive/engine_test.go); these are the parts that need no
 // host, and each unit change's "wrote nothing" rule on hostfake.
@@ -50,23 +50,23 @@ func TestSetDirectives(t *testing.T) {
 		want string
 		err  bool
 	}{
-		{"a new file", "", port("22", "2230"), dropInHeader + setMarker + "\nPort 22\nPort 2230\n", false},
-		{"hardn's file again", dropInHeader + setMarker + "\nPort 22\nPort 2230\n",
+		{"a new file", "", port("22", "2020"), dropInHeader + setMarker + "\nPort 22\nPort 2020\n", false},
+		{"hardn's file again", dropInHeader + setMarker + "\nPort 22\nPort 2020\n",
 			[]migrate.Directive{{Keyword: "PasswordAuthentication", Args: []string{"no"}}},
-			dropInHeader + setMarker + "\nPasswordAuthentication no\nPort 22\nPort 2230\n", false},
-		{"the clean-up drops the held port", dropInHeader + setMarker + "\nPort 22\nPort 2230\n", port("2230"),
-			dropInHeader + setMarker + "\nPort 2230\n", false},
+			dropInHeader + setMarker + "\nPasswordAuthentication no\nPort 22\nPort 2020\n", false},
+		{"the clean-up drops the held port", dropInHeader + setMarker + "\nPort 22\nPort 2020\n", port("2020"),
+			dropInHeader + setMarker + "\nPort 2020\n", false},
 		{"a migrated file: the labels stay with their lines",
-			"# Managed by hardn.\n# From /etc/ssh/sshd_config.d/manage.conf:\nProtocol 2\nListenAddress 0.0.0.0:2230\nport=2230\n# Every key file the files hardn replaced named, so that no key stops working:\n" + keys,
-			port("2230", "2231"),
-			"# Managed by hardn.\n" + setMarker + "\nPort 2230\nPort 2231\n# From /etc/ssh/sshd_config.d/manage.conf:\nProtocol 2\nListenAddress 0.0.0.0:2230\n# Every key file the files hardn replaced named, so that no key stops working:\n" + keys, false},
+			"# Managed by hardn.\n# From /etc/ssh/sshd_config.d/manage.conf:\nProtocol 2\nListenAddress 0.0.0.0:2020\nport=2020\n# Every key file the files hardn replaced named, so that no key stops working:\n" + keys,
+			port("2020", "2231"),
+			"# Managed by hardn.\n" + setMarker + "\nPort 2020\nPort 2231\n# From /etc/ssh/sshd_config.d/manage.conf:\nProtocol 2\nListenAddress 0.0.0.0:2020\n# Every key file the files hardn replaced named, so that no key stops working:\n" + keys, false},
 		{"a header up to a blank line", "# site header\n\n  Port 2222\nPasswordAuthentication no",
-			port("22", "2230"), "# site header\n\n" + setMarker + "\nPort 22\nPort 2230\nPasswordAuthentication no\n", false},
+			port("22", "2020"), "# site header\n\n" + setMarker + "\nPort 22\nPort 2020\nPasswordAuthentication no\n", false},
 		{"no leading comment", "PermitRootLogin yes\nAllowUsers alice\n",
 			[]migrate.Directive{{Keyword: "PermitRootLogin", Args: []string{"prohibit-password"}}},
 			setMarker + "\nPermitRootLogin prohibit-password\nAllowUsers alice\n", false},
-		{"a Match block", "Port 22\nMatch User alice\n  PasswordAuthentication yes\n", port("2230"), "", true},
-		{"an Include", "Include /etc/ssh/extra/*.conf\n", port("2230"), "", true},
+		{"a Match block", "Port 22\nMatch User alice\n  PasswordAuthentication yes\n", port("2020"), "", true},
+		{"an Include", "Include /etc/ssh/extra/*.conf\n", port("2020"), "", true},
 		{"an argument that needs quotes", "", []migrate.Directive{{Keyword: "Banner", Args: []string{"a b"}}}, "", true},
 		{"no argument", "", []migrate.Directive{{Keyword: "Port"}}, "", true},
 	} {
@@ -93,7 +93,7 @@ func TestSetDirectives(t *testing.T) {
 // differs does.
 func TestSaysAlready(t *testing.T) {
 	d := func(k string, v ...string) migrate.Directive { return migrate.Directive{Keyword: k, Args: v} }
-	const migrated = "# Managed by hardn.\n# From /etc/ssh/sshd_config.d/manage.conf:\nPasswordAuthentication no\nPort 2230\n"
+	const migrated = "# Managed by hardn.\n# From /etc/ssh/sshd_config.d/manage.conf:\nPasswordAuthentication no\nPort 2020\n"
 	for _, tc := range []struct {
 		name string
 		old  string
@@ -101,11 +101,11 @@ func TestSaysAlready(t *testing.T) {
 		want bool
 	}{
 		{"a migrated file, under its own label", migrated, []migrate.Directive{d("PasswordAuthentication", "no")}, true},
-		{"its Port too", migrated, []migrate.Directive{d("Port", "2230"), d("PasswordAuthentication", "no")}, true},
+		{"its Port too", migrated, []migrate.Directive{d("Port", "2020"), d("PasswordAuthentication", "no")}, true},
 		{"another value", migrated, []migrate.Directive{d("PasswordAuthentication", "yes")}, false},
 		{"a keyword it lacks", migrated, []migrate.Directive{d("KbdInteractiveAuthentication", "no")}, false},
-		{"a Port line more", "Port 22\nPort 2230\n", []migrate.Directive{d("Port", "2230")}, false},
-		{"the Port lines in another order", "Port 2230\nPort 22\n", []migrate.Directive{d("Port", "22"), d("Port", "2230")}, false},
+		{"a Port line more", "Port 22\nPort 2020\n", []migrate.Directive{d("Port", "2020")}, false},
+		{"the Port lines in another order", "Port 2020\nPort 22\n", []migrate.Directive{d("Port", "22"), d("Port", "2020")}, false},
 		{"an alias of the keyword", "ChallengeResponseAuthentication no\n", []migrate.Directive{d("KbdInteractiveAuthentication", "no")}, true},
 		{"the = form", "PasswordAuthentication=no\n", []migrate.Directive{d("PasswordAuthentication", "no")}, true},
 	} {
@@ -128,17 +128,17 @@ func listeners(ss ...string) []sshd.Listener {
 
 func TestWanted(t *testing.T) {
 	after := sshd.Effective{
-		Port:                   sshd.Set{Values: []string{"22", "2230"}, Known: true},
-		Listeners:              sshd.Listeners{SSHD: listeners("[::]:22", "0.0.0.0:22", "[::]:2230", "0.0.0.0:2230"), Known: true},
+		Port:                   sshd.Set{Values: []string{"22", "2020"}, Known: true},
+		Listeners:              sshd.Listeners{SSHD: listeners("[::]:22", "0.0.0.0:22", "[::]:2020", "0.0.0.0:2020"), Known: true},
 		PermitRootLogin:        sshd.Setting{Value: "prohibit-password", Known: true},
 		PasswordAuthentication: sshd.Setting{Value: "yes", Known: true},
 	}
 	pinned := after
-	pinned.Port.Values = []string{"2230", "2231"}
-	pinned.Listeners.SSHD = listeners("0.0.0.0:2230")
+	pinned.Port.Values = []string{"2020", "2231"}
+	pinned.Listeners.SSHD = listeners("0.0.0.0:2020")
 	cleaned := after
-	cleaned.Port.Values = []string{"2230"}
-	cleaned.Listeners.SSHD = listeners("[::]:2230", "0.0.0.0:2230")
+	cleaned.Port.Values = []string{"2020"}
+	cleaned.Listeners.SSHD = listeners("[::]:2020", "0.0.0.0:2020")
 	d := func(k, v string) migrate.Directive { return migrate.Directive{Keyword: k, Args: []string{v}} }
 	for _, tc := range []struct {
 		name  string
@@ -147,15 +147,15 @@ func TestWanted(t *testing.T) {
 		gone  []uint16
 		ok    bool
 	}{
-		{"the ports", after, []migrate.Directive{d("Port", "22"), d("Port", "2230")}, nil, true},
+		{"the ports", after, []migrate.Directive{d("Port", "22"), d("Port", "2020")}, nil, true},
 		{"a port sshd does not show", after, []migrate.Directive{d("Port", "2231")}, nil, false},
-		{"a port no listener has: a ListenAddress pins its own", pinned, []migrate.Directive{d("Port", "2230"), d("Port", "2231")}, nil, false},
+		{"a port no listener has: a ListenAddress pins its own", pinned, []migrate.Directive{d("Port", "2020"), d("Port", "2231")}, nil, false},
 		{"without-password is prohibit-password", after, []migrate.Directive{d("PermitRootLogin", "without-password")}, nil, true},
 		{"another value", after, []migrate.Directive{d("PasswordAuthentication", "no")}, nil, false},
 		{"Unknown is not a pass", after, []migrate.Directive{d("KbdInteractiveAuthentication", "no")}, nil, false},
 		{"a keyword not checked", after, []migrate.Directive{d("MaxAuthTries", "3")}, nil, true},
-		{"the clean-up: 22 gone", cleaned, []migrate.Directive{d("Port", "2230")}, []uint16{22}, true},
-		{"the clean-up: 22 still listening", after, []migrate.Directive{d("Port", "2230")}, []uint16{22}, false},
+		{"the clean-up: 22 gone", cleaned, []migrate.Directive{d("Port", "2020")}, []uint16{22}, true},
+		{"the clean-up: 22 still listening", after, []migrate.Directive{d("Port", "2020")}, []uint16{22}, false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			err := wanted(tc.after, tc.set, tc.gone)
@@ -173,20 +173,20 @@ func TestCleanupOf(t *testing.T) {
 	}
 	run := func(argv ...string) revert.Step { return revert.Step{Op: revert.OpRun, Argv: argv, Why: firewallWhy} }
 	j := revert.Journal{
-		ConfirmVia: []revert.Listener{at("[::]:2230"), at("0.0.0.0:2230")},
-		Undo:       []revert.Step{run("ufw", "disable"), run("ufw", "delete", "allow", "2230/tcp"), run("ufw", "delete", "allow", "22/tcp")},
+		ConfirmVia: []revert.Listener{at("[::]:2020"), at("0.0.0.0:2020")},
+		Undo:       []revert.Step{run("ufw", "disable"), run("ufw", "delete", "allow", "2020/tcp"), run("ufw", "delete", "allow", "22/tcp")},
 		Reload:     []revert.Reload{{Service: revert.ReloadSSH, Keywords: []string{"Port"}, After: []revert.Listener{at("[::]:22"), at("0.0.0.0:22")}}},
 	}
 	c := CleanupOf(j)
-	if fmt.Sprint(c.Drop) != "[22]" || fmt.Sprint(c.Firewall) != "[[ufw delete allow 2230/tcp] [ufw delete allow 22/tcp]]" {
+	if fmt.Sprint(c.Drop) != "[22]" || fmt.Sprint(c.Firewall) != "[[ufw delete allow 2020/tcp] [ufw delete allow 22/tcp]]" {
 		t.Errorf("CleanupOf = %+v", c)
 	}
 	// The port's ufw sources carried (design-ssh-port-sources.md §9 (1) (a)):
 	// the journal's deletes are the new port's rules, for a rollback, and
 	// the clean-up deletes none of them, and no rule of the old port.
 	carried := j
-	carried.Undo = []revert.Step{run("ufw", "delete", "allow", "from", "172.20.8.0/24", "to", "any", "port", "2230", "proto", "tcp"),
-		run("ufw", "delete", "limit", "in", "on", "eth0", "log", "from", "10.2.8.0/24", "to", "any", "port", "2230", "proto", "tcp")}
+	carried.Undo = []revert.Step{run("ufw", "delete", "allow", "from", "172.20.8.0/24", "to", "any", "port", "2020", "proto", "tcp"),
+		run("ufw", "delete", "limit", "in", "on", "eth0", "log", "from", "10.2.8.0/24", "to", "any", "port", "2020", "proto", "tcp")}
 	if c := CleanupOf(carried); fmt.Sprint(c.Drop) != "[22]" || c.Firewall != nil {
 		t.Errorf("carried sources: CleanupOf = %+v, want port 22 dropped and no ufw delete", c)
 	}
@@ -211,9 +211,9 @@ func TestNotInEffect(t *testing.T) {
 		socket []sshd.Listener
 		d9     bool
 	}{
-		{"listen.conf on 2230, the socket on 22 (D9)", refused, listen("", "2230"), at22, true},
-		{"the socket on 22 and 2230 (configured for more)", refused, listen("", "2230"), listeners("[::]:22", "[::]:2230"), false},
-		{"another refusal", fmt.Errorf("x: %w", reload.ErrSocketDropIn), listen("", "2230"), at22, false},
+		{"listen.conf on 2020, the socket on 22 (D9)", refused, listen("", "2020"), at22, true},
+		{"the socket on 22 and 2020 (configured for more)", refused, listen("", "2020"), listeners("[::]:22", "[::]:2020"), false},
+		{"another refusal", fmt.Errorf("x: %w", reload.ErrSocketDropIn), listen("", "2020"), at22, false},
 		{"no listen.conf", refused, reload.SocketDropIns{Read: true}, at22, false},
 		{"a ListenStream that is a path", refused, listen("", "/run/sshd.sock"), at22, false},
 	} {
@@ -230,7 +230,7 @@ func TestNotInEffect(t *testing.T) {
 			case tc.d9:
 				// The firewall first, then the fix that keeps this session,
 				// then the reboot, which needs the console.
-				fw, restart, reboot := strings.Index(r.Fix, "firewall lets port 2230 through"), strings.Index(r.Fix, "`systemctl restart ssh.socket`"), strings.Index(r.Fix, "reboot only with console access")
+				fw, restart, reboot := strings.Index(r.Fix, "firewall lets port 2020 through"), strings.Index(r.Fix, "`systemctl restart ssh.socket`"), strings.Index(r.Fix, "reboot only with console access")
 				if fw < 0 || restart < fw || reboot < restart {
 					t.Errorf("fix %q: want the firewall, the restart, then the reboot", r.Fix)
 				}

@@ -82,7 +82,7 @@ func TestRevertBootCommand(t *testing.T) {
 		s.f.Respond(hostfake.Response{}, "systemd-run", "--unit=hardn-revert-"+revertTestID, "--description=hardn: roll back change "+revertTestID+" unless confirmed",
 			"--on-active=120s", "--timer-property=AccuracySec=1s", revertTestHardn, "rollback", revertTestID)
 		out := s.output(t, "rollback", "--boot")
-		if s.exit != -1 || !strings.Contains(out, "Operation Successful At boot, change "+revertTestID+" (SSH port 22 to 2230 on web-01.example.net): its timer is re-armed for what remains of its window, 2m0s") {
+		if s.exit != -1 || !strings.Contains(out, "Operation Successful At boot, change "+revertTestID+" (SSH port 22 to 2020 on web-01.example.net): its timer is re-armed for what remains of its window, 2m0s") {
 			t.Fatalf("exit %d:\n%s", s.exit, out)
 		}
 		if s.held != 1 || s.released != 1 {
@@ -120,7 +120,7 @@ func TestRevertBootCommand(t *testing.T) {
 	})
 	t.Run("past the deadline: the rollback does not finish", func(t *testing.T) {
 		s := newRevertSeamsWith(t, 0, unfinishable)
-		s.f.Respond(hostfake.Response{Stdout: "Rule deleted\n"}, "ufw", "delete", "allow", "2230/tcp")
+		s.f.Respond(hostfake.Response{Stdout: "Rule deleted\n"}, "ufw", "delete", "allow", "2020/tcp")
 		u := rebootSeams(s, time.Hour)
 		out := s.output(t, "rollback", "--boot")
 		if s.exit != 1 || !strings.Contains(out, "Operation Failed At boot, change "+revertTestID) || !strings.Contains(out, "has passed; the rollback did not finish") ||

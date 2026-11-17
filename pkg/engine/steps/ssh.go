@@ -556,7 +556,7 @@ func wordsOf(set []migrate.Directive) (w settingWord, ok bool) {
 }
 
 // checkTitle is the Title of the check of set after the reload: "sshd -T
-// shows no password login", "sshd -T shows ports 22, 2230"; the Summary
+// shows no password login", "sshd -T shows ports 22, 2020"; the Summary
 // keeps the directives.
 func checkTitle(set []migrate.Directive) string {
 	if w, ok := wordsOf(set); ok {
@@ -580,7 +580,7 @@ func setTitle(set []migrate.Directive, keywords []string) string {
 }
 
 // addPortTitle is a port change's Title: the port it adds, as "Add SSH
-// port 2230", and how many other settings it sets. The port it holds until
+// port 2020", and how many other settings it sets. The port it holds until
 // the confirmation is not named: nothing happens to it until the clean-up
 // drops it (P-40). The plan's diff shows both Port lines.
 func addPortTitle(port uint16, more int) string {
@@ -591,7 +591,7 @@ func addPortTitle(port uint16, more int) string {
 }
 
 // directiveWords is set as one line, short: its Port lines as one group,
-// "ports 22, 2230" where the first stands, the other directives as
+// "ports 22, 2020" where the first stands, the other directives as
 // written, "PasswordAuthentication no".
 func directiveWords(set []migrate.Directive) string {
 	var out, ports []string
@@ -613,7 +613,7 @@ func directiveWords(set []migrate.Directive) string {
 	return strings.Join(out, ", ")
 }
 
-// portWords is ports as a title says them: "port 22", "ports 22, 2230".
+// portWords is ports as a title says them: "port 22", "ports 22, 2020".
 func portWords(ports []string) string {
 	if len(ports) == 1 {
 		return "port " + ports[0]
