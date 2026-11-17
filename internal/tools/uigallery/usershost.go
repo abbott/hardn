@@ -151,6 +151,12 @@ var usrLogins = map[string]string{
 	"alice":  "2026-10-16T17:42:51+00:00 tty1 ",
 }
 
+// lastlogRecord is the start of george's lastlog record, its time (32 bits,
+// little-endian) then its terminal: what the screen's blank guard reads
+// (accounts.ReadLoginSource) is only that the file holds a byte other than
+// NUL. The VMs' lastlog keeps a 292-byte slot per uid (vm-runs/s1/README.md).
+const lastlogRecord = "\xcb\x22\xd7\x6apts/0\x00"
+
 // fsMode is m as a file mode.
 func fsMode(m int) fs.FileMode { return fs.FileMode(m) }
 
@@ -207,7 +213,7 @@ func synthKey(seed byte, comment string) string {
 
 // usersOn is a users host: statusOn's for platform p, its accounts root and
 // us, written as the VMs' are (passwd, group, shadow; the keys 0600 in .ssh
-// 0700), root with one key, and cloud-init's sudoers rule for the first of
+// 0700), lastlog but on Alpine, root with one key, and cloud-init's sudoers rule for the first of
 // us where cloud is set (/etc/sudoers.d/90-cloud-init-users, 0440, the VMs'
 // "<user> ALL=(ALL) NOPASSWD:ALL"). Alpine's cloud-init writes that file
 // too, where no sudo reads it.
@@ -248,6 +254,12 @@ func usersOn(p platform, cloud bool, us ...simUser) *fakeHost {
 			}
 		}
 		group += t + strings.Join(members, ",") + "\n"
+	}
+	if !p.openRC {
+		// Debian's and Ubuntu's lastlog, 0664 root utmp
+		// (vm-runs/s1/16-truth-*-vm.log:61), so a user with no login, as a
+		// new one, reads "None recorded" as there. Alpine has none.
+		h.f.AddFile(accounts.LastlogFile, []byte(lastlogRecord), 0o664, 0, 43)
 	}
 	h.f.AddDir("/root/.ssh", 0o700, 0, 0)
 	h.f.AddFile("/root/.ssh/authorized_keys", []byte(synthKey(0x72, "root@admin-01")+"\n"), 0o600, 0, 0)
