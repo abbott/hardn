@@ -243,7 +243,7 @@ func TestRealWriteFileAtomic(t *testing.T) {
 		dir := t.TempDir()
 		name := filepath.Join(dir, "00-hardn.conf")
 		for i, perm := range []fs.FileMode{0o640, 0o600} {
-			data := []byte("Port 2230\n" + strconv.Itoa(i))
+			data := []byte("Port 2020\n" + strconv.Itoa(i))
 			if err := r.WriteFileAtomic(ctx, name, data, perm, uid, gid); err != nil {
 				t.Fatal(err)
 			}
@@ -309,7 +309,7 @@ func TestRealWriteFileAtomicFailureCleansUp(t *testing.T) {
 	if err := os.WriteFile(name, []byte("old\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	err := NewReal(Options{}).WriteFileAtomic(context.Background(), name, []byte("Port 2230\n"), 0o600, 0, 0)
+	err := NewReal(Options{}).WriteFileAtomic(context.Background(), name, []byte("Port 2020\n"), 0o600, 0, 0)
 	if !errors.Is(err, fs.ErrPermission) {
 		t.Fatalf("err = %v, want a permission error from chown", err)
 	}

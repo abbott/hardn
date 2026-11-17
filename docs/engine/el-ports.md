@@ -14,7 +14,7 @@ hardn changes the SSH port on Rocky Linux and AlmaLinux, as it does elsewhere. T
 1. **Before sshd moves** (`steps.planELPorts`, called by `steps.PlanSSH` and the `listen.conf` migration on `Distro.EL`), each port the change adds is made reachable. Each part is a lockout-risk change of `StageFirewall`, before the files and the reload.
    - **The SELinux label.** `semanage port -a -t ssh_port_t -p tcp <port>`, then checked with `semanage port -l` (`selinux.PlanSSHPort`, `LabelsSSHPort`).
      - Skipped where SELinux is disabled (no selinuxfs), or where the policy names the port `ssh_port_t` already. Permissive counts as on: the label is made, so sshd still binds once SELinux enforces.
-     - A port that only a range of another type holds is labelled. On rocky10-test-110, 2230 is in `unreserved_port_t`'s `1024-32767`, and an entry of its own wins over a range.
+     - A port that only a range of another type holds is labelled. On rocky10-test-110, 2020 is in `unreserved_port_t`'s `1024-32767`, and an entry of its own wins over a range.
    - **firewalld.** The zones read are the active ones and the default zone.
      - A zone **carries SSH** where a current SSH port is let through by an added port or a service naming it (`--permanent --service=<s> --get-ports`), at runtime or in the permanent configuration.
      - Each zone that carries SSH gets each new port, at runtime and permanently, wherever it isn't let through already.
@@ -97,9 +97,9 @@ var ErrNoSemanage, ErrPortTaken error
 firewalld was installed for the run, with the maintainer's OK ("Yes, install it"), and the install undone after it.
 - **Linux tests:** `go vet` clean, `go test` 73 packages ok. p4status: Firewall "Configured, firewalld running".
 - **firewalld 2.4.3**, as `dnf install` leaves it: enabled (the preset), public the default zone with `cockpit dhcpv6-client ssh`, `--get-active-zones` with " (default)".
-- **Port 22 to 2230, confirmed** from a new connection on 2230. The plan and its steps: the label, `--add-port` at runtime and permanently, the drop-in, the reload. After the confirmation's clean-up: sshd on 2230 alone, `ssh_port_t 2230, 22`, firewalld `2230/tcp` at runtime and permanently.
-- **2230 to 2240, left to a 1-minute timer:** both ports during the window. The rollback queried and removed 2240 permanently and at runtime, then took its label away. sshd was back on 2230 alone, and `reverted.json` written.
-- **The same change, firewalld stopped before the timer fired:** `firewall-cmd --state` answered exit 252 after 10 s. The rollback ran `firewall-offline-cmd --zone=public --query-port=2240/tcp`, then `--remove-port`, skipped the runtime entry, and took the label away. Started again, firewalld let 2230 alone through.
+- **Port 22 to 2020, confirmed** from a new connection on 2020. The plan and its steps: the label, `--add-port` at runtime and permanently, the drop-in, the reload. After the confirmation's clean-up: sshd on 2020 alone, `ssh_port_t 2020, 22`, firewalld `2020/tcp` at runtime and permanently.
+- **2020 to 2240, left to a 1-minute timer:** both ports during the window. The rollback queried and removed 2240 permanently and at runtime, then took its label away. sshd was back on 2020 alone, and `reverted.json` written.
+- **The same change, firewalld stopped before the timer fired:** `firewall-cmd --state` answered exit 252 after 10 s. The rollback ran `firewall-offline-cmd --zone=public --query-port=2240/tcp`, then `--remove-port`, skipped the runtime entry, and took the label away. Started again, firewalld let 2020 alone through.
 - **Not run:** the boot unit's rollback at a real boot.
 
 Found on the way:

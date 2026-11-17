@@ -27,7 +27,7 @@ import (
 	"github.com/abbott/hardn/pkg/output"
 )
 
-// Synthetic values: web-01.example.net, 192.0.2.0/24, port 2230.
+// Synthetic values: web-01.example.net, 192.0.2.0/24, port 2020.
 const (
 	revertTestID     = "20261018T120000Z-1a2b3c4d"
 	revertTestHardn  = "/usr/local/bin/hardn"
@@ -38,7 +38,7 @@ const (
 var revertTestNow = time.Date(2026, 10, 18, 12, 0, 0, 0, time.UTC)
 
 // revertSeams points this file's seams at a fake host with a change armed
-// on systemd, an SSH session from a new connection on port 2230, and an exit
+// on systemd, an SSH session from a new connection on port 2020, and an exit
 // that records its code; nothing on this machine is read or changed.
 type revertSeams struct {
 	f              *hostfake.System
@@ -66,7 +66,7 @@ func newRevertSeamsWith(t *testing.T, euid int, record func(revert.Journal) reve
 		"--on-active=180s", "--timer-property=AccuracySec=1s", revertTestHardn, "rollback", revertTestID}
 	s.f.Respond(hostfake.Response{}, argv[0], argv[1:]...)
 	s.f.Respond(hostfake.Response{}, "systemctl", "stop", "hardn-revert-"+revertTestID+".timer")
-	j := revert.Journal{ID: revertTestID, Risk: revert.RiskLockout, TimeoutSeconds: 180, Summary: "SSH port 22 to 2230 on web-01.example.net",
+	j := revert.Journal{ID: revertTestID, Risk: revert.RiskLockout, TimeoutSeconds: 180, Summary: "SSH port 22 to 2020 on web-01.example.net",
 		Session: revert.Session{Remote: true, Conn: "192.0.2.10 50022 192.0.2.20 22"}}
 	clock := func() time.Time { return revertTestNow }
 	j, err := revert.Arm(context.Background(), s.f, j, detect.Init{Kind: detect.Systemd, Running: detect.Yes}, revert.Options{Now: clock, Hardn: revertTestHardn})
@@ -79,7 +79,7 @@ func newRevertSeamsWith(t *testing.T, euid int, record func(revert.Journal) reve
 		}
 	}
 	// The apply finishes with the applying connection's sshd-session (3970)
-	// running; then alice connects again on 2230 (4100) and runs sudo
+	// running; then alice connects again on 2020 (4100) and runs sudo
 	// hardn, process 4000.
 	revertProc(s.f, 900, 1, "sshd")
 	revertProc(s.f, 3970, 900, "sshd-session")
@@ -87,7 +87,7 @@ func newRevertSeamsWith(t *testing.T, euid int, record func(revert.Journal) reve
 		t.Fatal(err)
 	}
 	revertProc(s.f, 4100, 900, "sshd-session")
-	revertProc(s.f, 3980, 4100, "bash", "SSH_CONNECTION=192.0.2.10 50123 192.0.2.20 2230")
+	revertProc(s.f, 3980, 4100, "bash", "SSH_CONNECTION=192.0.2.10 50123 192.0.2.20 2020")
 	revertProc(s.f, 3990, 3980, "sudo")
 	revertProc(s.f, 4000, 3990, "hardn")
 
@@ -267,7 +267,7 @@ func TestRevertCommandsRefuse(t *testing.T) {
 // cannot restore the backup and so does not reload ssh.
 func unfinishable(j revert.Journal) revert.Journal {
 	j.Backup = &revert.Backups{Dir: "/var/backups/hardn/" + j.ID, Seqs: []int{1}}
-	j.Undo = []revert.Step{{Op: revert.OpRun, Argv: []string{"ufw", "delete", "allow", "2230/tcp"}}}
+	j.Undo = []revert.Step{{Op: revert.OpRun, Argv: []string{"ufw", "delete", "allow", "2020/tcp"}}}
 	j.Reload = []revert.Reload{{Service: revert.ReloadSSH, Keywords: []string{"Port"}, After: []revert.Listener{{Addr: netip.IPv4Unspecified(), Port: 22}}}}
 	return j
 }
@@ -280,7 +280,7 @@ func unfinishable(j revert.Journal) revert.Journal {
 func TestRevertAbandonCommand(t *testing.T) {
 	ctx := context.Background()
 	s := newRevertSeamsWith(t, 0, unfinishable)
-	s.f.Respond(hostfake.Response{Stdout: "Rule deleted\n"}, "ufw", "delete", "allow", "2230/tcp")
+	s.f.Respond(hostfake.Response{Stdout: "Rule deleted\n"}, "ufw", "delete", "allow", "2020/tcp")
 	// The rollback runs as process 7000, which keeps running for now.
 	revertProc(s.f, 7000, 1, "hardn")
 	stat, _ := s.f.Entry("/proc/7000/stat")
@@ -369,14 +369,14 @@ func TestRevertAbandonCommand(t *testing.T) {
 	}
 	for _, want := range []string{
 		// One report: each kind's title once over its run of lines.
-		"Operation Successful Gave up the rollback of change " + revertTestID + " (SSH port 22 to 2230 on web-01.example.net). " +
+		"Operation Successful Gave up the rollback of change " + revertTestID + " (SSH port 22 to 2020 on web-01.example.net). " +
 			"Warning The host stays as the rollback left it: hardn will not undo what the rollback did not. " +
-			"Undone by the rollback, by its record: - undo 1 of 1: ufw delete allow 2230/tcp " +
+			"Undone by the rollback, by its record: - undo 1 of 1: ufw delete allow 2020/tcp " +
 			"Warning Not undone, or not finished: - restore the backups in /var/backups/hardn/" + revertTestID + " (entry 1) - reload ssh (Port) " +
 			"The backups were not all restored, so sshd's files on disk may be a mix of the change's and the ones before it, which no check has passed, and sshd reads them the next time it starts (a restart, a package upgrade, a reboot). " +
 			"Check them now with `sudo sshd -t` and fix what it reports: the rollback's restore lines in /var/log/hardn.log say which files came back. " +
 			"The rollback's record is kept in " + kept + ", and /var/log/hardn.log has what each of its steps did. New changes can be applied again.",
-		"revert: rollback " + revertTestID + " (SSH port 22 to 2230 on web-01.example.net) abandoned: backups restored false, 1 of 1 undo steps and 0 of 1 reloads done; kept in " + kept,
+		"revert: rollback " + revertTestID + " (SSH port 22 to 2020 on web-01.example.net) abandoned: backups restored false, 1 of 1 undo steps and 0 of 1 reloads done; kept in " + kept,
 	} {
 		if !strings.Contains(out, want) {
 			t.Errorf("output lacks %q:\n%s", want, out)
@@ -411,7 +411,7 @@ func changed(c hostfake.Call) bool {
 // and leave reverted.json for the next run's notice.
 func TestRevertAbandonTimersRollback(t *testing.T) {
 	s := newRevertSeamsWith(t, 0, unfinishable)
-	s.f.Respond(hostfake.Response{Stdout: "Rule deleted\n"}, "ufw", "delete", "allow", "2230/tcp")
+	s.f.Respond(hostfake.Response{Stdout: "Rule deleted\n"}, "ufw", "delete", "allow", "2020/tcp")
 	revertProc(s.f, 7000, 1, "hardn")
 	stat, _ := s.f.Entry("/proc/7000/stat")
 	s.f.AddFile("/proc/self/stat", stat.Data, 0o444, 0, 0)
@@ -782,7 +782,7 @@ func TestConfirmOneCommandCommand(t *testing.T) {
 	revertProc(s.f, 4000, 4100, "hardn", "DOAS_USER=alice")
 	s.f.AddSymlink("/proc/4100/fd/3", "socket:[7001]")
 	s.f.AddFile("/proc/4100/net/tcp", []byte("  sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode\n"+
-		"   0: 140200C0:08B6 0A0200C0:C3CB 01 00000000:00000000 00:00000000 00000000 0 0 7001 1 0000000000000000 20 4 0 10 -1\n"), 0o444, 0, 0)
+		"   0: 140200C0:07E4 0A0200C0:C3CB 01 00000000:00000000 00:00000000 00000000 0 0 7001 1 0000000000000000 20 4 0 10 -1\n"), 0o444, 0, 0)
 	if out := s.output(t, "confirm"); !strings.Contains(out, "confirmed") || s.has(revert.DefaultDir+"/"+revert.PendingName) {
 		t.Errorf("exit %d:\n%s", s.exit, out)
 	}

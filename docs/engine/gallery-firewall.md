@@ -21,9 +21,9 @@ go run ./internal/tools/uigallery play                     # main menu 4 leads t
 Golden names are `pkg/characterization/testdata/golden/menu/firewall_<name>.golden`. The trunk differs from origin/main in these files by three things: "Press Enter" pauses (DEV-050), add and remove refused under plan only (slice 2b), ufw changes refused on Proxmox (V10).
 
 - **Reached by.** Main menu 4 (read main_menu.go:748, :798). `hardn -w` runs the same sequence without the screen and without profiles (run ops/configure_secure_firewall/debian.golden; read cmd/hardn/main.go:417-418).
-- **Shows.** UFW Installed, UFW Status, SSH Port, a rules line, configured profiles, a menu: 1 and 0 with ufw missing, else 1, 2, 3, 0 (run open_not_installed, open_inactive, open_profiles). SSH Port is `cfg.SshPort`, warned at 22, "good security" otherwise (run open_port_22_warns, open_port_2230_while_sshd_says_22).
+- **Shows.** UFW Installed, UFW Status, SSH Port, a rules line, configured profiles, a menu: 1 and 0 with ufw missing, else 1, 2, 3, 0 (run open_not_installed, open_inactive, open_profiles). SSH Port is `cfg.SshPort`, warned at 22, "good security" otherwise (run open_port_22_warns, open_port_2020_while_sshd_says_22).
 - **Rules list.** Needs "deny (incoming)" and "allow (outgoing)" in the text of `ufw status`; the repository never asks for verbose (read ufw_firewall_repository.go:55, :93-94). Plain status with rules reads "No firewall rules configured" (run open_active_rules_never_listed). Verbose's text, fed by the mock, lists them (run open_active_rules_listed_if_status_is_verbose); so does a rule whose comment holds both phrases (run open_active_rule_listed_by_its_comment). That plain `ufw status` lacks the phrases is from ufw's source, not run on a host.
-- **Failure part way.** Allow rule fails after disable and reset: ufw off, default deny set, and, on the fixture alone, no rules; the screen says only "failed to add rule allow 2230/tcp" (run item2_fails_part_way).
+- **Failure part way.** Allow rule fails after disable and reset: ufw off, default deny set, and, on the fixture alone, no rules; the screen says only "failed to add rule allow 2020/tcp" (run item2_fails_part_way).
 - **Proxmox.** Open screen says nothing about ufw there and offers Enable and Configure (run proxmox_open_says_nothing). 1 and 2 print "UFW is not used on Proxmox VE hosts: pve-firewall manages the packet filter, ..." and run no change (run proxmox_item1_refused, proxmox_item2_refused).
 - **hardn.yml fields.** Written back on every save (run profiles_add). Read by the screen or `-w`: none. `ufwDefaultIncomingPolicy`, `ufwDefaultOutgoingPolicy`: read by nothing; deny and allow are constants (read firewall_manager.go:66-69, config.go:85-86). `ufwAllowedPorts`: Run All only (read run_all_menu.go:195); the screen and `-w` pass `[]int{}` (read firewall_menu.go:227, :263; main.go:418). `enableUfwSshPolicy`: Run All and `-r` only (read run_all_menu.go:194, main.go:273).
 
@@ -48,14 +48,14 @@ Every host's rows come from real readers, never hardn.yml's `sshPort`: the Firew
 |---|---|---|---|
 | `debian13`, `alpine324` | no ufw; Alpine's fake has `ss` | Not Configured, ufw not installed | Install (`apt-get`; `apk add ufw`) |
 | `ubuntu2604` | Ubuntu 26.04 as shipped, socket-activated | Not Configured, inactive | Enable: `allow 22/tcp`, `--force enable` |
-| `active22`, `hardened`, `profiles` | active on 22; sshd on 2230, ufw allowing 2230; active on 22, two profiles in hardn.yml | Configured, deny policy | Disable |
+| `active22`, `hardened`, `profiles` | active on 22; sshd on 2020, ufw allowing 2020; active on 22, two profiles in hardn.yml | Configured, deny policy | Disable |
 | `allow-policy` | active, default allow, no rule | Partial, allow policy | Set deny policy: `allow 22/tcp`, `default deny incoming` |
-| `lockout` | sshd on 2230, ufw allowing 443 | Partial, ssh blocked | Let SSH through: `allow 2230/tcp` |
+| `lockout` | sshd on 2020, ufw allowing 443 | Partial, ssh blocked | Let SSH through: `allow 2020/tcp` |
 | `lockout-at-start` | stopped, ENABLED=yes, saved rules refuse SSH | Not Configured, enabled, not running | Refuses (`ErrEnabledMismatch`) |
 | `allowlist` | SSH from 192.0.2.0/24 and 2001:db8::/32 | Partial, ssh allowlist | Disable |
 | `blocklist` | inactive, a saved deny before the allow | Not Configured, inactive | Refuses (`ErrBlocks`) |
-| `edit-2230` | Port 2230 not reloaded, sshd on 22, inactive | Not Configured, inactive | Refuses (decision 2) |
-| `moved-2230` | active on 22, sshd -T says 22, 2230 bound | Unknown, ssh config not in effect | Refuses (decision 2) |
+| `edit-2020` | Port 2020 not reloaded, sshd on 22, inactive | Not Configured, inactive | Refuses (decision 2) |
+| `moved-2020` | active on 22, sshd -T says 22, 2020 bound | Unknown, ssh config not in effect | Refuses (decision 2) |
 | `denied` | active, `deny 22/tcp` | Partial, ssh blocked | Refuses: nothing it can plan |
 | `alpine-runlevel`, `unit-off` | active, in no runlevel; `ufw.service` disabled | Configured, deny policy | Start ufw at boot: `rc-update add ufw default`; `systemctl enable ufw.service` |
 | `pve9`, `pve9-drop` | Proxmox VE 9: pve-firewall disabled; DROP, management IP set | Not Configured, disabled; Configured, drop policy | Return alone |
@@ -67,8 +67,8 @@ Item 2 is Application Profiles wherever ufw is installed; item 3, Disable, on an
 # Firewall Settings ############################################
   [ ] Firewall             Partial ssh blocked
 # SSH ----------------------------------------------------------
-  [ ] [::]:2230            Refused
-  [ ] 0.0.0.0:2230         Refused
+  [ ] [::]:2020            Refused
+  [ ] 0.0.0.0:2020         Refused
   Select an option
    1) Let SSH through      Add its rules; other rules stay
                            [ ] Lockout risk
@@ -82,7 +82,7 @@ Item 2 is Application Profiles wherever ufw is installed; item 3, Disable, on an
 
 The same lines at 80x24 and 80x40, Unicode and ASCII; the prompt is last. Every menu screen fits 80x40; those with ufw installed overrun 80x24 by 5 to 10 lines, so the title and the Firewall row scroll off (decision 9). Enable's plan step fits neither: about 55 lines from its title to the hostname prompt (`play firewall-enable`), mostly the diff of "Install hardn's boot unit", the engine's for any lockout-risk plan (P-34), which pushes the review of Status, policy and At boot off both.
 
-Fit 80x24: the profiles' sub-screen 16, Proxmox VE 17, no ufw 20. Over it: most hosts with ufw 29; `edit-2230`, `allow-policy`, `alpine-runlevel`, `denied`, `unit-off` 30; `lockout`, `moved-2230`, `allowlist` 31; `blocklist` 33; `profiles` 34.
+Fit 80x24: the profiles' sub-screen 16, Proxmox VE 17, no ufw 20. Over it: most hosts with ufw 29; `edit-2020`, `allow-policy`, `alpine-runlevel`, `denied`, `unit-off` 30; `lockout`, `moved-2020`, `allowlist` 31; `blocklist` 33; `profiles` 34.
 
 ## 5. Decisions for the maintainer
 
@@ -115,9 +115,9 @@ Drawn: the screen on every host, each change through the canonical flow, decisio
 - (a) **Recommended:** restore the install through the plan: `apt-get install -y ufw` or `apk add ufw`, plain risk, never on Proxmox VE. Otherwise the row can never reach Configured from hardn. It needs a package primitive, which slice 7 may share: `pkg/host/alpine` has apk's, nothing has apt's. On Alpine it costs more than is drawn: `apk add ufw` needs the community repository [I], unchecked by the plan; a stock Alpine has no `ss` and no `iproute2` (alpine323-vm.log, 2026-11-02), so Enable refuses until `iproute2` is there; Install does not bring it, as adopted. The `alpine324` fake has `ss`, so `play firewall-install-alpine` draws the path without that refusal.
 - (b) No install: item 1 goes and the ufw section says what to run (mock `no-install`). Smaller, but the first thing a stock host needs is left to the user.
 
-**2. Enable while sshd's configuration is not in effect. GATES unit (b)'s Enable plan, and whether `pkg/` adds a read of `ss` to it.** The lockout this slice exists to prevent. The real `PlanUFWEnable` reads `sshd -T` alone: on `edit-2230`, from a console, it allows 2230 and starts ufw, refusing the 22 sshd accepts on (mock `stale-listener`). On `moved-2230` it is the other way round, and `ss -Htln` names no program, so the mock cannot tell 2230 is sshd's and draws no row for it.
+**2. Enable while sshd's configuration is not in effect. GATES unit (b)'s Enable plan, and whether `pkg/` adds a read of `ss` to it.** The lockout this slice exists to prevent. The real `PlanUFWEnable` reads `sshd -T` alone: on `edit-2020`, from a console, it allows 2020 and starts ufw, refusing the 22 sshd accepts on (mock `stale-listener`). On `moved-2020` it is the other way round, and `ss -Htln` names no program, so the mock cannot tell 2020 is sshd's and draws no row for it.
 - (a) **Recommended, as drawn:** refuse Enable whenever a configured listener is not bound, with a session or from a console; the user reloads sshd first. Covers both directions; costs one reload.
-- (b) Plan over the row's candidates, the configured set and what is bound on 22 (`stale-listener`'s last section). Enable goes ahead on `edit-2230`, but `moved-2230`'s 2230 is no candidate, so from a console it is still refused. (c) Read `ss -Htlnp` to name sshd's sockets and plan over them: both directions, a new read for the row too.
+- (b) Plan over the row's candidates, the configured set and what is bound on 22 (`stale-listener`'s last section). Enable goes ahead on `edit-2020`, but `moved-2020`'s 2020 is no candidate, so from a console it is still refused. (c) Read `ss -Htlnp` to name sshd's sockets and plan over them: both directions, a new read for the row too.
 
 **3. Application profiles. GATES unit (b)'s control beyond Enable. The slice's largest scope call.** origin/main's item 3 opens a sub-screen: Add and Remove save hardn.yml, Apply is a stub. `docs/configuration.md` documents the feature and its file, `/etc/ufw/applications.d/hardn`.
 - (a) **Recommended:** keep the sub-screen, as drawn, now item 2: Add, Remove and Apply through the flow, so the documented feature works. Apply refuses on an inactive ufw (decision 5).
@@ -167,7 +167,7 @@ Decided with decision 10 (2026-11-01). Each is new unless marked origin/main's. 
 | ufw rows | "Installed" Yes/No, "Status" Active/Inactive, "Incoming policy" Deny/Reject/Allow, "At boot" Yes/No/"In no runlevel"/"Service disabled", "IPv6" "Off" |
 | SSH rows | "Allowed", "Rate limited", "Some sources", "Blocked for some", "Refused", "No IPv6", "Not filtered", "Refused at start"; beside them "Not bound", "Not configured"; "Bound sockets" "ss not installed"/"ss failed"/"None on SSH's ports". *Since 2026-11-15:* "Refused" and "Refused at start" are marked bad only where no bound listener of the same port is let in; beside one that is (IPv6 refused, IPv4 let in) the row is plain |
 | Rules, profiles | "Allow", "Limit", "Deny", "Reject", "Saved"; "No firewall rules configured" (origin/main's); "Not applied", "Applied"; "No application profiles configured" (origin/main's) |
-| Proxmox VE | "Service" Running/Stopped, "Enabled", "SSH (22)", "Web UI (8006)", "Management network", "From anywhere", "sshd on 2230"; "Rules" "One may block", "Blacklist" "Has entries", "proxmox-firewall" "Not read"; "hardn reads pve-firewall and doesn't change it: a wrong rule can cut off the web UI and the cluster." |
+| Proxmox VE | "Service" Running/Stopped, "Enabled", "SSH (22)", "Web UI (8006)", "Management network", "From anywhere", "sshd on 2020"; "Rules" "One may block", "Blacklist" "Has entries", "proxmox-firewall" "Not read"; "hardn reads pve-firewall and doesn't change it: a wrong rule can cut off the web UI and the cluster." |
 | Item 1, by what its plan does | "Install UFW" (origin/main's) "Install the ufw package"; ufw not running: "Enable firewall" (origin/main's) "Let SSH through, then start ufw"; running: "Set deny policy" "Let SSH through, deny by default"; "Let SSH through" "Add its rules; other rules stay" or "Add its rules, start at boot"; "Start ufw at boot" "Add it to the boot services"; refused: "Repair firewall" "Refused here: select to see why"; "Disable firewall" (origin/main's) "Stop ufw (not recommended)" |
 | Other items | "Application Profiles" "Add, remove, apply"; "Add profile", "Remove profile", "Apply profiles"; *since 2026-11-07* "Trusted Interfaces" "Add, remove, apply" (item 3, Disable 4); "Add interface" "Save an interface in hardn.yml", "Remove interface" "Take one out of hardn.yml", "Apply interfaces" "Let everything on them through ufw" |
 | Install iproute2 (*approved 2026-11-07, "Approve as built"*) | item 1 "Install iproute2" "So hardn can read SSH's ports", where ufw is installed and `ss` is not (since Enable-first, below: only where ufw runs, "Needed to check SSH gets through"); review "Package iproute2" under SSH; "Install iproute2?"; "hardn can't find iproute2 in apk's package lists. Check the network, run apk update, then try again."; "hardn can't find iproute2 in apt's package lists. Run apt-get update, then try again."; "Installing iproute2 would also change other packages: <names>. Install it by hand, then try again."; "iproute2 is installed, but its ss isn't there. Reinstall iproute2, then try again." |

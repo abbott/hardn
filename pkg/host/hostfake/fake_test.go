@@ -125,12 +125,12 @@ func TestRecording(t *testing.T) {
 	var log bytes.Buffer
 	f := hostfake.New(host.Options{RunLog: &log})
 	f.AddDir("/etc/ssh/sshd_config.d", 0o755, 0, 0)
-	f.Respond(hostfake.Response{Stdout: "Rule added\n"}, "ufw", "allow", "2230/tcp")
+	f.Respond(hostfake.Response{Stdout: "Rule added\n"}, "ufw", "allow", "2020/tcp")
 	f.Respond(hostfake.Response{}, "visudo", "-c", "-f", "-")
 
-	_, _ = f.Run(ctx, "ufw", "allow", "2230/tcp")
+	_, _ = f.Run(ctx, "ufw", "allow", "2020/tcp")
 	_, _ = f.RunInput(ctx, []byte("Defaults:alice env_keep += \"HARDN_CONFIG\"\n"), "visudo", "-c", "-f", "-")
-	_ = f.WriteFileAtomic(ctx, "/etc/ssh/sshd_config.d/00-hardn.conf", []byte("Port 2230\n"), 0o600, 0, 0)
+	_ = f.WriteFileAtomic(ctx, "/etc/ssh/sshd_config.d/00-hardn.conf", []byte("Port 2020\n"), 0o600, 0, 0)
 	_ = f.Rename(ctx, "/etc/ssh/sshd_config.d/00-hardn.conf", "/etc/ssh/sshd_config.d/00-hardn.conf.bak")
 	_ = f.Chown(ctx, "/etc/ssh/missing", 1000, -1)
 	_ = f.Chmod(ctx, "/etc/ssh/sshd_config.d/00-hardn.conf.bak", 0o640)
@@ -138,7 +138,7 @@ func TestRecording(t *testing.T) {
 	_, _ = f.ReadFile(ctx, "/etc/ssh/sshd_config.d/00-hardn.conf.bak")
 
 	want := []string{
-		"run ufw allow 2230/tcp: exit 0",
+		"run ufw allow 2020/tcp: exit 0",
 		"run visudo -c -f - <stdin 42 bytes>: exit 0",
 		"write-atomic /etc/ssh/sshd_config.d/00-hardn.conf 0600 0:0 10 bytes",
 		"rename /etc/ssh/sshd_config.d/00-hardn.conf -> /etc/ssh/sshd_config.d/00-hardn.conf.bak",
@@ -154,13 +154,13 @@ func TestRecording(t *testing.T) {
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("calls:\n%s\nwant:\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
 	}
-	if runs := f.Runs(); !reflect.DeepEqual(runs, [][]string{{"ufw", "allow", "2230/tcp"}, {"visudo", "-c", "-f", "-"}}) {
+	if runs := f.Runs(); !reflect.DeepEqual(runs, [][]string{{"ufw", "allow", "2020/tcp"}, {"visudo", "-c", "-f", "-"}}) {
 		t.Errorf("Runs() = %q", runs)
 	}
 	if c := f.Calls()[1]; string(c.Stdin) != "Defaults:alice env_keep += \"HARDN_CONFIG\"\n" {
 		t.Errorf("recorded stdin = %q", c.Stdin)
 	}
-	wantLog := "run 1: $ ufw allow 2230/tcp\nrun 1: | Rule added\nrun 1: exit 0\n" +
+	wantLog := "run 1: $ ufw allow 2020/tcp\nrun 1: | Rule added\nrun 1: exit 0\n" +
 		"run 2: $ visudo -c -f -\nrun 2: stdin: 42 bytes (not logged)\nrun 2: exit 0\n"
 	if log.String() != wantLog {
 		t.Errorf("run log:\n%s\nwant:\n%s", log.String(), wantLog)

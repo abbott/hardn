@@ -384,7 +384,7 @@ func TestUnusedKeysWarning(t *testing.T) {
 		{"enableAppArmor", "username: alice\nenableAppArmor: true\n", []string{"enableAppArmor"}, false},
 		{"enableLynis", "username: alice\nenableLynis: true\n", []string{"enableLynis"}, false},
 		{"disableRootSSH, read by Run All", "username: alice\ndisableRootSSH: true\n", nil, false},
-		{"sshPort and sshConfigFile", "username: alice\nsshPort: 2230\nsshConfigFile: /etc/ssh/sshd_config.d/old.conf\n", nil, false},
+		{"sshPort and sshConfigFile", "username: alice\nsshPort: 2020\nsshConfigFile: /etc/ssh/sshd_config.d/old.conf\n", nil, false},
 		{"all seven", "username: alice\npermitRootLogin: \"yes\"\nsshAllowedUsers: [george]\nsshListenAddress: 192.0.2.10\n" +
 			"sshKeyPath: .ssh/authorized_keys\nufwAllowedPorts: [22]\nenableAppArmor: true\nenableLynis: true\n", keys[:7], false},
 	} {
@@ -787,7 +787,7 @@ func TestConfigScreenHook(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			h := hostfake.New(host.Options{})
-			h.AddFile(path, []byte("username: alice\nsshPort: 2230\n"), 0o600, 0, 0)
+			h.AddFile(path, []byte("username: alice\nsshPort: 2020\n"), 0o600, 0, 0)
 			c, err := config.Read(context.Background(), h, path)
 			if err != nil {
 				t.Fatal(err)
@@ -815,7 +815,7 @@ func TestConfigScreenHook(t *testing.T) {
 			for _, w := range []string{"# Configuration ###", "   2) DNS Settings         Configure nameservers\n", "   3) NTP Settings         Keep the clock in sync\n",
 				"   4) Syslog Settings      Send logs to a syslog server\n",
 				"Option [0-4 or q]: ", "   -  Path                 " + path + "\n", "   -  From                 Search path\n",
-				"   -  username             alice\n", "   -  sshPort              2230\n", "   -  dryRun               false (default)", "   0) Return"} {
+				"   -  username             alice\n", "   -  sshPort              2020\n", "   -  dryRun               false (default)", "   0) Return"} {
 				if !strings.Contains(s.out.String(), w) {
 					t.Errorf("no %q in:\n%s", w, s.out.String())
 				}
@@ -842,7 +842,7 @@ func TestLoadedFound(t *testing.T) {
 			return config.DefaultConfig()
 		}
 		h := hostfake.New(host.Options{})
-		h.AddFile(path, []byte("sshPort: 2230\n"), 0o600, 0, 0)
+		h.AddFile(path, []byte("sshPort: 2020\n"), 0o600, 0, 0)
 		c, err := config.Read(context.Background(), h, path)
 		if err != nil {
 			t.Fatal(err)
@@ -877,7 +877,7 @@ func TestLoadedFound(t *testing.T) {
 		t.Fatal(err)
 	}
 	out := s.out.String()
-	for _, w := range []string{"   -  Path                 " + etc + "\n", "   -  From                 Search path\n", "   -  sshPort              2230\n"} {
+	for _, w := range []string{"   -  Path                 " + etc + "\n", "   -  From                 Search path\n", "   -  sshPort              2020\n"} {
 		if !strings.Contains(out, w) {
 			t.Errorf("no %q in:\n%s", w, out)
 		}

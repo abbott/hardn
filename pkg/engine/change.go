@@ -142,13 +142,13 @@ type Change struct {
 	// "" for the engine's own change, the boot unit's (BootChangeID,
 	// StageBoot), which no control plans.
 	Control string
-	// Summary is one line: what the change does ("Set Port 2230 in
+	// Summary is one line: what the change does ("Set Port 2020 in
 	// /etc/ssh/sshd_config.d/00-hardn.conf").
 	Summary string
 	// Title is the change's short name, the plan's heading for it and its
 	// line in the apply's progress (component.PlanChange.Title): no path,
 	// which Target shows, and at most TitleMax cells, so that a step's line
-	// is never cut ("Set Port 2230"). "" means Summary (Heading).
+	// is never cut ("Set Port 2020"). "" means Summary (Heading).
 	Title string
 	// Target is what the change acts on, for the plan's view: the file
 	// Diff changes, or a service or tool ("ufw", "ssh.service"); "" for

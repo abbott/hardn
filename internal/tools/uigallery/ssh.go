@@ -68,7 +68,7 @@ func sshHosts() []sshHost {
 		{name: "alpine323", label: "Alpine 3.23", about: "No PAM, root locked", host: sshAlpine, env: doas,
 			note: alp + "As the VM: 50-cloud-init.conf refuses passwords; root \"!\" with a key, so root can't log in at all; george \"*\" in wheel, doas nopass; no ufw."},
 		{name: "hardened", label: "Hardened", about: "Figma's state", host: sshHardened, env: map[string]string{"SSH_CONNECTION": confirmConn, "SUDO_USER": "george"},
-			note: deb + "00-hardn.conf sets Port 2230, PermitRootLogin no and PasswordAuthentication no; ufw allows 2230. george's session is on 2230."},
+			note: deb + "00-hardn.conf sets Port 2020, PermitRootLogin no and PasswordAuthentication no; ufw allows 2020. george's session is on 2020."},
 		{name: "password-login", label: "Password login", about: "cloud-init allows it", host: sshPasswordLogin, env: sudo,
 			note: deb + "cloud-init's 50-cloud-init.conf sets PasswordAuthentication yes, read before sshd_config's no; alice, an admin, has a password and no key."},
 		{name: "password-session", label: "Password session", about: "alice by password", host: sshPasswordSession, env: map[string]string{"SSH_CONNECTION": applyConn, "SUDO_USER": "alice"},
@@ -76,7 +76,7 @@ func sshHosts() []sshHost {
 		{name: "root-session", label: "Root's session", about: "No SUDO_USER", host: sshRootSession, env: root,
 			note: deb + "debian13, but hardn runs from root's own SSH login, by key: no SUDO_USER."},
 		{name: "legacy-v032", label: "hardn v0.3.2", about: "manage.conf, listen.conf", host: sshLegacyV032, env: sudo,
-			note: ubu + "Hardened by v0.3.2: its manage.conf (AuthorizedKeysFile .ssh/authorized_keys .ssh_%u/authorized_keys, george's keys in ~/.ssh_george), and listen.conf for 2230 written with no daemon-reload, so ssh.socket still listens on 22."},
+			note: ubu + "Hardened by v0.3.2: its manage.conf (AuthorizedKeysFile .ssh/authorized_keys .ssh_%u/authorized_keys, george's keys in ~/.ssh_george), and listen.conf for 2020 written with no daemon-reload, so ssh.socket still listens on 22."},
 		{name: "legacy-main", label: "origin/main's file", about: "hardn.conf, passwords off", host: sshLegacyMain, env: sudo,
 			note: deb + "origin/main's hardn.conf (PermitRootLogin no, AuthenticationMethods publickey, AuthorizedKeysFile .ssh/authorized_keys). 50-cloud-init.conf, read first, sets PasswordAuthentication yes, but AuthenticationMethods publickey keeps passwords out."},
 		{name: "include-other", label: "Include not first", about: "Port 22 above it", host: sshIncludeOther, env: sudo,
@@ -89,8 +89,8 @@ func sshHosts() []sshHost {
 			note: hostFQDN + " is a Proxmox VE 9 node as installed: PermitRootLogin yes, passwords on; root alone, by key; no ufw. hardn runs from root's login."},
 		{name: "ufw-restricted", label: "ufw, 22 restricted", about: "From 192.0.2.0/24", host: sshUFWRestricted, env: sudo,
 			note: deb + "debian13, but ufw allows 22 from 192.0.2.0/24 alone, where george is logged in from: Change SSH port gives the new port the same rule (design-ssh-port-sources.md)."},
-		{name: "confirm-window", label: "Confirm pending", about: "22 and 2230 held", host: sshConfirmWindow, env: sudo,
-			note: deb + "debian13 after Change SSH port to 2230, applied a minute ago: 22 and 2230 held, hardn confirm pending."},
+		{name: "confirm-window", label: "Confirm pending", about: "22 and 2020 held", host: sshConfirmWindow, env: sudo,
+			note: deb + "debian13 after Change SSH port to 2020, applied a minute ago: 22 and 2020 held, hardn confirm pending."},
 		{name: "not-read", label: "sshd not read", about: "Before the first connection", host: sshNotRead, env: sudo,
 			note: ubu + "ubuntu2604 before its first connection: no /run/sshd, so sshd -T fails."},
 		{name: "nopam-locked", label: "Alpine, admin locked", about: "george \"!\", no PAM", host: sshNoPAMLocked, env: sshConsoleEnv,
@@ -137,21 +137,21 @@ func sshVariants() []sshHost {
 		{name: "ufw-two-sources", note: "ufw allows 22 from 192.0.2.0/24 and 198.51.100.0/24 alone: both are carried to the new port.", env: sudo, host: func() *fakeHost {
 			return sshUFWSources()
 		}},
-		{name: "ufw-sources-part", note: "ufw-two-sources, with 198.51.100.0/24 on 2230 by hand: the other is added.", env: sudo, host: func() *fakeHost {
-			return sshUFWSources(simRule{action: "allow", port: "2230", src: "198.51.100.0/24"})
+		{name: "ufw-sources-part", note: "ufw-two-sources, with 198.51.100.0/24 on 2020 by hand: the other is added.", env: sudo, host: func() *fakeHost {
+			return sshUFWSources(simRule{action: "allow", port: "2020", src: "198.51.100.0/24"})
 		}},
-		{name: "ufw-sources-there", note: "ufw-two-sources, with both sources on 2230 by hand: ufw has no step.", env: sudo, host: func() *fakeHost {
-			return sshUFWSources(simRule{action: "allow", port: "2230", src: "192.0.2.0/24"}, simRule{action: "allow", port: "2230", src: "198.51.100.0/24"})
+		{name: "ufw-sources-there", note: "ufw-two-sources, with both sources on 2020 by hand: ufw has no step.", env: sudo, host: func() *fakeHost {
+			return sshUFWSources(simRule{action: "allow", port: "2020", src: "192.0.2.0/24"}, simRule{action: "allow", port: "2020", src: "198.51.100.0/24"})
 		}},
-		{name: "ufw-port-wider", note: "ufw-restricted, with 2230 open from anywhere already: the rule is left, and the review says the new port lets in more.", env: sudo, host: func() *fakeHost {
+		{name: "ufw-port-wider", note: "ufw-restricted, with 2020 open from anywhere already: the rule is left, and the review says the new port lets in more.", env: sudo, host: func() *fakeHost {
 			return simulateUFW(sshDebian13(), ufwSim{incoming: "deny", active: true, enabled: true, rules: []simRule{
-				{action: "allow", port: "22", src: "192.0.2.0/24"}, {action: "allow", port: "2230"}}})
+				{action: "allow", port: "22", src: "192.0.2.0/24"}, {action: "allow", port: "2020"}}})
 		}},
 		{name: "ufw-deny-22", note: "ufw denies 22 from 192.0.2.99, then allows it from 192.0.2.0/24: the deny is not copied, and the review says so.", env: sudo, host: func() *fakeHost {
 			return simulateUFW(sshDebian13(), ufwSim{incoming: "deny", active: true, enabled: true, rules: []simRule{
 				{action: "deny", port: "22", src: "192.0.2.99"}, {action: "allow", port: "22", src: "192.0.2.0/24"}}})
 		}},
-		{name: "ufw-any-port", note: "ufw allows 22 from anywhere, and every port from 198.51.100.0/24: 2230 gets its own rule from anywhere, as 22 has.", env: sudo, host: func() *fakeHost {
+		{name: "ufw-any-port", note: "ufw allows 22 from anywhere, and every port from 198.51.100.0/24: 2020 gets its own rule from anywhere, as 22 has.", env: sudo, host: func() *fakeHost {
 			return simulateUFW(sshDebian13(), ufwSim{incoming: "deny", active: true, enabled: true, rules: []simRule{
 				{action: "allow", port: "22"}, {action: "allow", src: "198.51.100.0/24"}}})
 		}},
@@ -186,14 +186,14 @@ func findSSHHost(name string) (sshHost, bool) {
 	return all[i], true
 }
 
-// sshConfirmWindow is debian13 after the real port change to 2230 was
+// sshConfirmWindow is debian13 after the real port change to 2020 was
 // applied and not confirmed: PlanSSH on the real engine, as
 // engine/ssh-port-debian13 applies it.
 func sshConfirmWindow() *fakeHost {
 	h := sshDebian13()
 	ctx := context.Background()
 	e := sshEngine(h, applySession, nil)
-	p, err := e.Plan(ctx, []engine.Control{sshControl(steps.SSH{Prefix: "ssh.port", Port: 2230})}, config.DefaultConfig())
+	p, err := e.Plan(ctx, []engine.Control{sshControl(steps.SSH{Prefix: "ssh.port", Port: 2020})}, config.DefaultConfig())
 	if err == nil && len(p.Refused) == 0 {
 		_, _ = e.Apply(ctx, p)
 	}

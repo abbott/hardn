@@ -26,14 +26,14 @@ func TestNeeds(t *testing.T) {
 		add, keep []uint16
 		want      []string
 	}{
-		{"sshd's two listeners and the new port", stock22(), []uint16{2230}, nil, []string{
-			"IPv4 22 0.0.0.0 new=false", "IPv6 22 :: new=false", "IPv4 2230 0.0.0.0 new=true", "IPv6 2230 :: new=true"}},
+		{"sshd's two listeners and the new port", stock22(), []uint16{2020}, nil, []string{
+			"IPv4 22 0.0.0.0 new=false", "IPv6 22 :: new=false", "IPv4 2020 0.0.0.0 new=true", "IPv6 2020 :: new=true"}},
 		{"ssh.socket's [::] is dual-stack", sshd.Listeners{SSHD: stock22().SSHD, Socket: sock, SocketRead: true, Known: true}, nil, nil, []string{
 			"IPv4 22 0.0.0.0 new=false", "IPv6 22 :: new=false"}},
 		{"socket alone: [::] needs IPv4 too", sshd.Listeners{Socket: sock, SocketRead: true, Known: true}, nil, nil, []string{
 			"IPv6 22 :: new=false", "IPv4 22 0.0.0.0 new=false"}},
-		{"an IPv4 address; the new and kept ports in IPv4 only", sshd.Listeners{SSHD: []sshd.Listener{listener("192.0.2.10", 2230)}, Known: true},
-			[]uint16{2222}, []uint16{22}, []string{"IPv4 2230 192.0.2.10 new=false", "IPv4 2222 0.0.0.0 new=true", "IPv4 22 0.0.0.0 new=false"}},
+		{"an IPv4 address; the new and kept ports in IPv4 only", sshd.Listeners{SSHD: []sshd.Listener{listener("192.0.2.10", 2020)}, Known: true},
+			[]uint16{2222}, []uint16{22}, []string{"IPv4 2020 192.0.2.10 new=false", "IPv4 2222 0.0.0.0 new=true", "IPv4 22 0.0.0.0 new=false"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			if got := needKeys(ufw.Needs(tc.ls, tc.add, tc.keep)); !slices.Equal(got, tc.want) {
@@ -53,8 +53,8 @@ func rule(fam ufw.Family, action, dport, dst, src, iface string) ufw.Rule {
 func TestVerdict(t *testing.T) {
 	v4, v6 := ufw.IPv4, ufw.IPv6
 	n22 := ufw.Need{Port: 22, Family: v4, Addr: netip.IPv4Unspecified()}
-	n2230v6 := ufw.Need{Port: 2230, Family: v6, Addr: netip.IPv6Unspecified()}
-	at := ufw.Need{Port: 2230, Family: v4, Addr: netip.MustParseAddr("192.0.2.10")}
+	n2020v6 := ufw.Need{Port: 2020, Family: v6, Addr: netip.IPv6Unspecified()}
+	at := ufw.Need{Port: 2020, Family: v4, Addr: netip.MustParseAddr("192.0.2.10")}
 	allow22 := rule(v4, "allow", "22", "", "", "")
 	on := func(p ufw.Policy) ufw.Firewall { return ufw.Firewall{Active: true, IPv6: true, Incoming: p} }
 	lo := ufw.Need{Port: 22, Family: v4, Addr: netip.MustParseAddr("127.0.0.1")}
@@ -97,12 +97,12 @@ func TestVerdict(t *testing.T) {
 		{"restricted allow and deny, then deny: an allowlist", []ufw.Rule{rule(v4, "allow", "22", "", "192.0.2.0/24", ""),
 			rule(v4, "deny", "22", "", "198.51.100.0/24", ""), rule(v4, "deny", "22", "", "", "")}, on(ufw.PolicyAllow), n22, ufw.Restricted},
 		{"to one address, listener on all", []ufw.Rule{rule(v4, "allow", "22", "192.0.2.10", "", "")}, on(ufw.PolicyDeny), n22, ufw.Restricted},
-		{"to the listener's address", []ufw.Rule{rule(v4, "allow", "2230", "192.0.2.10", "", "")}, on(ufw.PolicyDeny), at, ufw.Allowed},
-		{"to its prefix", []ufw.Rule{rule(v4, "allow", "2230", "192.0.2.0/24", "", "")}, on(ufw.PolicyDeny), at, ufw.Allowed},
-		{"to another address", []ufw.Rule{rule(v4, "deny", "2230", "192.0.2.11", "", ""), rule(v4, "allow", "2230", "", "", "")}, on(ufw.PolicyDeny), at, ufw.Allowed},
-		{"IPv6 2230 allowed", []ufw.Rule{rule(v6, "allow", "2230", "", "", "")}, on(ufw.PolicyDeny), n2230v6, ufw.Allowed},
-		{"IPv6 off: ufw drops IPv6", []ufw.Rule{rule(v6, "allow", "2230", "", "", "")}, ufw.Firewall{Active: true, Incoming: ufw.PolicyDeny}, n2230v6, ufw.Blocked},
-		{"no IPv6 in the kernel: nothing arrives", nil, ufw.Firewall{Active: true, NoKernelIPv6: true, Incoming: ufw.PolicyDeny}, n2230v6, ufw.Unreachable},
+		{"to the listener's address", []ufw.Rule{rule(v4, "allow", "2020", "192.0.2.10", "", "")}, on(ufw.PolicyDeny), at, ufw.Allowed},
+		{"to its prefix", []ufw.Rule{rule(v4, "allow", "2020", "192.0.2.0/24", "", "")}, on(ufw.PolicyDeny), at, ufw.Allowed},
+		{"to another address", []ufw.Rule{rule(v4, "deny", "2020", "192.0.2.11", "", ""), rule(v4, "allow", "2020", "", "", "")}, on(ufw.PolicyDeny), at, ufw.Allowed},
+		{"IPv6 2020 allowed", []ufw.Rule{rule(v6, "allow", "2020", "", "", "")}, on(ufw.PolicyDeny), n2020v6, ufw.Allowed},
+		{"IPv6 off: ufw drops IPv6", []ufw.Rule{rule(v6, "allow", "2020", "", "", "")}, ufw.Firewall{Active: true, Incoming: ufw.PolicyDeny}, n2020v6, ufw.Blocked},
+		{"no IPv6 in the kernel: nothing arrives", nil, ufw.Firewall{Active: true, NoKernelIPv6: true, Incoming: ufw.PolicyDeny}, n2020v6, ufw.Unreachable},
 		{"loopback: before.rules accepts lo", []ufw.Rule{rule(v4, "deny", "22", "", "", "")}, on(ufw.PolicyDeny), lo, ufw.Allowed},
 		{"IPv6 loopback, IPv6 off", nil, ufw.Firewall{Active: true, Incoming: ufw.PolicyDeny}, lo6, ufw.Allowed},
 		{"an unreadable port", []ufw.Rule{rule(v4, "allow", "ssh", "", "", ""), allow22}, on(ufw.PolicyDeny), n22, ufw.VerdictUnknown},
@@ -111,7 +111,7 @@ func TestVerdict(t *testing.T) {
 		{"udp: allow 3478/tcp does not match", []ufw.Rule{proto("tcp")}, on(ufw.PolicyDeny), udp, ufw.Blocked},
 		{"tcp, Proto empty: allow 3478/udp does not match", []ufw.Rule{proto("udp")}, on(ufw.PolicyDeny),
 			ufw.Need{Port: 3478, Family: v4, Addr: netip.IPv4Unspecified()}, ufw.Blocked},
-		{"an unreadable address", []ufw.Rule{rule(v4, "allow", "2230", "nowhere", "", "")}, on(ufw.PolicyDeny), at, ufw.VerdictUnknown},
+		{"an unreadable address", []ufw.Rule{rule(v4, "allow", "2020", "nowhere", "", "")}, on(ufw.PolicyDeny), at, ufw.VerdictUnknown},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			c := ufw.Evaluate(tc.rules, tc.fw, []ufw.Need{tc.need})[0]
@@ -123,7 +123,7 @@ func TestVerdict(t *testing.T) {
 }
 
 // TestCheck: the cross-check p4-risk scores, from "ufw status verbose":
-// with the default deny in force, the SSH listener on 2230 is not let
+// with the default deny in force, the SSH listener on 2020 is not let
 // through in IPv6 (only 22 is), and an IPv4 rule restricts it to a subnet.
 func TestCheck(t *testing.T) {
 	out := `Status: active
@@ -134,10 +134,10 @@ New profiles: skip
 To                         Action      From
 --                         ------      ----
 22/tcp                     ALLOW IN    Anywhere
-2230/tcp                   ALLOW IN    192.0.2.0/24
+2020/tcp                   ALLOW IN    192.0.2.0/24
 22/tcp (v6)                ALLOW IN    Anywhere (v6)
 `
-	ls := []sshd.Listener{listener("0.0.0.0", 2230), listener("::", 2230)}
+	ls := []sshd.Listener{listener("0.0.0.0", 2020), listener("::", 2020)}
 	needs := ufw.Needs(sshd.Listeners{SSHD: ls, All: ls, Known: true}, nil, nil)
 	st := ufw.State{Installed: true, IPv6: true, Status: ufw.ParseStatus([]byte(out))}
 	_, fs := ufw.Check(st, needs)
@@ -149,7 +149,7 @@ To                         Action      From
 	if !slices.Equal(got, want) {
 		t.Errorf("findings %q, want %q", got, want)
 	}
-	if fs[1].String() != `ssh-not-allowed: listener [::]:2230 (IPv6 2230, blocked): default deny (incoming)` {
+	if fs[1].String() != `ssh-not-allowed: listener [::]:2020 (IPv6 2020, blocked): default deny (incoming)` {
 		t.Errorf("String() = %q", fs[1].String())
 	}
 

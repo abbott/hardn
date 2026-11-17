@@ -86,7 +86,7 @@ func (s ValueState) word() string {
 //
 //	0 2   6                    27
 //	  [ ] Root SSH Login       Enabled
-//	   -  SSH Port             2230
+//	   -  SSH Port             2020
 //	  [+] Backup Path          /var/backups/hardn Writable
 //
 // The bullet is centred in the marker column (DEV-020), the key starts at
@@ -120,7 +120,7 @@ type KeyValue struct {
 	// Key names the setting, such as "Root SSH Login"; or, with no value,
 	// is the bullet item's text.
 	Key string
-	// Value is the setting's value, such as "Enabled" or "2230". It takes
+	// Value is the setting's value, such as "Enabled" or "2020". It takes
 	// State's style, unless there is a Note.
 	Value string
 	// State is what the value says about the host; the zero value is

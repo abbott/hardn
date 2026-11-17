@@ -17,11 +17,11 @@ $
   ␛[4;38;2;129;134;156;4mS␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4ml␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4mc␛[m␛[4;38;2;129;134;156;4mt␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4ma␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4ms␛[m␛[4;38;2;129;134;156;4mc␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4mn␛[m␛[4;38;2;129;134;156;4ma␛[m␛[4;38;2;129;134;156;4mr␛[m␛[4;38;2;129;134;156;4mi␛[m␛[4;38;2;129;134;156;4mo␛[m$
 $
    ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mSSH port, Debian 13␛[m$
-      ␛[38;2;129;134;156mPort 2230 through ssh.service␛[m$
+      ␛[38;2;129;134;156mPort 2020 through ssh.service␛[m$
    ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216mSSH port, Ubuntu 26.04␛[m$
-      ␛[38;2;129;134;156mPort 2230 through ssh.socket␛[m$
+      ␛[38;2;129;134;156mPort 2020 through ssh.socket␛[m$
    ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216mSSH port, Alpine 3.24␛[m$
-      ␛[38;2;129;134;156mPort 2230 through OpenRC␛[m$
+      ␛[38;2;129;134;156mPort 2020 through OpenRC␛[m$
    ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mKey-only login␛[m$
       ␛[38;2;129;134;156mNo password login, Debian 13␛[m$
    ␛[1;38;2;192;196;216m5)␛[m ␛[38;2;192;196;216mEnable ufw␛[m$
@@ -31,9 +31,9 @@ $
    ␛[1;38;2;192;196;216m7)␛[m ␛[38;2;192;196;216mRefused: v0.3.2 listen.conf␛[m$
       ␛[38;2;129;134;156mThe migration on a D9 host (P-39)␛[m$
    ␛[1;38;2;192;196;216m8)␛[m ␛[38;2;192;196;216mFailed, rolled back␛[m$
-      ␛[38;2;129;134;156mPort 2230, the reload refused␛[m$
+      ␛[38;2;129;134;156mPort 2020, the reload refused␛[m$
    ␛[1;38;2;192;196;216m9)␛[m ␛[38;2;192;196;216mConfirmed, cleaned up␛[m$
-      ␛[38;2;129;134;156mPort 2230, then hardn confirm (P-40)␛[m$
+      ␛[38;2;129;134;156mPort 2020, then hardn confirm (P-40)␛[m$
   ␛[1;38;2;192;196;216m10)␛[m ␛[38;2;192;196;216mBest-effort release␛[m$
       ␛[38;2;129;134;156mThe plan's warning, Ubuntu 22.04 (P-41)␛[m$
   ␛[1;38;2;192;196;216m11)␛[m ␛[38;2;192;196;216mDNS, Ubuntu 26.04␛[m$
@@ -65,7 +65,7 @@ $
 $
 ␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mInfo: engine/refused-d9-ubuntu2604␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mweb-01.example.net runs Ubuntu 26.04, hardened by hardn␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mv0.3.2: its manage.conf, and a listen.conf for port 2230␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mv0.3.2: its manage.conf, and a listen.conf for port 2020␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mwritten with no daemon-reload, so ssh.socket still listens on␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156m22.␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mThe change: hardn's v0.3.2 SSH files moved into 00-hardn.conf.␛[m$
@@ -73,33 +73,33 @@ $
 $
 ␛[48;2;231;70;105m ␛[m ␛[1;38;2;231;70;105mOperation Failed␛[m$
 ␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156m/etc/systemd/system/ssh.socket.d/listen.conf (hardn v0.3.x)␛[m$
-␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156msets ssh.socket to port 2230, but it never took effect:␛[m$
+␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156msets ssh.socket to port 2020, but it never took effect:␛[m$
 ␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156mssh.socket is configured for [[::]:22 0.0.0.0:22] (no␛[m$
 ␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156mdaemon-reload since it was written, D9). Migrating it now␛[m$
 ␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156mcould not be rolled back: the rollback's daemon-reload would␛[m$
-␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156mmove ssh.socket to port 2230 alone, off the port this host is␛[m$
+␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156mmove ssh.socket to port 2020 alone, off the port this host is␛[m$
 ␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156mreached on (P-39) (SSH_LISTEN_CONF_NOT_IN_EFFECT)␛[m$
 $
   ␛[38;2;129;134;156mCheck the log file at /var/log/hardn.log for details␛[m$
-  ␛[38;2;129;134;156mTo go on: first make sure the firewall lets port 2230 through:␛[m$
-  ␛[38;2;129;134;156mssh.socket then listens on port 2230 alone. Then let␛[m$
+  ␛[38;2;129;134;156mTo go on: first make sure the firewall lets port 2020 through:␛[m$
+  ␛[38;2;129;134;156mssh.socket then listens on port 2020 alone. Then let␛[m$
   ␛[38;2;129;134;156mlisten.conf take effect while this session stays open: run␛[m$
   ␛[38;2;129;134;156m`systemctl daemon-reload` and `systemctl restart ssh.socket`␛[m$
   ␛[38;2;129;134;156m(established SSH sessions survive the restart), check that a␛[m$
-  ␛[38;2;129;134;156mnew SSH connection to port 2230 works, and run hardn again. A␛[m$
+  ␛[38;2;129;134;156mnew SSH connection to port 2020 works, and run hardn again. A␛[m$
   ␛[38;2;129;134;156mreboot also lets it take effect, but ends this session: reboot␛[m$
-  ␛[38;2;129;134;156monly with console access, in case port 2230 is not reachable.␛[m$
+  ␛[38;2;129;134;156monly with console access, in case port 2020 is not reachable.␛[m$
 $
 ␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mEngine scenarios␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
 $
   ␛[4;38;2;129;134;156;4mS␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4ml␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4mc␛[m␛[4;38;2;129;134;156;4mt␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4ma␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4ms␛[m␛[4;38;2;129;134;156;4mc␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4mn␛[m␛[4;38;2;129;134;156;4ma␛[m␛[4;38;2;129;134;156;4mr␛[m␛[4;38;2;129;134;156;4mi␛[m␛[4;38;2;129;134;156;4mo␛[m$
 $
    ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mSSH port, Debian 13␛[m$
-      ␛[38;2;129;134;156mPort 2230 through ssh.service␛[m$
+      ␛[38;2;129;134;156mPort 2020 through ssh.service␛[m$
    ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216mSSH port, Ubuntu 26.04␛[m$
-      ␛[38;2;129;134;156mPort 2230 through ssh.socket␛[m$
+      ␛[38;2;129;134;156mPort 2020 through ssh.socket␛[m$
    ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216mSSH port, Alpine 3.24␛[m$
-      ␛[38;2;129;134;156mPort 2230 through OpenRC␛[m$
+      ␛[38;2;129;134;156mPort 2020 through OpenRC␛[m$
    ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mKey-only login␛[m$
       ␛[38;2;129;134;156mNo password login, Debian 13␛[m$
    ␛[1;38;2;192;196;216m5)␛[m ␛[38;2;192;196;216mEnable ufw␛[m$
@@ -109,9 +109,9 @@ $
    ␛[1;38;2;192;196;216m7)␛[m ␛[38;2;192;196;216mRefused: v0.3.2 listen.conf␛[m$
       ␛[38;2;129;134;156mThe migration on a D9 host (P-39)␛[m$
    ␛[1;38;2;192;196;216m8)␛[m ␛[38;2;192;196;216mFailed, rolled back␛[m$
-      ␛[38;2;129;134;156mPort 2230, the reload refused␛[m$
+      ␛[38;2;129;134;156mPort 2020, the reload refused␛[m$
    ␛[1;38;2;192;196;216m9)␛[m ␛[38;2;192;196;216mConfirmed, cleaned up␛[m$
-      ␛[38;2;129;134;156mPort 2230, then hardn confirm (P-40)␛[m$
+      ␛[38;2;129;134;156mPort 2020, then hardn confirm (P-40)␛[m$
   ␛[1;38;2;192;196;216m10)␛[m ␛[38;2;192;196;216mBest-effort release␛[m$
       ␛[38;2;129;134;156mThe plan's warning, Ubuntu 22.04 (P-41)␛[m$
   ␛[1;38;2;192;196;216m11)␛[m ␛[38;2;192;196;216mDNS, Ubuntu 26.04␛[m$
@@ -162,11 +162,11 @@ $
   Select a scenario$
 $
    1) SSH port, Debian 13$
-      Port 2230 through ssh.service$
+      Port 2020 through ssh.service$
    2) SSH port, Ubuntu 26.04$
-      Port 2230 through ssh.socket$
+      Port 2020 through ssh.socket$
    3) SSH port, Alpine 3.24$
-      Port 2230 through OpenRC$
+      Port 2020 through OpenRC$
    4) Key-only login$
       No password login, Debian 13$
    5) Enable ufw$
@@ -176,9 +176,9 @@ $
    7) Refused: v0.3.2 listen.conf$
       The migration on a D9 host (P-39)$
    8) Failed, rolled back$
-      Port 2230, the reload refused$
+      Port 2020, the reload refused$
    9) Confirmed, cleaned up$
-      Port 2230, then hardn confirm (P-40)$
+      Port 2020, then hardn confirm (P-40)$
   10) Best-effort release$
       The plan's warning, Ubuntu 22.04 (P-41)$
   11) DNS, Ubuntu 26.04$
@@ -210,7 +210,7 @@ $
 $
 # Info: engine/refused-d9-ubuntu2604$
 # web-01.example.net runs Ubuntu 26.04, hardened by hardn$
-# v0.3.2: its manage.conf, and a listen.conf for port 2230$
+# v0.3.2: its manage.conf, and a listen.conf for port 2020$
 # written with no daemon-reload, so ssh.socket still listens on$
 # 22.$
 # The change: hardn's v0.3.2 SSH files moved into 00-hardn.conf.$
@@ -218,33 +218,33 @@ $
 $
 # Operation Failed$
 # /etc/systemd/system/ssh.socket.d/listen.conf (hardn v0.3.x)$
-# sets ssh.socket to port 2230, but it never took effect:$
+# sets ssh.socket to port 2020, but it never took effect:$
 # ssh.socket is configured for [[::]:22 0.0.0.0:22] (no$
 # daemon-reload since it was written, D9). Migrating it now$
 # could not be rolled back: the rollback's daemon-reload would$
-# move ssh.socket to port 2230 alone, off the port this host is$
+# move ssh.socket to port 2020 alone, off the port this host is$
 # reached on (P-39) (SSH_LISTEN_CONF_NOT_IN_EFFECT)$
 $
   Check the log file at /var/log/hardn.log for details$
-  To go on: first make sure the firewall lets port 2230 through:$
-  ssh.socket then listens on port 2230 alone. Then let$
+  To go on: first make sure the firewall lets port 2020 through:$
+  ssh.socket then listens on port 2020 alone. Then let$
   listen.conf take effect while this session stays open: run$
   `systemctl daemon-reload` and `systemctl restart ssh.socket`$
   (established SSH sessions survive the restart), check that a$
-  new SSH connection to port 2230 works, and run hardn again. A$
+  new SSH connection to port 2020 works, and run hardn again. A$
   reboot also lets it take effect, but ends this session: reboot$
-  only with console access, in case port 2230 is not reachable.$
+  only with console access, in case port 2020 is not reachable.$
 $
 # Engine scenarios #############################################$
 $
   Select a scenario$
 $
    1) SSH port, Debian 13$
-      Port 2230 through ssh.service$
+      Port 2020 through ssh.service$
    2) SSH port, Ubuntu 26.04$
-      Port 2230 through ssh.socket$
+      Port 2020 through ssh.socket$
    3) SSH port, Alpine 3.24$
-      Port 2230 through OpenRC$
+      Port 2020 through OpenRC$
    4) Key-only login$
       No password login, Debian 13$
    5) Enable ufw$
@@ -254,9 +254,9 @@ $
    7) Refused: v0.3.2 listen.conf$
       The migration on a D9 host (P-39)$
    8) Failed, rolled back$
-      Port 2230, the reload refused$
+      Port 2020, the reload refused$
    9) Confirmed, cleaned up$
-      Port 2230, then hardn confirm (P-40)$
+      Port 2020, then hardn confirm (P-40)$
   10) Best-effort release$
       The plan's warning, Ubuntu 22.04 (P-41)$
   11) DNS, Ubuntu 26.04$
@@ -308,11 +308,11 @@ $
   ␛[4;38;2;129;134;156;4mS␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4ml␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4mc␛[m␛[4;38;2;129;134;156;4mt␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4ma␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4ms␛[m␛[4;38;2;129;134;156;4mc␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4mn␛[m␛[4;38;2;129;134;156;4ma␛[m␛[4;38;2;129;134;156;4mr␛[m␛[4;38;2;129;134;156;4mi␛[m␛[4;38;2;129;134;156;4mo␛[m$
 $
    ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mSSH port, Debian 13␛[m$
-      ␛[38;2;129;134;156mPort 2230 through ssh.service␛[m$
+      ␛[38;2;129;134;156mPort 2020 through ssh.service␛[m$
    ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216mSSH port, Ubuntu 26.04␛[m$
-      ␛[38;2;129;134;156mPort 2230 through ssh.socket␛[m$
+      ␛[38;2;129;134;156mPort 2020 through ssh.socket␛[m$
    ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216mSSH port, Alpine 3.24␛[m$
-      ␛[38;2;129;134;156mPort 2230 through OpenRC␛[m$
+      ␛[38;2;129;134;156mPort 2020 through OpenRC␛[m$
    ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mKey-only login␛[m$
       ␛[38;2;129;134;156mNo password login, Debian 13␛[m$
    ␛[1;38;2;192;196;216m5)␛[m ␛[38;2;192;196;216mEnable ufw␛[m$
@@ -322,9 +322,9 @@ $
    ␛[1;38;2;192;196;216m7)␛[m ␛[38;2;192;196;216mRefused: v0.3.2 listen.conf␛[m$
       ␛[38;2;129;134;156mThe migration on a D9 host (P-39)␛[m$
    ␛[1;38;2;192;196;216m8)␛[m ␛[38;2;192;196;216mFailed, rolled back␛[m$
-      ␛[38;2;129;134;156mPort 2230, the reload refused␛[m$
+      ␛[38;2;129;134;156mPort 2020, the reload refused␛[m$
    ␛[1;38;2;192;196;216m9)␛[m ␛[38;2;192;196;216mConfirmed, cleaned up␛[m$
-      ␛[38;2;129;134;156mPort 2230, then hardn confirm (P-40)␛[m$
+      ␛[38;2;129;134;156mPort 2020, then hardn confirm (P-40)␛[m$
   ␛[1;38;2;192;196;216m10)␛[m ␛[38;2;192;196;216mBest-effort release␛[m$
       ␛[38;2;129;134;156mThe plan's warning, Ubuntu 22.04 (P-41)␛[m$
   ␛[1;38;2;192;196;216m11)␛[m ␛[38;2;192;196;216mDNS, Ubuntu 26.04␛[m$
@@ -356,7 +356,7 @@ $
 $
 ␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mInfo: engine/refused-d9-ubuntu2604␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mweb-01.example.net runs Ubuntu 26.04, hardened by hardn␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mv0.3.2: its manage.conf, and a listen.conf for port 2230␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mv0.3.2: its manage.conf, and a listen.conf for port 2020␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mwritten with no daemon-reload, so ssh.socket still listens␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mon 22.␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mThe change: hardn's v0.3.2 SSH files moved into␛[m$
@@ -365,35 +365,35 @@ $
 $
 ␛[48;2;231;70;105m ␛[m ␛[1;38;2;231;70;105mOperation Failed␛[m$
 ␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156m/etc/systemd/system/ssh.socket.d/listen.conf (hardn␛[m$
-␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156mv0.3.x) sets ssh.socket to port 2230, but it never took␛[m$
+␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156mv0.3.x) sets ssh.socket to port 2020, but it never took␛[m$
 ␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156meffect: ssh.socket is configured for [[::]:22 0.0.0.0:22]␛[m$
 ␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156m(no daemon-reload since it was written, D9). Migrating it␛[m$
 ␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156mnow could not be rolled back: the rollback's daemon-reload␛[m$
-␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156mwould move ssh.socket to port 2230 alone, off the port␛[m$
+␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156mwould move ssh.socket to port 2020 alone, off the port␛[m$
 ␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156mthis host is reached on (P-39)␛[m$
 ␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156m(SSH_LISTEN_CONF_NOT_IN_EFFECT)␛[m$
 $
   ␛[38;2;129;134;156mCheck the log file at /var/log/hardn.log for details␛[m$
-  ␛[38;2;129;134;156mTo go on: first make sure the firewall lets port 2230␛[m$
-  ␛[38;2;129;134;156mthrough: ssh.socket then listens on port 2230 alone. Then␛[m$
+  ␛[38;2;129;134;156mTo go on: first make sure the firewall lets port 2020␛[m$
+  ␛[38;2;129;134;156mthrough: ssh.socket then listens on port 2020 alone. Then␛[m$
   ␛[38;2;129;134;156mlet listen.conf take effect while this session stays open:␛[m$
   ␛[38;2;129;134;156mrun `systemctl daemon-reload` and␛[m$
   ␛[38;2;129;134;156m`systemctl restart ssh.socket` (established SSH sessions␛[m$
   ␛[38;2;129;134;156msurvive the restart), check that a new SSH connection to␛[m$
-  ␛[38;2;129;134;156mport 2230 works, and run hardn again. A reboot also lets␛[m$
+  ␛[38;2;129;134;156mport 2020 works, and run hardn again. A reboot also lets␛[m$
   ␛[38;2;129;134;156mit take effect, but ends this session: reboot only with␛[m$
-  ␛[38;2;129;134;156mconsole access, in case port 2230 is not reachable.␛[m$
+  ␛[38;2;129;134;156mconsole access, in case port 2020 is not reachable.␛[m$
 $
 ␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mEngine scenarios␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
 $
   ␛[4;38;2;129;134;156;4mS␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4ml␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4mc␛[m␛[4;38;2;129;134;156;4mt␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4ma␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4ms␛[m␛[4;38;2;129;134;156;4mc␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4mn␛[m␛[4;38;2;129;134;156;4ma␛[m␛[4;38;2;129;134;156;4mr␛[m␛[4;38;2;129;134;156;4mi␛[m␛[4;38;2;129;134;156;4mo␛[m$
 $
    ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mSSH port, Debian 13␛[m$
-      ␛[38;2;129;134;156mPort 2230 through ssh.service␛[m$
+      ␛[38;2;129;134;156mPort 2020 through ssh.service␛[m$
    ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216mSSH port, Ubuntu 26.04␛[m$
-      ␛[38;2;129;134;156mPort 2230 through ssh.socket␛[m$
+      ␛[38;2;129;134;156mPort 2020 through ssh.socket␛[m$
    ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216mSSH port, Alpine 3.24␛[m$
-      ␛[38;2;129;134;156mPort 2230 through OpenRC␛[m$
+      ␛[38;2;129;134;156mPort 2020 through OpenRC␛[m$
    ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mKey-only login␛[m$
       ␛[38;2;129;134;156mNo password login, Debian 13␛[m$
    ␛[1;38;2;192;196;216m5)␛[m ␛[38;2;192;196;216mEnable ufw␛[m$
@@ -403,9 +403,9 @@ $
    ␛[1;38;2;192;196;216m7)␛[m ␛[38;2;192;196;216mRefused: v0.3.2 listen.conf␛[m$
       ␛[38;2;129;134;156mThe migration on a D9 host (P-39)␛[m$
    ␛[1;38;2;192;196;216m8)␛[m ␛[38;2;192;196;216mFailed, rolled back␛[m$
-      ␛[38;2;129;134;156mPort 2230, the reload refused␛[m$
+      ␛[38;2;129;134;156mPort 2020, the reload refused␛[m$
    ␛[1;38;2;192;196;216m9)␛[m ␛[38;2;192;196;216mConfirmed, cleaned up␛[m$
-      ␛[38;2;129;134;156mPort 2230, then hardn confirm (P-40)␛[m$
+      ␛[38;2;129;134;156mPort 2020, then hardn confirm (P-40)␛[m$
   ␛[1;38;2;192;196;216m10)␛[m ␛[38;2;192;196;216mBest-effort release␛[m$
       ␛[38;2;129;134;156mThe plan's warning, Ubuntu 22.04 (P-41)␛[m$
   ␛[1;38;2;192;196;216m11)␛[m ␛[38;2;192;196;216mDNS, Ubuntu 26.04␛[m$

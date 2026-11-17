@@ -122,7 +122,7 @@ func newDNSHost(t *testing.T, name string, list []string) (*dnsHost, *config.Con
 		t.Fatalf("no host %q", name)
 	}
 	var yml strings.Builder
-	yml.WriteString("# hardn's configuration (web-01.example.net)\nusername: alice\nsshPort: 2230\nnameservers:")
+	yml.WriteString("# hardn's configuration (web-01.example.net)\nusername: alice\nsshPort: 2020\nnameservers:")
 	if len(list) == 0 {
 		yml.WriteString(" []")
 	}

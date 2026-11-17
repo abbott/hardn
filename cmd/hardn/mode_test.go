@@ -38,7 +38,7 @@ func newHardnYML(t *testing.T, dryRun string) hardnYML {
 	}
 	y.path = filepath.Join(dir, "hardn.yml")
 	body := "username: alice\nlogFile: " + y.logFile + "\ndryRun: " + dryRun +
-		"\nsshPort: 2230\nsshAllowedUsers:\n  - alice\nnameservers:\n  - 192.0.2.53\n"
+		"\nsshPort: 2020\nsshAllowedUsers:\n  - alice\nnameservers:\n  - 192.0.2.53\n"
 	if err := os.WriteFile(y.path, []byte(body), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -65,7 +65,7 @@ func (y hardnYML) setup(t *testing.T) func() {
 			}
 			if y.path == "" {
 				c := config.DefaultConfig()
-				c.Username, c.LogFile, c.SshPort = "alice", y.logFile, 2230
+				c.Username, c.LogFile, c.SshPort = "alice", y.logFile, 2020
 				c.Nameservers = []string{"192.0.2.53"}
 				return c, nil
 			}

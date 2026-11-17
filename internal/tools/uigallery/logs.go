@@ -85,7 +85,7 @@ var startupLines = []string{
 var logSample = []string{
 	"2026/10/20 11:58:02 " + startupLines[0],
 	"2026/10/20 11:58:02 " + startupLines[1],
-	"2026/10/20 12:00:01 INFO: run 1: $ ufw allow 2230/tcp",
+	"2026/10/20 12:00:01 INFO: run 1: $ ufw allow 2020/tcp",
 	"2026/10/20 12:00:01 INFO: run 1: | Rule added",
 	"2026/10/20 12:00:01 INFO: run 1: exit 0",
 	"2026/10/20 12:00:03 SUCCESS: Firewall configured successfully",

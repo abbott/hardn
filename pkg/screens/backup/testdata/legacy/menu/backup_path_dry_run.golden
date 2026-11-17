@@ -68,7 +68,7 @@ enableBackups: true
 backupPath: $TMP/other
 dmzSubnet: ""
 nameservers: []
-sshPort: 2230
+sshPort: 2020
 permitRootLogin: false
 sshAllowedUsers: []
 sshListenAddress: 0.0.0.0

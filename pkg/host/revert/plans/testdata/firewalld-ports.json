@@ -2,11 +2,11 @@
   "ports": [
     {
       "zone": "public",
-      "port": 2230
+      "port": 2020
     },
     {
       "zone": "public",
-      "port": 2230,
+      "port": 2020,
       "permanent": true
     }
   ]

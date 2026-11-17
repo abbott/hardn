@@ -1,5 +1,5 @@
 username: alice
-sshPort: 2230
+sshPort: 2020
 ufwAppProfiles:
   - name: ExampleHTTPS
     title: Example web server (HTTPS)

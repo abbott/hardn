@@ -426,10 +426,10 @@ func TestMainMenuHeights(t *testing.T) {
 		visible     string // the first line on screen, stripped of colour and glyphs
 		risk        bool   // the risk level is on screen
 	}{
-		{80, 24, 36, "SSH                  + key-only, no root, port 2230", false},
+		{80, 24, 36, "SSH                  + key-only, no root, port 2020", false},
 		{80, 40, 36, "", true}, // the blank lines under the clear, the header under them
 		{60, 24, 57, "Create, manage (sudo, SSH keys)", false},
-		{60, 40, 57, "key-only, no root, port 2230", false},
+		{60, 40, 57, "key-only, no root, port 2020", false},
 	} {
 		for _, lang := range []string{"C.UTF-8", "C"} {
 			_, sys := loadStatusHost(t, "hardened")

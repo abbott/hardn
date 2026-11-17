@@ -105,10 +105,10 @@ func UFWSession(ctx context.Context, sys host.System, sess revert.Session, state
 }
 
 // ufwTitle is ufw's plan's Title: the ports it allows, then whether it
-// sets a default policy and enables ufw ("ufw: allow 22/tcp, 2230/tcp;
+// sets a default policy and enables ufw ("ufw: allow 22/tcp, 2020/tcp;
 // enable"), or how many steps when that is too long (engine.TitleMax). A
 // port given the current port's source rules is said so: "ufw: allow
-// 2230/tcp from 22's sources" (design-ssh-port-sources.md §9 (8)).
+// 2020/tcp from 22's sources" (design-ssh-port-sources.md §9 (8)).
 func ufwTitle(p ufw.Plan) string {
 	var ports, rest []string
 	for _, s := range p.Steps {

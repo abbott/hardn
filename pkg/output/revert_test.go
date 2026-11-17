@@ -18,9 +18,9 @@ const revertID = "20261019T120000Z-1a2b3c4d"
 // revertJournal is a port change's journal, its rollback stopped after the
 // one inverse step: the backups not restored, the reload not run.
 func revertJournal() revert.Journal {
-	return revert.Journal{ID: revertID, Summary: "SSH port 22 to 2230 on web-01.example.net", Risk: revert.RiskLockout, TimeoutSeconds: 180,
+	return revert.Journal{ID: revertID, Summary: "SSH port 22 to 2020 on web-01.example.net", Risk: revert.RiskLockout, TimeoutSeconds: 180,
 		Backup:   &revert.Backups{Dir: "/var/backups/hardn/" + revertID, Seqs: []int{1}},
-		Undo:     []revert.Step{{Op: revert.OpRun, Argv: []string{"ufw", "delete", "allow", "2230/tcp"}}},
+		Undo:     []revert.Step{{Op: revert.OpRun, Argv: []string{"ufw", "delete", "allow", "2020/tcp"}}},
 		Reload:   []revert.Reload{{Service: revert.ReloadSSH, Keywords: []string{"Port"}, After: []revert.Listener{{Addr: netip.IPv4Unspecified(), Port: 22}}}},
 		Rollback: &revert.Progress{Reason: revert.ReasonRequested, UndoDone: 1}}
 }
@@ -30,7 +30,7 @@ func revertJournal() revert.Journal {
 // exit status, the change's id, and its error's code
 // (docs/reference/output.md §4.1); the nine fields, as every audit line.
 func TestRevertDocuments(t *testing.T) {
-	ssh := revert.Session{Remote: true, Conn: "192.0.2.10 50123 192.0.2.20 2230"}
+	ssh := revert.Session{Remote: true, Conn: "192.0.2.10 50123 192.0.2.20 2020"}
 	done := revertJournal()
 	done.Rollback = &revert.Progress{Reason: revert.ReasonTimeout, Restored: true, UndoDone: 1, ReloadDone: 1}
 	incomplete := fmt.Errorf("revert: rollback %s: %w", revertID, revert.ErrIncomplete)
@@ -126,7 +126,7 @@ func TestRevertSession(t *testing.T) {
 // result).
 func TestRevertRecord(t *testing.T) {
 	run := output.RevertRun{Mode: output.ModeRollback, HardnVersion: "0.9.0", Hostname: "web-01", ID: revertID, User: "alice",
-		Session:  revert.Session{Remote: true, Conn: "192.0.2.10 50123 192.0.2.20 2230"},
+		Session:  revert.Session{Remote: true, Conn: "192.0.2.10 50123 192.0.2.20 2020"},
 		Rollback: &revert.RollbackResult{Journal: revertJournal(), Reason: revert.ReasonRequested},
 		Err:      fmt.Errorf("revert: rollback %s: %w", revertID, revert.ErrIncomplete)}
 	data, err := json.MarshalIndent(output.NewRevertRecord(run, time.Date(2026, 10, 19, 12, 1, 0, 0, time.UTC)), "", "  ")

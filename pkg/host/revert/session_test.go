@@ -19,8 +19,8 @@ func TestParseConn(t *testing.T) {
 	if err != nil || c.Client != netip.MustParseAddrPort("192.0.2.10:50022") || c.Server != netip.MustParseAddrPort("192.0.2.20:22") {
 		t.Errorf("ParseConn(%q) = %+v, %v", applyConn, c, err)
 	}
-	c, err = ParseConn("2001:db8::10 50022 ::ffff:192.0.2.20 2230")
-	if err != nil || c.Client.Addr() != netip.MustParseAddr("2001:db8::10") || c.Server != netip.MustParseAddrPort("192.0.2.20:2230") {
+	c, err = ParseConn("2001:db8::10 50022 ::ffff:192.0.2.20 2020")
+	if err != nil || c.Client.Addr() != netip.MustParseAddr("2001:db8::10") || c.Server != netip.MustParseAddrPort("192.0.2.20:2020") {
 		t.Errorf("IPv6 and a mapped address: %+v, %v", c, err)
 	}
 	for _, bad := range []string{"", "192.0.2.10 50022 192.0.2.20", "192.0.2.10 x 192.0.2.20 22", "web-01.example.net 1 192.0.2.20 22", "192.0.2.10 0 192.0.2.20 22", "192.0.2.10 1 192.0.2.20 65536", "a b c d e"} {
@@ -100,8 +100,8 @@ func TestReadSession(t *testing.T) {
 			oneCommand(f)
 			sockets(f, newSSHD, "socket:[7001]", "socket:[7002]", "pipe:[7003]", "/dev/null", "anon_inode:[eventpoll]")
 			f.AddFile("/proc/4100/net/tcp", []byte(tcpTable(
-				"00000000:08B6 00000000:0000 0A 7000", // the listener, not this process's
-				"140200C0:08B6 0A0200C0:C3CB 01 7001", // the connection
+				"00000000:07E4 00000000:0000 0A 7000", // the listener, not this process's
+				"140200C0:07E4 0A0200C0:C3CB 01 7001", // the connection
 				"140200C0:0016 0A0200C0:C366 01 8001", // another connection's
 				"zz:0016 0A0200C0:C366 01 7002",       // not readable
 			)), 0o444, 0, 0)
@@ -109,27 +109,27 @@ func TestReadSession(t *testing.T) {
 		{"the kernel's socket over IPv6: tcp6, and no IPv4 table", noEnv, func(f *hostfake.System) {
 			oneCommand(f)
 			sockets(f, newSSHD, "socket:[7001]")
-			f.AddFile("/proc/4100/net/tcp6", []byte(tcpTable("B80D0120000000000000000020000000:08B6 B80D0120000000000000000010000000:C3CB 01 7001")), 0o444, 0, 0)
-		}, Session{Remote: true, Conn: "2001:db8::10 50123 2001:db8::20 2230", SSHD: sshdOf(newSSHD), Source: "/proc/4100/fd"}, false},
+			f.AddFile("/proc/4100/net/tcp6", []byte(tcpTable("B80D0120000000000000000020000000:07E4 B80D0120000000000000000010000000:C3CB 01 7001")), 0o444, 0, 0)
+		}, Session{Remote: true, Conn: "2001:db8::10 50123 2001:db8::20 2020", SSHD: sshdOf(newSSHD), Source: "/proc/4100/fd"}, false},
 		{"the kernel's socket: an IPv4 client on an IPv6 listener", noEnv, func(f *hostfake.System) {
 			oneCommand(f)
 			sockets(f, newSSHD, "socket:[7001]")
-			f.AddFile("/proc/4100/net/tcp6", []byte(tcpTable("0000000000000000FFFF0000140200C0:08B6 0000000000000000FFFF00000A0200C0:C3CB 01 7001")), 0o444, 0, 0)
+			f.AddFile("/proc/4100/net/tcp6", []byte(tcpTable("0000000000000000FFFF0000140200C0:07E4 0000000000000000FFFF00000A0200C0:C3CB 01 7001")), 0o444, 0, 0)
 		}, Session{Remote: true, Conn: newConn, SSHD: sshdOf(newSSHD), Source: "/proc/4100/fd"}, false},
 		{"ssh -L in use: two connections, not told apart", noEnv, func(f *hostfake.System) {
 			oneCommand(f)
 			sockets(f, newSSHD, "socket:[7001]", "socket:[7002]")
-			f.AddFile("/proc/4100/net/tcp", []byte(tcpTable("140200C0:08B6 0A0200C0:C3CB 01 7001", "140200C0:9C40 0B0200C0:0050 01 7002")), 0o444, 0, 0)
+			f.AddFile("/proc/4100/net/tcp", []byte(tcpTable("140200C0:07E4 0A0200C0:C3CB 01 7001", "140200C0:9C40 0B0200C0:0050 01 7002")), 0o444, 0, 0)
 		}, Session{Remote: true, SSHD: sshdOf(newSSHD), Source: "/proc/4100/stat (2 TCP connections among its sockets)"}, false},
 		{"no connection among its sockets", noEnv, func(f *hostfake.System) {
 			oneCommand(f)
 			sockets(f, newSSHD, "socket:[7002]")
-			f.AddFile("/proc/4100/net/tcp", []byte(tcpTable("140200C0:08B6 0A0200C0:C3CB 01 7001")), 0o444, 0, 0)
+			f.AddFile("/proc/4100/net/tcp", []byte(tcpTable("140200C0:07E4 0A0200C0:C3CB 01 7001")), 0o444, 0, 0)
 		}, Session{Remote: true, SSHD: sshdOf(newSSHD), Source: "/proc/4100/stat (no TCP connection among its sockets)"}, false},
 		{"a TCP table that cannot be read", noEnv, func(f *hostfake.System) {
 			oneCommand(f)
 			sockets(f, newSSHD, "socket:[7001]")
-			f.AddFile("/proc/4100/net/tcp", []byte(tcpTable("140200C0:08B6 0A0200C0:C3CB 01 7001")), 0o444, 0, 0)
+			f.AddFile("/proc/4100/net/tcp", []byte(tcpTable("140200C0:07E4 0A0200C0:C3CB 01 7001")), 0o444, 0, 0)
 			f.AddDir("/proc/4100/net/tcp6", 0o555, 0, 0)
 		}, Session{Remote: true, SSHD: sshdOf(newSSHD), Source: "/proc/4100/stat (its TCP table cannot be read)"}, false},
 		{"SSH_CONNECTION found: the sockets are not read", noEnv, func(f *hostfake.System) {
@@ -218,13 +218,13 @@ func TestConfirmOneCommand(t *testing.T) {
 		line string // the sshd's line in the TCP table
 		want error
 	}{
-		{"a new connection to the new port", newSSHD, "140200C0:08B6 0A0200C0:C3CB 01 7001", nil},
+		{"a new connection to the new port", newSSHD, "140200C0:07E4 0A0200C0:C3CB 01 7001", nil},
 		{"the connection that applied it", applySSHD, "140200C0:0016 0A0200C0:C366 01 7001", ErrSameSession},
-		{"a connection kept open since before", keptSSHD, "140200C0:08B6 0A0200C0:BFE9 01 7001", ErrOldConnection},
+		{"a connection kept open since before", keptSSHD, "140200C0:07E4 0A0200C0:BFE9 01 7001", ErrOldConnection},
 		{"a new connection over the held old port", newSSHD, "140200C0:0016 0A0200C0:C347 01 7001", ErrWrongListener},
-		{"ssh -p 2230 localhost", newSSHD, "0100007F:08B6 0100007F:9C40 01 7001", ErrLocalConn},
-		{"from the host to its own address", newSSHD, "140200C0:08B6 140200C0:9C40 01 7001", ErrLocalConn},
-		{"ssh -L in use: not established", newSSHD, "140200C0:08B6 0A0200C0:C3CB 01 7001\n 1: 140200C0:9C40 0B0200C0:0050 01 00000000:00000000 00:00000000 00000000 0 0 7002", ErrSessionUnknown},
+		{"ssh -p 2020 localhost", newSSHD, "0100007F:07E4 0100007F:9C40 01 7001", ErrLocalConn},
+		{"from the host to its own address", newSSHD, "140200C0:07E4 140200C0:9C40 01 7001", ErrLocalConn},
+		{"ssh -L in use: not established", newSSHD, "140200C0:07E4 0A0200C0:C3CB 01 7001\n 1: 140200C0:9C40 0B0200C0:0050 01 00000000:00000000 00:00000000 00000000 0 0 7002", ErrSessionUnknown},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			f := newHost(t)
@@ -273,29 +273,29 @@ func TestCheckConfirm(t *testing.T) {
 		{"still being applied", applying, newSession, false, ErrNotConfirmable},
 		{"still being applied, at the console", applying, local, false, ErrNotConfirmable},
 		{"a new connection to the new port", via, newSession, false, nil},
-		{"the new port over IPv6, listener 0.0.0.0 any", via, remote("2001:db8::10 50123 2001:db8::20 2230", newSSHD), false, nil},
+		{"the new port over IPv6, listener 0.0.0.0 any", via, remote("2001:db8::10 50123 2001:db8::20 2020", newSSHD), false, nil},
 		{"the session that applied it", via, remote(applyConn, applySSHD), false, ErrSameSession},
 		{"a new connection over the held old port", via, remote("192.0.2.10 50999 192.0.2.20 22", newSSHD), false, ErrWrongListener},
 		{"remote, connection not known", via, Session{Remote: true, Source: "/proc/3980/stat"}, false, ErrSessionUnknown},
 		{"remote, connection unreadable", via, remote("192.0.2.10 x", newSSHD), false, ErrSessionUnknown},
 		{"remote, no sshd process (tmux)", via, Session{Remote: true, Conn: newConn, Source: "/proc/3980/environ"}, false, ErrSessionUnknown},
-		{"ssh -p 2230 localhost from the applying session", via, remote("127.0.0.1 40000 127.0.0.1 2230", newSSHD), false, ErrLocalConn},
-		{"a -L 2230:localhost:2230 tunnel over the held port 22", via, remote("127.0.0.1 40000 127.0.0.1 2230", newSSHD), false, ErrLocalConn},
-		{"from the host to its own address", via, remote("192.0.2.20 40000 192.0.2.20 2230", newSSHD), false, ErrLocalConn},
+		{"ssh -p 2020 localhost from the applying session", via, remote("127.0.0.1 40000 127.0.0.1 2020", newSSHD), false, ErrLocalConn},
+		{"a -L 2020:localhost:2020 tunnel over the held port 22", via, remote("127.0.0.1 40000 127.0.0.1 2020", newSSHD), false, ErrLocalConn},
+		{"from the host to its own address", via, remote("192.0.2.20 40000 192.0.2.20 2020", newSSHD), false, ErrLocalConn},
 		{"ssh localhost over IPv6", noVia, remote("::1 40000 ::1 22", newSSHD), false, ErrLocalConn},
 		{"no listener to reach: a new connection", noVia, remote("192.0.2.11 40000 192.0.2.20 22", newSSHD), false, nil},
 		{"no listener to reach: the same connection (or a multiplexed one)", noVia, remote(applyConn, applySSHD), false, ErrSameSession},
 		{"no listener to reach: a connection kept open from before, another client port", noVia, remote("192.0.2.10 49001 192.0.2.20 22", keptSSHD), false, ErrOldConnection},
-		{"with a listener: an old connection's multiplexed session on 2230 is refused", via, remote("192.0.2.10 49001 192.0.2.20 2230", keptSSHD), false, ErrOldConnection},
+		{"with a listener: an old connection's multiplexed session on 2020 is refused", via, remote("192.0.2.10 49001 192.0.2.20 2020", keptSSHD), false, ErrOldConnection},
 		{"a pid reused since the apply is a new process", noVia, Session{Remote: true, Conn: "192.0.2.11 40000 192.0.2.20 22", SSHD: ProcStart{PID: keptSSHD, Start: procStart(keptSSHD) + 1}, Source: "SSH_CONNECTION"}, false, nil},
 		{"applied at the console, confirmed over SSH", console, remote("192.0.2.11 40000 192.0.2.20 22", newSSHD), false, nil},
 		{"applied at the console, a session kept open since", console, remote("192.0.2.11 40000 192.0.2.20 22", keptSSHD), false, ErrOldConnection},
 		{"the applying connection unknown: the sshd processes still tell", unknownApply, remote("192.0.2.11 40000 192.0.2.20 22", newSSHD), false, nil},
 		{"a specific address", func() Journal {
 			j := via
-			j.ConfirmVia = []Listener{{Addr: netip.MustParseAddr("192.0.2.20"), Port: 2230}}
+			j.ConfirmVia = []Listener{{Addr: netip.MustParseAddr("192.0.2.20"), Port: 2020}}
 			return j
-		}(), remote("192.0.2.10 50123 192.0.2.21 2230", newSSHD), false, ErrWrongListener},
+		}(), remote("192.0.2.10 50123 192.0.2.21 2020", newSSHD), false, ErrWrongListener},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -306,7 +306,7 @@ func TestCheckConfirm(t *testing.T) {
 		})
 	}
 	_, err := CheckConfirm(via, remote("192.0.2.10 50999 192.0.2.20 22", newSSHD))
-	if err == nil || !strings.Contains(err.Error(), "192.0.2.20:22, not 0.0.0.0:2230") {
+	if err == nil || !strings.Contains(err.Error(), "192.0.2.20:22, not 0.0.0.0:2020") {
 		t.Errorf("wrong listener error = %v; want both ends named", err)
 	}
 	_, err = CheckConfirm(noVia, remote("192.0.2.10 49001 192.0.2.20 22", keptSSHD))

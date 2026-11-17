@@ -36,7 +36,7 @@ import (
 // (vm-runs/s6/00-inspect-*.log, 01-inspect-b-*.log): sshd -T over the
 // fake's files, with -C applying the Match blocks it matches; sshd's
 // journal; ss; systemctl; ufw 0.36.2; visudo. Synthetic values only:
-// george, alice, web-01, 192.0.2.x, 198.51.100.x, 2230.
+// george, alice, web-01, 192.0.2.x, 198.51.100.x, 2020.
 
 const (
 	hardnBinary = "/usr/local/bin/hardn"
@@ -173,7 +173,7 @@ type vm struct {
 // and enabled is whether it starts at boot.
 type fwModel struct {
 	services         []string
-	runtime, perm    map[string]bool // "2230/tcp"
+	runtime, perm    map[string]bool // "2020/tcp"
 	stopped, enabled bool
 	added, removed   []string // the --add-port/--remove-port run
 }

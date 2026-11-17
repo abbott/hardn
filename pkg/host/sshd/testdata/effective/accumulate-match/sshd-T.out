@@ -1,11 +1,11 @@
 port 22
-port 2230
+port 2020
 port 22
 addressfamily any
 listenaddress [::]:22
 listenaddress 0.0.0.0:22
-listenaddress [::]:2230
-listenaddress 0.0.0.0:2230
+listenaddress [::]:2020
+listenaddress 0.0.0.0:2020
 listenaddress [::]:22
 listenaddress 0.0.0.0:22
 permitrootlogin prohibit-password

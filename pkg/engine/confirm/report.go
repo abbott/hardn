@@ -244,7 +244,7 @@ func (w words) held() string {
 	return s + " held during its confirm window,"
 }
 
-// via is where a new connection confirms the change: "port 2230".
+// via is where a new connection confirms the change: "port 2020".
 func (w words) via() string {
 	ps := viaPorts(w.h.Change)
 	switch len(ps) {

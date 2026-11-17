@@ -617,7 +617,7 @@ func TestPrecedence(t *testing.T) {
 		{"sudoers rejected after", &sudoers.CheckError{Stage: sudoers.StageAfter, Err: sudoers.ErrPerms}, "SUDOERS_INVALID_AFTER"},
 		{"sudoers rejected restored", &sudoers.CheckError{Stage: sudoers.StageRestored, Err: &host.ExitError{ExitCode: 1}}, "SUDOERS_INVALID_RESTORED"},
 		{"sudoers check could not run", &sudoers.CheckError{Stage: sudoers.StageAfter, Err: host.ErrNotFound}, "SUDOERS_CHECK_FAILED"},
-		{"a ufw undo failed", &ufw.RollbackError{Argv: []string{"ufw", "delete", "allow", "2230/tcp"}, Err: &host.ExitError{ExitCode: 1}}, "UFW_ROLLBACK_FAILED"},
+		{"a ufw undo failed", &ufw.RollbackError{Argv: []string{"ufw", "delete", "allow", "2020/tcp"}, Err: &host.ExitError{ExitCode: 1}}, "UFW_ROLLBACK_FAILED"},
 		{"ufw blocks", &ufw.BlockError{}, "UFW_WOULD_BLOCK"},
 		{"a ufw rule that can't be copied to a new port", &ufw.CopyError{Port: 22}, "SSH_PORT_SOURCE_RESTRICTED"},
 		{"the session's address in no carried ufw rule", &ufw.SessionError{Port: 22}, "SSH_PORT_SESSION_SOURCE"},

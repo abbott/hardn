@@ -252,15 +252,15 @@ func (m keysMock) view(ctx context.Context) screen.SSHKeys {
 func keysLogin(v screen.SSHKeys) screen.SSH {
 	return screen.SSH{
 		Status: component.StatusList{Rows: []component.StatusRow{
-			{Label: screen.SSHTitle, State: component.StatusConfigured, Detail: "key-only, no root, port 2230"},
+			{Label: screen.SSHTitle, State: component.StatusConfigured, Detail: "key-only, no root, port 2020"},
 		}},
 		Rows: []component.KeyValue{
 			{Key: screen.SSHRootKey, Value: "Disallowed"},
 			{Key: screen.SSHPasswordKey, Value: "Off"},
-			{Key: screen.SSHPortKey, Value: "2230"},
+			{Key: screen.SSHPortKey, Value: "2020"},
 			{Key: screen.SSHUsersKey, Value: "Anyone"},
 		},
-		Root: screen.SSHAllowRootKeyOnly, PasswordsOff: true, Ports: "2230",
+		Root: screen.SSHAllowRootKeyOnly, PasswordsOff: true, Ports: "2020",
 		Keys: v.Entry(),
 	}
 }

@@ -42,8 +42,8 @@
       "deadline": "2026-10-19T12:03:00Z",
       "approximate": true,
       "via": [
-        "0.0.0.0:2230",
-        "[::]:2230"
+        "0.0.0.0:2020",
+        "[::]:2020"
       ],
       "command": "sudo hardn confirm",
       "undo": "sudo hardn rollback 20261019T120000Z-1a2b3c4d"
@@ -83,16 +83,16 @@
     {
       "id": "ssh.port/firewall",
       "control": "ssh.port",
-      "summary": "Allow 2230/tcp in ufw before sshd listens on it",
+      "summary": "Allow 2020/tcp in ufw before sshd listens on it",
       "target": "ufw",
       "risk": "lockout",
       "stage": "firewall",
       "after": [],
       "diff": "",
       "stateBefore": "22/tcp ALLOW IN Anywhere",
-      "stateAfter": "22/tcp ALLOW IN Anywhere\n2230/tcp ALLOW IN Anywhere",
+      "stateAfter": "22/tcp ALLOW IN Anywhere\n2020/tcp ALLOW IN Anywhere",
       "commands": [
-        "ufw allow 2230/tcp"
+        "ufw allow 2020/tcp"
       ],
       "backups": [],
       "status": "applied",
@@ -101,12 +101,12 @@
     {
       "id": "ssh.port/files",
       "control": "ssh.port",
-      "summary": "Set Port 2230 in /etc/ssh/sshd_config.d/00-hardn.conf, keeping Port 22 until confirmed",
+      "summary": "Set Port 2020 in /etc/ssh/sshd_config.d/00-hardn.conf, keeping Port 22 until confirmed",
       "target": "/etc/ssh/sshd_config.d/00-hardn.conf",
       "risk": "lockout",
       "stage": "files",
       "after": [],
-      "diff": "--- /etc/ssh/sshd_config.d/00-hardn.conf\n+++ /etc/ssh/sshd_config.d/00-hardn.conf\n@@ -1,2 +1,3 @@\n # Managed by hardn\n Port 22\n+Port 2230\n",
+      "diff": "--- /etc/ssh/sshd_config.d/00-hardn.conf\n+++ /etc/ssh/sshd_config.d/00-hardn.conf\n@@ -1,2 +1,3 @@\n # Managed by hardn\n Port 22\n+Port 2020\n",
       "stateBefore": "",
       "stateAfter": "",
       "commands": [],
@@ -137,7 +137,7 @@
     {
       "id": "ssh.port/verify",
       "control": "ssh.port",
-      "summary": "Check that sshd listens on 22 and 2230",
+      "summary": "Check that sshd listens on 22 and 2020",
       "target": "sshd",
       "risk": "lockout",
       "stage": "verify",
@@ -151,7 +151,7 @@
       ],
       "backups": [],
       "status": "applied",
-      "detail": "sshd -T: port 22, 2230"
+      "detail": "sshd -T: port 22, 2020"
     }
   ],
   "status": [],

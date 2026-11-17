@@ -13,7 +13,7 @@ import (
 // RunLog appends one entry per command to a writer. Every line of an entry
 // starts with "run <n>: ", so entries of commands that overlap stay apart:
 //
-//	run 3: $ ufw allow 2230/tcp
+//	run 3: $ ufw allow 2020/tcp
 //	run 3: stdin: 12 bytes (not logged)
 //	run 3: | Rule added
 //	run 3: exit 0

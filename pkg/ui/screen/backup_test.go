@@ -157,7 +157,7 @@ func TestBackupRuns(t *testing.T) {
 func TestBackupFigmaDrift(t *testing.T) {
 	c := component.NewCtx(term.Fixed(80, colorprofile.TrueColor, false, true))
 	figma := ansi.Strip(backupFixture().Render(c))
-	for _, want := range []string{"Backups              Enabled UFW installed, deny policy", "SSH Port             2230/tcp non-default"} {
+	for _, want := range []string{"Backups              Enabled UFW installed, deny policy", "SSH Port             2020/tcp non-default"} {
 		if !strings.Contains(figma, want) {
 			t.Errorf("Figma's frame lacks %q:\n%s", want, figma)
 		}

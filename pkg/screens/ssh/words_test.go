@@ -15,7 +15,7 @@ import (
 // with its hardn rollback; a port in use the screen's.
 func TestPlanWords(t *testing.T) {
 	journal := func(risk revert.Risk, applied bool) *revert.Journal {
-		j := &revert.Journal{ID: "c-0001", Summary: "SSH port 22 to 2230", Risk: risk, Rollback: &revert.Progress{}}
+		j := &revert.Journal{ID: "c-0001", Summary: "SSH port 22 to 2020", Risk: risk, Rollback: &revert.Progress{}}
 		if applied {
 			j.Applied = &revert.Applied{}
 		}

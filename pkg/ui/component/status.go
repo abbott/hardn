@@ -105,7 +105,7 @@ func (s StatusState) style(t theme.StatusStyles) lipgloss.Style {
 // glyphs, under the column numbers:
 //
 //	0 2   6                    27
-//	  [+] SSH Port             + non-default (2230)
+//	  [+] SSH Port             + non-default (2020)
 //	  [ ] Firewall             Review ~ no ufw
 //	  [-] AppArmor             Alpine default
 //
@@ -161,7 +161,7 @@ type StatusRow struct {
 	// replace.
 	State StatusState
 	// Word is shown in place of the state's word, in the state's colour,
-	// as Figma's SSH Login screen shows the port ("2230/tcp"). Empty
+	// as Figma's SSH Login screen shows the port ("2020/tcp"). Empty
 	// shows State.String(), or ConfiguredSign. A state whose marker
 	// another state shares, Partial and Not Configured, keeps its own word
 	// and Word is not shown: without colour the word alone tells the two

@@ -21,7 +21,7 @@ func TestOnlyFrom(t *testing.T) {
 		from24   = "### tuple ### allow tcp 22 0.0.0.0/0 any 192.0.2.0/24 in\n"
 		fromHost = "### tuple ### limit any 22 0.0.0.0/0 any 198.51.100.7 in\n"
 		anywhere = "### tuple ### allow tcp 22 0.0.0.0/0 any 0.0.0.0/0 in\n"
-		other    = "### tuple ### allow tcp 2230 0.0.0.0/0 any 0.0.0.0/0 in\n"
+		other    = "### tuple ### allow tcp 2020 0.0.0.0/0 any 0.0.0.0/0 in\n"
 		v6From   = "### tuple ### allow tcp 22 ::/0 any 2001:db8::/32 in\n"
 		v6Any    = "### tuple ### allow tcp 22 ::/0 any ::/0 in\n"
 		denyAny  = "### tuple ### deny tcp 22 0.0.0.0/0 any 0.0.0.0/0 in\n"

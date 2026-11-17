@@ -68,7 +68,7 @@ func TestPlanSSH(t *testing.T) {
 		finding []pve.FindingKind
 		err     error
 	}{
-		{name: "not Proxmox VE: unchanged", p: debian, in: []migrate.Directive{dir("PermitRootLogin", "no"), dir("Port", "2230")}},
+		{name: "not Proxmox VE: unchanged", p: debian, in: []migrate.Directive{dir("PermitRootLogin", "no"), dir("Port", "2020")}},
 		{name: "unknown", p: unknown, in: []migrate.Directive{dir("Port", "22")}, err: pve.ErrProxmoxUnknown},
 		{name: "no becomes prohibit-password", p: pveUp, in: []migrate.Directive{dir("PermitRootLogin", "no")},
 			want: []string{"PermitRootLogin prohibit-password"}, finding: []pve.FindingKind{pve.FindingRootKeyOnly}},
@@ -79,12 +79,12 @@ func TestPlanSSH(t *testing.T) {
 		{name: "added when missing", p: pveUp, in: []migrate.Directive{dir("PasswordAuthentication", "no")},
 			want: []string{"PasswordAuthentication no", "PermitRootLogin prohibit-password"}, finding: []pve.FindingKind{pve.FindingRootKeyOnly}},
 		{name: "Port 22 kept", p: pveUp, in: []migrate.Directive{dir("Port", "22"), keyOnly}},
-		{name: "Port 2230 refused", p: pveUp, in: []migrate.Directive{dir("Port", "2230")}, err: pve.ErrPortChange},
+		{name: "Port 2020 refused", p: pveUp, in: []migrate.Directive{dir("Port", "2020")}, err: pve.ErrPortChange},
 		{name: "Port 022 is 22", p: pveUp, in: []migrate.Directive{dir("Port", "022"), dir("ListenAddress", "0.0.0.0:022"), dir("ListenAddress", "[::]:22"), keyOnly}},
-		{name: "a second Port refused", p: pveUp, in: []migrate.Directive{dir("Port", "22"), dir("Port", "2230")}, err: pve.ErrPortChange},
+		{name: "a second Port refused", p: pveUp, in: []migrate.Directive{dir("Port", "22"), dir("Port", "2020")}, err: pve.ErrPortChange},
 		{name: "a port name refused", p: pveUp, in: []migrate.Directive{dir("Port", "ssh")}, err: pve.ErrPortChange},
-		{name: "ListenAddress with port 2230", p: pveUp, in: []migrate.Directive{dir("ListenAddress", "0.0.0.0:2230")}, err: pve.ErrPortChange},
-		{name: "ListenAddress [::]:2230", p: pveUp, in: []migrate.Directive{dir("ListenAddress", "[::]:2230")}, err: pve.ErrPortChange},
+		{name: "ListenAddress with port 2020", p: pveUp, in: []migrate.Directive{dir("ListenAddress", "0.0.0.0:2020")}, err: pve.ErrPortChange},
+		{name: "ListenAddress [::]:2020", p: pveUp, in: []migrate.Directive{dir("ListenAddress", "[::]:2020")}, err: pve.ErrPortChange},
 		{name: "ListenAddress, every address", p: pveUp, in: []migrate.Directive{dir("ListenAddress", "0.0.0.0"), dir("ListenAddress", "::"), keyOnly}},
 		{name: "ListenAddress on one address", p: pveUp, in: []migrate.Directive{dir("ListenAddress", "192.0.2.10"), dir("ListenAddress", "[::]:22"), keyOnly},
 			finding: []pve.FindingKind{pve.FindingRootUnreachable}},
@@ -162,18 +162,18 @@ func TestCheckPort(t *testing.T) {
 	}{
 		{pveUp, nil, nil},
 		{pveUp, []uint16{22}, nil},
-		{pveUp, []uint16{2230}, pve.ErrPortChange},
-		{pveUp, []uint16{22, 2230}, pve.ErrPortChange},
+		{pveUp, []uint16{2020}, pve.ErrPortChange},
+		{pveUp, []uint16{22, 2020}, pve.ErrPortChange},
 		{unknown, []uint16{22}, nil},
-		{unknown, []uint16{2230}, pve.ErrProxmoxUnknown},
-		{debian, []uint16{2230}, nil},
+		{unknown, []uint16{2020}, pve.ErrProxmoxUnknown},
+		{debian, []uint16{2020}, nil},
 	}
 	for _, tt := range tests {
 		if err := pve.CheckPort(tt.p, tt.ports); !errors.Is(err, tt.err) || (tt.err == nil) != (err == nil) {
 			t.Errorf("CheckPort(%v, %v) = %v, want %v", tt.p.Installed, tt.ports, err, tt.err)
 		}
 	}
-	if err := pve.CheckPort(pveUp, []uint16{2230}); !strings.Contains(err.Error(), "cluster SSH and pve-firewall's management rule use port 22") {
+	if err := pve.CheckPort(pveUp, []uint16{2020}); !strings.Contains(err.Error(), "cluster SSH and pve-firewall's management rule use port 22") {
 		t.Errorf("the refusal does not say why: %v", err)
 	}
 }
@@ -333,8 +333,8 @@ func TestCheckSSH(t *testing.T) {
 		{name: "one address", edit: listen("192.0.2.10:22", "[::]:22"), keyOnly: detect.Yes, byKey: detect.Unknown, port22: detect.Yes, reason: "192.0.2.10:22"},
 		{name: "IPv4 only (AddressFamily inet)", edit: listen("0.0.0.0:22"), keyOnly: detect.Yes, byKey: detect.Unknown, port22: detect.Yes},
 		{name: "listeners not established", edit: effective(func(e *sshd.Effective) { e.Listeners.Known = false }), keyOnly: detect.Yes, byKey: detect.Unknown, port22: detect.Unknown},
-		{name: "Port 2230", edit: effective(func(e *sshd.Effective) { e.Port = set("22", "2230") }), keyOnly: detect.Yes, byKey: detect.Yes, port22: detect.No, reason: "Port 2230"},
-		{name: "ListenAddress on 2230", edit: effective(func(e *sshd.Effective) { e.Listeners.SSHD[0].Port = 2230 }), keyOnly: detect.Yes, byKey: detect.Yes, port22: detect.No, reason: "ListenAddress [::]:2230"},
+		{name: "Port 2020", edit: effective(func(e *sshd.Effective) { e.Port = set("22", "2020") }), keyOnly: detect.Yes, byKey: detect.Yes, port22: detect.No, reason: "Port 2020"},
+		{name: "ListenAddress on 2020", edit: effective(func(e *sshd.Effective) { e.Listeners.SSHD[0].Port = 2020 }), keyOnly: detect.Yes, byKey: detect.Yes, port22: detect.No, reason: "ListenAddress [::]:2020"},
 		{name: "Port unknown", edit: effective(func(e *sshd.Effective) { e.Port = sshd.Set{} }), keyOnly: detect.Yes, byKey: detect.Yes, port22: detect.Unknown},
 		// Match blocks, from the files: sshd -T and its probes show neither
 		// these values for root's connections from the nodes.
@@ -385,7 +385,7 @@ func TestCheckSSH(t *testing.T) {
 
 // TestCheckSSHSocket: on a socket-activated host ssh.socket's listeners
 // decide (on Proxmox VE the socket is opt-in, with no generator): a socket
-// on 2230 while sshd -T says 22 is not established, never "port 22".
+// on 2020 while sshd -T says 22 is not established, never "port 22".
 func TestCheckSSHSocket(t *testing.T) {
 	socketHost := detect.SSH{Mode: detect.SSHSocket, Socket: detect.UnitState{Enabled: "enabled", Active: "active"}}
 	for _, tt := range []struct {
@@ -393,7 +393,7 @@ func TestCheckSSHSocket(t *testing.T) {
 		byKey, port22 detect.Tri
 	}{
 		{"Listen=[::]:22 (Stream)\n", detect.Yes, detect.Yes},
-		{"Listen=[::]:2230 (Stream)\n", detect.Unknown, detect.Unknown},
+		{"Listen=[::]:2020 (Stream)\n", detect.Unknown, detect.Unknown},
 		{"Listen=0.0.0.0:22 (Stream)\n", detect.Unknown, detect.Yes},
 	} {
 		in := input(t, true)

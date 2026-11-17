@@ -23,9 +23,9 @@ func active(t *testing.T, rules ...modelRule) *model {
 	return m
 }
 
-// two is sshd on 22 and 2230, IPv4 and IPv6.
+// two is sshd on 22 and 2020, IPv4 and IPv6.
 func two() sshd.Listeners {
-	ls := []sshd.Listener{listener("0.0.0.0", 22), listener("::", 22), listener("0.0.0.0", 2230), listener("::", 2230)}
+	ls := []sshd.Listener{listener("0.0.0.0", 22), listener("::", 22), listener("0.0.0.0", 2020), listener("::", 2020)}
 	return sshd.Listeners{SSHD: ls, All: ls, Known: true}
 }
 
@@ -43,10 +43,10 @@ func TestPlanLimit(t *testing.T) {
 	}{
 		{name: "a plain allow in both versions", m: func(t *testing.T) *model { return active(t, both("allow", "22")...) }, ls: stock22(),
 			steps: []string{"ufw limit 22/tcp"}},
-		{name: "two ports, each limited", m: func(t *testing.T) *model { return active(t, append(both("allow", "22"), both("allow", "2230")...)...) }, ls: two(),
-			steps: []string{"ufw limit 22/tcp", "ufw limit 2230/tcp"}},
-		{name: "one limited already, the other not", m: func(t *testing.T) *model { return active(t, append(both("limit", "22"), both("allow", "2230")...)...) }, ls: two(),
-			steps: []string{"ufw limit 2230/tcp"}},
+		{name: "two ports, each limited", m: func(t *testing.T) *model { return active(t, append(both("allow", "22"), both("allow", "2020")...)...) }, ls: two(),
+			steps: []string{"ufw limit 22/tcp", "ufw limit 2020/tcp"}},
+		{name: "one limited already, the other not", m: func(t *testing.T) *model { return active(t, append(both("limit", "22"), both("allow", "2020")...)...) }, ls: two(),
+			steps: []string{"ufw limit 2020/tcp"}},
 		{name: "limited already: nothing to do", m: func(t *testing.T) *model { return active(t, both("limit", "22")...) }, ls: stock22()},
 		{name: "IPv6 off in ufw: IPv4's rule alone", m: func(t *testing.T) *model {
 			m := active(t, modelRule{fam: ufw.IPv4, action: "allow", port: "22"})

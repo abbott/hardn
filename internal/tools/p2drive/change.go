@@ -492,7 +492,7 @@ func undoSteps(argvs [][]string) []revert.Step {
 	return out
 }
 
-// joinPorts is "2230" or "2230 or 2231".
+// joinPorts is "2020" or "2020 or 2231".
 func joinPorts(ps []uint16) string {
 	var s []string
 	for _, p := range ps {

@@ -41,7 +41,7 @@ func TestFormatArgv(t *testing.T) {
 		argv []string
 		want string
 	}{
-		{[]string{"ufw", "allow", "2230/tcp"}, "ufw allow 2230/tcp"},
+		{[]string{"ufw", "allow", "2020/tcp"}, "ufw allow 2020/tcp"},
 		{[]string{"sh", "-c", "yes | ufw enable"}, `sh -c "yes | ufw enable"`},
 		{[]string{"adduser", "--gecos", "", "alice"}, `adduser --gecos "" alice`},
 		{[]string{"echo", "a;b", "$(id)"}, `echo "a;b" "$(id)"`},

@@ -3,7 +3,7 @@
 # Control characters are Unicode Control Pictures (ESC is ␛) and every line ends with $.
 
 === truecolor-dark-unicode-80: width 80, height 24, profile truecolor, dark, glyphs unicode
-  ␛[1;38;2;129;134;156mplay firewall/edit-2230␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
+  ␛[1;38;2;129;134;156mplay firewall/edit-2020␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
 $
 ␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mNote␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mPlay mode: hardn's own screens and prompts, on the real␛[m$
@@ -12,8 +12,8 @@ $
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156manswers. Nothing on this machine changes: every command and␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mfile is the fake's, and its record is shown when play ends.␛[m$
 $
-␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mInfo: firewall/edit-2230␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mweb-01.example.net runs Debian 13. Port 2230 in hardn's␛[m$
+␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mInfo: firewall/edit-2020␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mweb-01.example.net runs Debian 13. Port 2020 in hardn's␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mdrop-in, sshd not reloaded, so still on 22, ufw inactive. What␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156maccepts SSH is not what is configured, so Enable refuses␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156m(decision 2; mock stale-listener has what the real plan does).␛[m$
@@ -31,8 +31,8 @@ $
 $
   ␛[1;38;2;129;134;156mSSH␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
 $
-   ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216m[::]:2230␛[m            ␛[38;2;129;134;156mNot filtered␛[m ␛[38;2;219;184;83mNot bound␛[m$
-   ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216m0.0.0.0:2230␛[m         ␛[38;2;129;134;156mNot filtered␛[m ␛[38;2;219;184;83mNot bound␛[m$
+   ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216m[::]:2020␛[m            ␛[38;2;129;134;156mNot filtered␛[m ␛[38;2;219;184;83mNot bound␛[m$
+   ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216m0.0.0.0:2020␛[m         ␛[38;2;129;134;156mNot filtered␛[m ␛[38;2;219;184;83mNot bound␛[m$
    ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216m[::]:22␛[m              ␛[38;2;129;134;156mNot filtered␛[m ␛[38;2;219;184;83mNot configured␛[m$
    ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216m0.0.0.0:22␛[m           ␛[38;2;129;134;156mNot filtered␛[m ␛[38;2;219;184;83mNot configured␛[m$
 $
@@ -72,8 +72,8 @@ $
 $
   ␛[1;38;2;129;134;156mSSH␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
 $
-   ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216m[::]:2230␛[m            ␛[38;2;129;134;156mNot filtered␛[m ␛[38;2;219;184;83mNot bound␛[m$
-   ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216m0.0.0.0:2230␛[m         ␛[38;2;129;134;156mNot filtered␛[m ␛[38;2;219;184;83mNot bound␛[m$
+   ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216m[::]:2020␛[m            ␛[38;2;129;134;156mNot filtered␛[m ␛[38;2;219;184;83mNot bound␛[m$
+   ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216m0.0.0.0:2020␛[m         ␛[38;2;129;134;156mNot filtered␛[m ␛[38;2;219;184;83mNot bound␛[m$
    ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216m[::]:22␛[m              ␛[38;2;129;134;156mNot filtered␛[m ␛[38;2;219;184;83mNot configured␛[m$
    ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216m0.0.0.0:22␛[m           ␛[38;2;129;134;156mNot filtered␛[m ␛[38;2;219;184;83mNot configured␛[m$
 $
@@ -102,7 +102,7 @@ $
 $
 
 === plain-80: width 80, height 24, profile notty, dark, glyphs ascii, plain
-  play firewall/edit-2230 --------------------------------------$
+  play firewall/edit-2020 --------------------------------------$
 $
 # Note$
 # Play mode: hardn's own screens and prompts, on the real$
@@ -111,8 +111,8 @@ $
 # answers. Nothing on this machine changes: every command and$
 # file is the fake's, and its record is shown when play ends.$
 $
-# Info: firewall/edit-2230$
-# web-01.example.net runs Debian 13. Port 2230 in hardn's$
+# Info: firewall/edit-2020$
+# web-01.example.net runs Debian 13. Port 2020 in hardn's$
 # drop-in, sshd not reloaded, so still on 22, ufw inactive. What$
 # accepts SSH is not what is configured, so Enable refuses$
 # (decision 2; mock stale-listener has what the real plan does).$
@@ -130,8 +130,8 @@ $
 $
   SSH ----------------------------------------------------------$
 $
-  [ ] [::]:2230            Not filtered Not bound$
-  [ ] 0.0.0.0:2230         Not filtered Not bound$
+  [ ] [::]:2020            Not filtered Not bound$
+  [ ] 0.0.0.0:2020         Not filtered Not bound$
   [ ] [::]:22              Not filtered Not configured$
   [ ] 0.0.0.0:22           Not filtered Not configured$
 $
@@ -171,8 +171,8 @@ $
 $
   SSH ----------------------------------------------------------$
 $
-  [ ] [::]:2230            Not filtered Not bound$
-  [ ] 0.0.0.0:2230         Not filtered Not bound$
+  [ ] [::]:2020            Not filtered Not bound$
+  [ ] 0.0.0.0:2020         Not filtered Not bound$
   [ ] [::]:22              Not filtered Not configured$
   [ ] 0.0.0.0:22           Not filtered Not configured$
 $
@@ -201,7 +201,7 @@ $
 $
 
 === truecolor-dark-unicode-60: width 60, height 24, profile truecolor, dark, glyphs unicode
-  ␛[1;38;2;129;134;156mplay firewall/edit-2230␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
+  ␛[1;38;2;129;134;156mplay firewall/edit-2020␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
 $
 ␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mNote␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mPlay mode: hardn's own screens and prompts, on the real␛[m$
@@ -211,8 +211,8 @@ $
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mand file is the fake's, and its record is shown when play␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mends.␛[m$
 $
-␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mInfo: firewall/edit-2230␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mweb-01.example.net runs Debian 13. Port 2230 in hardn's␛[m$
+␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mInfo: firewall/edit-2020␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mweb-01.example.net runs Debian 13. Port 2020 in hardn's␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mdrop-in, sshd not reloaded, so still on 22, ufw inactive.␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mWhat accepts SSH is not what is configured, so Enable␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mrefuses (decision 2; mock stale-listener has what the real␛[m$
@@ -236,9 +236,9 @@ $
 $
   ␛[1;38;2;129;134;156mSSH␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
 $
-   ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216m[::]:2230␛[m$
+   ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216m[::]:2020␛[m$
       ␛[38;2;129;134;156mNot filtered␛[m ␛[38;2;219;184;83mNot bound␛[m$
-   ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216m0.0.0.0:2230␛[m$
+   ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216m0.0.0.0:2020␛[m$
       ␛[38;2;129;134;156mNot filtered␛[m ␛[38;2;219;184;83mNot bound␛[m$
    ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216m[::]:22␛[m$
       ␛[38;2;129;134;156mNot filtered␛[m ␛[38;2;219;184;83mNot configured␛[m$
@@ -290,9 +290,9 @@ $
 $
   ␛[1;38;2;129;134;156mSSH␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
 $
-   ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216m[::]:2230␛[m$
+   ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216m[::]:2020␛[m$
       ␛[38;2;129;134;156mNot filtered␛[m ␛[38;2;219;184;83mNot bound␛[m$
-   ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216m0.0.0.0:2230␛[m$
+   ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216m0.0.0.0:2020␛[m$
       ␛[38;2;129;134;156mNot filtered␛[m ␛[38;2;219;184;83mNot bound␛[m$
    ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216m[::]:22␛[m$
       ␛[38;2;129;134;156mNot filtered␛[m ␛[38;2;219;184;83mNot configured␛[m$

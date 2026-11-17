@@ -23,11 +23,11 @@ import (
 // captured from a host.
 const (
 	listen22   = "Listen=0.0.0.0:22 (Stream)\nListen=[::]:22 (Stream)\n"
-	listenBoth = listen22 + "Listen=0.0.0.0:2230 (Stream)\nListen=[::]:2230 (Stream)\n"
+	listenBoth = listen22 + "Listen=0.0.0.0:2020 (Stream)\nListen=[::]:2020 (Stream)\n"
 	ss22       = "LISTEN 0      4096         0.0.0.0:22        0.0.0.0:*\nLISTEN 0      4096            [::]:22           [::]:*\n"
-	ssBoth     = ss22 + "LISTEN 0      4096         0.0.0.0:2230      0.0.0.0:*\nLISTEN 0      4096            [::]:2230         [::]:*\n"
+	ssBoth     = ss22 + "LISTEN 0      4096         0.0.0.0:2020      0.0.0.0:*\nLISTEN 0      4096            [::]:2020         [::]:*\n"
 	// ssDual is systemd's dual-stack socket: ss prints "*".
-	ssDual = "LISTEN 0      4096               *:22              *:*\nLISTEN 0      4096               *:2230            *:*\n"
+	ssDual = "LISTEN 0      4096               *:22              *:*\nLISTEN 0      4096               *:2020            *:*\n"
 )
 
 var (
@@ -83,7 +83,7 @@ func checkRuns(t *testing.T, h *hostfake.System, want ...string) {
 func TestExecuteSocketPort(t *testing.T) {
 	for _, tc := range []struct{ listen, before, after string }{
 		{listenBoth, ss22, ssBoth},
-		{"Listen=[::]:22 (Stream)\nListen=[::]:2230 (Stream)\n", "LISTEN 0 4096 *:22 *:*\n", ssDual},
+		{"Listen=[::]:22 (Stream)\nListen=[::]:2020 (Stream)\n", "LISTEN 0 4096 *:22 *:*\n", ssDual},
 	} {
 		h := hostfake.New(host.Options{})
 		respond(h, hostfake.Response{Stdout: tc.before}, ssArgv...)
@@ -111,8 +111,8 @@ func TestExecuteSocketNotConfigured(t *testing.T) {
 		missing      []sshd.Listener
 		bad          int
 	}{
-		{"new port missing", listen22 + "Listen=/run/x.sock (Stream)\n", at2230, 1},
-		{"IPv4 only", "Listen=0.0.0.0:22 (Stream)\nListen=0.0.0.0:2230 (Stream)\n", []sshd.Listener{l("::", 22), l("::", 2230)}, 0},
+		{"new port missing", listen22 + "Listen=/run/x.sock (Stream)\n", at2020, 1},
+		{"IPv4 only", "Listen=0.0.0.0:22 (Stream)\nListen=0.0.0.0:2020 (Stream)\n", []sshd.Listener{l("::", 22), l("::", 2020)}, 0},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			h := hostfake.New(host.Options{})
@@ -324,8 +324,8 @@ func TestExecuteInUse(t *testing.T) {
 		ss   hostfake.Response
 		want error // nil: ss's *host.ExitError
 	}{
-		{"ubuntu, 2230 taken", ubuntu2604, hostfake.Response{Stdout: ss22 + "LISTEN 0 128 0.0.0.0:2230 0.0.0.0:*\n"}, reload.ErrInUse},
-		{"debian, 2230 taken on one address", debian, hostfake.Response{Stdout: ss22 + "LISTEN 0 128 192.0.2.10:2230 0.0.0.0:*\n"}, reload.ErrInUse},
+		{"ubuntu, 2020 taken", ubuntu2604, hostfake.Response{Stdout: ss22 + "LISTEN 0 128 0.0.0.0:2020 0.0.0.0:*\n"}, reload.ErrInUse},
+		{"debian, 2020 taken on one address", debian, hostfake.Response{Stdout: ss22 + "LISTEN 0 128 192.0.2.10:2020 0.0.0.0:*\n"}, reload.ErrInUse},
 		{"alpine, a line ss printed that is not read", alpine, hostfake.Response{Stdout: ss22 + "LISTEN 0 128 nonsense\n"}, reload.ErrInUse},
 		{"ubuntu, ss missing", ubuntu2604, hostfake.Response{Err: host.ErrNotFound}, host.ErrNotFound},
 		{"ubuntu, ss fails", ubuntu2604, hostfake.Response{ExitCode: 1}, nil},
@@ -462,8 +462,8 @@ func TestExecuteFails(t *testing.T) {
 			respond(h, hostfake.Response{Stdout: ss22 + "LISTEN 0 128 nonsense\n"}, ssArgv...)
 		}, func(t *testing.T, _ reload.Report, err error) {
 			var le *reload.ListenerError
-			if !errors.Is(err, reload.ErrNotBound) || !errors.As(err, &le) || !slices.Equal(le.Missing, at2230) || len(le.Bad) != 1 {
-				t.Errorf("err = %v, want ErrNotBound missing %v", err, at2230)
+			if !errors.Is(err, reload.ErrNotBound) || !errors.As(err, &le) || !slices.Equal(le.Missing, at2020) || len(le.Bad) != 1 {
+				t.Errorf("err = %v, want ErrNotBound missing %v", err, at2020)
 			}
 		}},
 		{"unit state not established", debianPort, func(h *hostfake.System) {
@@ -614,8 +614,8 @@ func TestExecuteRefusesMalformedStep(t *testing.T) {
 }
 
 func TestReportStrings(t *testing.T) {
-	le := &reload.ListenerError{Source: "ss -Htln", Missing: at2230, Bad: []string{"LISTEN 0 128 nonsense"}, Err: reload.ErrNotBound}
-	if want := `reload: ss -Htln lacks [0.0.0.0:2230 [::]:2230]: not every listener is bound (unread lines ["LISTEN 0 128 nonsense"])`; le.Error() != want {
+	le := &reload.ListenerError{Source: "ss -Htln", Missing: at2020, Bad: []string{"LISTEN 0 128 nonsense"}, Err: reload.ErrNotBound}
+	if want := `reload: ss -Htln lacks [0.0.0.0:2020 [::]:2020]: not every listener is bound (unread lines ["LISTEN 0 128 nonsense"])`; le.Error() != want {
 		t.Errorf("ListenerError = %q, want %q", le.Error(), want)
 	}
 	var got []string
@@ -630,16 +630,16 @@ func TestReportStrings(t *testing.T) {
 func TestParseBound(t *testing.T) {
 	out := ssBoth + ssDual +
 		"LISTEN 0      128    127.0.0.53%lo:53        0.0.0.0:*\n" +
-		"LISTEN 0      128    [fe80::1]%eth0:2230        [::]:*\n" +
+		"LISTEN 0      128    [fe80::1]%eth0:2020        [::]:*\n" +
 		"UNCONN 0      0            0.0.0.0:68        0.0.0.0:*\n" +
 		"LISTEN 0      128          0.0.0.0:0         0.0.0.0:*\n" +
-		"LISTEN 0      128       [::1:2230           [::]:*\n"
+		"LISTEN 0      128       [::1:2020           [::]:*\n"
 	bound, bad := reload.ParseBound([]byte(out))
 	var got []string
 	for _, b := range bound {
 		got = append(got, b.String())
 	}
-	want := []string{"0.0.0.0:22", "[::]:22", "0.0.0.0:2230", "[::]:2230", "*:22", "*:2230", "127.0.0.53%lo:53", "[fe80::1]%eth0:2230"}
+	want := []string{"0.0.0.0:22", "[::]:22", "0.0.0.0:2020", "[::]:2020", "*:22", "*:2020", "127.0.0.53%lo:53", "[fe80::1]%eth0:2020"}
 	if !slices.Equal(got, want) || len(bad) != 2 {
 		t.Errorf("bound = %q, bad %q", got, bad)
 	}
@@ -664,7 +664,7 @@ func TestParseListening(t *testing.T) {
 		"LISTEN 0      4096         0.0.0.0:8000 0.0.0.0:* users:((\"web server\",pid=4242,fd=5))\n" +
 		"LISTEN 0      4096         0.0.0.0:8080 0.0.0.0:*\n" +
 		"UNCONN 0      0            0.0.0.0:68   0.0.0.0:*\n" +
-		"LISTEN 0      128       [::1:2230           [::]:* users:((\"sshd\",pid=1,fd=3))\n"
+		"LISTEN 0      128       [::1:2020           [::]:* users:((\"sshd\",pid=1,fd=3))\n"
 	udp := "UNCONN 0      0              0.0.0.0:5355 0.0.0.0:* users:((\"systemd-resolve\",pid=62455,fd=11))\n" +
 		"UNCONN 0      0      192.0.2.20%eth0:68   0.0.0.0:* users:((\"systemd-network\",pid=593,fd=34))  \n" +
 		"UNCONN 0      0                [::1]:323    [::]:* users:((\"chronyd\",pid=853,fd=5))\n" +
@@ -768,7 +768,7 @@ func TestCovers(t *testing.T) {
 		{"mapped address", []sshd.Listener{l("::ffff:192.0.2.10", 22)}, []sshd.Listener{l("0.0.0.0", 22)}, true},
 		{"IPv4 wildcard does not cover IPv6", []sshd.Listener{l("::", 22)}, []sshd.Listener{l("0.0.0.0", 22)}, false},
 		{"another address", []sshd.Listener{l("192.0.2.10", 22)}, []sshd.Listener{l("192.0.2.11", 22)}, false},
-		{"another port", at22, at2230, false},
+		{"another port", at22, at2020, false},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -783,15 +783,15 @@ func TestCovers(t *testing.T) {
 // TestCheckInEffect: a forward listener change is refused where the
 // configured listeners are not what is bound, or do not cover the port
 // the applying session is connected to (next/p2-revert-plans): a
-// daemon-reload since ssh.socket was last restarted (configured 2230,
-// bound 22), and a session on 22 where only 2230 is configured. ss
+// daemon-reload since ssh.socket was last restarted (configured 2020,
+// bound 22), and a session on 22 where only 2020 is configured. ss
 // missing fails it on a socket host only.
 func TestCheckInEffect(t *testing.T) {
-	ss2230 := "LISTEN 0      4096               *:2230              *:*\n"
+	ss2020 := "LISTEN 0      4096               *:2020              *:*\n"
 	on22 := netip.MustParseAddrPort("192.0.2.20:22")
-	on2230 := netip.MustParseAddrPort("192.0.2.20:2230")
+	on2020 := netip.MustParseAddrPort("192.0.2.20:2020")
 	v6on22 := netip.MustParseAddrPort("[2001:db8::20]:22")
-	socket2230 := []sshd.Listener{l("::", 2230)}
+	socket2020 := []sshd.Listener{l("::", 2020)}
 	tests := []struct {
 		name       string
 		mode       detect.SSHMode
@@ -801,12 +801,12 @@ func TestCheckInEffect(t *testing.T) {
 		want       error
 	}{
 		{"socket, as bound, session on 22", detect.SSHSocket, at22, hostfake.Response{Stdout: ss22}, on22, nil},
-		{"socket on [::]:2230, dual-stack, session on 2230", detect.SSHSocket, socket2230, hostfake.Response{Stdout: ss2230}, on2230, nil},
+		{"socket on [::]:2020, dual-stack, session on 2020", detect.SSHSocket, socket2020, hostfake.Response{Stdout: ss2020}, on2020, nil},
 		{"service, IPv6 session", detect.SSHService, at22, hostfake.Response{Stdout: ss22}, v6on22, nil},
-		{"console session: no port to keep", detect.SSHSocket, socket2230, hostfake.Response{Stdout: ss2230}, netip.AddrPort{}, nil},
-		{"socket configured 2230, bound 22", detect.SSHSocket, socket2230, hostfake.Response{Stdout: ss22}, netip.AddrPort{}, reload.ErrNotInEffect},
-		{"session on a port not configured", detect.SSHSocket, socket2230, hostfake.Response{Stdout: ss2230}, on22, reload.ErrNotInEffect},
-		{"service: sshd configured 2230 still on 22", detect.SSHService, at2230, hostfake.Response{Stdout: ss22}, netip.AddrPort{}, reload.ErrNotInEffect},
+		{"console session: no port to keep", detect.SSHSocket, socket2020, hostfake.Response{Stdout: ss2020}, netip.AddrPort{}, nil},
+		{"socket configured 2020, bound 22", detect.SSHSocket, socket2020, hostfake.Response{Stdout: ss22}, netip.AddrPort{}, reload.ErrNotInEffect},
+		{"session on a port not configured", detect.SSHSocket, socket2020, hostfake.Response{Stdout: ss2020}, on22, reload.ErrNotInEffect},
+		{"service: sshd configured 2020 still on 22", detect.SSHService, at2020, hostfake.Response{Stdout: ss22}, netip.AddrPort{}, reload.ErrNotInEffect},
 		{"service: [::] of sshd is not dual-stack", detect.SSHService, at22[1:], hostfake.Response{Stdout: ss22}, on22, reload.ErrNotInEffect},
 		{"socket, ss missing", detect.SSHSocket, at22, hostfake.Response{Err: host.ErrNotFound}, on22, host.ErrNotFound},
 		{"openrc, ss missing", detect.SSHOpenRC, at22, hostfake.Response{Err: host.ErrNotFound}, on22, nil},

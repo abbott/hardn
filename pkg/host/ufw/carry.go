@@ -460,7 +460,7 @@ func ruleNeed(r Rule, port uint16) Need {
 	return n
 }
 
-// ruleText is a saved rule in a few words, for a finding: "allow 2230/tcp
+// ruleText is a saved rule in a few words, for a finding: "allow 2020/tcp
 // from anywhere", "deny 22/tcp from 192.0.2.99 on eth0", "allow any port
 // from 10.0.0.0/8", "allow any tcp port from fd00::/8".
 func ruleText(r Rule) string {

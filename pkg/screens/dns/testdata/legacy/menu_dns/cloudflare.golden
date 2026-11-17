@@ -29,7 +29,7 @@ written:
         | nameservers:
         |     - 1.1.1.1
         |     - 1.0.0.1
-        | sshPort: 2230
+        | sshPort: 2020
         | permitRootLogin: false
         | sshAllowedUsers:
         |     - alice

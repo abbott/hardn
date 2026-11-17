@@ -25,8 +25,8 @@ const checkLog = "Check the log file at %s for details"
 //	# Operation Failed
 //	# Reloading ssh.service failed: exit status 1
 //
-//	  [ ] Set Port 2230                Rolled back
-//	  [ ] Allow 2230/tcp in UFW        Rolled back
+//	  [ ] Set Port 2020                Rolled back
+//	  [ ] Allow 2020/tcp in UFW        Rolled back
 //
 //	      $ systemctl reload ssh
 //	      ...
@@ -60,7 +60,7 @@ type ErrorReport struct {
 	// failed: exit status 1".
 	Failed string
 	// RolledBack names the changes undone after the failure, in the order
-	// they were undone, such as "Set Port 2230"; an empty name shows
+	// they were undone, such as "Set Port 2020"; an empty name shows
 	// "Unknown".
 	RolledBack []string
 	// Steps are the steps the report follows, as the StepProgress above it

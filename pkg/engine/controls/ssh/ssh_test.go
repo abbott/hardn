@@ -27,7 +27,7 @@ import (
 
 // Nothing here runs a real command or reads the machine: every host is
 // hostfake's, its sshd -T answered by a model of sshd's reading of the
-// fake's files (sshdT). Synthetic values only: alice, 192.0.2.0/24, 2230.
+// fake's files (sshdT). Synthetic values only: alice, 192.0.2.0/24, 2020.
 
 // platform is a supported release's stock SSH host.
 type platform struct {
@@ -181,7 +181,7 @@ func installedDB(version string) string {
 
 // hardened are the drop-in lines that make every SSH row Configured off
 // Proxmox VE.
-const hardened = "Port 2230\nPermitRootLogin no\nPasswordAuthentication no\nKbdInteractiveAuthentication no\nPubkeyAuthentication yes\n"
+const hardened = "Port 2020\nPermitRootLogin no\nPasswordAuthentication no\nKbdInteractiveAuthentication no\nPubkeyAuthentication yes\n"
 
 // pveHardened is hardened as Proxmox VE's rules leave it (pve.PlanSSH).
 const pveHardened = "PermitRootLogin prohibit-password\nPasswordAuthentication no\nKbdInteractiveAuthentication no\nPubkeyAuthentication yes\n"
@@ -573,11 +573,11 @@ func TestStock(t *testing.T) {
 		{"pve9", site{plat: pve9()}, [3]line{{engine.NotConfigured, "root allowed"}, {engine.NotConfigured, "password auth on"}, {engine.Configured, "default (22)"}},
 			[3][]string{{"PVE_ROOT_NOT_KEY_ONLY"}}},
 		{"debian13 hardened", site{plat: debian13(), drops: drops("00-hardn.conf", hardened)},
-			[3]line{{engine.Configured, "root disallowed"}, {engine.Configured, "key-only auth"}, {engine.Configured, "non-default (2230)"}}, [3][]string{}},
+			[3]line{{engine.Configured, "root disallowed"}, {engine.Configured, "key-only auth"}, {engine.Configured, "non-default (2020)"}}, [3][]string{}},
 		{"ubuntu2604 hardened", site{plat: ubuntu2604(), drops: drops("00-hardn.conf", hardened)},
-			[3]line{{engine.Configured, "root disallowed"}, {engine.Configured, "key-only auth"}, {engine.Configured, "non-default (2230)"}}, [3][]string{}},
+			[3]line{{engine.Configured, "root disallowed"}, {engine.Configured, "key-only auth"}, {engine.Configured, "non-default (2020)"}}, [3][]string{}},
 		{"alpine324 hardened", site{plat: alpine324(), drops: drops("00-hardn.conf", hardened)},
-			[3]line{{engine.Configured, "root disallowed"}, {engine.Configured, "key-only auth"}, {engine.Configured, "non-default (2230)"}}, [3][]string{}},
+			[3]line{{engine.Configured, "root disallowed"}, {engine.Configured, "key-only auth"}, {engine.Configured, "non-default (2020)"}}, [3][]string{}},
 		{"pve9 hardened", site{plat: pve9(), drops: drops("00-hardn.conf", pveHardened)},
 			[3]line{{engine.Configured, "root key-only (Proxmox)"}, {engine.Configured, "key-only auth"}, {engine.Configured, "default (22)"}},
 			[3][]string{{"PVE_PROXMOX_ROOT_LOGIN"}}},
@@ -622,9 +622,9 @@ func TestEvidence(t *testing.T) {
 	if want := []string{"sshd -T: permitrootlogin without-password"}; !slices.Equal(st.Evidence, want) {
 		t.Errorf("login evidence %q, want %q", st.Evidence, want)
 	}
-	st = run(t, row{ctl: port, site: site{plat: ubuntu2604(), drops: drops("00-hardn.conf", hardened)}, state: engine.Configured, want: "non-default (2230)"})
-	want := []string{"sshd -T: listenaddress [::]:2230", "sshd -T: listenaddress 0.0.0.0:2230",
-		"systemctl show -p Listen ssh.socket: [::]:2230", "ss -Htln: *:2230"}
+	st = run(t, row{ctl: port, site: site{plat: ubuntu2604(), drops: drops("00-hardn.conf", hardened)}, state: engine.Configured, want: "non-default (2020)"})
+	want := []string{"sshd -T: listenaddress [::]:2020", "sshd -T: listenaddress 0.0.0.0:2020",
+		"systemctl show -p Listen ssh.socket: [::]:2020", "ss -Htln: *:2020"}
 	if !slices.Equal(st.Evidence, want) {
 		t.Errorf("port evidence %q, want %q", st.Evidence, want)
 	}
@@ -646,22 +646,22 @@ func TestFindingText(t *testing.T) {
 		}
 		return ""
 	}
-	st := run(t, row{ctl: port, site: site{plat: debian13(), drops: drops("10-site.conf", "ListenAddress 192.0.2.10:2230\n"), bound: []string{"0.0.0.0:22"},
-		ssBad: "LISTEN 0      4096   bogus   0.0.0.0:*\n"}, state: engine.Unknown, want: "not listening on 2230", codes: []string{ssh.CodeNotInEffect}})
-	if d, want := detail(st, ssh.CodeNotInEffect), `192.0.2.10:2230 configured, not bound: not in effect (an edit not reloaded); ss lines not read: ["LISTEN 0      4096   bogus   0.0.0.0:*"]`; d != want {
+	st := run(t, row{ctl: port, site: site{plat: debian13(), drops: drops("10-site.conf", "ListenAddress 192.0.2.10:2020\n"), bound: []string{"0.0.0.0:22"},
+		ssBad: "LISTEN 0      4096   bogus   0.0.0.0:*\n"}, state: engine.Unknown, want: "not listening on 2020", codes: []string{ssh.CodeNotInEffect}})
+	if d, want := detail(st, ssh.CodeNotInEffect), `192.0.2.10:2020 configured, not bound: not in effect (an edit not reloaded); ss lines not read: ["LISTEN 0      4096   bogus   0.0.0.0:*"]`; d != want {
 		t.Errorf("ssh.service: %q, want %q", d, want)
 	}
-	st = run(t, row{ctl: port, site: site{plat: ubuntu2604(), drops: drops("10-site.conf", "Port 2230\n"), bound: []string{"[::]:22"}},
-		state: engine.Unknown, want: "not listening on 2230", codes: []string{ssh.CodeNotInEffect}})
+	st = run(t, row{ctl: port, site: site{plat: ubuntu2604(), drops: drops("10-site.conf", "Port 2020\n"), bound: []string{"[::]:22"}},
+		state: engine.Unknown, want: "not listening on 2020", codes: []string{ssh.CodeNotInEffect}})
 	if d := detail(st, ssh.CodeNotInEffect); !strings.HasSuffix(d, "(ssh.socket not restarted after daemon-reload)") {
 		t.Errorf("ssh.socket: %q", d)
 	}
-	st = run(t, row{ctl: port, site: site{plat: debian13(), drops: drops("00-hardn.conf", "Port 2230\n"), bound: []string{"[::]:22", "0.0.0.0:2230", "[::]:2230"}},
+	st = run(t, row{ctl: port, site: site{plat: debian13(), drops: drops("00-hardn.conf", "Port 2020\n"), bound: []string{"[::]:22", "0.0.0.0:2020", "[::]:2020"}},
 		state: engine.Unknown, want: "22 still open", codes: []string{ssh.Code22Bound}})
 	if d, want := detail(st, ssh.Code22Bound), "[::]:22 bound, not configured: sshd not reloaded since 22 was dropped, or another program on 22"; d != want {
 		t.Errorf("22: %q, want %q", d, want)
 	}
-	if !slices.Contains(st.Evidence, "ss -Htln: [::]:22 0.0.0.0:2230 [::]:2230") {
+	if !slices.Contains(st.Evidence, "ss -Htln: [::]:22 0.0.0.0:2020 [::]:2020") {
 		t.Errorf("22: evidence %q, without the socket on 22", st.Evidence)
 	}
 	st = run(t, row{ctl: login, site: site{plat: debian13(), drops: drops("10-site.conf", "PermitRootLogin no\nMatch User alice\n\tPermitRootLogin yes\n")},
@@ -720,7 +720,7 @@ func TestLogin(t *testing.T) {
 		{name: "pve: forced-commands-only", site: site{plat: pve9(), drops: drops("00-hardn.conf", "PermitRootLogin forced-commands-only\n")},
 			state: engine.Partial, want: "root commands only", codes: []string{"PVE_ROOT_NOT_KEY_ONLY", "PVE_ROOT_UNREACHABLE", "PVE_PROXMOX_ROOT_LOGIN"}},
 		// Decision (check-ssh.md §2.10): the port is SSH Port's row, not this one's.
-		{name: "pve: root key-only, sshd moved off 22", site: site{plat: pve9(), drops: drops("00-hardn.conf", pveHardened+"Port 2230\n")},
+		{name: "pve: root key-only, sshd moved off 22", site: site{plat: pve9(), drops: drops("00-hardn.conf", pveHardened+"Port 2020\n")},
 			state: engine.Configured, want: "root key-only (Proxmox)", codes: []string{"PVE_PROXMOX_ROOT_LOGIN"}},
 		{name: "pve: root's groups not read", site: site{plat: pve9(), drops: drops("00-hardn.conf", pveHardened), files: noRootGroup},
 			state: engine.Unknown, want: "can't read", codes: []string{"PVE_PROXMOX_ROOT_LOGIN"}, err: "FILE_NOT_FOUND"},
@@ -1179,22 +1179,22 @@ func TestAuthPAM(t *testing.T) {
 func TestPort(t *testing.T) {
 	notActive := func(f *detect.Facts) { f.SSH.Socket.Active = "failed" }
 	for _, r := range []row{
-		{name: "2230", site: site{plat: debian13(), drops: drops("10-site.conf", "Port 2230\n")}, state: engine.Configured, want: "non-default (2230)"},
-		{name: "a ListenAddress with its own port", site: site{plat: debian13(), drops: drops("10-site.conf", "ListenAddress 0.0.0.0:2230\n")},
-			state: engine.Configured, want: "non-default (2230)"},
-		{name: "22 kept beside 2230, as in a confirm window", site: site{plat: ubuntu2604(), drops: drops("00-hardn.conf", "Port 22\nPort 2230\n")},
-			state: engine.Partial, want: "22 and 2230"},
+		{name: "2020", site: site{plat: debian13(), drops: drops("10-site.conf", "Port 2020\n")}, state: engine.Configured, want: "non-default (2020)"},
+		{name: "a ListenAddress with its own port", site: site{plat: debian13(), drops: drops("10-site.conf", "ListenAddress 0.0.0.0:2020\n")},
+			state: engine.Configured, want: "non-default (2020)"},
+		{name: "22 kept beside 2020, as in a confirm window", site: site{plat: ubuntu2604(), drops: drops("00-hardn.conf", "Port 22\nPort 2020\n")},
+			state: engine.Partial, want: "22 and 2020"},
 		{name: "22", site: site{plat: debian13()}, state: engine.NotConfigured, want: "default (22)"},
-		{name: "another file adds 22", site: site{plat: debian13(), main: "Include /etc/ssh/sshd_config.d/*.conf\nPort 22\n", drops: drops("00-hardn.conf", "Port 2230\n")},
-			state: engine.Partial, want: "22 and 2230", codes: []string{"SSHD_ACCUMULATES"}},
-		{name: "configured, not bound: not reloaded", site: site{plat: debian13(), drops: drops("10-site.conf", "Port 2230\n"), bound: []string{"[::]:22", "0.0.0.0:22"}},
-			state: engine.Unknown, want: "not listening on 2230", codes: []string{ssh.CodeNotInEffect}},
-		{name: "socket not restarted after daemon-reload", site: site{plat: ubuntu2604(), drops: drops("10-site.conf", "Port 2230\n"), bound: []string{"[::]:22"}},
-			state: engine.Unknown, want: "not listening on 2230", codes: []string{ssh.CodeNotInEffect}},
-		{name: "socket and sshd differ: daemon-reload not run", site: site{plat: ubuntu2604(), drops: drops("10-site.conf", "Port 2230\n"), socket: []string{"[::]:22"}},
+		{name: "another file adds 22", site: site{plat: debian13(), main: "Include /etc/ssh/sshd_config.d/*.conf\nPort 22\n", drops: drops("00-hardn.conf", "Port 2020\n")},
+			state: engine.Partial, want: "22 and 2020", codes: []string{"SSHD_ACCUMULATES"}},
+		{name: "configured, not bound: not reloaded", site: site{plat: debian13(), drops: drops("10-site.conf", "Port 2020\n"), bound: []string{"[::]:22", "0.0.0.0:22"}},
+			state: engine.Unknown, want: "not listening on 2020", codes: []string{ssh.CodeNotInEffect}},
+		{name: "socket not restarted after daemon-reload", site: site{plat: ubuntu2604(), drops: drops("10-site.conf", "Port 2020\n"), bound: []string{"[::]:22"}},
+			state: engine.Unknown, want: "not listening on 2020", codes: []string{ssh.CodeNotInEffect}},
+		{name: "socket and sshd differ: daemon-reload not run", site: site{plat: ubuntu2604(), drops: drops("10-site.conf", "Port 2020\n"), socket: []string{"[::]:22"}},
 			state: engine.Unknown, want: "socket and sshd differ", codes: []string{disagreeF}},
-		{name: "the files and sshd -T differ on the port", site: site{plat: debian13(), drops: drops("00-hardn.conf", "Port 2230\n"),
-			edit: func(out string) string { return strings.ReplaceAll(out, "2230", "22") }},
+		{name: "the files and sshd -T differ on the port", site: site{plat: debian13(), drops: drops("00-hardn.conf", "Port 2020\n"),
+			edit: func(out string) string { return strings.ReplaceAll(out, "2020", "22") }},
 			state: engine.Unknown, want: "files and sshd differ", codes: []string{disagreeF}},
 		{name: "ssh.socket failed", site: site{plat: ubuntu2604(), facts: notActive}, state: engine.Unknown, want: "ssh.socket not active", codes: []string{unknownF}},
 		{name: "OpenRC has not started sshd", site: site{plat: alpine324(), facts: func(f *detect.Facts) { f.SSH.OpenRC.Started = detect.No }},
@@ -1204,36 +1204,36 @@ func TestPort(t *testing.T) {
 		}}, state: engine.Unknown, want: "can't tell what listens", codes: []string{unknownF}},
 		{name: "ssh.service stopped", site: site{plat: debian13(), facts: func(f *detect.Facts) { f.SSH.Service.Active = "inactive" }},
 			state: engine.Unknown, want: "sshd not running", codes: []string{unknownF}},
-		{name: "22 dropped, sshd not reloaded", site: site{plat: debian13(), drops: drops("00-hardn.conf", "Port 2230\n"),
-			bound: []string{"[::]:22", "0.0.0.0:22", "[::]:2230", "0.0.0.0:2230"}},
+		{name: "22 dropped, sshd not reloaded", site: site{plat: debian13(), drops: drops("00-hardn.conf", "Port 2020\n"),
+			bound: []string{"[::]:22", "0.0.0.0:22", "[::]:2020", "0.0.0.0:2020"}},
 			state: engine.Unknown, want: "22 still open", codes: []string{ssh.Code22Bound}},
-		{name: "22 still bound beside the socket's 2230", site: site{plat: ubuntu2604(), drops: drops("00-hardn.conf", "Port 2230\n"), bound: []string{"[::]:22", "[::]:2230"}},
+		{name: "22 still bound beside the socket's 2020", site: site{plat: ubuntu2604(), drops: drops("00-hardn.conf", "Port 2020\n"), bound: []string{"[::]:22", "[::]:2020"}},
 			state: engine.Unknown, want: "22 still open", codes: []string{ssh.Code22Bound}},
-		{name: "another program's port is not looked at", site: site{plat: debian13(), drops: drops("00-hardn.conf", "Port 2230\n"), bound: []string{"[::]:2230", "0.0.0.0:2230", "0.0.0.0:80"}},
-			state: engine.Configured, want: "non-default (2230)"},
-		{name: "2230 bound on another address", site: site{plat: debian13(), drops: drops("00-hardn.conf", "ListenAddress 192.0.2.10:2230\n"), bound: []string{"192.0.2.11:2230"}},
-			state: engine.Unknown, want: "2230 on another address", codes: []string{ssh.CodeNotInEffect}},
+		{name: "another program's port is not looked at", site: site{plat: debian13(), drops: drops("00-hardn.conf", "Port 2020\n"), bound: []string{"[::]:2020", "0.0.0.0:2020", "0.0.0.0:80"}},
+			state: engine.Configured, want: "non-default (2020)"},
+		{name: "2020 bound on another address", site: site{plat: debian13(), drops: drops("00-hardn.conf", "ListenAddress 192.0.2.10:2020\n"), bound: []string{"192.0.2.11:2020"}},
+			state: engine.Unknown, want: "2020 on another address", codes: []string{ssh.CodeNotInEffect}},
 		{name: "a disagreement on another keyword is not the listeners'", site: site{plat: debian13(), drops: drops("00-hardn.conf", "PermitRootLogin no\n"),
 			edit: func(out string) string { return dropListen(replace("permitrootlogin", "yes")(out)) }},
 			state: engine.Unknown, want: "can't read", codes: []string{unknownF}},
-		{name: "ss without ss", site: site{plat: alpine324(), drops: drops("10-site.conf", "Port 2230\n")}, state: engine.Configured, want: "non-default (2230)"},
-		{name: "ss without ss on a socket host", site: site{plat: noSS(ubuntu2604()), drops: drops("10-site.conf", "Port 2230\n")},
+		{name: "ss without ss", site: site{plat: alpine324(), drops: drops("10-site.conf", "Port 2020\n")}, state: engine.Configured, want: "non-default (2020)"},
+		{name: "ss without ss on a socket host", site: site{plat: noSS(ubuntu2604()), drops: drops("10-site.conf", "Port 2020\n")},
 			state: engine.Unknown, want: "ss not installed", err: "COMMAND_NOT_FOUND"},
 		{name: "ss fails", site: site{plat: debian13(), ssErr: &hostfake.Response{Stderr: "ss: bad\n", ExitCode: 1}}, state: engine.Unknown, want: "can't read", err: "COMMAND_FAILED"},
 		// Proxmox VE: 22 alone.
-		{name: "pve: 2230", site: site{plat: pve9(), drops: drops("00-hardn.conf", "Port 2230\n")},
-			state: engine.NotConfigured, want: "non-default (2230)", codes: []string{"PVE_PORT_NOT_22"}},
-		{name: "pve: 22 and 2230", site: site{plat: pve9(), drops: drops("00-hardn.conf", "Port 22\nPort 2230\n")},
-			state: engine.NotConfigured, want: "22 and 2230", codes: []string{"PVE_PORT_NOT_22"}},
-		{name: "pve: every listener on 22, another Port line", site: site{plat: pve9(), drops: drops("00-hardn.conf", "Port 22\nPort 2230\nListenAddress 0.0.0.0:22\n")},
+		{name: "pve: 2020", site: site{plat: pve9(), drops: drops("00-hardn.conf", "Port 2020\n")},
+			state: engine.NotConfigured, want: "non-default (2020)", codes: []string{"PVE_PORT_NOT_22"}},
+		{name: "pve: 22 and 2020", site: site{plat: pve9(), drops: drops("00-hardn.conf", "Port 22\nPort 2020\n")},
+			state: engine.NotConfigured, want: "22 and 2020", codes: []string{"PVE_PORT_NOT_22"}},
+		{name: "pve: every listener on 22, another Port line", site: site{plat: pve9(), drops: drops("00-hardn.conf", "Port 22\nPort 2020\nListenAddress 0.0.0.0:22\n")},
 			state: engine.NotConfigured, want: "other ports configured", codes: []string{"PVE_PORT_NOT_22"}},
-		{name: "pve: 22 still open is not looked for", site: site{plat: pve9(), drops: drops("00-hardn.conf", "Port 2230\n"),
-			bound: []string{"[::]:22", "0.0.0.0:22", "[::]:2230", "0.0.0.0:2230"}},
-			state: engine.NotConfigured, want: "non-default (2230)", codes: []string{"PVE_PORT_NOT_22"}},
+		{name: "pve: 22 still open is not looked for", site: site{plat: pve9(), drops: drops("00-hardn.conf", "Port 2020\n"),
+			bound: []string{"[::]:22", "0.0.0.0:22", "[::]:2020", "0.0.0.0:2020"}},
+			state: engine.NotConfigured, want: "non-default (2020)", codes: []string{"PVE_PORT_NOT_22"}},
 		{name: "proxmox not established", site: site{plat: debian13(), facts: notProxmox},
 			state: engine.Unknown, want: "can't tell if Proxmox", err: "PVE_UNKNOWN"},
-		{name: "proxmox not established, a listener not bound", site: site{plat: debian13(), drops: drops("10-site.conf", "Port 2230\n"), bound: []string{"[::]:22", "0.0.0.0:22"}, facts: notProxmox},
-			state: engine.Unknown, want: "not listening on 2230", codes: []string{ssh.CodeNotInEffect}},
+		{name: "proxmox not established, a listener not bound", site: site{plat: debian13(), drops: drops("10-site.conf", "Port 2020\n"), bound: []string{"[::]:22", "0.0.0.0:22"}, facts: notProxmox},
+			state: engine.Unknown, want: "not listening on 2020", codes: []string{ssh.CodeNotInEffect}},
 	} {
 		r.ctl = port
 		t.Run(r.name, func(t *testing.T) { run(t, r) })

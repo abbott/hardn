@@ -17,7 +17,7 @@ func TestConflicts(t *testing.T) {
 	write := func(id string) Change { return writeChange(id, confPath, nil, "example\n", RiskPlain) }
 	uses := func(c Change, rs ...string) Change { c.Resources = rs; return c }
 	allow := func(id string) Change {
-		return command(id, StageFirewall, RiskPlain, []string{"ufw", "allow", "2230/tcp"}, []string{"ufw", "delete", "allow", "2230/tcp"})
+		return command(id, StageFirewall, RiskPlain, []string{"ufw", "allow", "2020/tcp"}, []string{"ufw", "delete", "allow", "2020/tcp"})
 	}
 	ctl := func(id string, cs ...Change) Control { return &stub{id: id, title: "Example " + id, changes: cs} }
 	for _, tc := range []struct {

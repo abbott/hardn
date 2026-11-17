@@ -66,7 +66,7 @@ func TestEnableOthers(t *testing.T) {
 		"no program named": {site{plat: debian13(), ufw: fw{}, tcp: unnamed}, console, firewall.CodePortsBlocked,
 			"ufw will block 9000/tcp. To keep it open, run ufw allow 9000/tcp first."},
 		"active, deny: blocked already": {site{plat: debian13(), ufw: on, tcp: vaultwarden}, console, "", ""},
-		"sshd's port and the session's": {site{plat: debian13(), ports: []uint16{2230}, bound: []string{"0.0.0.0:2230", "[::]:2230", "0.0.0.0:22", "[::]:22"}, ufw: fw{}},
+		"sshd's port and the session's": {site{plat: debian13(), ports: []uint16{2020}, bound: []string{"0.0.0.0:2020", "[::]:2020", "0.0.0.0:22", "[::]:22"}, ufw: fw{}},
 			remote22, "", ""},
 		// The model's restricted rule is IPv4's alone, so vaultwarden listens on IPv4 alone here.
 		// 8000 still reached over IPv4 once the policy is deny, as SSH's IPv4-only case is not refused (ipv4Only).

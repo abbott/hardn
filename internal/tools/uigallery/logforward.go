@@ -105,7 +105,7 @@ func (l *lfSim) answer(h *fakeHost, argv []string) (hostfake.Response, bool) {
 	isPkg := pkg == "rsyslog" || pkg == logfwd.GnuTLSPackage
 	switch {
 	case cmd == "ss -Htnp":
-		out := "ESTAB 0 0 192.0.2.20:2230 192.0.2.1:50514 users:((\"sshd\",pid=812,fd=4))\n"
+		out := "ESTAB 0 0 192.0.2.20:2020 192.0.2.1:50514 users:((\"sshd\",pid=812,fd=4))\n"
 		for i, p := range l.peers {
 			out += fmt.Sprintf("ESTAB 0 0 192.0.2.20:%d %s users:((\"rsyslogd\",pid=612,fd=%d))\n", 41234+i, p, 9+i)
 		}

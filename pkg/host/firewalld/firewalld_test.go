@@ -115,7 +115,7 @@ func zone(h *hostfake.System, target string, ports map[string]bool, services str
 func zoneOf(h *hostfake.System, name, target string, ports, permPorts map[string]bool, services, permServices string) {
 	z := "--zone=" + name
 	respond(h, hostfake.Response{Stdout: target + "\n"}, "firewall-cmd", "--permanent", z, "--get-target")
-	for _, p := range []string{"22/tcp", "2230/tcp"} {
+	for _, p := range []string{"22/tcp", "2020/tcp"} {
 		for _, c := range []struct {
 			m    map[string]bool
 			argv []string
@@ -136,7 +136,7 @@ func zoneOf(h *hostfake.System, name, target string, ports, permPorts map[string
 var public = firewalld.State{Installed: detect.Yes, Running: detect.Yes, Default: "public", Active: []string{"public"}}
 
 func step(zone string, permanent bool) firewalld.Step {
-	return firewalld.Step{Zone: zone, Port: 2230, Permanent: permanent}
+	return firewalld.Step{Zone: zone, Port: 2020, Permanent: permanent}
 }
 
 // TestPlanFor: the new port is added, at runtime and permanently, to each
@@ -149,25 +149,25 @@ func TestPlanFor(t *testing.T) {
 	ctx := context.Background()
 	h := hostfake.New(host.Options{})
 	zone(h, "default", nil, "cockpit ssh")
-	p, err := firewalld.PlanFor(ctx, h, public, []uint16{22}, []uint16{2230})
+	p, err := firewalld.PlanFor(ctx, h, public, []uint16{22}, []uint16{2020})
 	if err != nil || !slices.Equal(p.Steps, []firewalld.Step{step("public", false), step("public", true)}) ||
-		!slices.Equal(p.Steps[1].Argv(), []string{"firewall-cmd", "--permanent", "--zone=public", "--add-port=2230/tcp"}) ||
+		!slices.Equal(p.Steps[1].Argv(), []string{"firewall-cmd", "--permanent", "--zone=public", "--add-port=2020/tcp"}) ||
 		!slices.Equal(p.Undo().Ports, p.Steps) {
 		t.Errorf("plan: %+v, %v", p, err)
 	}
 	h = hostfake.New(host.Options{})
-	zone(h, "default", map[string]bool{"2230/tcp": true}, "ssh")
-	if p, err := firewalld.PlanFor(ctx, h, public, []uint16{22}, []uint16{2230}); err != nil || len(p.Steps) != 0 || !slices.Equal(p.Zones, []string{"public"}) {
+	zone(h, "default", map[string]bool{"2020/tcp": true}, "ssh")
+	if p, err := firewalld.PlanFor(ctx, h, public, []uint16{22}, []uint16{2020}); err != nil || len(p.Steps) != 0 || !slices.Equal(p.Zones, []string{"public"}) {
 		t.Errorf("already let through: %+v, %v", p, err)
 	}
 	h = hostfake.New(host.Options{})
 	zone(h, "ACCEPT", nil, "")
-	if p, err := firewalld.PlanFor(ctx, h, public, []uint16{22}, []uint16{2230}); err != nil || len(p.Steps) != 0 || len(p.Zones) != 0 {
+	if p, err := firewalld.PlanFor(ctx, h, public, []uint16{22}, []uint16{2020}); err != nil || len(p.Steps) != 0 || len(p.Zones) != 0 {
 		t.Errorf("zone accepts everything: %+v, %v", p, err)
 	}
 	h = hostfake.New(host.Options{})
 	zone(h, "default", nil, "cockpit")
-	if _, err := firewalld.PlanFor(ctx, h, public, []uint16{22}, []uint16{2230}); !errors.Is(err, firewalld.ErrNoSSHPath) {
+	if _, err := firewalld.PlanFor(ctx, h, public, []uint16{22}, []uint16{2020}); !errors.Is(err, firewalld.ErrNoSSHPath) {
 		t.Errorf("no zone carries SSH: %v", err)
 	}
 	// docker's trusted zone accepts everything; SSH reaches public by a
@@ -176,13 +176,13 @@ func TestPlanFor(t *testing.T) {
 	h = hostfake.New(host.Options{})
 	zoneOf(h, "trusted", "ACCEPT", nil, nil, "", "")
 	zoneOf(h, "public", "default", nil, nil, "cockpit", "cockpit")
-	if _, err := firewalld.PlanFor(ctx, h, two, []uint16{22}, []uint16{2230}); !errors.Is(err, firewalld.ErrNoSSHPath) {
+	if _, err := firewalld.PlanFor(ctx, h, two, []uint16{22}, []uint16{2020}); !errors.Is(err, firewalld.ErrNoSSHPath) {
 		t.Errorf("a zone accepting all beside one SSH reaches by a rule hardn doesn't read: %v", err)
 	}
 	h = hostfake.New(host.Options{})
 	zoneOf(h, "trusted", "ACCEPT", nil, nil, "", "")
 	zoneOf(h, "public", "default", nil, nil, "ssh", "ssh")
-	if p, err := firewalld.PlanFor(ctx, h, two, []uint16{22}, []uint16{2230}); err != nil || !slices.Equal(p.Zones, []string{"public"}) || len(p.Steps) != 2 {
+	if p, err := firewalld.PlanFor(ctx, h, two, []uint16{22}, []uint16{2020}); err != nil || !slices.Equal(p.Zones, []string{"public"}) || len(p.Steps) != 2 {
 		t.Errorf("a zone accepting all beside public: %+v, %v", p, err)
 	}
 	// internal lets SSH through only in its permanent configuration (a
@@ -193,7 +193,7 @@ func TestPlanFor(t *testing.T) {
 	zoneOf(h, "public", "default", nil, nil, "ssh", "ssh")
 	zoneOf(h, "internal", "default", nil, map[string]bool{"22/tcp": true}, "", "")
 	zoneOf(h, "dmz", "default", nil, nil, "", "")
-	p, err = firewalld.PlanFor(ctx, h, three, []uint16{22}, []uint16{2230})
+	p, err = firewalld.PlanFor(ctx, h, three, []uint16{22}, []uint16{2020})
 	if err != nil || !slices.Equal(p.Zones, []string{"public", "internal"}) ||
 		!slices.Equal(p.Steps, []firewalld.Step{step("public", false), step("public", true), step("internal", false), step("internal", true)}) {
 		t.Errorf("three zones: %+v, %v", p, err)
@@ -203,12 +203,12 @@ func TestPlanFor(t *testing.T) {
 		want    error
 	}{{detect.No, nil}, {detect.Yes, firewalld.ErrStartsAtBoot}, {detect.Unknown, firewalld.ErrUnknown}} {
 		h = hostfake.New(host.Options{})
-		p, err := firewalld.PlanFor(ctx, h, firewalld.State{Installed: detect.Yes, Running: detect.No, Enabled: c.enabled}, []uint16{22}, []uint16{2230})
+		p, err := firewalld.PlanFor(ctx, h, firewalld.State{Installed: detect.Yes, Running: detect.No, Enabled: c.enabled}, []uint16{22}, []uint16{2020})
 		if !errors.Is(err, c.want) || (c.want == nil) != (err == nil) || len(p.Steps) != 0 || len(h.Runs()) != 0 {
 			t.Errorf("stopped, enabled %v: %+v, %v, ran %q", c.enabled, p, err, h.Runs())
 		}
 	}
-	if p, err := firewalld.PlanFor(ctx, h, firewalld.State{Installed: detect.No, Running: detect.No}, []uint16{22}, []uint16{2230}); err != nil || len(p.Steps) != 0 {
+	if p, err := firewalld.PlanFor(ctx, h, firewalld.State{Installed: detect.No, Running: detect.No}, []uint16{22}, []uint16{2020}); err != nil || len(p.Steps) != 0 {
 		t.Errorf("not installed: %+v, %v", p, err)
 	}
 }
@@ -222,15 +222,15 @@ func TestExecute(t *testing.T) {
 		h := hostfake.New(host.Options{})
 		respond(h, hostfake.Response{Stdout: "success\n"}, p.Steps[0].Argv()...)
 		respond(h, hostfake.Response{Stdout: "success\n"}, p.Steps[1].Argv()...)
-		zone(h, "default", map[string]bool{"2230/tcp": after}, "ssh")
-		err := firewalld.Execute(ctx, h, p, []uint16{2230})
+		zone(h, "default", map[string]bool{"2020/tcp": after}, "ssh")
+		err := firewalld.Execute(ctx, h, p, []uint16{2020})
 		if after != (err == nil) || !after && !errors.Is(err, firewalld.ErrNotLetThrough) {
 			t.Errorf("let through after: %v; %v", after, err)
 		}
 	}
 	h := hostfake.New(host.Options{})
 	respond(h, hostfake.Response{Stdout: "Error: INVALID_ZONE\n", ExitCode: 112}, p.Steps[0].Argv()...)
-	if err := firewalld.Execute(ctx, h, p, []uint16{2230}); err == nil || len(h.Runs()) != 1 {
+	if err := firewalld.Execute(ctx, h, p, []uint16{2020}); err == nil || len(h.Runs()) != 1 {
 		t.Errorf("a step fails: %v, ran %q", err, h.Runs())
 	}
 }
@@ -246,29 +246,29 @@ func TestRollback(t *testing.T) {
 	h := hostfake.New(host.Options{})
 	unitIs(h, "active", "enabled")
 	respond(h, hostfake.Response{Stdout: "running\n"}, "firewall-cmd", "--state")
-	respond(h, yes, "firewall-cmd", "--zone=public", "--query-port=2230/tcp")
-	respond(h, yes, "firewall-cmd", "--permanent", "--zone=public", "--query-port=2230/tcp")
-	respond(h, no, "firewall-cmd", "--permanent", "--zone=internal", "--query-port=2230/tcp")
-	respond(h, hostfake.Response{Stdout: "success\n"}, "firewall-cmd", "--zone=public", "--remove-port=2230/tcp")
-	respond(h, hostfake.Response{Stdout: "Error: x\n", ExitCode: 1}, "firewall-cmd", "--permanent", "--zone=public", "--remove-port=2230/tcp")
+	respond(h, yes, "firewall-cmd", "--zone=public", "--query-port=2020/tcp")
+	respond(h, yes, "firewall-cmd", "--permanent", "--zone=public", "--query-port=2020/tcp")
+	respond(h, no, "firewall-cmd", "--permanent", "--zone=internal", "--query-port=2020/tcp")
+	respond(h, hostfake.Response{Stdout: "success\n"}, "firewall-cmd", "--zone=public", "--remove-port=2020/tcp")
+	respond(h, hostfake.Response{Stdout: "Error: x\n", ExitCode: 1}, "firewall-cmd", "--permanent", "--zone=public", "--remove-port=2020/tcp")
 	err := firewalld.Rollback(ctx, h, u)
 	var removed []string
 	for _, r := range h.Runs() {
-		if slices.Contains(r, "--remove-port=2230/tcp") {
+		if slices.Contains(r, "--remove-port=2020/tcp") {
 			removed = append(removed, host.FormatArgv(r))
 		}
 	}
-	if err == nil || !slices.Equal(removed, []string{"firewall-cmd --permanent --zone=public --remove-port=2230/tcp", "firewall-cmd --zone=public --remove-port=2230/tcp"}) {
+	if err == nil || !slices.Equal(removed, []string{"firewall-cmd --permanent --zone=public --remove-port=2020/tcp", "firewall-cmd --zone=public --remove-port=2020/tcp"}) {
 		t.Errorf("running: %v, removed %q", err, removed)
 	}
 	for _, active := range []string{"inactive", "active"} { // active: forked, not yet on D-Bus (no Type=)
 		h = hostfake.New(host.Options{})
 		unitIs(h, active, "enabled")
 		respond(h, hostfake.Response{Stdout: "not running\n", ExitCode: 252}, "firewall-cmd", "--state")
-		respond(h, yes, "firewall-offline-cmd", "--zone=public", "--query-port=2230/tcp")
-		respond(h, yes, "firewall-offline-cmd", "--zone=internal", "--query-port=2230/tcp")
-		respond(h, hostfake.Response{}, "firewall-offline-cmd", "--zone=public", "--remove-port=2230/tcp")
-		respond(h, hostfake.Response{}, "firewall-offline-cmd", "--zone=internal", "--remove-port=2230/tcp")
+		respond(h, yes, "firewall-offline-cmd", "--zone=public", "--query-port=2020/tcp")
+		respond(h, yes, "firewall-offline-cmd", "--zone=internal", "--query-port=2020/tcp")
+		respond(h, hostfake.Response{}, "firewall-offline-cmd", "--zone=public", "--remove-port=2020/tcp")
+		respond(h, hostfake.Response{}, "firewall-offline-cmd", "--zone=internal", "--remove-port=2020/tcp")
 		want := 6
 		if active == "active" {
 			want = 7 // and firewall-cmd --state
@@ -287,7 +287,7 @@ func TestRollback(t *testing.T) {
 	if err := firewalld.Rollback(ctx, h, u); err != nil || len(h.Runs()) != 2 {
 		t.Errorf("not installed, systemd 252: %v, ran %q", err, h.Runs())
 	}
-	if err := firewalld.Rollback(ctx, h, firewalld.Undo{Ports: []firewalld.Step{{Zone: "a b", Port: 2230}}}); err == nil {
+	if err := firewalld.Rollback(ctx, h, firewalld.Undo{Ports: []firewalld.Step{{Zone: "a b", Port: 2020}}}); err == nil {
 		t.Errorf("a zone with a space: nil")
 	}
 }

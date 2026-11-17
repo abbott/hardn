@@ -53,18 +53,18 @@ func TestSSHHosts(t *testing.T) {
 		"debian13":         {"Partial ~ root key-only", "~ Default port (22)", "Key only", "Off", "22"},
 		"ubuntu2604":       {"Partial ~ root key-only", "~ Default port (22)", "Key only", "Off", "22"},
 		"alpine323":        {"Partial ~ default port (22)", "", "Locked", "Off", "22"},
-		"hardened":         {"+ key-only, no root, port 2230", "", "Disallowed", "Off", "2230"},
+		"hardened":         {"+ key-only, no root, port 2020", "", "Disallowed", "Off", "2020"},
 		"password-login":   {"Review ~ password auth on", "~ Default port (22)", "Key only", "On", "22"},
 		"password-session": {"Review ~ password auth on", "~ Default port (22)", "Key only", "On", "22"},
 		"root-session":     {"Partial ~ root key-only", "~ Default port (22)", "Key only", "Off", "22"},
-		"legacy-v032":      {"Unknown ~ port: socket and sshd di...", "~ Counted as not configured", "Disallowed", "Off", "22, 2230"},
+		"legacy-v032":      {"Unknown ~ port: socket and sshd di...", "~ Counted as not configured", "Disallowed", "Off", "22, 2020"},
 		"legacy-main":      {"Partial ~ default port (22)", "", "Disallowed", "Off", "22"}, // by AuthenticationMethods
 		"include-other":    {"Partial ~ root key-only", "~ Default port (22)", "Key only", "Off", "22"},
 		"match-allows":     {"Partial ~ match block allows root,...", "~ Default port (22)", "Key only", "Off", "22"},
 		"allow-users":      {"Partial ~ root key-only", "~ Default port (22)", "Key only", "Off", "22"},
 		"pve9":             {"Review ~ root allowed, password au...", "", "Allowed", "On", "22"},
 		"ufw-restricted":   {"Partial ~ root key-only", "~ Default port (22)", "Key only", "Off", "22"},
-		"confirm-window":   {"Partial ~ root key-only", "~ Ports 22 and 2230", "Key only", "Off", "22, 2230"},
+		"confirm-window":   {"Partial ~ root key-only", "~ Ports 22 and 2020", "Key only", "Off", "22, 2020"},
 		"not-read":         {"Unknown ~ can't read", "~ Counted as not configured", "Can't read", "Can't read", "Can't read"},
 		"nopam-locked":     {"Partial ~ default port (22)", "", "Locked", "Off", "22"},
 		"rsa-small":        {"Partial ~ root key-only", "~ Default port (22)", "Key only", "Off", "22"},
@@ -117,7 +117,7 @@ func TestRowMarks(t *testing.T) {
 		{"debian13", marked, marked},
 		{"commands-only", marked, marked},
 		{"password-login", marked, marked},
-		{"confirm-window", marked, marked}, // 22 and 2230
+		{"confirm-window", marked, marked}, // 22 and 2020
 		{"hardened", plain, plain},
 		{"alpine323", plain, marked},    // root locked: SSH Login is Configured
 		{"match-allows", plain, marked}, // the Match row says it
@@ -192,8 +192,8 @@ var refusals = []struct{ item, host, words string }{
 	{"3", "ufw-session-out", "No ufw rule for port 22 covers 192.0.2.10, where you're logged in from. You couldn't reach the new port. Add a rule for it first."},
 	{"1", "legacy-v032", "hardn's old SSH files are still here (manage.conf, listen.conf). Move them into 00-hardn.conf first: item 4."},
 	{"3", "legacy-v032", "hardn's old SSH files are still here (manage.conf, listen.conf). Move them into 00-hardn.conf first: item 4."},
-	{"4", "legacy-v032", "hardn v0.3.x's listen.conf (port 2230 for ssh.socket) never took effect: ssh.socket listens on 22. Moving it now couldn't be undone. " +
-		"Let 2230 through the firewall, run systemctl daemon-reload and systemctl restart ssh.socket, check a new connection to 2230 works, then try again."},
+	{"4", "legacy-v032", "hardn v0.3.x's listen.conf (port 2020 for ssh.socket) never took effect: ssh.socket listens on 22. Moving it now couldn't be undone. " +
+		"Let 2020 through the firewall, run systemctl daemon-reload and systemctl restart ssh.socket, check a new connection to 2020 works, then try again."},
 }
 
 // TestRefusals: every refusal of gallery-ssh.md §6 is said before asking,
@@ -292,9 +292,9 @@ func TestItems(t *testing.T) {
 		{"pve9", "1", "Make root key-only?", nil, sshd.HardnDropIn, "PermitRootLogin prohibit-password"},
 		{"pve9", "2", "Turn password login off?", nil, sshd.HardnDropIn, "PasswordAuthentication no"},
 		{"hardened", "2", "Turn password login on?", nil, sshd.HardnDropIn, "PasswordAuthentication yes"},
-		{"debian13", "3", "Change the SSH port?", []string{"2230"}, sshd.HardnDropIn, "Port 2230"},
-		{"ubuntu2604", "3", "Change the SSH port?", []string{"2230"}, sshd.HardnDropIn, "Port 2230"},
-		{"alpine323", "3", "Change the SSH port?", []string{"2230"}, sshd.HardnDropIn, "Port 2230"},
+		{"debian13", "3", "Change the SSH port?", []string{"2020"}, sshd.HardnDropIn, "Port 2020"},
+		{"ubuntu2604", "3", "Change the SSH port?", []string{"2020"}, sshd.HardnDropIn, "Port 2020"},
+		{"alpine323", "3", "Change the SSH port?", []string{"2020"}, sshd.HardnDropIn, "Port 2020"},
 		{"legacy-main", "4", "Move hardn's old settings?", nil, sshd.HardnDropIn, "PermitRootLogin no"},
 	} {
 		h := ready(t, tt.host)
@@ -324,14 +324,14 @@ func TestPortForm(t *testing.T) {
 		yml  string
 		def  bool
 		want string
-	}{{"sshPort: 2230\n", true, "Port 2230"}, {"sshPort: 22\n", false, ""}, {"", false, ""}} {
+	}{{"sshPort: 2020\n", true, "Port 2020"}, {"sshPort: 22\n", false, ""}, {"", false, ""}} {
 		h := ready(t, "debian13")
 		p := playWith(h, true, func(o *sshscreen.Options) {
 			if tt.yml != "" {
 				o.Config = loadYML(t, h, tt.yml)
 			}
 		}, "3", "", "0", "0")
-		if got := shows(p.out, "Default: 2230"); got != tt.def || tt.def && (!shows(p.out, planned) || !shows(p.out, tt.want)) || !tt.def && !shows(p.out, wordsPortRange) {
+		if got := shows(p.out, "Default: 2020"); got != tt.def || tt.def && (!shows(p.out, planned) || !shows(p.out, tt.want)) || !tt.def && !shows(p.out, wordsPortRange) {
 			t.Errorf("hardn.yml %q: default shown %v, want %v, plan to %q:\n%s", tt.yml, got, tt.def, tt.want, p.out)
 		}
 	}
@@ -353,21 +353,21 @@ func (r *onFirstRead) Read(b []byte) (int, error) {
 }
 
 // TestPortReadAgain: item 3 reads the host again when chosen: sshd given
-// 2230 beside 22 by hand after the draw, hardn.yml's sshPort 2230 is no
-// default, and the field refuses 2230 as sshd's.
+// 2020 beside 22 by hand after the draw, hardn.yml's sshPort 2020 is no
+// default, and the field refuses 2020 as sshd's.
 func TestPortReadAgain(t *testing.T) {
 	h := ready(t, "debian13")
-	cfg := loadYML(t, h, "sshPort: 2230\n")
+	cfg := loadYML(t, h, "sshPort: 2020\n")
 	var out bytes.Buffer
 	env := term.Resolve(term.Options{}, term.Facts{Width: 120})
-	ty := uitest.NewTypist(&out, "3", "", "2230", "0", "0")
-	in := &onFirstRead{Reader: ty, f: func() { h.sshFile(sshd.HardnDropIn, "Port 22\nPort 2230\n", 0o644) }}
+	ty := uitest.NewTypist(&out, "3", "", "2020", "0", "0")
+	in := &onFirstRead{Reader: ty, f: func() { h.sshFile(sshd.HardnDropIn, "Port 22\nPort 2020\n", 0o644) }}
 	p := playWith(h, true, func(o *sshscreen.Options) {
 		o.Config = cfg
 		o.Prompter = nav.Prompter{Ctx: component.NewCtx(env), In: prompt.New(in, false), Out: env.Writer(&out)}
 	})
 	got := out.String()
-	if p.err != nil || !shows(got, "Now 22") || shows(got, "Default: 2230") || !shows(got, wordsPortRange) || !shows(got, "sshd listens on 2230 already.") ||
+	if p.err != nil || !shows(got, "Now 22") || shows(got, "Default: 2020") || !shows(got, wordsPortRange) || !shows(got, "sshd listens on 2020 already.") ||
 		shows(got, planned) || ty.Unread() != 0 {
 		t.Errorf("sshd moved after the draw: Run = %v:\n%s", p.err, got)
 	}
@@ -378,7 +378,7 @@ func TestPortReadAgain(t *testing.T) {
 // new port, under its title, before 00-hardn.conf's; with both there by
 // hand ufw has no step, and the change is still planned.
 func TestPortSources(t *testing.T) {
-	const title, a, b = "ufw: allow 2230/tcp from 22's sources", "ufw allow from 192.0.2.0/24 to any port 2230 proto tcp", "ufw allow from 198.51.100.0/24 to any port 2230 proto" // the review wraps it before tcp
+	const title, a, b = "ufw: allow 2020/tcp from 22's sources", "ufw allow from 192.0.2.0/24 to any port 2020 proto tcp", "ufw allow from 198.51.100.0/24 to any port 2020 proto" // the review wraps it before tcp
 	for _, tt := range []struct {
 		host string
 		want []string
@@ -390,12 +390,12 @@ func TestPortSources(t *testing.T) {
 	} {
 		h := ready(t, tt.host)
 		n := len(h.Calls())
-		p := play(h, true, "3", "2230", "0")
-		if p.err != nil || p.unread != 0 || !shows(p.out, planned) || !shows(p.out, "Port 2230") || shows(p.out, "open to anyone") || len(writes(h, n)) > 0 {
+		p := play(h, true, "3", "2020", "0")
+		if p.err != nil || p.unread != 0 || !shows(p.out, planned) || !shows(p.out, "Port 2020") || shows(p.out, "open to anyone") || len(writes(h, n)) > 0 {
 			t.Errorf("%s: Run = %v, wrote %v:\n%s", tt.host, p.err, writes(h, n), p.out)
 		}
 		for _, w := range tt.want {
-			if !shows(p.out, w) || strings.Index(flat(p.out), w) > strings.Index(flat(p.out), "Add SSH port 2230") {
+			if !shows(p.out, w) || strings.Index(flat(p.out), w) > strings.Index(flat(p.out), "Add SSH port 2020") {
 				t.Errorf("%s: %q not shown before the write:\n%s", tt.host, w, p.out)
 			}
 		}
@@ -447,7 +447,7 @@ func TestHostname(t *testing.T) {
 		h = ready(t, "debian13")
 		_ = h.Remove(context.Background(), header.HostnameFile)
 		if lines[0] == "3" {
-			lines = []string{"3", "2230", "0"}
+			lines = []string{"3", "2020", "0"}
 		}
 		if p := play(h, true, lines...); p.err != nil || shows(p.out, cantConfirm) || !shows(p.out, planned) {
 			t.Errorf("%q, plan only: Run = %v:\n%s", lines, p.err, p.out)
@@ -544,8 +544,8 @@ func TestPlanOnlyWritesNothing(t *testing.T) {
 		host  string
 		lines []string
 	}{
-		{"debian13", []string{"1", "2", "3", "2230", "0"}}, {"hardened", []string{"1", "2", "0"}}, {"legacy-main", []string{"4", "0"}},
-		{"pve9", []string{"1", "2", "0"}}, {"ubuntu2604", []string{"3", "2230", "0"}}, {"alpine323", []string{"3", "2230", "0"}},
+		{"debian13", []string{"1", "2", "3", "2020", "0"}}, {"hardened", []string{"1", "2", "0"}}, {"legacy-main", []string{"4", "0"}},
+		{"pve9", []string{"1", "2", "0"}}, {"ubuntu2604", []string{"3", "2020", "0"}}, {"alpine323", []string{"3", "2020", "0"}},
 	} {
 		h := ready(t, tt.host)
 		_ = h.Remove(context.Background(), header.HostnameFile)
@@ -570,9 +570,9 @@ func TestNavigation(t *testing.T) {
 		want  error
 	}{
 		{"debian13", []string{"0"}, nil}, {"debian13", []string{"q"}, nav.ErrQuit}, {"debian13", []string{"1", "q"}, nav.ErrQuit},
-		{"debian13", []string{"3", "q"}, nav.ErrQuit}, {"debian13", []string{"3", "2230", "q"}, nav.ErrQuit}, {"legacy-main", []string{"4", "q"}, nav.ErrQuit},
+		{"debian13", []string{"3", "q"}, nav.ErrQuit}, {"debian13", []string{"3", "2020", "q"}, nav.ErrQuit}, {"legacy-main", []string{"4", "q"}, nav.ErrQuit},
 		{"debian13", nil, prompt.ErrAborted}, {"debian13", []string{"1"}, prompt.ErrAborted}, {"debian13", []string{"3"}, prompt.ErrAborted},
-		{"debian13", []string{"3", "2230"}, prompt.ErrAborted}, {"debian13", []string{"9", "3", "0", "0"}, nil}, {"debian13", []string{"2", "0", "0"}, nil},
+		{"debian13", []string{"3", "2020"}, prompt.ErrAborted}, {"debian13", []string{"9", "3", "0", "0"}, nil}, {"debian13", []string{"2", "0", "0"}, nil},
 		{"root-session", []string{"1", "0"}, nil},
 	} {
 		h := ready(t, tt.host)

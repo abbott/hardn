@@ -1,7 +1,7 @@
 # Synthetic sshd_config with no Include.
 PasswordAuthentication yes
 # BEGIN hardn
-Port 2230
+Port 2020
 PermitRootLogin prohibit-password
 PasswordAuthentication no
 # END hardn

@@ -43,7 +43,7 @@
       "user": "alice",
       "session": "ssh",
       "client": "192.0.2.10:50123",
-      "summary": "SSH port 22 to 2230 on web-01.example.net",
+      "summary": "SSH port 22 to 2020 on web-01.example.net",
       "reason": "requested",
       "resumed": false,
       "parts": [
@@ -57,7 +57,7 @@
           "kind": "undo",
           "index": 1,
           "done": true,
-          "what": "ufw delete allow 2230/tcp"
+          "what": "ufw delete allow 2020/tcp"
         },
         {
           "kind": "reload",

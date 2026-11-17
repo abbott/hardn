@@ -21,7 +21,7 @@ import (
 // nextBootID is the boot after the reboot.
 const nextBootID = "1c6f2e9a-7d3b-4e5f-9a10-fedcba987654"
 
-// rebooted is newChangeBare's port change to 2230 on Debian's ssh.service,
+// rebooted is newChangeBare's port change to 2020 on Debian's ssh.service,
 // armed at testNow and applied, then the host rebooted after: a new boot
 // id, the transient timer gone, and ssh.service not started yet, since the
 // boot unit runs before it. The boot unit is installed (bootHost).
@@ -79,7 +79,7 @@ func timerState(f *hostfake.System, state string) {
 
 // ufwDeleted scripts the rollback's undo of the change's ufw rule.
 func ufwDeleted(f *hostfake.System) {
-	f.Respond(hostfake.Response{Stdout: "Rule deleted\n"}, "ufw", "delete", "allow", "2230/tcp")
+	f.Respond(hostfake.Response{Stdout: "Rule deleted\n"}, "ufw", "delete", "allow", "2020/tcp")
 }
 
 // noStarts fails when a unit was started or restarted, or the forward
@@ -245,7 +245,7 @@ func TestBoot(t *testing.T) {
 		}},
 		{"past the deadline: the rollback does not finish", func(t *testing.T) *change {
 			ch := rebooted(t, 10*time.Minute)
-			ch.f.Respond(hostfake.Response{Stderr: "ERROR: Could not delete rule\n", ExitCode: 1}, "ufw", "delete", "allow", "2230/tcp")
+			ch.f.Respond(hostfake.Response{Stderr: "ERROR: Could not delete rule\n", ExitCode: 1}, "ufw", "delete", "allow", "2020/tcp")
 			return ch
 		}, nil, nil, BootRolledBack, BootReasonDeadlinePassed, "has passed; the rollback did not finish", ErrIncomplete, func(t *testing.T, ch *change, res BootResult) {
 			kept(t, ch, res)

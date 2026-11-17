@@ -17,7 +17,7 @@ var (
 	fwTestStatus = component.StatusList{Rows: []component.StatusRow{{Label: "Firewall", State: component.StatusPartial, Detail: "ssh blocked"}}}
 	fwTestUFW    = []component.KeyValue{{Key: "Installed", Value: "Yes", State: component.ValueOK}, {Key: FirewallStatusKey, Value: "Active", State: component.ValueOK},
 		{Key: FirewallPolicyKey, Value: "Deny", State: component.ValueOK}, {Key: FirewallBootKey, Value: "Yes", State: component.ValueOK}}
-	fwTestSSH     = []component.KeyValue{{Key: "[::]:2230", Value: "Refused", State: component.ValueBad}, {Key: "0.0.0.0:2230", Value: "Refused", State: component.ValueBad}}
+	fwTestSSH     = []component.KeyValue{{Key: "[::]:2020", Value: "Refused", State: component.ValueBad}, {Key: "0.0.0.0:2020", Value: "Refused", State: component.ValueBad}}
 	fwTestRules   = []component.KeyValue{{Key: "443/tcp", Value: "Allow", State: component.ValueOK}, {Key: "443/tcp (v6)", Value: "Allow", State: component.ValueOK}}
 	fwTestLockout = Firewall{Status: fwTestStatus, UFW: fwTestUFW, SSH: fwTestSSH, Rules: fwTestRules, First: FirewallLetSSH, Risk: true, Installed: true, DisableBeside: true}
 	fwTestNoUFW   = Firewall{Status: fwTestStatus, UFW: []component.KeyValue{{Key: "Installed", Value: "No", State: component.ValueWarn}}, SSH: fwTestSSH, First: FirewallInstall}

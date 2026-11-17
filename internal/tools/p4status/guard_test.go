@@ -135,7 +135,7 @@ func TestAllowed(t *testing.T) {
 	yes := [][]string{
 		{"sshd", "-T", "-f", "/etc/ssh/sshd_config"},
 		{"sshd", "-T", "-f", "/etc/ssh/sshd_config", "-C", "user=hardn-probe,host=probe.invalid,addr=192.0.2.1"},
-		{"sshd", "-T", "-f", "/etc/ssh/sshd_config", "-C", "user=root,host=web-01.example.net,addr=192.0.2.7,laddr=192.0.2.20,lport=2230,rdomain=vrf1"},
+		{"sshd", "-T", "-f", "/etc/ssh/sshd_config", "-C", "user=root,host=web-01.example.net,addr=192.0.2.7,laddr=192.0.2.20,lport=2020,rdomain=vrf1"},
 		{"/usr/sbin/sshd", "-T", "-f", "/etc/ssh/sshd_config", "-C", "user=alice,host=probe.invalid,addr=192.0.2.1"},
 		{"/usr/sbin/sshd.pam", "-f", "/etc/ssh/sshd_config", "-G"},
 		{"/usr/sbin/sshd.pam", "-T", "-f", "/etc/ssh/sshd_config"},

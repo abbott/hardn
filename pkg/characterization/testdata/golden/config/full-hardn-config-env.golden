@@ -16,7 +16,7 @@
     "192.0.2.53",
     "192.0.2.54"
   ],
-  "SshPort": 2230,
+  "SshPort": 2020,
   "PermitRootLogin": false,
   "SshConfigFile": "/etc/ssh/sshd_config.d/hardn.conf",
   "AdminNoPassword": false,

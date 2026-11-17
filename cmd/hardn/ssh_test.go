@@ -66,7 +66,7 @@ var sshTestDefaults = []struct{ k, v string }{
 }
 
 // newSSHHost returns the host named name, and hardn.yml as hardn reads it
-// there (newDNSHost's: username alice, sshPort 2230):
+// there (newDNSHost's: username alice, sshPort 2020):
 //
 //   - debian13: root logs in by key alone (sshd's default), george by key:
 //     Disallow root login's plan is lockout-risk;
@@ -278,7 +278,7 @@ func TestSSHScreen(t *testing.T) {
 		{"Disallow failing", false, []string{"1", "web-01", "0"}, nil, false,
 			[]string{"Disallow root login?", "Type the hostname", "Check the log file at " + output.LegacyLogPath}, 3},
 		{"Disallow under plan only", true, []string{"1", "0"}, nil, false, []string{"No actual changes were made to your system."}, 0},
-		{"the port's default", false, []string{"3", "0", "0"}, nil, false, []string{"New SSH port", "Default: 2230"}, 0},
+		{"the port's default", false, []string{"3", "0", "0"}, nil, false, []string{"New SSH port", "Default: 2020"}, 0},
 		{"quit", false, []string{"q"}, nav.ErrQuit, false, nil, 0},
 		{"the end of the input", false, nil, prompt.ErrAborted, false, nil, 0},
 	} {

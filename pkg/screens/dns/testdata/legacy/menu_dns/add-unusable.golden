@@ -31,7 +31,7 @@ written:
         |     - 192.0.2.53
         |     - 192.0.2.54
         |     - 999.1.1.1
-        | sshPort: 2230
+        | sshPort: 2020
         | permitRootLogin: false
         | sshAllowedUsers:
         |     - alice

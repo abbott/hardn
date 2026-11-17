@@ -303,15 +303,15 @@ func changedNothing(t *testing.T, l *live) {
 }
 
 // TestEnableNotInEffect: decision 2 both ways, with a session and from a
-// console: configured 2230 with sshd still on 22 (a stale listener, which the
-// plan alone would refuse from a console), configured 22 with sshd on 2230. It
+// console: configured 2020 with sshd still on 22 (a stale listener, which the
+// plan alone would refuse from a console), configured 22 with sshd on 2020. It
 // refuses before any ufw command, so a stale listener is never refused.
 func TestEnableNotInEffect(t *testing.T) {
 	for name, s := range map[string]site{
-		"configured 2230, sshd on 22":       {plat: debian13(), ports: []uint16{2230}, bound: stale22, ufw: fw{}},
-		"configured 22, sshd on 2230":       {plat: debian13(), bound: []string{"0.0.0.0:2230", "[::]:2230"}, ufw: fw{}},
-		"configured 2230, sshd on 22, on":   {plat: debian13(), ports: []uint16{2230}, bound: stale22, ufw: allow22},
-		"socket: configured 2230, 22 bound": {plat: ubuntu2604(), ports: []uint16{2230}, socket: []string{"[::]:2230"}, bound: []string{"[::]:22"}, ufw: fw{}},
+		"configured 2020, sshd on 22":       {plat: debian13(), ports: []uint16{2020}, bound: stale22, ufw: fw{}},
+		"configured 22, sshd on 2020":       {plat: debian13(), bound: []string{"0.0.0.0:2020", "[::]:2020"}, ufw: fw{}},
+		"configured 2020, sshd on 22, on":   {plat: debian13(), ports: []uint16{2020}, bound: stale22, ufw: allow22},
+		"socket: configured 2020, 22 bound": {plat: ubuntu2604(), ports: []uint16{2020}, socket: []string{"[::]:2020"}, bound: []string{"[::]:22"}, ufw: fw{}},
 	} {
 		for _, session := range []revert.Session{remote22, console} {
 			t.Run(name+"/"+session.Source, func(t *testing.T) {
@@ -331,7 +331,7 @@ func TestEnableSessionNotRead(t *testing.T) {
 	const words = "hardn can't tell which port this session uses. Run hardn outside tmux or screen, or from a console, then try again."
 	for name, s := range map[string]site{
 		"no stray": {plat: debian13(), ufw: fw{}},
-		"a stray":  {plat: debian13(), ports: []uint16{2230}, bound: []string{"0.0.0.0:2230", "[::]:2230", "0.0.0.0:22", "[::]:22"}, ufw: fw{}},
+		"a stray":  {plat: debian13(), ports: []uint16{2020}, bound: []string{"0.0.0.0:2020", "[::]:2020", "0.0.0.0:22", "[::]:22"}, ufw: fw{}},
 	} {
 		t.Run(name, func(t *testing.T) {
 			l := liveOn(t, s)
@@ -448,8 +448,8 @@ func TestEnableOrder(t *testing.T) {
 			firewall.Does{Allows: true, StartsUFW: true}},
 		"the policy allow": {site{plat: debian13(), ufw: fw{incoming: "allow"}}, console, []string{"ufw allow 22/tcp", "ufw default deny incoming", "ufw --force enable"},
 			"[ufw disable] [ufw default allow incoming]", firewall.Does{Allows: true, SetsDeny: true, StartsUFW: true}},
-		"the session's port kept": {site{plat: debian13(), ports: []uint16{2230}, bound: []string{"0.0.0.0:2230", "[::]:2230", "0.0.0.0:22", "[::]:22"}, ufw: fw{}}, remote22,
-			[]string{"ufw allow 22/tcp", "ufw allow 2230/tcp", "ufw --force enable"}, "[ufw disable]", firewall.Does{Allows: true, StartsUFW: true}},
+		"the session's port kept": {site{plat: debian13(), ports: []uint16{2020}, bound: []string{"0.0.0.0:2020", "[::]:2020", "0.0.0.0:22", "[::]:22"}, ufw: fw{}}, remote22,
+			[]string{"ufw allow 22/tcp", "ufw allow 2020/tcp", "ufw --force enable"}, "[ufw disable]", firewall.Does{Allows: true, StartsUFW: true}},
 		"active, a port not let through": {site{plat: debian13(), ufw: on}, console, []string{"ufw allow 22/tcp"}, "", firewall.Does{Allows: true}},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -498,22 +498,22 @@ func TestEnableOrder(t *testing.T) {
 // a saved allow for it there is nothing to refuse.
 func TestEnableStray(t *testing.T) {
 	const words = "Port 22 is bound, sshd's config doesn't list it, and ufw would refuse it. Reload sshd, stop what's on it, or run ufw allow 22/tcp, then try again."
-	on2230 := revert.Session{Remote: true, Conn: "192.0.2.10 50022 192.0.2.20 2230", Source: "SSH_CONNECTION"}
-	both := []string{"0.0.0.0:2230", "[::]:2230", "0.0.0.0:22", "[::]:22"}
+	on2020 := revert.Session{Remote: true, Conn: "192.0.2.10 50022 192.0.2.20 2020", Source: "SSH_CONNECTION"}
+	both := []string{"0.0.0.0:2020", "[::]:2020", "0.0.0.0:22", "[::]:22"}
 	for name, tc := range map[string]struct {
 		u       fw
 		session revert.Session
 		want    []string
 	}{
 		"a console":                {fw{}, console, nil},
-		"a session on 2230":        {fw{}, on2230, nil},
+		"a session on 2020":        {fw{}, on2020, nil},
 		"an allow policy":          {fw{incoming: "allow"}, console, nil},
-		"active, 2230 let through": {fw{active: true, rules: allow("2230")}, on2230, nil},
-		"a session on 22 keeps it": {fw{}, remote22, []string{"ufw allow 22/tcp", "ufw allow 2230/tcp", "ufw --force enable"}},
-		"a saved allow for 22":     {fw{rules: allow("22")}, on2230, []string{"ufw allow 2230/tcp", "ufw --force enable"}},
+		"active, 2020 let through": {fw{active: true, rules: allow("2020")}, on2020, nil},
+		"a session on 22 keeps it": {fw{}, remote22, []string{"ufw allow 22/tcp", "ufw allow 2020/tcp", "ufw --force enable"}},
+		"a saved allow for 22":     {fw{rules: allow("22")}, on2020, []string{"ufw allow 2020/tcp", "ufw --force enable"}},
 	} {
 		t.Run(name, func(t *testing.T) {
-			l := liveOn(t, site{plat: debian13(), ports: []uint16{2230}, bound: both, ufw: tc.u})
+			l := liveOn(t, site{plat: debian13(), ports: []uint16{2020}, bound: both, ufw: tc.u})
 			_, p := planOn(t, l, firewall.ActionEnable, tc.session, nil)
 			if tc.want == nil {
 				refused(t, p, words, firewall.ErrRefused)
@@ -1188,7 +1188,7 @@ func TestReadFirst(t *testing.T) {
 		"set":                     {site{plat: debian13(), ufw: allow22}, firewall.ItemDisable, false},
 		"allow policy":            {site{plat: debian13(), ufw: fw{active: true, incoming: "allow", rules: allow("22")}}, firewall.ItemEnable, true},
 		"refused":                 {site{plat: debian13(), ufw: on}, firewall.ItemEnable, true},
-		"not in effect, active":   {site{plat: debian13(), ports: []uint16{2230}, bound: stale22, ufw: allow22}, firewall.ItemEnable, true},
+		"not in effect, active":   {site{plat: debian13(), ports: []uint16{2020}, bound: stale22, ufw: allow22}, firewall.ItemEnable, true},
 		"set, ss not read":        {site{plat: noSS, ufw: allow22}, firewall.ItemInstallSS, true},
 		"Proxmox VE":              {site{plat: pve9(), pve: pf{cluster: "[OPTIONS]\nenable: 1\n"}}, firewall.ItemNone, false},
 		"Proxmox not established": {site{plat: debian13(), ufw: allow22, facts: func(f *detect.Facts) { f.Proxmox = detect.Proxmox{} }}, firewall.ItemEnable, false},
@@ -1255,12 +1255,12 @@ func TestSockets(t *testing.T) {
 		t.Errorf("listeners %v", ls.Ports())
 	}
 
-	l = liveOn(t, site{plat: debian13(), ports: []uint16{2230}, bound: []string{"0.0.0.0:80"}, ufw: fw{}})
-	if sk = firewall.ReadSockets(ctx, l, l.facts); !sk.NoneBound() || sk.Established() || !slices.Equal(sk.Ports(), []uint16{22, 2230}) {
+	l = liveOn(t, site{plat: debian13(), ports: []uint16{2020}, bound: []string{"0.0.0.0:80"}, ufw: fw{}})
+	if sk = firewall.ReadSockets(ctx, l, l.facts); !sk.NoneBound() || sk.Established() || !slices.Equal(sk.Ports(), []uint16{22, 2020}) {
 		t.Errorf("nothing on SSH's ports: %+v", sk)
 	}
-	l = liveOn(t, site{plat: debian13(), ports: []uint16{2230}, bound: []string{"0.0.0.0:2230", "[::]:2230", "0.0.0.0:22"}, ufw: fw{}})
-	if sk = firewall.ReadSockets(ctx, l, l.facts); !sk.Established() || !sk.Stray(22) || sk.Stray(2230) {
+	l = liveOn(t, site{plat: debian13(), ports: []uint16{2020}, bound: []string{"0.0.0.0:2020", "[::]:2020", "0.0.0.0:22"}, ufw: fw{}})
+	if sk = firewall.ReadSockets(ctx, l, l.facts); !sk.Established() || !sk.Stray(22) || sk.Stray(2020) {
 		t.Errorf("a stray: %+v", sk)
 	}
 	if sk = firewall.ReadSockets(ctx, liveOn(t, site{plat: noSS(debian13()), ufw: fw{}}), l.facts); !sk.NoSS || sk.SSFailed {

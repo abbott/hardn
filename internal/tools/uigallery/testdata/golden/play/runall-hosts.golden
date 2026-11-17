@@ -22,7 +22,7 @@ $
    ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mFresh␛[m                ␛[38;2;129;134;156mNo admin yet␛[m$
    ␛[1;38;2;192;196;216m5)␛[m ␛[38;2;192;196;216mHardened␛[m             ␛[38;2;129;134;156mNothing to change␛[m$
    ␛[1;38;2;192;196;216m6)␛[m ␛[38;2;192;196;216mPartly done␛[m          ␛[38;2;129;134;156mSome controls done␛[m$
-   ␛[1;38;2;192;196;216m7)␛[m ␛[38;2;192;196;216mPort asked␛[m           ␛[38;2;129;134;156msshPort 2230␛[m$
+   ␛[1;38;2;192;196;216m7)␛[m ␛[38;2;192;196;216mPort asked␛[m           ␛[38;2;129;134;156msshPort 2020␛[m$
    ␛[1;38;2;192;196;216m8)␛[m ␛[38;2;192;196;216mProxmox VE 9␛[m         ␛[38;2;129;134;156mRoot key-only␛[m$
    ␛[1;38;2;192;196;216m9)␛[m ␛[38;2;192;196;216mLXC container␛[m        ␛[38;2;129;134;156mDNS N/A␛[m$
   ␛[1;38;2;192;196;216m10)␛[m ␛[38;2;192;196;216mDefault hardn.yml␛[m    ␛[38;2;129;134;156mNothing asked␛[m$
@@ -76,7 +76,7 @@ $
    ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mFresh␛[m                ␛[38;2;129;134;156mNo admin yet␛[m$
    ␛[1;38;2;192;196;216m5)␛[m ␛[38;2;192;196;216mHardened␛[m             ␛[38;2;129;134;156mNothing to change␛[m$
    ␛[1;38;2;192;196;216m6)␛[m ␛[38;2;192;196;216mPartly done␛[m          ␛[38;2;129;134;156mSome controls done␛[m$
-   ␛[1;38;2;192;196;216m7)␛[m ␛[38;2;192;196;216mPort asked␛[m           ␛[38;2;129;134;156msshPort 2230␛[m$
+   ␛[1;38;2;192;196;216m7)␛[m ␛[38;2;192;196;216mPort asked␛[m           ␛[38;2;129;134;156msshPort 2020␛[m$
    ␛[1;38;2;192;196;216m8)␛[m ␛[38;2;192;196;216mProxmox VE 9␛[m         ␛[38;2;129;134;156mRoot key-only␛[m$
    ␛[1;38;2;192;196;216m9)␛[m ␛[38;2;192;196;216mLXC container␛[m        ␛[38;2;129;134;156mDNS N/A␛[m$
   ␛[1;38;2;192;196;216m10)␛[m ␛[38;2;192;196;216mDefault hardn.yml␛[m    ␛[38;2;129;134;156mNothing asked␛[m$
@@ -116,7 +116,7 @@ $
    4) Fresh                No admin yet$
    5) Hardened             Nothing to change$
    6) Partly done          Some controls done$
-   7) Port asked           sshPort 2230$
+   7) Port asked           sshPort 2020$
    8) Proxmox VE 9         Root key-only$
    9) LXC container        DNS N/A$
   10) Default hardn.yml    Nothing asked$
@@ -170,7 +170,7 @@ $
    4) Fresh                No admin yet$
    5) Hardened             Nothing to change$
    6) Partly done          Some controls done$
-   7) Port asked           sshPort 2230$
+   7) Port asked           sshPort 2020$
    8) Proxmox VE 9         Root key-only$
    9) LXC container        DNS N/A$
   10) Default hardn.yml    Nothing asked$
@@ -218,7 +218,7 @@ $
    ␛[1;38;2;192;196;216m6)␛[m ␛[38;2;192;196;216mPartly done␛[m$
       ␛[38;2;129;134;156mSome controls done␛[m$
    ␛[1;38;2;192;196;216m7)␛[m ␛[38;2;192;196;216mPort asked␛[m$
-      ␛[38;2;129;134;156msshPort 2230␛[m$
+      ␛[38;2;129;134;156msshPort 2020␛[m$
    ␛[1;38;2;192;196;216m8)␛[m ␛[38;2;192;196;216mProxmox VE 9␛[m$
       ␛[38;2;129;134;156mRoot key-only␛[m$
    ␛[1;38;2;192;196;216m9)␛[m ␛[38;2;192;196;216mLXC container␛[m$
@@ -297,7 +297,7 @@ $
    ␛[1;38;2;192;196;216m6)␛[m ␛[38;2;192;196;216mPartly done␛[m$
       ␛[38;2;129;134;156mSome controls done␛[m$
    ␛[1;38;2;192;196;216m7)␛[m ␛[38;2;192;196;216mPort asked␛[m$
-      ␛[38;2;129;134;156msshPort 2230␛[m$
+      ␛[38;2;129;134;156msshPort 2020␛[m$
    ␛[1;38;2;192;196;216m8)␛[m ␛[38;2;192;196;216mProxmox VE 9␛[m$
       ␛[38;2;129;134;156mRoot key-only␛[m$
    ␛[1;38;2;192;196;216m9)␛[m ␛[38;2;192;196;216mLXC container␛[m$

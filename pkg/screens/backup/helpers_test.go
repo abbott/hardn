@@ -151,7 +151,7 @@ func newHost(t *testing.T, name string) (*testHost, *config.Config) {
 	case hostReadOnly:
 		h.readOnly = []string{"/var/backups"}
 	case hostRuns, hostSomeRuns:
-		h.AddFile(earlierRuns[0].files[0], []byte("Port 2230\n"), 0o644, 0, 0)
+		h.AddFile(earlierRuns[0].files[0], []byte("Port 2020\n"), 0o644, 0, 0)
 		h.AddFile(hardnYML, ymlOf(true, backupPath), 0o600, 0, 0)
 		for _, r := range earlierRuns {
 			run, err := hostbackup.Open(h, hostbackup.Settings{Path: backupPath, Enabled: r.enabled}, r.id)

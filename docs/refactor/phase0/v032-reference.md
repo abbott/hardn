@@ -11,7 +11,7 @@
 - **[H]**: also observed in the scratch harness (§1). This is real v0.3.2 code run against fake commands.
 - **[P]**: parsed with a local OpenSSH 9.9p2 `sshd -G -f <file>`, run as a normal user. It only parses; nothing listens.
 - **[I]**: inferred, and needs a disposable VM (gate 5). It has been written, not run.
-- Fixture values are synthetic: user `alice`, port `2230`, key `<key>`, and nameservers `192.0.2.53`, `198.51.100.53` and `203.0.113.53`.
+- Fixture values are synthetic: user `alice`, port `2020`, key `<key>`, and nameservers `192.0.2.53`, `198.51.100.53` and `203.0.113.53`.
 
 ---
 
@@ -219,7 +219,7 @@ rc-service sshd restart            # WriteSSHConfig
    ```
    [Socket]
    ListenStream=
-   ListenStream=2230
+   ListenStream=2020
    ```
 4. `MkdirAll(dir(sshConfigFile), 0755)`, then `BackupFile(sshConfigFile)` (`:113-124`).
 5. Write **`sshConfigFile`**, mode 0644 (`:126-159`). The default is `/etc/ssh/sshd_config.d/manage.conf` (`config.go:112`), and **a configured path is honoured**. The content is below.
@@ -227,7 +227,7 @@ rc-service sshd restart            # WriteSSHConfig
    - There's no `daemon-reload`, no `ssh.socket` restart and no `sshd -t`.
    - [I] So `listen.conf` does nothing on hosts that aren't socket-activated (Debian and Proxmox by default). On socket-activated Ubuntu it takes effect only at the next daemon-reload or reboot.
 
-**Debian-family drop-in (file 5).** This is the verbatim output for alice and port 2230. One comment line is elided; it's at `pkg/ssh/ssh.go:138`, and sshd ignores it. The `AuthorizedKeysFile` separators are 4 spaces.
+**Debian-family drop-in (file 5).** This is the verbatim output for alice and port 2020. One comment line is elided; it's at `pkg/ssh/ssh.go:138`, and sshd ignores it. The `AuthorizedKeysFile` separators are 4 spaces.
 ```
 ### Reference
 ### https://cryptsus.com/blog/how-to-secure-your-ssh-server-with-public-key-elliptic-curve-ed25519-crypto.html
@@ -235,7 +235,7 @@ rc-service sshd restart            # WriteSSHConfig
 Protocol 2
 StrictModes yes
 
-ListenAddress 0.0.0.0:2230
+ListenAddress 0.0.0.0:2020
 
 AuthenticationMethods publickey
 PubkeyAuthentication yes
@@ -269,8 +269,8 @@ The stock `Include /etc/ssh/sshd_config.d/*.conf`, `Subsystem sftp internal-sftp
 Protocol 2
 StrictModes yes
 
-Port 2230
-ListenAddress 0.0.0.0:2230
+Port 2020
+ListenAddress 0.0.0.0:2020
 
 AuthenticationMethods publickey
 PubkeyAuthentication yes
@@ -338,7 +338,7 @@ Steps 4–6 run even when nothing changes.
 
 [H `debian-d`] Before → after:
 ```
-ListenAddress 0.0.0.0:2230          ListenAddress 0.0.0.0:2230
+ListenAddress 0.0.0.0:2020          ListenAddress 0.0.0.0:2020
 PermitRootLogin yes                 PermitRootLogin no
   PermitRootLogin yes                 PermitRootLogin yes        (unchanged)
 #PermitRootLogin yes                #PermitRootLogin yes         (unchanged)
@@ -369,7 +369,7 @@ apt-get install -y ufw                 # Deb/Ubu/PVE, only if `ufw` is not on PA
 apk add ufw                            # Alpine equivalent
 ufw default deny incoming              # failure → return (:77-82)
 ufw default allow outgoing             # failure → return (:85-90)
-ufw allow 2230/tcp comment SSH         # failure is ONLY LOGGED (:94-100)
+ufw allow 2020/tcp comment SSH         # failure is ONLY LOGGED (:94-100)
 ufw allow "from any to any app 'LabHTTPS'"   # one per profile; ONE argv element (:199); failure logged
 sh -c "yes | ufw enable"               # failure → return (:113-116)
 rc-update add ufw default              # Alpine only; failure logged

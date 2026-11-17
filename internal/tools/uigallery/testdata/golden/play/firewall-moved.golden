@@ -3,7 +3,7 @@
 # Control characters are Unicode Control Pictures (ESC is ␛) and every line ends with $.
 
 === truecolor-dark-unicode-80: width 80, height 24, profile truecolor, dark, glyphs unicode
-  ␛[1;38;2;129;134;156mplay firewall/moved-2230␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
+  ␛[1;38;2;129;134;156mplay firewall/moved-2020␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
 $
 ␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mNote␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mPlay mode: hardn's own screens and prompts, on the real␛[m$
@@ -12,10 +12,10 @@ $
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156manswers. Nothing on this machine changes: every command and␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mfile is the fake's, and its record is shown when play ends.␛[m$
 $
-␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mInfo: firewall/moved-2230␛[m$
+␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mInfo: firewall/moved-2020␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mweb-01.example.net runs Debian 13. ufw active, allowing 22,␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156msshd -T says 22, 2230 bound: ufw refuses what accepts SSH, and␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mss doesn't say whose 2230 is, so it gets no row. Enable␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156msshd -T says 22, 2020 bound: ufw refuses what accepts SSH, and␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mss doesn't say whose 2020 is, so it gets no row. Enable␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mrefuses (decision 2).␛[m$
 $
 ␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mFirewall Settings␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
@@ -43,7 +43,7 @@ $
   ␛[1;38;2;129;134;156mPorts␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
 $
    ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216m22/tcp␛[m               ␛[38;2;129;134;156mOpen␛[m ␛[38;2;219;184;83mnothing listening␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m2230/tcp␛[m             ␛[38;2;129;134;156mBlocked sshd␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m2020/tcp␛[m             ␛[38;2;129;134;156mBlocked sshd␛[m$
 $
   ␛[4;38;2;129;134;156;4mS␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4ml␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4mc␛[m␛[4;38;2;129;134;156;4mt␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4ma␛[m␛[4;38;2;129;134;156;4mn␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mp␛[m␛[4;38;2;129;134;156;4mt␛[m␛[4;38;2;129;134;156;4mi␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mn␛[m$
 $
@@ -86,7 +86,7 @@ $
   ␛[1;38;2;129;134;156mPorts␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
 $
    ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216m22/tcp␛[m               ␛[38;2;129;134;156mOpen␛[m ␛[38;2;219;184;83mnothing listening␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m2230/tcp␛[m             ␛[38;2;129;134;156mBlocked sshd␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m2020/tcp␛[m             ␛[38;2;129;134;156mBlocked sshd␛[m$
 $
   ␛[4;38;2;129;134;156;4mS␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4ml␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4mc␛[m␛[4;38;2;129;134;156;4mt␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4ma␛[m␛[4;38;2;129;134;156;4mn␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mp␛[m␛[4;38;2;129;134;156;4mt␛[m␛[4;38;2;129;134;156;4mi␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mn␛[m$
 $
@@ -146,7 +146,7 @@ $
 $
   ␛[1;38;2;129;134;156mPorts␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
 $
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m2230/tcp␛[m             ␛[38;2;129;134;156mNot filtered sshd␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m2020/tcp␛[m             ␛[38;2;129;134;156mNot filtered sshd␛[m$
 $
   ␛[4;38;2;129;134;156;4mS␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4ml␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4mc␛[m␛[4;38;2;129;134;156;4mt␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4ma␛[m␛[4;38;2;129;134;156;4mn␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mp␛[m␛[4;38;2;129;134;156;4mt␛[m␛[4;38;2;129;134;156;4mi␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mn␛[m$
 $
@@ -160,7 +160,7 @@ $
 $
   ␛[1;38;2;129;134;156msimulated system␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
 $
-␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mInfo: firewall/moved-2230␛[m$
+␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mInfo: firewall/moved-2020␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mRecorded by the fake, not done: what each step ran on␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mweb-01.example.net, and the files it changed, in order;␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mhardn's own journal, run directory and backups left out.␛[m$
@@ -170,7 +170,7 @@ $
 $
 
 === plain-80: width 80, height 24, profile notty, dark, glyphs ascii, plain
-  play firewall/moved-2230 -------------------------------------$
+  play firewall/moved-2020 -------------------------------------$
 $
 # Note$
 # Play mode: hardn's own screens and prompts, on the real$
@@ -179,10 +179,10 @@ $
 # answers. Nothing on this machine changes: every command and$
 # file is the fake's, and its record is shown when play ends.$
 $
-# Info: firewall/moved-2230$
+# Info: firewall/moved-2020$
 # web-01.example.net runs Debian 13. ufw active, allowing 22,$
-# sshd -T says 22, 2230 bound: ufw refuses what accepts SSH, and$
-# ss doesn't say whose 2230 is, so it gets no row. Enable$
+# sshd -T says 22, 2020 bound: ufw refuses what accepts SSH, and$
+# ss doesn't say whose 2020 is, so it gets no row. Enable$
 # refuses (decision 2).$
 $
 # Firewall Settings ############################################$
@@ -210,7 +210,7 @@ $
   Ports --------------------------------------------------------$
 $
   [ ] 22/tcp               Open nothing listening$
-   -  2230/tcp             Blocked sshd$
+   -  2020/tcp             Blocked sshd$
 $
   Select an option$
 $
@@ -253,7 +253,7 @@ $
   Ports --------------------------------------------------------$
 $
   [ ] 22/tcp               Open nothing listening$
-   -  2230/tcp             Blocked sshd$
+   -  2020/tcp             Blocked sshd$
 $
   Select an option$
 $
@@ -313,7 +313,7 @@ $
 $
   Ports --------------------------------------------------------$
 $
-   -  2230/tcp             Not filtered sshd$
+   -  2020/tcp             Not filtered sshd$
 $
   Select an option$
 $
@@ -327,7 +327,7 @@ $
 $
   simulated system ---------------------------------------------$
 $
-# Info: firewall/moved-2230$
+# Info: firewall/moved-2020$
 # Recorded by the fake, not done: what each step ran on$
 # web-01.example.net, and the files it changed, in order;$
 # hardn's own journal, run directory and backups left out.$
@@ -337,7 +337,7 @@ $
 $
 
 === truecolor-dark-unicode-60: width 60, height 24, profile truecolor, dark, glyphs unicode
-  ␛[1;38;2;129;134;156mplay firewall/moved-2230␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
+  ␛[1;38;2;129;134;156mplay firewall/moved-2020␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
 $
 ␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mNote␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mPlay mode: hardn's own screens and prompts, on the real␛[m$
@@ -347,10 +347,10 @@ $
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mand file is the fake's, and its record is shown when play␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mends.␛[m$
 $
-␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mInfo: firewall/moved-2230␛[m$
+␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mInfo: firewall/moved-2020␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mweb-01.example.net runs Debian 13. ufw active, allowing␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156m22, sshd -T says 22, 2230 bound: ufw refuses what accepts␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mSSH, and ss doesn't say whose 2230 is, so it gets no row.␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156m22, sshd -T says 22, 2020 bound: ufw refuses what accepts␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mSSH, and ss doesn't say whose 2020 is, so it gets no row.␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mEnable refuses (decision 2).␛[m$
 $
 ␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mFirewall Settings␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
@@ -389,7 +389,7 @@ $
 $
    ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216m22/tcp␛[m$
       ␛[38;2;129;134;156mOpen␛[m ␛[38;2;219;184;83mnothing listening␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m2230/tcp␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m2020/tcp␛[m$
       ␛[38;2;129;134;156mBlocked sshd␛[m$
 $
   ␛[4;38;2;129;134;156;4mS␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4ml␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4mc␛[m␛[4;38;2;129;134;156;4mt␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4ma␛[m␛[4;38;2;129;134;156;4mn␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mp␛[m␛[4;38;2;129;134;156;4mt␛[m␛[4;38;2;129;134;156;4mi␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mn␛[m$
@@ -448,7 +448,7 @@ $
 $
    ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216m22/tcp␛[m$
       ␛[38;2;129;134;156mOpen␛[m ␛[38;2;219;184;83mnothing listening␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m2230/tcp␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m2020/tcp␛[m$
       ␛[38;2;129;134;156mBlocked sshd␛[m$
 $
   ␛[4;38;2;129;134;156;4mS␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4ml␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4mc␛[m␛[4;38;2;129;134;156;4mt␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4ma␛[m␛[4;38;2;129;134;156;4mn␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mp␛[m␛[4;38;2;129;134;156;4mt␛[m␛[4;38;2;129;134;156;4mi␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mn␛[m$
@@ -525,7 +525,7 @@ $
 $
   ␛[1;38;2;129;134;156mPorts␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
 $
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m2230/tcp␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m2020/tcp␛[m$
       ␛[38;2;129;134;156mNot filtered sshd␛[m$
 $
   ␛[4;38;2;129;134;156;4mS␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4ml␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4mc␛[m␛[4;38;2;129;134;156;4mt␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4ma␛[m␛[4;38;2;129;134;156;4mn␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mp␛[m␛[4;38;2;129;134;156;4mt␛[m␛[4;38;2;129;134;156;4mi␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mn␛[m$
@@ -543,7 +543,7 @@ $
 $
   ␛[1;38;2;129;134;156msimulated system␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
 $
-␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mInfo: firewall/moved-2230␛[m$
+␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mInfo: firewall/moved-2020␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mRecorded by the fake, not done: what each step ran on␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mweb-01.example.net, and the files it changed, in order;␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mhardn's own journal, run directory and backups left out.␛[m$

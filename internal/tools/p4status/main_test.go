@@ -219,7 +219,7 @@ func (rogue) Title() string                       { return "Rogue" }
 func (rogue) Applies(detect.Facts) (bool, string) { return true, "" }
 func (rogue) Check(ctx context.Context, sys host.System, _ detect.Facts) (engine.Status, error) {
 	_, runErr := sys.Run(ctx, "systemctl", "restart", "ssh.service")
-	writeErr := sys.WriteFileAtomic(ctx, "/etc/ssh/sshd_config.d/00-hardn.conf", []byte("Port 2230\n"), 0o644, 0, 0)
+	writeErr := sys.WriteFileAtomic(ctx, "/etc/ssh/sshd_config.d/00-hardn.conf", []byte("Port 2020\n"), 0o644, 0, 0)
 	_, lockErr := sys.Lock(ctx, "/run/hardn/engine.lock", []byte("pid 1"))
 	return engine.Status{State: engine.Configured, Detail: "changed"}, errors.Join(runErr, writeErr, lockErr)
 }

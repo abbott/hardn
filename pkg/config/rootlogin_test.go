@@ -183,14 +183,14 @@ func TestSave(t *testing.T) {
 
 	edited := []byte("permitRootLogin: \"no\"\n") // by hand, since
 	sys.AddFile(path, edited, 0o600, 0, 0)
-	c.SshPort = 2230
+	c.SshPort = 2020
 	if err := Save(ctx, sys, c); !errors.Is(err, ErrChanged) {
 		t.Errorf("Save over a file changed since = %v, want ErrChanged", err)
 	}
 	sys.AddSymlink("/etc/hardn/link.yml", path)
 	linked := DefaultConfig()
 	linked.setLoaded("/etc/hardn/link.yml", edited)
-	linked.SshPort = 2230
+	linked.SshPort = 2020
 	if err := Save(ctx, sys, linked); !errors.Is(err, host.ErrSymlink) {
 		t.Errorf("Save through a link = %v, want host.ErrSymlink", err)
 	}

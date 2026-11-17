@@ -24,16 +24,16 @@ New profiles: skip
 
 To                         Action      From
 --                         ------      ----
-2230/tcp                   ALLOW IN    Anywhere
+2020/tcp                   ALLOW IN    Anywhere
 22/tcp (OpenSSH)           LIMIT IN    Anywhere
-192.0.2.10 2230/tcp        ALLOW IN    192.0.2.0/24
+192.0.2.10 2020/tcp        ALLOW IN    192.0.2.0/24
 6000:6007,8080/tcp         DENY IN     Anywhere                   (log) # x11 ALLOW IN y
 22 on eth0                 ALLOW IN    Anywhere
 Anywhere on eth1           ALLOW IN    Anywhere
 Anywhere                   DENY OUT    192.0.2.7
-2230/tcp (v6)              ALLOW IN    Anywhere (v6)
+2020/tcp (v6)              ALLOW IN    Anywhere (v6)
 22/tcp (OpenSSH (v6))      LIMIT IN    Anywhere (v6)
-2001:db8::10 2230/tcp      REJECT IN   2001:db8::/32
+2001:db8::10 2020/tcp      REJECT IN   2001:db8::/32
 
 Anywhere (v6)              ALLOW FWD   Anywhere (v6)
 `
@@ -52,16 +52,16 @@ func TestParseStatus(t *testing.T) {
 		fam                                        ufw.Family
 	}
 	want := []r{
-		{"allow", "in", "tcp", "", "2230", "", "", ufw.IPv4},
+		{"allow", "in", "tcp", "", "2020", "", "", ufw.IPv4},
 		{"limit", "in", "tcp", "", "22", "", "", ufw.IPv4},
-		{"allow", "in", "tcp", "192.0.2.10", "2230", "192.0.2.0/24", "", ufw.IPv4},
+		{"allow", "in", "tcp", "192.0.2.10", "2020", "192.0.2.0/24", "", ufw.IPv4},
 		{"deny", "in", "tcp", "", "6000:6007,8080", "", "", ufw.IPv4},
 		{"allow", "in", "any", "", "22", "", "eth0", ufw.IPv4},
 		{"allow", "in", "any", "", "", "", "eth1", ufw.IPv4},
 		{"deny", "out", "any", "", "", "192.0.2.7", "", ufw.IPv4},
-		{"allow", "in", "tcp", "", "2230", "", "", ufw.IPv6},
+		{"allow", "in", "tcp", "", "2020", "", "", ufw.IPv6},
 		{"limit", "in", "tcp", "", "22", "", "", ufw.IPv6},
-		{"reject", "in", "tcp", "2001:db8::10", "2230", "2001:db8::/32", "", ufw.IPv6},
+		{"reject", "in", "tcp", "2001:db8::10", "2020", "2001:db8::/32", "", ufw.IPv6},
 		{"allow", "fwd", "any", "", "", "", "", ufw.IPv6},
 	}
 	var got []r
@@ -99,12 +99,12 @@ func TestParseTuples(t *testing.T) {
 	data := `*filter
 ### RULES ###
 
-### tuple ### allow tcp 2230 0.0.0.0/0 any 0.0.0.0/0 in
--A ufw-user-input -p tcp --dport 2230 -j ACCEPT
+### tuple ### allow tcp 2020 0.0.0.0/0 any 0.0.0.0/0 in
+-A ufw-user-input -p tcp --dport 2020 -j ACCEPT
 
 ### tuple ### limit tcp 22 0.0.0.0/0 any 0.0.0.0/0 OpenSSH - in comment=5353482061636365737320666f7220616c696365
 ### tuple ### allow_log any 22 0.0.0.0/0 any 192.0.2.0/24 in_eth0
-### tuple ### deny tcp 2230 0.0.0.0/0 1234 0.0.0.0/0 - web in
+### tuple ### deny tcp 2020 0.0.0.0/0 1234 0.0.0.0/0 - web in
 ### tuple ### route:allow any any 0.0.0.0/0 any 0.0.0.0/0 in_eth0!out_eth1
 ### tuple ### allow tcp 22 0.0.0.0/0 in
 ### tuple ### drop tcp 22 0.0.0.0/0 any 0.0.0.0/0 in
@@ -113,10 +113,10 @@ func TestParseTuples(t *testing.T) {
 	rules, bad := ufw.ParseTuples([]byte(data), ufw.IPv4)
 	type r struct{ action, dir, proto, dst, dport, src, iface, app string }
 	want := []r{
-		{"allow", "in", "tcp", "", "2230", "", "", ""},
+		{"allow", "in", "tcp", "", "2020", "", "", ""},
 		{"limit", "in", "tcp", "", "22", "", "", "OpenSSH"},
 		{"allow", "in", "any", "", "22", "192.0.2.0/24", "eth0", ""},
-		{"deny", "in", "tcp", "", "2230", "port 1234 app web", "", ""},
+		{"deny", "in", "tcp", "", "2020", "port 1234 app web", "", ""},
 		{"allow", "fwd", "any", "", "", "", "eth0!out_eth1", ""},
 	}
 	var got []r
@@ -138,7 +138,7 @@ func TestRead(t *testing.T) {
 	ctx := context.Background()
 	t.Run("stock, inactive", func(t *testing.T) {
 		m := newModel(t)
-		m.rules = []modelRule{{fam: ufw.IPv4, action: "allow", port: "2230"}, {fam: ufw.IPv6, action: "allow", port: "2230"}}
+		m.rules = []modelRule{{fam: ufw.IPv4, action: "allow", port: "2020"}, {fam: ufw.IPv6, action: "allow", port: "2020"}}
 		h := m.host()
 		st, err := ufw.Read(ctx, h, notPVE)
 		if err != nil || !st.Known() {

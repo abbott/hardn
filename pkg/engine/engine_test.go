@@ -29,7 +29,7 @@ func TestIdempotent(t *testing.T) {
 	if err != nil || p.Err() != nil || len(p.Changes) != 1 {
 		t.Fatalf("first plan: %v, %v, %d changes", err, p.Err(), len(p.Changes))
 	}
-	want := "--- /etc/example/web.conf\n+++ /etc/example/web.conf\n@@ -1 +1,2 @@\n listen 22\n+listen 2230\n"
+	want := "--- /etc/example/web.conf\n+++ /etc/example/web.conf\n@@ -1 +1,2 @@\n listen 22\n+listen 2020\n"
 	if p.Changes[0].Diff != want {
 		t.Errorf("diff:\n%s\nwant:\n%s", p.Changes[0].Diff, want)
 	}
@@ -166,7 +166,7 @@ func TestConfirmDeadline(t *testing.T) {
 			ctx := context.Background()
 			h := newHost(t)
 			e := New(h, testOptions(h, nil, nil, c.facts))
-			fw := command("example.port/allow", StageFirewall, RiskLockout, argv(allow2230), argv(delete2230))
+			fw := command("example.port/allow", StageFirewall, RiskLockout, argv(allow2020), argv(delete2020))
 			p, err := e.Plan(ctx, []Control{&stub{id: "example.port", title: "Port", changes: []Change{fw}}}, nil)
 			if err != nil || p.Err() != nil {
 				t.Fatal(err, p.Err())
@@ -194,13 +194,13 @@ func TestConfirmDeadline(t *testing.T) {
 func TestIncompleteRollback(t *testing.T) {
 	ctx := context.Background()
 	h := newHost(t)
-	h.failOn(delete2230)
+	h.failOn(delete2020)
 	h.failOn("example-check")
 	var log bytes.Buffer
 	hs := &holds{}
 	e := New(h, testOptions(h, hs, &log, debian13))
 	p, err := e.Plan(ctx, []Control{&stub{id: "example.port", title: "Port", changes: []Change{
-		command("example.port/allow", StageFirewall, RiskLockout, argv(allow2230), argv(delete2230)),
+		command("example.port/allow", StageFirewall, RiskLockout, argv(allow2020), argv(delete2020)),
 		command("example.port/check", StageVerify, RiskLockout, argv("example-check"), nil),
 	}}}, nil)
 	if err != nil || p.Err() != nil {
@@ -233,7 +233,7 @@ func TestRolledBackElsewhere(t *testing.T) {
 	h := newHost(t)
 	hs := &holds{}
 	e := New(h, testOptions(h, hs, nil, debian13))
-	gone := command("example.port/allow", StageFirewall, RiskLockout, argv(allow2230), argv(delete2230))
+	gone := command("example.port/allow", StageFirewall, RiskLockout, argv(allow2020), argv(delete2020))
 	inner := gone.Apply
 	gone.Apply = func(ctx context.Context, sys host.System, run Run) (Ran, error) {
 		ran, err := inner(ctx, sys, run)
@@ -254,10 +254,10 @@ func TestRolledBackElsewhere(t *testing.T) {
 	if fe.Change != "example.port/allow" || fe.Step != StepJournalAfter || !fe.Rollback.Nothing {
 		t.Errorf("failed at %q %q, rollback %+v", fe.Change, fe.Step, fe.Rollback)
 	}
-	if u := fe.Unjournalled; u == nil || u.Change != "example.port/allow" || journalWords(revert.Journal{Undo: u.Undo.Steps}) != "undo [ufw delete allow 2230/tcp] backup []" {
+	if u := fe.Unjournalled; u == nil || u.Change != "example.port/allow" || journalWords(revert.Journal{Undo: u.Undo.Steps}) != "undo [ufw delete allow 2020/tcp] backup []" {
 		t.Errorf("unjournalled %+v", fe.Unjournalled)
 	}
-	if !strings.Contains(err.Error(), "example.port/allow ran, and the journal does not hold what undoes it") || !strings.Contains(err.Error(), "ufw delete allow 2230/tcp") {
+	if !strings.Contains(err.Error(), "example.port/allow ran, and the journal does not hold what undoes it") || !strings.Contains(err.Error(), "ufw delete allow 2020/tcp") {
 		t.Errorf("error does not name what may be left: %v", err)
 	}
 	if strings.Contains(h.runs(p.ID), "example-tool") {
@@ -276,8 +276,8 @@ func TestDiff(t *testing.T) {
 		want          string
 	}{
 		{"changed", s("a\nb\n"), s("a\nc\n"), "--- /etc/x.conf\n+++ /etc/x.conf\n@@ -1,2 +1,2 @@\n a\n-b\n+c\n"},
-		{"created", nil, s("Port 2230\n"), "--- /dev/null\n+++ /etc/x.conf\n@@ -0,0 +1 @@\n+Port 2230\n"},
-		{"removed", s("Port 2230\n"), nil, "--- /etc/x.conf\n+++ /dev/null\n@@ -1 +0,0 @@\n-Port 2230\n"},
+		{"created", nil, s("Port 2020\n"), "--- /dev/null\n+++ /etc/x.conf\n@@ -0,0 +1 @@\n+Port 2020\n"},
+		{"removed", s("Port 2020\n"), nil, "--- /etc/x.conf\n+++ /dev/null\n@@ -1 +0,0 @@\n-Port 2020\n"},
 		{"created empty", nil, s(""), "--- /dev/null\n+++ /etc/x.conf\n"},
 		{"unchanged", s("a\n"), s("a\n"), ""},
 		{"neither", nil, nil, ""},

@@ -15,7 +15,7 @@ On a Debian 12 host with everything configured, with no colour:
 
   [+] User                 + non-root, sudo
                              ~ passwordless sudo
-  [+] SSH                  + key-only, no root, port 2230
+  [+] SSH                  + key-only, no root, port 2020
   [+] Firewall             + deny policy
   [+] Kernel               + 6 items applied
   [+] Auto Updates         + unattended-upgrades
@@ -153,7 +153,7 @@ The maintainer's text of 2026-11-14, after the scenarios, `plus`:
    ⛛  User                 + non-root, sudo, key-only auth
                              ⭘ No password to become root
    ⛛  SSH Login            + root disallowed
-   ⛛  SSH Port             + non-default (2230)
+   ⛛  SSH Port             + non-default (2020)
    ⛛  Firewall             + deny policy
    ⛛  Kernel               + 6 items applied
    ⛛  Auto Updates         + unattended-upgrades
@@ -248,7 +248,7 @@ Gates first. In each, (a) is recommended. Decisions 13 to 20 came later and rest
    - (a) *Recommended:* not bold. Bold draws the eye to the rows that need nothing.
    - (b) Bold.
 8. **Where the form applies: "+" or brackets.** Needs 13 (a) or (b).
-   - (a) *Recommended:* every status row on a screen: the main menu's and each screen's own, so a row reads the same in both. A row that shows a value as its word stays: the SSH Port row's "2230/tcp", a Figma frame; no shipped row sets a word today. The Markdown report keeps "Configured" in its State column, and `hardn check` and the JSON keep their words: no colour or mark is there to carry it.
+   - (a) *Recommended:* every status row on a screen: the main menu's and each screen's own, so a row reads the same in both. A row that shows a value as its word stays: the SSH Port row's "2020/tcp", a Figma frame; no shipped row sets a word today. The Markdown report keeps "Configured" in its State column, and `hardn check` and the JSON keep their words: no colour or mark is there to carry it.
    - (b) The main menu only: SSH Login reads "+ root disallowed" (or "[root disallowed]") there and "Configured root disallowed" on its screen.
 9. **The other state words.** *Restated as 15 for "+". Asked only with 13 (b), brackets.* Drawn: `mixed`.
    - (a) *Recommended:* kept: "Partial", "Not Configured", "Not Applicable" and "Unknown", then the detail, as today.
@@ -356,17 +356,17 @@ The maintainer drew it:
 
 >>>
 
-   ⛛  SSH                  + key-only, no root login, port 2230
+   ⛛  SSH                  + key-only, no root login, port 2020
 ```
 
 and wrote: "use this pattern then", "adopt the rest".
 
-Later the same day he shortened the words: 'i much prefer "no root" if it makes sense to use as opposed to "no root login". Let's go with "+ key+password, no root, port 2230" for now.' So the row says "no root" for "no root login", and "key+password" for SSH Auth's "key and password". The controls' own details are unchanged.
+Later the same day he shortened the words: 'i much prefer "no root" if it makes sense to use as opposed to "no root login". Let's go with "+ key+password, no root, port 2020" for now.' So the row says "no root" for "no root login", and "key+password" for SSH Auth's "key and password". The controls' own details are unchanged.
 
 ### 7.1 What was adopted
 
 - **S1. One row, "SSH"**: SSH Login, SSH Auth and SSH Port together, for display alone. The three controls, their weights (15, 20, 5), forced levels, factors, findings, codes, the JSON, `hardn check` and the Markdown report stay as they are; the report keeps a row for each control.
-- **S2. All three Configured**: "+ key-only, no root, port 2230". Auth, then login, then "port N". He drew "no root login" and then chose "no root".
+- **S2. All three Configured**: "+ key-only, no root, port 2020". Auth, then login, then "port N". He drew "no root login" and then chose "no root".
 - **S3. Login and auth Configured, the port on 22**: the row is Partial, "Partial default port (22)", his text, with no line under it. The port's own Not Configured never makes the row Not Configured.
 - **S4. Login and auth not both Configured**: the state and detail v0.10.1's merge gives ("Partial root key-only", "Not Configured password auth on"); and where the port is 22, a line under the row in the warning colour, "~ Default port (22)". A port off 22 adds nothing, but on Proxmox VE, whose port is 22 (§7.3, proposed).
 - **S5. Menu item 2 is "SSH"**, its description unchanged. The screen's title is "SSH", and it shows the same one row. Its section and items stay.
@@ -384,36 +384,36 @@ The gallery: `menu-layout ssh` draws 21 cases (`mlSSHCases`, `TestMenuLayoutSSH`
 
 | Login and auth | Port | Row | Line under it |
 | --- | --- | --- | --- |
-| both Configured | off 22 | `+ key-only, no root, port 2230` | |
-| both Configured, key and password | off 22 | `+ key+password, no root, port 2230` | |
+| both Configured | off 22 | `+ key-only, no root, port 2020` | |
+| both Configured, key and password | off 22 | `+ key+password, no root, port 2020` | |
 | both Configured | on 22 | `Partial default port (22)` | |
-| both Configured | 22 and 2230 | `Partial ports 22 and 2230` | |
+| both Configured | 22 and 2020 | `Partial ports 22 and 2020` | |
 | both Configured | several, none 22 | `+ key-only, no root, 2 ports` | |
 | both Configured | not read | `Unknown port: can't read` | `~ Counted as not configured` |
 | one or both off | off 22 | v0.10.1's: `Not Configured password auth on` | |
 | one or both off | on 22 | the same | `~ Default port (22)` |
-| one or both off | 22 and 2230 | the same | `~ Ports 22 and 2230` |
+| one or both off | 22 and 2020 | the same | `~ Ports 22 and 2020` |
 | one or both off | not read | the same | `~ Counted as not configured` |
 | neither read | any | `Unknown can't read` | `~ Counted as not configured`, and the port's line where it is on 22 |
 | no SSH server | | `Not Applicable no SSH server` | |
 | Proxmox VE, all three | 22 | `+ key-only, root key-only, port 22` | |
-| Proxmox VE, login and auth Configured | off 22 | `Partial port 2230, not 22` | |
+| Proxmox VE, login and auth Configured | off 22 | `Partial port 2020, not 22` | |
 | Proxmox VE, login or auth off | 22 | v0.10.1's | |
-| Proxmox VE, login or auth off | off 22 | v0.10.1's | `~ Port 2230, not 22` (proposed) |
+| Proxmox VE, login or auth off | off 22 | v0.10.1's | `~ Port 2020, not 22` (proposed) |
 | Proxmox VE, login or auth off | other ports, 22 not held | v0.10.1's | `~ Other ports configured` (proposed) |
 | a part Not Applicable, the others Configured | any | `Not Applicable no SSH server` | |
 
 ### 7.4 Choices made where the list was silent
 
 1. **The Configured words replace v0.10.1's "root disallowed, key-only auth"**: "key-only" for `key-only auth`, "key+password" for `key and password`, "no root" for `root disallowed` (his words, above). A Configured detail with no word of its own is said as the control has it: "root locked".
-2. **Proxmox VE (proposed)**: "+ key-only, root key-only, port 22", 32 cells. Root logs in by key there, so the row does not say "no root"; 22 is the baseline there, so it is "port 22", not "default port". Off 22 the row is Partial, "port 2230, not 22"; where login or auth is off, that is the line under the row, "~ Port 2230, not 22", as "~ Default port (22)" is elsewhere.
-3. **The port on 22 and another port** ("22 and 2230", the confirm window): as the port on 22, Partial "ports 22 and 2230", or the line "~ Ports 22 and 2230" (proposed).
+2. **Proxmox VE (proposed)**: "+ key-only, root key-only, port 22", 32 cells. Root logs in by key there, so the row does not say "no root"; 22 is the baseline there, so it is "port 22", not "default port". Off 22 the row is Partial, "port 2020, not 22"; where login or auth is off, that is the line under the row, "~ Port 2020, not 22", as "~ Default port (22)" is elsewhere.
+3. **The port on 22 and another port** ("22 and 2020", the confirm window): as the port on 22, Partial "ports 22 and 2020", or the line "~ Ports 22 and 2020" (proposed).
 4. **Several ports, none 22** (proposed): "2 ports", to fit the 35 cells; the screen's SSH Port row lists them.
-5. **The port not read**, login and auth Configured: the row is Unknown, "port: " and the port's own reason ("port: not listening on 2230") (proposed), with "~ Counted as not configured" under it. Where login or auth is not Configured the port not read adds only that line.
+5. **The port not read**, login and auth Configured: the row is Unknown, "port: " and the port's own reason ("port: not listening on 2020") (proposed), with "~ Counted as not configured" under it. Where login or auth is not Configured the port not read adds only that line.
 6. **The order of states holds**: Not Configured, then Partial, then Unknown, among login and auth; the port never changes a row whose login and auth are not both Configured.
 7. **The port's line comes first** under the row, then the level's factors ("Counted as not configured", "Can't tell if sshd is patched"), each once.
 8. **No SSH server**: all three Not Applicable, and the row is too. "+" needs all three Configured: where one part is Not Applicable and the others Configured (sshd removed between two reads), the row is Not Applicable, "no SSH server"; a part read as off is still said.
-9. **Words that name the screen follow it**: the alert's route "Select option: 2) SSH"; Run All's "SSH's: 2230" for a port left to the screen; User Management's refusal "upgrade openssh in SSH (5)". The control `ssh.login` keeps its title "SSH Login" in `hardn check`, the report and Run All's rows.
+9. **Words that name the screen follow it**: the alert's route "Select option: 2) SSH"; Run All's "SSH's: 2020" for a port left to the screen; User Management's refusal "upgrade openssh in SSH (5)". The control `ssh.login` keeps its title "SSH Login" in `hardn check`, the report and Run All's rows.
 10. **Figma's frames and the component fixtures keep their labels** (`pkg/ui/screen/frames.go`, `pkg/ui/component/fixture`): they are the PNGs' record.
 
 ### 7.5 What a host now shows differently
@@ -424,7 +424,7 @@ The gallery: `menu-layout ssh` draws 21 cases (`mlSSHCases`, `TestMenuLayoutSSH`
 ### 7.6 Not verified, not done
 
 - **Nothing ran on Linux.** Every test is in process, on macOS, over the fake host.
-- **"key+password" beside "root locked", or on Proxmox VE, is cut** at the 35 cells: "key+password, root locked, port 2230" is 36 (37 with a port of five digits), "key+password, root key-only, port 22" is 36. "key+password, root locked, 2 ports" is 34 and fits. Every other Configured row fits, with a port of five digits ("key+password, no root, port 65535", 33). No shorter wording is chosen for "root locked" or Proxmox VE's "root key-only".
+- **"key+password" beside "root locked", or on Proxmox VE, is cut** at the 35 cells: "key+password, root locked, port 2020" is 36 (37 with a port of five digits), "key+password, root key-only, port 22" is 36. "key+password, root locked, 2 ports" is 34 and fits. Every other Configured row fits, with a port of five digits ("key+password, no root, port 65535", 33). No shorter wording is chosen for "root locked" or Proxmox VE's "root key-only".
 - **Login and auth off alike** is still cut, as in v0.10.1: "Not Configured root allowed, passw...".
 - **The README's screenshot** is older than this menu.
 - **Read, not run**: on `syslog` (Debian 13, aarch64), 2026-11-15, read-only: `sshd -T` has `permitrootlogin without-password`, `passwordauthentication no`, `kbdinteractiveauthentication no` and `port 22`, with `ssh.service` active. By the rules above its row is "Partial root key-only" with "~ Default port (22)" under it. hardn was not run there.
@@ -438,7 +438,7 @@ The maintainer decided, from this mock:
 ```
   ▽ User            + non-root, doas
                       ~ passwordless doas
-  ▽ SSH             + key-only, root locked, port 2230
+  ▽ SSH             + key-only, root locked, port 2020
   ○ Firewall        Review ~ no ufw
   ○ Kernel          Review ~ 6 unset
   ○ Auto Updates    Review ~ no apk-cron
@@ -474,7 +474,7 @@ Split so that only the rows change:
 ### 8.3 Choices made where the decision was silent
 
 1. **"~" after every state word**, Partial and Unknown too: "Partial ~ root key-only", "Unknown ~ can't read". Never after "+", a mark and no word.
-2. **A row that shows its own word** (Figma's "2230/tcp non-default") keeps its form, with no "~".
+2. **A row that shows its own word** (Figma's "2020/tcp non-default") keeps its form, with no "~".
 3. **sudo or doas is the tool each `USERS_NOPASSWD` finding names** ("alice: doas without password"), and "passwordless sudo, doas" where both do. The row's detail names the first tool that grants root, which may be one that asks a password (sudo with a password, doas `nopass`), so it is read only where no finding names a tool; where it names neither, "passwordless sudo".
 4. **"Maybe no password to become root"** is unchanged.
 5. **The glyphs gallery draws the new form**, since its current set is checked against `StatusRow`.

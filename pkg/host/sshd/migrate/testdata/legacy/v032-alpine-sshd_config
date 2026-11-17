@@ -1,8 +1,8 @@
 Protocol 2
 StrictModes yes
 
-Port 2230
-ListenAddress 0.0.0.0:2230
+Port 2020
+ListenAddress 0.0.0.0:2020
 
 AuthenticationMethods publickey
 PubkeyAuthentication yes

@@ -143,14 +143,14 @@ func newHost(t *testing.T, name string) *runHost {
 		h.env = nil
 		return withYML(t, dhcpcd(h, "192.0.2.1").withLog("publickey", "root", 1), ask)
 	case "hardened":
-		h := vm(debian13()).sshFile(sshd.HardnDropIn, "Port 2230\nPermitRootLogin no\nPasswordAuthentication no\n", 0o644)
-		h.rules, h.sess = []rule{{port: 2230}}, confirmSession
+		h := vm(debian13()).sshFile(sshd.HardnDropIn, "Port 2020\nPermitRootLogin no\nPasswordAuthentication no\n", 0o644)
+		h.rules, h.sess = []rule{{port: 2020}}, confirmSession
 		h.saveRules()
-		return withYML(t, dhcpcd(h, nameservers...).withLog("publickey", "george", 1), askYML("george", 1, 2230, false))
+		return withYML(t, dhcpcd(h, nameservers...).withLog("publickey", "george", 1), askYML("george", 1, 2020, false))
 	case "partial":
 		return withYML(t, dhcpcd(vm(debian13()), nameservers...).withLog("publickey", "george", 1), ask)
 	case "port":
-		return withYML(t, vm(debian13()).withLog("publickey", "george", 1), askYML("george", 1, 2230, false))
+		return withYML(t, vm(debian13()).withLog("publickey", "george", 1), askYML("george", 1, 2020, false))
 	case "pve9":
 		h := usersOn(pve9(), false).rootLike("*")
 		h.sshFile(sshd.MainConfig, sshd.IncludeLine+"\n\nUsePAM yes\nPermitRootLogin yes\n", 0o644) // as installed
@@ -223,13 +223,13 @@ func (h *runHost) read(t *testing.T, name string) runall.Reading {
 	return r
 }
 
-// confirmWindow applies the port change to 2230 on h, not confirmed:
+// confirmWindow applies the port change to 2020 on h, not confirmed:
 // hardn confirm pending, as the gallery's confirm-window.
 func confirmWindow(t *testing.T, h *runHost) {
 	t.Helper()
 	ctx := context.Background()
 	e := h.newEngine(nil)
-	p, err := e.Plan(ctx, []engine.Control{sshchange.Port{To: 2230}}, &config.Config{})
+	p, err := e.Plan(ctx, []engine.Control{sshchange.Port{To: 2020}}, &config.Config{})
 	if err != nil || len(p.Refused) > 0 {
 		t.Fatalf("confirm-window: plan: %v, refused %v", err, p.Refused)
 	}

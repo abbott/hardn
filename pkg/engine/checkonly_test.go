@@ -34,7 +34,7 @@ func TestCheckOnly(t *testing.T) {
 	if err != nil || len(reps) != 1 || reps[0].Status.State != Configured || reps[0].Err != nil {
 		t.Fatalf("Check: %+v, %v", reps, err)
 	}
-	other := command("ssh.port/allow", StageFirewall, RiskPlain, []string{"ufw", "allow", "2230/tcp"}, []string{"ufw", "delete", "allow", "2230/tcp"})
+	other := command("ssh.port/allow", StageFirewall, RiskPlain, []string{"ufw", "allow", "2020/tcp"}, []string{"ufw", "delete", "allow", "2020/tcp"})
 	p, err := e.Plan(ctx, []Control{checkOnly{}, &stub{id: "ssh.port", title: "SSH Port", changes: []Change{other}}}, nil)
 	if err != nil {
 		t.Fatal(err)

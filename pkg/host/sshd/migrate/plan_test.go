@@ -52,14 +52,14 @@ const customConf = sshd.DropInDir + "/10-site-hardn.conf"
 // The ssh.socket a v0.3.x listen.conf gives once a daemon-reload or a
 // reboot has read it, and the stock one it had before.
 const (
-	socket2230 = "Listen=[::]:2230 (Stream)\n"
+	socket2020 = "Listen=[::]:2020 (Stream)\n"
 	socket22   = "Listen=[::]:22 (Stream)\n"
 )
 
 func scenarios(t *testing.T) []scenario {
 	manage, listen := fixture(t, "v032-manage.conf"), fixture(t, "v032-listen.conf")
 	return []scenario{
-		{name: "v032-ubuntu", ssh: socketGen, platform: ubuntu2604, configFile: ManageConf, socket: socket2230,
+		{name: "v032-ubuntu", ssh: socketGen, platform: ubuntu2604, configFile: ManageConf, socket: socket2020,
 			files: map[string]string{sshd.MainConfig: stockMain, sshd.DropInDir + "/50-cloud-init.conf": cloudInit, ManageConf: manage, ListenConf: listen},
 			ops:   []string{"write " + sshd.HardnDropIn, "remove " + ManageConf, "remove-socket-drop-in " + ListenConf}},
 		// v0.3.x never ran daemon-reload after writing listen.conf
@@ -67,7 +67,7 @@ func scenarios(t *testing.T) []scenario {
 		{name: "v032-ubuntu-unreloaded", ssh: socketGen, platform: ubuntu2604, configFile: ManageConf, socket: socket22,
 			files: map[string]string{sshd.MainConfig: stockMain, sshd.DropInDir + "/50-cloud-init.conf": cloudInit, ManageConf: manage, ListenConf: listen},
 			ops:   []string{"write " + sshd.HardnDropIn, "remove " + ManageConf, "remove-socket-drop-in " + ListenConf}},
-		{name: "upgraded-ubuntu", ssh: socketGen, platform: ubuntu2604, configFile: HardnConf, socket: socket2230,
+		{name: "upgraded-ubuntu", ssh: socketGen, platform: ubuntu2604, configFile: HardnConf, socket: socket2020,
 			files: map[string]string{sshd.MainConfig: stockMain, sshd.DropInDir + "/50-cloud-init.conf": cloudInit, ManageConf: manage,
 				HardnConf: fixture(t, "main-hardn-r.conf"), ListenConf: listen},
 			ops: []string{"write " + sshd.HardnDropIn, "remove " + ManageConf, "remove " + HardnConf, "remove-socket-drop-in " + ListenConf}},
@@ -80,15 +80,15 @@ func scenarios(t *testing.T) []scenario {
 		{name: "custom-debian", ssh: service, platform: debian13, configFile: customConf,
 			files: map[string]string{sshd.MainConfig: stockMain, customConf: manage, ListenConf: listen},
 			ops:   []string{"write " + sshd.HardnDropIn, "remove " + customConf, "remove-socket-drop-in " + ListenConf}},
-		{name: "listen-only-ubuntu", ssh: socketGen, platform: ubuntu2604, socket: socket2230,
+		{name: "listen-only-ubuntu", ssh: socketGen, platform: ubuntu2604, socket: socket2020,
 			files: map[string]string{sshd.MainConfig: stockMain, ListenConf: listen},
 			ops:   []string{"write " + sshd.HardnDropIn, "remove-socket-drop-in " + ListenConf}},
-		{name: "desired-ubuntu", ssh: socketGen, platform: ubuntu2604, configFile: ManageConf, socket: socket2230,
+		{name: "desired-ubuntu", ssh: socketGen, platform: ubuntu2604, configFile: ManageConf, socket: socket2020,
 			desired: []Directive{{"PermitRootLogin", []string{"prohibit-password"}}, {"AuthorizedKeysFile", []string{".ssh/authorized_keys"}}, {"Banner", []string{"/etc/issue net"}}},
 			files:   map[string]string{sshd.MainConfig: stockMain, sshd.DropInDir + "/50-cloud-init.conf": cloudInit, ManageConf: manage, ListenConf: listen},
 			ops:     []string{"write " + sshd.HardnDropIn, "remove " + ManageConf, "remove-socket-drop-in " + ListenConf}},
 		{name: "kept-00-hardn", ssh: service, platform: debian13, configFile: ManageConf,
-			files: map[string]string{sshd.MainConfig: stockMain, ManageConf: manage, sshd.HardnDropIn: "# Managed by hardn.\nPort 2230\nPermitRootLogin prohibit-password\n"},
+			files: map[string]string{sshd.MainConfig: stockMain, ManageConf: manage, sshd.HardnDropIn: "# Managed by hardn.\nPort 2020\nPermitRootLogin prohibit-password\n"},
 			ops:   []string{"write " + sshd.HardnDropIn, "remove " + ManageConf}},
 		{name: "v032-alpine", ssh: openrc, platform: alpine324,
 			files: map[string]string{sshd.MainConfig: fixture(t, "v032-alpine-sshd_config")},
@@ -159,7 +159,7 @@ func TestPlanForLines(t *testing.T) {
 	if !slices.ContainsFunc(p.Carried, func(c Carried) bool { return c.File == ManageConf && c.Text == "PermitRootLogin no" }) {
 		t.Errorf("manage.conf's PermitRootLogin, which sshd reads first, is not carried: %+v", p.Carried)
 	}
-	if want := "[[::]:2230]"; strings.Join(fmtListeners(p.Hold), " ") != want {
+	if want := "[[::]:2020]"; strings.Join(fmtListeners(p.Hold), " ") != want {
 		t.Errorf("Hold = %v, want %s", p.Hold, want)
 	}
 	for _, k := range []string{"port", "listenaddress", "passwordauthentication", "authorizedkeysfile", "permitrootlogin"} {
@@ -180,7 +180,7 @@ func TestPlanForListeners(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got, want := strings.Join(fmtListeners(p.Hold), " "), "[[::]:2230 [::]:22]"; got != want {
+	if got, want := strings.Join(fmtListeners(p.Hold), " "), "[[::]:2020 [::]:22]"; got != want {
 		t.Errorf("Hold = %s, want %s", got, want)
 	}
 	if !strings.Contains(p.Ops[0].Note, "ListenAddress [::]:22, ListenAddress 0.0.0.0:22 added") {
@@ -189,7 +189,7 @@ func TestPlanForListeners(t *testing.T) {
 	if l := p.Listening; !l.Known || strings.Join(fmtListeners(l.All), " ") != "[[::]:22]" {
 		t.Errorf("Listening = %+v, want the socket's [::]:22, Known", l)
 	}
-	// The socket listens on 2230 only: sshd's default 22, which its files
+	// The socket listens on 2020 only: sshd's default 22, which its files
 	// configure but nothing listens on, is not opened.
 	_, p, err = plan(t, named(t, "listen-only-ubuntu"))
 	if err != nil {
@@ -203,11 +203,11 @@ func TestPlanForListeners(t *testing.T) {
 		t.Fatal(err)
 	}
 	if !slices.ContainsFunc(p.Dropped, func(c Carried) bool {
-		return c.File == ManageConf && c.Text == "ListenAddress 0.0.0.0:2230" && strings.Contains(c.Why, "would not bind")
+		return c.File == ManageConf && c.Text == "ListenAddress 0.0.0.0:2020" && strings.Contains(c.Why, "would not bind")
 	}) {
-		t.Errorf("manage.conf's ListenAddress 0.0.0.0:2230, which hardn.conf's Port 2230 and ListenAddress 0.0.0.0 configure too, is not dropped: %+v", p.Dropped)
+		t.Errorf("manage.conf's ListenAddress 0.0.0.0:2020, which hardn.conf's Port 2020 and ListenAddress 0.0.0.0 configure too, is not dropped: %+v", p.Dropped)
 	}
-	if slices.ContainsFunc(p.Carried, func(c Carried) bool { return c.Text == "ListenAddress 0.0.0.0:2230" }) {
+	if slices.ContainsFunc(p.Carried, func(c Carried) bool { return c.Text == "ListenAddress 0.0.0.0:2020" }) {
 		t.Error("the dropped line is still listed as carried")
 	}
 }
@@ -255,15 +255,15 @@ func TestPlanForNeedsSocket(t *testing.T) {
 // listen.conf's port is held on IPv4, and no IPv6 listener is added.
 func TestPlanForIPv4Socket(t *testing.T) {
 	sc := named(t, "v032-ubuntu")
-	sc.socket = "Listen=0.0.0.0:2230 (Stream)\n"
+	sc.socket = "Listen=0.0.0.0:2020 (Stream)\n"
 	h, p, opts := applyHost(t, sc)
-	if got, want := strings.Join(fmtListeners(p.Hold), " "), "[0.0.0.0:2230]"; got != want {
+	if got, want := strings.Join(fmtListeners(p.Hold), " "), "[0.0.0.0:2020]"; got != want {
 		t.Errorf("Hold = %s, want %s", got, want)
 	}
 	if strings.Contains(string(p.DropIn), "[::]") {
 		t.Errorf("00-hardn.conf adds an IPv6 listener:\n%s", p.DropIn)
 	}
-	if note := p.Ops[len(p.Ops)-1].Note; !strings.Contains(note, "0.0.0.0:2230") || strings.Contains(note, "both families") {
+	if note := p.Ops[len(p.Ops)-1].Note; !strings.Contains(note, "0.0.0.0:2020") || strings.Contains(note, "both families") {
 		t.Errorf("listen.conf's note %q does not say its port is kept on IPv4", note)
 	}
 	if _, err := Apply(context.Background(), h, p, opts); err != nil {
@@ -385,12 +385,12 @@ func TestListenersOf(t *testing.T) {
 		want string // "" with ok false
 	}{
 		{"", "[::]:22 0.0.0.0:22"},
-		{"Port 2230\nPort 22\n", "[::]:2230 0.0.0.0:2230 [::]:22 0.0.0.0:22"},
-		{"AddressFamily inet\nPort 2230\n", "0.0.0.0:2230"},
+		{"Port 2020\nPort 22\n", "[::]:2020 0.0.0.0:2020 [::]:22 0.0.0.0:22"},
+		{"AddressFamily inet\nPort 2020\n", "0.0.0.0:2020"},
 		{"AddressFamily inet6\n", "[::]:22"},
-		{"Port 2230\nListenAddress 0.0.0.0\nListenAddress 0.0.0.0:2230\n", "0.0.0.0:2230 0.0.0.0:2230"},
-		{"ListenAddress ::\nListenAddress [192.0.2.10]:2230\nPort 2222\n", "[::]:2222 192.0.2.10:2230"},
-		{"ListenAddress [::1]:2230 rdomain r1\n", "[::1]:2230 rdomain r1"},
+		{"Port 2020\nListenAddress 0.0.0.0\nListenAddress 0.0.0.0:2020\n", "0.0.0.0:2020 0.0.0.0:2020"},
+		{"ListenAddress ::\nListenAddress [192.0.2.10]:2020\nPort 2222\n", "[::]:2222 192.0.2.10:2020"},
+		{"ListenAddress [::1]:2020 rdomain r1\n", "[::1]:2020 rdomain r1"},
 		{"ListenAddress web-01.example.net\n", ""},
 		{"Port ssh\n", ""},
 		{"AddressFamily inet\nAddressFamily inet6\n", ""},
@@ -442,7 +442,7 @@ func TestPlanForRules(t *testing.T) {
 		err      error
 	}{
 		{name: "nothing to migrate", files: map[string]string{sshd.MainConfig: stockMain},
-			desired: []Directive{{"Port", []string{"2230"}}}, ssh: socketGen, platform: ubuntu2604},
+			desired: []Directive{{"Port", []string{"2020"}}}, ssh: socketGen, platform: ubuntu2604},
 		{name: "Debian opted into the socket", files: map[string]string{sshd.MainConfig: stockMain, ListenConf: listen},
 			ssh: socketNoGen, platform: debian13, left: []string{ListenConf + ": ssh.socket.d"}},
 		{name: "SSH mode unknown", files: map[string]string{sshd.MainConfig: stockMain, ListenConf: listen},

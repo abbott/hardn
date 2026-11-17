@@ -91,16 +91,16 @@ func statusHosts() []statusHost {
 			note: "Ubuntu 26.04 installed from the server ISO with no SSH key imported: ssh.socket on 22, ufw installed and inactive, " +
 				"cloud-init's 50-cloud-init.conf allowing passwords, alice in sudo, AppArmor enforcing, unattended-upgrades on; up 3 days."},
 		{name: "hardened", label: "Hardened Debian 13", about: "Every row as hardn wants it", host: hardened,
-			note: "Debian 13 after hardn: alice in sudo, ufw allowing 2230 alone, sshd on 2230 refusing root's login " +
+			note: "Debian 13 after hardn: alice in sudo, ufw allowing 2020 alone, sshd on 2020 refusing root's login " +
 				"and passwords, AppArmor enforcing, unattended-upgrades on, hardn.yml's nameservers in use; up 3 days."},
 		{name: "figma", label: "Figma's host", about: "00-TUI-MAIN's rows", host: figmaHost,
 			note: "Debian 13 with 00-TUI-MAIN's rows: the hardened host, but AppArmor loads no profile " +
 				"and unattended-upgrades is not installed; up 182 days."},
 		{name: "lockout", label: "Lockout", about: "ufw refuses SSH", host: lockout,
-			note: "The hardened host, but ufw allows 443 alone, so it refuses SSH on 2230: a new SSH session cannot log in."},
+			note: "The hardened host, but ufw allows 443 alone, so it refuses SSH on 2020: a new SSH session cannot log in."},
 		{name: "lockout-at-start", label: "Lockout at ufw's start", about: "ufw stopped, its rules refuse SSH", host: lockoutAtStart,
 			note: "The hardened host, but ufw is stopped, enabled at boot (ENABLED=yes), and its saved rules allow 443 alone: " +
-				"SSH on 2230 works until ufw starts, then a new SSH session cannot log in."},
+				"SSH on 2020 works until ufw starts, then a new SSH session cannot log in."},
 		{name: "reboot", label: "Reboot pending", about: "A newer kernel, Ubuntu 26.04", host: rebooting,
 			note: "The ubuntu2604 host, with a newer kernel installed than the one running and " +
 				"/var/run/reboot-required written."},

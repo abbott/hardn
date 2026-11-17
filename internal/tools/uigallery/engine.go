@@ -70,7 +70,7 @@ type scenario struct {
 	// dryRun stops the flow after the plan.
 	dryRun bool
 	// confirm, once the change is applied, confirms it from a new SSH
-	// connection to port 2230 with hardn confirm, which then cleans up
+	// connection to port 2020 with hardn confirm, which then cleans up
 	// what the change held (P-40).
 	confirm bool
 	// answers are what the user types to play it as it says: the form's
@@ -235,11 +235,11 @@ func failingReload() *fakeHost {
 // (testdata/legacy/v032-manage.conf) to the lines that change a login.
 func d9Host() *fakeHost {
 	h := socketHost()
-	h.f.AddFile(migrate.ManageConf, []byte("Protocol 2\nStrictModes yes\n\nListenAddress 0.0.0.0:2230\n\n"+
+	h.f.AddFile(migrate.ManageConf, []byte("Protocol 2\nStrictModes yes\n\nListenAddress 0.0.0.0:2020\n\n"+
 		"AuthenticationMethods publickey\nPubkeyAuthentication yes\n\nPermitRootLogin no\nAllowUsers alice\n\n"+
 		"PasswordAuthentication no\nPermitEmptyPasswords no\n\nAuthorizedKeysFile    .ssh/authorized_keys    .ssh_%u/authorized_keys\n"), 0o644, 0, 0)
-	h.f.AddFile(migrate.ListenConf, []byte("[Socket]\nListenStream=\nListenStream=2230\n"), 0o644, 0, 0)
-	h.allowed = []uint16{22, 2230}
+	h.f.AddFile(migrate.ListenConf, []byte("[Socket]\nListenStream=\nListenStream=2020\n"), 0o644, 0, 0)
+	h.allowed = []uint16{22, 2020}
 	h.saveRules()
 	h.configured = []string{"[::]:22", "0.0.0.0:22"}
 	h.bound = slices.Clone(h.configured)
@@ -253,24 +253,24 @@ const typeTheHostname = "Type the hostname"
 // scenarios returns the engine's scenarios, in the order the menu lists
 // them.
 func scenarios() []scenario {
-	port, typed := sshControl(steps.SSH{Port: 2230}), []string{hostName}
+	port, typed := sshControl(steps.SSH{Port: 2020}), []string{hostName}
 	const (
 		stock   = "sshd listens on port 22, and ufw is active, allowing 22/tcp."
 		confirm = "Type the hostname, " + hostName + ", to apply it; 0 declines."
 	)
 	return append([]scenario{
-		{name: "ssh-port-debian13", label: "SSH port, Debian 13", about: "Port 2230 through ssh.service",
-			note: []string{hostFQDN + " runs Debian 13; sshd is started by ssh.service. " + stock, "The change: SSH port 2230, port 22 held until confirmed. " + confirm},
+		{name: "ssh-port-debian13", label: "SSH port, Debian 13", about: "Port 2020 through ssh.service",
+			note: []string{hostFQDN + " runs Debian 13; sshd is started by ssh.service. " + stock, "The change: SSH port 2020, port 22 held until confirmed. " + confirm},
 			host: newHost, controls: []engine.Control{port},
-			question: "Change the SSH port to 2230?", answers: typed, ends: flow.Applied},
-		{name: "ssh-port-ubuntu2604", label: "SSH port, Ubuntu 26.04", about: "Port 2230 through ssh.socket",
-			note: []string{hostFQDN + " runs Ubuntu 26.04; ssh.socket listens, from sshd-socket-generator. " + stock, "The change: SSH port 2230, port 22 held until confirmed. " + confirm},
+			question: "Change the SSH port to 2020?", answers: typed, ends: flow.Applied},
+		{name: "ssh-port-ubuntu2604", label: "SSH port, Ubuntu 26.04", about: "Port 2020 through ssh.socket",
+			note: []string{hostFQDN + " runs Ubuntu 26.04; ssh.socket listens, from sshd-socket-generator. " + stock, "The change: SSH port 2020, port 22 held until confirmed. " + confirm},
 			host: socketHost, controls: []engine.Control{port},
-			question: "Change the SSH port to 2230?", answers: typed, ends: flow.Applied},
-		{name: "ssh-port-alpine324", label: "SSH port, Alpine 3.24", about: "Port 2230 through OpenRC",
-			note: []string{hostFQDN + " runs Alpine 3.24; sshd is OpenRC's, and ufw is not installed. Elevation is doas.", "The change: SSH port 2230, port 22 held until confirmed. " + confirm},
+			question: "Change the SSH port to 2020?", answers: typed, ends: flow.Applied},
+		{name: "ssh-port-alpine324", label: "SSH port, Alpine 3.24", about: "Port 2020 through OpenRC",
+			note: []string{hostFQDN + " runs Alpine 3.24; sshd is OpenRC's, and ufw is not installed. Elevation is doas.", "The change: SSH port 2020, port 22 held until confirmed. " + confirm},
 			host: openRCHost, controls: []engine.Control{port},
-			question: "Change the SSH port to 2230?", answers: typed, ends: flow.Applied},
+			question: "Change the SSH port to 2020?", answers: typed, ends: flow.Applied},
 		{name: "keyonly-debian13", label: "Key-only login", about: "No password login, Debian 13",
 			note: []string{hostFQDN + " runs Debian 13. " + stock, "The change: SSH login by key only. " + confirm},
 			host: newHost, controls: []engine.Control{keyOnly()},
@@ -284,20 +284,20 @@ func scenarios() []scenario {
 			host: newHost, controls: []engine.Control{sudoersGrant()},
 			question: "Let alice use sudo without a password?", answers: []string{"y"}, ends: flow.Applied},
 		{name: "refused-d9-ubuntu2604", label: "Refused: v0.3.2 listen.conf", about: "The migration on a D9 host (P-39)",
-			note: []string{hostFQDN + " runs Ubuntu 26.04, hardened by hardn v0.3.2: its manage.conf, and a listen.conf for port 2230 written with no daemon-reload, so ssh.socket still listens on 22.",
+			note: []string{hostFQDN + " runs Ubuntu 26.04, hardened by hardn v0.3.2: its manage.conf, and a listen.conf for port 2020 written with no daemon-reload, so ssh.socket still listens on 22.",
 				"The change: hardn's v0.3.2 SSH files moved into 00-hardn.conf. The plan refuses it, with a report (P-39 (a))."},
 			host: d9Host, controls: []engine.Control{migration()},
 			question: "Move hardn's v0.3.2 SSH files into 00-hardn.conf?", ends: flow.Failed},
-		{name: "failed-reload-debian13", label: "Failed, rolled back", about: "Port 2230, the reload refused",
-			note: []string{hostFQDN + " runs Debian 13. " + stock + " Its next reload of ssh.service fails.", "The change: SSH port 2230. " + confirm},
+		{name: "failed-reload-debian13", label: "Failed, rolled back", about: "Port 2020, the reload refused",
+			note: []string{hostFQDN + " runs Debian 13. " + stock + " Its next reload of ssh.service fails.", "The change: SSH port 2020. " + confirm},
 			host: failingReload, controls: []engine.Control{port},
-			question: "Change the SSH port to 2230?", answers: typed, ends: flow.Failed},
-		{name: "confirm-cleanup-debian13", label: "Confirmed, cleaned up", about: "Port 2230, then hardn confirm (P-40)",
+			question: "Change the SSH port to 2020?", answers: typed, ends: flow.Failed},
+		{name: "confirm-cleanup-debian13", label: "Confirmed, cleaned up", about: "Port 2020, then hardn confirm (P-40)",
 			note: []string{hostFQDN + " runs Debian 13; sshd listens on port 22, and ufw is installed, inactive, with no rules.",
-				"The change: SSH port 2230 with ufw enabled, port 22 and its rule held until confirmed. " + confirm,
-				"Then a new SSH connection to port 2230 confirms it with hardn confirm, which drops port 22 and the rule hardn added for it (P-40)."},
-			host: inactiveUFW, controls: []engine.Control{sshControl(steps.SSH{Port: 2230, UFW: steps.UFWEnable})},
-			question: "Change the SSH port to 2230 and enable ufw?", confirm: true, answers: typed, ends: flow.Applied},
+				"The change: SSH port 2020 with ufw enabled, port 22 and its rule held until confirmed. " + confirm,
+				"Then a new SSH connection to port 2020 confirms it with hardn confirm, which drops port 22 and the rule hardn added for it (P-40)."},
+			host: inactiveUFW, controls: []engine.Control{sshControl(steps.SSH{Port: 2020, UFW: steps.UFWEnable})},
+			question: "Change the SSH port to 2020 and enable ufw?", confirm: true, answers: typed, ends: flow.Applied},
 		{name: "best-effort-ubuntu2204", label: "Best-effort release", about: "The plan's warning, Ubuntu 22.04 (P-41)",
 			note: []string{hostFQDN + " runs Ubuntu 22.04, a best-effort release: its vendor still supports it, and hardn changes it but makes no promises for it. " + stock, "The plan alone, for key-only login: it carries the release's warning (P-41)."},
 			host: ubuntu2204Host, controls: []engine.Control{keyOnly()},
@@ -468,7 +468,7 @@ func (s *session) runScenario(sc scenario) error {
 }
 
 // confirmFromNewConnection is hardn confirm from a new SSH connection to
-// port 2230, as cmd/hardn runs it (confirmAndCleanUp, in a main package
+// port 2020, as cmd/hardn runs it (confirmAndCleanUp, in a main package
 // the gallery cannot import): the claim, then the clean-up of what the
 // change held through the engine, its run rendered by pkg/output and its
 // report (confirm.Held.Report) as messages, as cmd/hardn's showCleanup
@@ -481,14 +481,14 @@ func (s *session) runScenario(sc scenario) error {
 // exits 0 where hardn confirm would exit 1.
 func (s *session) confirmFromNewConnection(h *fakeHost) error {
 	c, gap := s.p.Ctx, strings.Repeat("\n", theme.SectionGap)
-	rec := &recorder{host: h, f: h.f, title: "hardn confirm, from a new connection to port 2230", opening: "Confirmed: the revert timer stopped"}
+	rec := &recorder{host: h, f: h.f, title: "hardn confirm, from a new connection to port 2020", opening: "Confirmed: the revert timer stopped"}
 	s.engineRuns = append(s.engineRuns, rec)
 	// conn is alice's new connection: its sshd process starts after the
 	// apply, so it was not running when MarkApplied listed them.
 	conn := h.connect()
 	ro := revert.Options{Now: clock}
 	blocks := []string{component.Callout{Kind: component.MessageInfo, Title: rec.title, Body: []string{
-		"alice opens a new SSH connection to " + hostFQDN + " on port 2230, from 192.0.2.10, and runs sudo hardn confirm.",
+		"alice opens a new SSH connection to " + hostFQDN + " on port 2020, from 192.0.2.10, and runs sudo hardn confirm.",
 	}}.Render(c)}
 	rec.begin()
 	held, err := confirm.Claim(context.Background(), h.f, conn, ro)

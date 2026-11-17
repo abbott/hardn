@@ -12,7 +12,7 @@
    ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mSSH Auth␛[m$
       ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mkey-only auth␛[m$
    ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mSSH Port␛[m$
-      ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mnon-default (2230)␛[m$
+      ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mnon-default (2020)␛[m$
    ␛[38;2;231;70;105m⭘␛[m  ␛[38;2;192;196;216mAppArmor␛[m$
       ␛[38;2;231;70;105mReview␛[m$
    ␛[38;2;231;70;105m⭘␛[m  ␛[38;2;192;196;216mAuto Updates␛[m$
@@ -23,7 +23,7 @@
    ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mFirewall␛[m             ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mdeny policy␛[m$
    ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mSSH Login␛[m            ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mroot disallowed␛[m$
    ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mSSH Auth␛[m             ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mkey-only auth␛[m$
-   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mSSH Port␛[m             ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mnon-default (2230)␛[m$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mSSH Port␛[m             ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mnon-default (2020)␛[m$
    ␛[38;2;231;70;105m⭘␛[m  ␛[38;2;192;196;216mAppArmor␛[m             ␛[38;2;231;70;105mReview␛[m$
    ␛[38;2;231;70;105m⭘␛[m  ␛[38;2;192;196;216mAuto Updates␛[m         ␛[38;2;231;70;105mReview␛[m$
 
@@ -32,7 +32,7 @@
    ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mFirewall␛[m             ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mdeny policy␛[m$
    ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mSSH Login␛[m            ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mroot disallowed␛[m$
    ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mSSH Auth␛[m             ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mkey-only auth␛[m$
-   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mSSH Port␛[m             ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mnon-default (2230)␛[m$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mSSH Port␛[m             ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mnon-default (2020)␛[m$
    ␛[38;2;231;70;105m⭘␛[m  ␛[38;2;192;196;216mAppArmor␛[m             ␛[38;2;231;70;105mReview␛[m$
    ␛[38;2;231;70;105m⭘␛[m  ␛[38;2;192;196;216mAuto Updates␛[m         ␛[38;2;231;70;105mReview␛[m$
 
@@ -46,7 +46,7 @@
   ␛[38;2;112;212;127m[+]␛[m ␛[38;2;192;196;216mSSH Auth␛[m$
       ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mkey-only auth␛[m$
   ␛[38;2;112;212;127m[+]␛[m ␛[38;2;192;196;216mSSH Port␛[m$
-      ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mnon-default (2230)␛[m$
+      ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mnon-default (2020)␛[m$
   ␛[38;2;231;70;105m[ ]␛[m ␛[38;2;192;196;216mAppArmor␛[m$
       ␛[38;2;231;70;105mReview␛[m$
   ␛[38;2;231;70;105m[ ]␛[m ␛[38;2;192;196;216mAuto Updates␛[m$
@@ -57,7 +57,7 @@
   ␛[38;2;112;212;127m[+]␛[m ␛[38;2;192;196;216mFirewall␛[m             ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mdeny policy␛[m$
   ␛[38;2;112;212;127m[+]␛[m ␛[38;2;192;196;216mSSH Login␛[m            ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mroot disallowed␛[m$
   ␛[38;2;112;212;127m[+]␛[m ␛[38;2;192;196;216mSSH Auth␛[m             ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mkey-only auth␛[m$
-  ␛[38;2;112;212;127m[+]␛[m ␛[38;2;192;196;216mSSH Port␛[m             ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mnon-default (2230)␛[m$
+  ␛[38;2;112;212;127m[+]␛[m ␛[38;2;192;196;216mSSH Port␛[m             ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mnon-default (2020)␛[m$
   ␛[38;2;231;70;105m[ ]␛[m ␛[38;2;192;196;216mAppArmor␛[m             ␛[38;2;231;70;105mReview␛[m$
   ␛[38;2;231;70;105m[ ]␛[m ␛[38;2;192;196;216mAuto Updates␛[m         ␛[38;2;231;70;105mReview␛[m$
 
@@ -66,7 +66,7 @@
   ␛[38;2;112;212;127m[+]␛[m ␛[38;2;192;196;216mFirewall␛[m             ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mdeny policy␛[m$
   ␛[38;2;112;212;127m[+]␛[m ␛[38;2;192;196;216mSSH Login␛[m            ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mroot disallowed␛[m$
   ␛[38;2;112;212;127m[+]␛[m ␛[38;2;192;196;216mSSH Auth␛[m             ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mkey-only auth␛[m$
-  ␛[38;2;112;212;127m[+]␛[m ␛[38;2;192;196;216mSSH Port␛[m             ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mnon-default (2230)␛[m$
+  ␛[38;2;112;212;127m[+]␛[m ␛[38;2;192;196;216mSSH Port␛[m             ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mnon-default (2020)␛[m$
   ␛[38;2;231;70;105m[ ]␛[m ␛[38;2;192;196;216mAppArmor␛[m             ␛[38;2;231;70;105mReview␛[m$
   ␛[38;2;231;70;105m[ ]␛[m ␛[38;2;192;196;216mAuto Updates␛[m         ␛[38;2;231;70;105mReview␛[m$
 
@@ -80,7 +80,7 @@
    ␛[38;2;26;127;55m⛛␛[m  ␛[38;2;30;34;48mSSH Auth␛[m$
       ␛[38;2;26;127;55m+␛[m ␛[38;2;129;134;156mkey-only auth␛[m$
    ␛[38;2;26;127;55m⛛␛[m  ␛[38;2;30;34;48mSSH Port␛[m$
-      ␛[38;2;26;127;55m+␛[m ␛[38;2;129;134;156mnon-default (2230)␛[m$
+      ␛[38;2;26;127;55m+␛[m ␛[38;2;129;134;156mnon-default (2020)␛[m$
    ␛[38;2;194;37;74m⭘␛[m  ␛[38;2;30;34;48mAppArmor␛[m$
       ␛[38;2;194;37;74mReview␛[m$
    ␛[38;2;194;37;74m⭘␛[m  ␛[38;2;30;34;48mAuto Updates␛[m$
@@ -91,7 +91,7 @@
    ␛[38;2;26;127;55m⛛␛[m  ␛[38;2;30;34;48mFirewall␛[m             ␛[38;2;26;127;55m+␛[m ␛[38;2;129;134;156mdeny policy␛[m$
    ␛[38;2;26;127;55m⛛␛[m  ␛[38;2;30;34;48mSSH Login␛[m            ␛[38;2;26;127;55m+␛[m ␛[38;2;129;134;156mroot disallowed␛[m$
    ␛[38;2;26;127;55m⛛␛[m  ␛[38;2;30;34;48mSSH Auth␛[m             ␛[38;2;26;127;55m+␛[m ␛[38;2;129;134;156mkey-only auth␛[m$
-   ␛[38;2;26;127;55m⛛␛[m  ␛[38;2;30;34;48mSSH Port␛[m             ␛[38;2;26;127;55m+␛[m ␛[38;2;129;134;156mnon-default (2230)␛[m$
+   ␛[38;2;26;127;55m⛛␛[m  ␛[38;2;30;34;48mSSH Port␛[m             ␛[38;2;26;127;55m+␛[m ␛[38;2;129;134;156mnon-default (2020)␛[m$
    ␛[38;2;194;37;74m⭘␛[m  ␛[38;2;30;34;48mAppArmor␛[m             ␛[38;2;194;37;74mReview␛[m$
    ␛[38;2;194;37;74m⭘␛[m  ␛[38;2;30;34;48mAuto Updates␛[m         ␛[38;2;194;37;74mReview␛[m$
 
@@ -100,7 +100,7 @@
    ␛[38;2;26;127;55m⛛␛[m  ␛[38;2;30;34;48mFirewall␛[m             ␛[38;2;26;127;55m+␛[m ␛[38;2;129;134;156mdeny policy␛[m$
    ␛[38;2;26;127;55m⛛␛[m  ␛[38;2;30;34;48mSSH Login␛[m            ␛[38;2;26;127;55m+␛[m ␛[38;2;129;134;156mroot disallowed␛[m$
    ␛[38;2;26;127;55m⛛␛[m  ␛[38;2;30;34;48mSSH Auth␛[m             ␛[38;2;26;127;55m+␛[m ␛[38;2;129;134;156mkey-only auth␛[m$
-   ␛[38;2;26;127;55m⛛␛[m  ␛[38;2;30;34;48mSSH Port␛[m             ␛[38;2;26;127;55m+␛[m ␛[38;2;129;134;156mnon-default (2230)␛[m$
+   ␛[38;2;26;127;55m⛛␛[m  ␛[38;2;30;34;48mSSH Port␛[m             ␛[38;2;26;127;55m+␛[m ␛[38;2;129;134;156mnon-default (2020)␛[m$
    ␛[38;2;194;37;74m⭘␛[m  ␛[38;2;30;34;48mAppArmor␛[m             ␛[38;2;194;37;74mReview␛[m$
    ␛[38;2;194;37;74m⭘␛[m  ␛[38;2;30;34;48mAuto Updates␛[m         ␛[38;2;194;37;74mReview␛[m$
 
@@ -114,7 +114,7 @@
   ␛[38;2;26;127;55m[+]␛[m ␛[38;2;30;34;48mSSH Auth␛[m$
       ␛[38;2;26;127;55m+␛[m ␛[38;2;129;134;156mkey-only auth␛[m$
   ␛[38;2;26;127;55m[+]␛[m ␛[38;2;30;34;48mSSH Port␛[m$
-      ␛[38;2;26;127;55m+␛[m ␛[38;2;129;134;156mnon-default (2230)␛[m$
+      ␛[38;2;26;127;55m+␛[m ␛[38;2;129;134;156mnon-default (2020)␛[m$
   ␛[38;2;194;37;74m[ ]␛[m ␛[38;2;30;34;48mAppArmor␛[m$
       ␛[38;2;194;37;74mReview␛[m$
   ␛[38;2;194;37;74m[ ]␛[m ␛[38;2;30;34;48mAuto Updates␛[m$
@@ -125,7 +125,7 @@
   ␛[38;2;26;127;55m[+]␛[m ␛[38;2;30;34;48mFirewall␛[m             ␛[38;2;26;127;55m+␛[m ␛[38;2;129;134;156mdeny policy␛[m$
   ␛[38;2;26;127;55m[+]␛[m ␛[38;2;30;34;48mSSH Login␛[m            ␛[38;2;26;127;55m+␛[m ␛[38;2;129;134;156mroot disallowed␛[m$
   ␛[38;2;26;127;55m[+]␛[m ␛[38;2;30;34;48mSSH Auth␛[m             ␛[38;2;26;127;55m+␛[m ␛[38;2;129;134;156mkey-only auth␛[m$
-  ␛[38;2;26;127;55m[+]␛[m ␛[38;2;30;34;48mSSH Port␛[m             ␛[38;2;26;127;55m+␛[m ␛[38;2;129;134;156mnon-default (2230)␛[m$
+  ␛[38;2;26;127;55m[+]␛[m ␛[38;2;30;34;48mSSH Port␛[m             ␛[38;2;26;127;55m+␛[m ␛[38;2;129;134;156mnon-default (2020)␛[m$
   ␛[38;2;194;37;74m[ ]␛[m ␛[38;2;30;34;48mAppArmor␛[m             ␛[38;2;194;37;74mReview␛[m$
   ␛[38;2;194;37;74m[ ]␛[m ␛[38;2;30;34;48mAuto Updates␛[m         ␛[38;2;194;37;74mReview␛[m$
 
@@ -134,7 +134,7 @@
   ␛[38;2;26;127;55m[+]␛[m ␛[38;2;30;34;48mFirewall␛[m             ␛[38;2;26;127;55m+␛[m ␛[38;2;129;134;156mdeny policy␛[m$
   ␛[38;2;26;127;55m[+]␛[m ␛[38;2;30;34;48mSSH Login␛[m            ␛[38;2;26;127;55m+␛[m ␛[38;2;129;134;156mroot disallowed␛[m$
   ␛[38;2;26;127;55m[+]␛[m ␛[38;2;30;34;48mSSH Auth␛[m             ␛[38;2;26;127;55m+␛[m ␛[38;2;129;134;156mkey-only auth␛[m$
-  ␛[38;2;26;127;55m[+]␛[m ␛[38;2;30;34;48mSSH Port␛[m             ␛[38;2;26;127;55m+␛[m ␛[38;2;129;134;156mnon-default (2230)␛[m$
+  ␛[38;2;26;127;55m[+]␛[m ␛[38;2;30;34;48mSSH Port␛[m             ␛[38;2;26;127;55m+␛[m ␛[38;2;129;134;156mnon-default (2020)␛[m$
   ␛[38;2;194;37;74m[ ]␛[m ␛[38;2;30;34;48mAppArmor␛[m             ␛[38;2;194;37;74mReview␛[m$
   ␛[38;2;194;37;74m[ ]␛[m ␛[38;2;30;34;48mAuto Updates␛[m         ␛[38;2;194;37;74mReview␛[m$
 
@@ -148,7 +148,7 @@
    ␛[38;5;78m⛛␛[m  ␛[38;5;251mSSH Auth␛[m$
       ␛[38;5;78m+␛[m ␛[38;5;59mkey-only auth␛[m$
    ␛[38;5;78m⛛␛[m  ␛[38;5;251mSSH Port␛[m$
-      ␛[38;5;78m+␛[m ␛[38;5;59mnon-default (2230)␛[m$
+      ␛[38;5;78m+␛[m ␛[38;5;59mnon-default (2020)␛[m$
    ␛[38;5;204m⭘␛[m  ␛[38;5;251mAppArmor␛[m$
       ␛[38;5;204mReview␛[m$
    ␛[38;5;204m⭘␛[m  ␛[38;5;251mAuto Updates␛[m$
@@ -159,7 +159,7 @@
    ␛[38;5;78m⛛␛[m  ␛[38;5;251mFirewall␛[m             ␛[38;5;78m+␛[m ␛[38;5;59mdeny policy␛[m$
    ␛[38;5;78m⛛␛[m  ␛[38;5;251mSSH Login␛[m            ␛[38;5;78m+␛[m ␛[38;5;59mroot disallowed␛[m$
    ␛[38;5;78m⛛␛[m  ␛[38;5;251mSSH Auth␛[m             ␛[38;5;78m+␛[m ␛[38;5;59mkey-only auth␛[m$
-   ␛[38;5;78m⛛␛[m  ␛[38;5;251mSSH Port␛[m             ␛[38;5;78m+␛[m ␛[38;5;59mnon-default (2230)␛[m$
+   ␛[38;5;78m⛛␛[m  ␛[38;5;251mSSH Port␛[m             ␛[38;5;78m+␛[m ␛[38;5;59mnon-default (2020)␛[m$
    ␛[38;5;204m⭘␛[m  ␛[38;5;251mAppArmor␛[m             ␛[38;5;204mReview␛[m$
    ␛[38;5;204m⭘␛[m  ␛[38;5;251mAuto Updates␛[m         ␛[38;5;204mReview␛[m$
 
@@ -168,7 +168,7 @@
    ␛[38;5;78m⛛␛[m  ␛[38;5;251mFirewall␛[m             ␛[38;5;78m+␛[m ␛[38;5;59mdeny policy␛[m$
    ␛[38;5;78m⛛␛[m  ␛[38;5;251mSSH Login␛[m            ␛[38;5;78m+␛[m ␛[38;5;59mroot disallowed␛[m$
    ␛[38;5;78m⛛␛[m  ␛[38;5;251mSSH Auth␛[m             ␛[38;5;78m+␛[m ␛[38;5;59mkey-only auth␛[m$
-   ␛[38;5;78m⛛␛[m  ␛[38;5;251mSSH Port␛[m             ␛[38;5;78m+␛[m ␛[38;5;59mnon-default (2230)␛[m$
+   ␛[38;5;78m⛛␛[m  ␛[38;5;251mSSH Port␛[m             ␛[38;5;78m+␛[m ␛[38;5;59mnon-default (2020)␛[m$
    ␛[38;5;204m⭘␛[m  ␛[38;5;251mAppArmor␛[m             ␛[38;5;204mReview␛[m$
    ␛[38;5;204m⭘␛[m  ␛[38;5;251mAuto Updates␛[m         ␛[38;5;204mReview␛[m$
 
@@ -182,7 +182,7 @@
   ␛[38;5;78m[+]␛[m ␛[38;5;251mSSH Auth␛[m$
       ␛[38;5;78m+␛[m ␛[38;5;59mkey-only auth␛[m$
   ␛[38;5;78m[+]␛[m ␛[38;5;251mSSH Port␛[m$
-      ␛[38;5;78m+␛[m ␛[38;5;59mnon-default (2230)␛[m$
+      ␛[38;5;78m+␛[m ␛[38;5;59mnon-default (2020)␛[m$
   ␛[38;5;204m[ ]␛[m ␛[38;5;251mAppArmor␛[m$
       ␛[38;5;204mReview␛[m$
   ␛[38;5;204m[ ]␛[m ␛[38;5;251mAuto Updates␛[m$
@@ -193,7 +193,7 @@
   ␛[38;5;78m[+]␛[m ␛[38;5;251mFirewall␛[m             ␛[38;5;78m+␛[m ␛[38;5;59mdeny policy␛[m$
   ␛[38;5;78m[+]␛[m ␛[38;5;251mSSH Login␛[m            ␛[38;5;78m+␛[m ␛[38;5;59mroot disallowed␛[m$
   ␛[38;5;78m[+]␛[m ␛[38;5;251mSSH Auth␛[m             ␛[38;5;78m+␛[m ␛[38;5;59mkey-only auth␛[m$
-  ␛[38;5;78m[+]␛[m ␛[38;5;251mSSH Port␛[m             ␛[38;5;78m+␛[m ␛[38;5;59mnon-default (2230)␛[m$
+  ␛[38;5;78m[+]␛[m ␛[38;5;251mSSH Port␛[m             ␛[38;5;78m+␛[m ␛[38;5;59mnon-default (2020)␛[m$
   ␛[38;5;204m[ ]␛[m ␛[38;5;251mAppArmor␛[m             ␛[38;5;204mReview␛[m$
   ␛[38;5;204m[ ]␛[m ␛[38;5;251mAuto Updates␛[m         ␛[38;5;204mReview␛[m$
 
@@ -202,7 +202,7 @@
   ␛[38;5;78m[+]␛[m ␛[38;5;251mFirewall␛[m             ␛[38;5;78m+␛[m ␛[38;5;59mdeny policy␛[m$
   ␛[38;5;78m[+]␛[m ␛[38;5;251mSSH Login␛[m            ␛[38;5;78m+␛[m ␛[38;5;59mroot disallowed␛[m$
   ␛[38;5;78m[+]␛[m ␛[38;5;251mSSH Auth␛[m             ␛[38;5;78m+␛[m ␛[38;5;59mkey-only auth␛[m$
-  ␛[38;5;78m[+]␛[m ␛[38;5;251mSSH Port␛[m             ␛[38;5;78m+␛[m ␛[38;5;59mnon-default (2230)␛[m$
+  ␛[38;5;78m[+]␛[m ␛[38;5;251mSSH Port␛[m             ␛[38;5;78m+␛[m ␛[38;5;59mnon-default (2020)␛[m$
   ␛[38;5;204m[ ]␛[m ␛[38;5;251mAppArmor␛[m             ␛[38;5;204mReview␛[m$
   ␛[38;5;204m[ ]␛[m ␛[38;5;251mAuto Updates␛[m         ␛[38;5;204mReview␛[m$
 
@@ -216,7 +216,7 @@
    ␛[38;5;22m⛛␛[m  ␛[38;5;235mSSH Auth␛[m$
       ␛[38;5;22m+␛[m ␛[38;5;102mkey-only auth␛[m$
    ␛[38;5;22m⛛␛[m  ␛[38;5;235mSSH Port␛[m$
-      ␛[38;5;22m+␛[m ␛[38;5;102mnon-default (2230)␛[m$
+      ␛[38;5;22m+␛[m ␛[38;5;102mnon-default (2020)␛[m$
    ␛[38;5;161m⭘␛[m  ␛[38;5;235mAppArmor␛[m$
       ␛[38;5;161mReview␛[m$
    ␛[38;5;161m⭘␛[m  ␛[38;5;235mAuto Updates␛[m$
@@ -227,7 +227,7 @@
    ␛[38;5;22m⛛␛[m  ␛[38;5;235mFirewall␛[m             ␛[38;5;22m+␛[m ␛[38;5;102mdeny policy␛[m$
    ␛[38;5;22m⛛␛[m  ␛[38;5;235mSSH Login␛[m            ␛[38;5;22m+␛[m ␛[38;5;102mroot disallowed␛[m$
    ␛[38;5;22m⛛␛[m  ␛[38;5;235mSSH Auth␛[m             ␛[38;5;22m+␛[m ␛[38;5;102mkey-only auth␛[m$
-   ␛[38;5;22m⛛␛[m  ␛[38;5;235mSSH Port␛[m             ␛[38;5;22m+␛[m ␛[38;5;102mnon-default (2230)␛[m$
+   ␛[38;5;22m⛛␛[m  ␛[38;5;235mSSH Port␛[m             ␛[38;5;22m+␛[m ␛[38;5;102mnon-default (2020)␛[m$
    ␛[38;5;161m⭘␛[m  ␛[38;5;235mAppArmor␛[m             ␛[38;5;161mReview␛[m$
    ␛[38;5;161m⭘␛[m  ␛[38;5;235mAuto Updates␛[m         ␛[38;5;161mReview␛[m$
 
@@ -236,7 +236,7 @@
    ␛[38;5;22m⛛␛[m  ␛[38;5;235mFirewall␛[m             ␛[38;5;22m+␛[m ␛[38;5;102mdeny policy␛[m$
    ␛[38;5;22m⛛␛[m  ␛[38;5;235mSSH Login␛[m            ␛[38;5;22m+␛[m ␛[38;5;102mroot disallowed␛[m$
    ␛[38;5;22m⛛␛[m  ␛[38;5;235mSSH Auth␛[m             ␛[38;5;22m+␛[m ␛[38;5;102mkey-only auth␛[m$
-   ␛[38;5;22m⛛␛[m  ␛[38;5;235mSSH Port␛[m             ␛[38;5;22m+␛[m ␛[38;5;102mnon-default (2230)␛[m$
+   ␛[38;5;22m⛛␛[m  ␛[38;5;235mSSH Port␛[m             ␛[38;5;22m+␛[m ␛[38;5;102mnon-default (2020)␛[m$
    ␛[38;5;161m⭘␛[m  ␛[38;5;235mAppArmor␛[m             ␛[38;5;161mReview␛[m$
    ␛[38;5;161m⭘␛[m  ␛[38;5;235mAuto Updates␛[m         ␛[38;5;161mReview␛[m$
 
@@ -250,7 +250,7 @@
   ␛[38;5;22m[+]␛[m ␛[38;5;235mSSH Auth␛[m$
       ␛[38;5;22m+␛[m ␛[38;5;102mkey-only auth␛[m$
   ␛[38;5;22m[+]␛[m ␛[38;5;235mSSH Port␛[m$
-      ␛[38;5;22m+␛[m ␛[38;5;102mnon-default (2230)␛[m$
+      ␛[38;5;22m+␛[m ␛[38;5;102mnon-default (2020)␛[m$
   ␛[38;5;161m[ ]␛[m ␛[38;5;235mAppArmor␛[m$
       ␛[38;5;161mReview␛[m$
   ␛[38;5;161m[ ]␛[m ␛[38;5;235mAuto Updates␛[m$
@@ -261,7 +261,7 @@
   ␛[38;5;22m[+]␛[m ␛[38;5;235mFirewall␛[m             ␛[38;5;22m+␛[m ␛[38;5;102mdeny policy␛[m$
   ␛[38;5;22m[+]␛[m ␛[38;5;235mSSH Login␛[m            ␛[38;5;22m+␛[m ␛[38;5;102mroot disallowed␛[m$
   ␛[38;5;22m[+]␛[m ␛[38;5;235mSSH Auth␛[m             ␛[38;5;22m+␛[m ␛[38;5;102mkey-only auth␛[m$
-  ␛[38;5;22m[+]␛[m ␛[38;5;235mSSH Port␛[m             ␛[38;5;22m+␛[m ␛[38;5;102mnon-default (2230)␛[m$
+  ␛[38;5;22m[+]␛[m ␛[38;5;235mSSH Port␛[m             ␛[38;5;22m+␛[m ␛[38;5;102mnon-default (2020)␛[m$
   ␛[38;5;161m[ ]␛[m ␛[38;5;235mAppArmor␛[m             ␛[38;5;161mReview␛[m$
   ␛[38;5;161m[ ]␛[m ␛[38;5;235mAuto Updates␛[m         ␛[38;5;161mReview␛[m$
 
@@ -270,7 +270,7 @@
   ␛[38;5;22m[+]␛[m ␛[38;5;235mFirewall␛[m             ␛[38;5;22m+␛[m ␛[38;5;102mdeny policy␛[m$
   ␛[38;5;22m[+]␛[m ␛[38;5;235mSSH Login␛[m            ␛[38;5;22m+␛[m ␛[38;5;102mroot disallowed␛[m$
   ␛[38;5;22m[+]␛[m ␛[38;5;235mSSH Auth␛[m             ␛[38;5;22m+␛[m ␛[38;5;102mkey-only auth␛[m$
-  ␛[38;5;22m[+]␛[m ␛[38;5;235mSSH Port␛[m             ␛[38;5;22m+␛[m ␛[38;5;102mnon-default (2230)␛[m$
+  ␛[38;5;22m[+]␛[m ␛[38;5;235mSSH Port␛[m             ␛[38;5;22m+␛[m ␛[38;5;102mnon-default (2020)␛[m$
   ␛[38;5;161m[ ]␛[m ␛[38;5;235mAppArmor␛[m             ␛[38;5;161mReview␛[m$
   ␛[38;5;161m[ ]␛[m ␛[38;5;235mAuto Updates␛[m         ␛[38;5;161mReview␛[m$
 
@@ -284,7 +284,7 @@
    ␛[92m⛛␛[m  ␛[37mSSH Auth␛[m$
       ␛[92m+␛[m ␛[90mkey-only auth␛[m$
    ␛[92m⛛␛[m  ␛[37mSSH Port␛[m$
-      ␛[92m+␛[m ␛[90mnon-default (2230)␛[m$
+      ␛[92m+␛[m ␛[90mnon-default (2020)␛[m$
    ␛[91m⭘␛[m  ␛[37mAppArmor␛[m$
       ␛[91mReview␛[m$
    ␛[91m⭘␛[m  ␛[37mAuto Updates␛[m$
@@ -295,7 +295,7 @@
    ␛[92m⛛␛[m  ␛[37mFirewall␛[m             ␛[92m+␛[m ␛[90mdeny policy␛[m$
    ␛[92m⛛␛[m  ␛[37mSSH Login␛[m            ␛[92m+␛[m ␛[90mroot disallowed␛[m$
    ␛[92m⛛␛[m  ␛[37mSSH Auth␛[m             ␛[92m+␛[m ␛[90mkey-only auth␛[m$
-   ␛[92m⛛␛[m  ␛[37mSSH Port␛[m             ␛[92m+␛[m ␛[90mnon-default (2230)␛[m$
+   ␛[92m⛛␛[m  ␛[37mSSH Port␛[m             ␛[92m+␛[m ␛[90mnon-default (2020)␛[m$
    ␛[91m⭘␛[m  ␛[37mAppArmor␛[m             ␛[91mReview␛[m$
    ␛[91m⭘␛[m  ␛[37mAuto Updates␛[m         ␛[91mReview␛[m$
 
@@ -304,7 +304,7 @@
    ␛[92m⛛␛[m  ␛[37mFirewall␛[m             ␛[92m+␛[m ␛[90mdeny policy␛[m$
    ␛[92m⛛␛[m  ␛[37mSSH Login␛[m            ␛[92m+␛[m ␛[90mroot disallowed␛[m$
    ␛[92m⛛␛[m  ␛[37mSSH Auth␛[m             ␛[92m+␛[m ␛[90mkey-only auth␛[m$
-   ␛[92m⛛␛[m  ␛[37mSSH Port␛[m             ␛[92m+␛[m ␛[90mnon-default (2230)␛[m$
+   ␛[92m⛛␛[m  ␛[37mSSH Port␛[m             ␛[92m+␛[m ␛[90mnon-default (2020)␛[m$
    ␛[91m⭘␛[m  ␛[37mAppArmor␛[m             ␛[91mReview␛[m$
    ␛[91m⭘␛[m  ␛[37mAuto Updates␛[m         ␛[91mReview␛[m$
 
@@ -318,7 +318,7 @@
   ␛[92m[+]␛[m ␛[37mSSH Auth␛[m$
       ␛[92m+␛[m ␛[90mkey-only auth␛[m$
   ␛[92m[+]␛[m ␛[37mSSH Port␛[m$
-      ␛[92m+␛[m ␛[90mnon-default (2230)␛[m$
+      ␛[92m+␛[m ␛[90mnon-default (2020)␛[m$
   ␛[91m[ ]␛[m ␛[37mAppArmor␛[m$
       ␛[91mReview␛[m$
   ␛[91m[ ]␛[m ␛[37mAuto Updates␛[m$
@@ -329,7 +329,7 @@
   ␛[92m[+]␛[m ␛[37mFirewall␛[m             ␛[92m+␛[m ␛[90mdeny policy␛[m$
   ␛[92m[+]␛[m ␛[37mSSH Login␛[m            ␛[92m+␛[m ␛[90mroot disallowed␛[m$
   ␛[92m[+]␛[m ␛[37mSSH Auth␛[m             ␛[92m+␛[m ␛[90mkey-only auth␛[m$
-  ␛[92m[+]␛[m ␛[37mSSH Port␛[m             ␛[92m+␛[m ␛[90mnon-default (2230)␛[m$
+  ␛[92m[+]␛[m ␛[37mSSH Port␛[m             ␛[92m+␛[m ␛[90mnon-default (2020)␛[m$
   ␛[91m[ ]␛[m ␛[37mAppArmor␛[m             ␛[91mReview␛[m$
   ␛[91m[ ]␛[m ␛[37mAuto Updates␛[m         ␛[91mReview␛[m$
 
@@ -338,7 +338,7 @@
   ␛[92m[+]␛[m ␛[37mFirewall␛[m             ␛[92m+␛[m ␛[90mdeny policy␛[m$
   ␛[92m[+]␛[m ␛[37mSSH Login␛[m            ␛[92m+␛[m ␛[90mroot disallowed␛[m$
   ␛[92m[+]␛[m ␛[37mSSH Auth␛[m             ␛[92m+␛[m ␛[90mkey-only auth␛[m$
-  ␛[92m[+]␛[m ␛[37mSSH Port␛[m             ␛[92m+␛[m ␛[90mnon-default (2230)␛[m$
+  ␛[92m[+]␛[m ␛[37mSSH Port␛[m             ␛[92m+␛[m ␛[90mnon-default (2020)␛[m$
   ␛[91m[ ]␛[m ␛[37mAppArmor␛[m             ␛[91mReview␛[m$
   ␛[91m[ ]␛[m ␛[37mAuto Updates␛[m         ␛[91mReview␛[m$
 
@@ -352,7 +352,7 @@
    ␛[32m⛛␛[m  ␛[30mSSH Auth␛[m$
       ␛[32m+␛[m ␛[90mkey-only auth␛[m$
    ␛[32m⛛␛[m  ␛[30mSSH Port␛[m$
-      ␛[32m+␛[m ␛[90mnon-default (2230)␛[m$
+      ␛[32m+␛[m ␛[90mnon-default (2020)␛[m$
    ␛[31m⭘␛[m  ␛[30mAppArmor␛[m$
       ␛[31mReview␛[m$
    ␛[31m⭘␛[m  ␛[30mAuto Updates␛[m$
@@ -363,7 +363,7 @@
    ␛[32m⛛␛[m  ␛[30mFirewall␛[m             ␛[32m+␛[m ␛[90mdeny policy␛[m$
    ␛[32m⛛␛[m  ␛[30mSSH Login␛[m            ␛[32m+␛[m ␛[90mroot disallowed␛[m$
    ␛[32m⛛␛[m  ␛[30mSSH Auth␛[m             ␛[32m+␛[m ␛[90mkey-only auth␛[m$
-   ␛[32m⛛␛[m  ␛[30mSSH Port␛[m             ␛[32m+␛[m ␛[90mnon-default (2230)␛[m$
+   ␛[32m⛛␛[m  ␛[30mSSH Port␛[m             ␛[32m+␛[m ␛[90mnon-default (2020)␛[m$
    ␛[31m⭘␛[m  ␛[30mAppArmor␛[m             ␛[31mReview␛[m$
    ␛[31m⭘␛[m  ␛[30mAuto Updates␛[m         ␛[31mReview␛[m$
 
@@ -372,7 +372,7 @@
    ␛[32m⛛␛[m  ␛[30mFirewall␛[m             ␛[32m+␛[m ␛[90mdeny policy␛[m$
    ␛[32m⛛␛[m  ␛[30mSSH Login␛[m            ␛[32m+␛[m ␛[90mroot disallowed␛[m$
    ␛[32m⛛␛[m  ␛[30mSSH Auth␛[m             ␛[32m+␛[m ␛[90mkey-only auth␛[m$
-   ␛[32m⛛␛[m  ␛[30mSSH Port␛[m             ␛[32m+␛[m ␛[90mnon-default (2230)␛[m$
+   ␛[32m⛛␛[m  ␛[30mSSH Port␛[m             ␛[32m+␛[m ␛[90mnon-default (2020)␛[m$
    ␛[31m⭘␛[m  ␛[30mAppArmor␛[m             ␛[31mReview␛[m$
    ␛[31m⭘␛[m  ␛[30mAuto Updates␛[m         ␛[31mReview␛[m$
 
@@ -386,7 +386,7 @@
   ␛[32m[+]␛[m ␛[30mSSH Auth␛[m$
       ␛[32m+␛[m ␛[90mkey-only auth␛[m$
   ␛[32m[+]␛[m ␛[30mSSH Port␛[m$
-      ␛[32m+␛[m ␛[90mnon-default (2230)␛[m$
+      ␛[32m+␛[m ␛[90mnon-default (2020)␛[m$
   ␛[31m[ ]␛[m ␛[30mAppArmor␛[m$
       ␛[31mReview␛[m$
   ␛[31m[ ]␛[m ␛[30mAuto Updates␛[m$
@@ -397,7 +397,7 @@
   ␛[32m[+]␛[m ␛[30mFirewall␛[m             ␛[32m+␛[m ␛[90mdeny policy␛[m$
   ␛[32m[+]␛[m ␛[30mSSH Login␛[m            ␛[32m+␛[m ␛[90mroot disallowed␛[m$
   ␛[32m[+]␛[m ␛[30mSSH Auth␛[m             ␛[32m+␛[m ␛[90mkey-only auth␛[m$
-  ␛[32m[+]␛[m ␛[30mSSH Port␛[m             ␛[32m+␛[m ␛[90mnon-default (2230)␛[m$
+  ␛[32m[+]␛[m ␛[30mSSH Port␛[m             ␛[32m+␛[m ␛[90mnon-default (2020)␛[m$
   ␛[31m[ ]␛[m ␛[30mAppArmor␛[m             ␛[31mReview␛[m$
   ␛[31m[ ]␛[m ␛[30mAuto Updates␛[m         ␛[31mReview␛[m$
 
@@ -406,7 +406,7 @@
   ␛[32m[+]␛[m ␛[30mFirewall␛[m             ␛[32m+␛[m ␛[90mdeny policy␛[m$
   ␛[32m[+]␛[m ␛[30mSSH Login␛[m            ␛[32m+␛[m ␛[90mroot disallowed␛[m$
   ␛[32m[+]␛[m ␛[30mSSH Auth␛[m             ␛[32m+␛[m ␛[90mkey-only auth␛[m$
-  ␛[32m[+]␛[m ␛[30mSSH Port␛[m             ␛[32m+␛[m ␛[90mnon-default (2230)␛[m$
+  ␛[32m[+]␛[m ␛[30mSSH Port␛[m             ␛[32m+␛[m ␛[90mnon-default (2020)␛[m$
   ␛[31m[ ]␛[m ␛[30mAppArmor␛[m             ␛[31mReview␛[m$
   ␛[31m[ ]␛[m ␛[30mAuto Updates␛[m         ␛[31mReview␛[m$
 
@@ -420,7 +420,7 @@
    ⛛  SSH Auth$
       + key-only auth$
    ⛛  SSH Port$
-      + non-default (2230)$
+      + non-default (2020)$
    ⭘  AppArmor$
       Review$
    ⭘  Auto Updates$
@@ -431,7 +431,7 @@
    ⛛  Firewall             + deny policy$
    ⛛  SSH Login            + root disallowed$
    ⛛  SSH Auth             + key-only auth$
-   ⛛  SSH Port             + non-default (2230)$
+   ⛛  SSH Port             + non-default (2020)$
    ⭘  AppArmor             Review$
    ⭘  Auto Updates         Review$
 
@@ -440,7 +440,7 @@
    ⛛  Firewall             + deny policy$
    ⛛  SSH Login            + root disallowed$
    ⛛  SSH Auth             + key-only auth$
-   ⛛  SSH Port             + non-default (2230)$
+   ⛛  SSH Port             + non-default (2020)$
    ⭘  AppArmor             Review$
    ⭘  Auto Updates         Review$
 
@@ -454,7 +454,7 @@
   [+] SSH Auth$
       + key-only auth$
   [+] SSH Port$
-      + non-default (2230)$
+      + non-default (2020)$
   [ ] AppArmor$
       Review$
   [ ] Auto Updates$
@@ -465,7 +465,7 @@
   [+] Firewall             + deny policy$
   [+] SSH Login            + root disallowed$
   [+] SSH Auth             + key-only auth$
-  [+] SSH Port             + non-default (2230)$
+  [+] SSH Port             + non-default (2020)$
   [ ] AppArmor             Review$
   [ ] Auto Updates         Review$
 
@@ -474,7 +474,7 @@
   [+] Firewall             + deny policy$
   [+] SSH Login            + root disallowed$
   [+] SSH Auth             + key-only auth$
-  [+] SSH Port             + non-default (2230)$
+  [+] SSH Port             + non-default (2020)$
   [ ] AppArmor             Review$
   [ ] Auto Updates         Review$
 
@@ -488,7 +488,7 @@
    ⛛  SSH Auth$
       + key-only auth$
    ⛛  SSH Port$
-      + non-default (2230)$
+      + non-default (2020)$
    ⭘  AppArmor$
       Review$
    ⭘  Auto Updates$
@@ -499,7 +499,7 @@
    ⛛  Firewall             + deny policy$
    ⛛  SSH Login            + root disallowed$
    ⛛  SSH Auth             + key-only auth$
-   ⛛  SSH Port             + non-default (2230)$
+   ⛛  SSH Port             + non-default (2020)$
    ⭘  AppArmor             Review$
    ⭘  Auto Updates         Review$
 
@@ -508,7 +508,7 @@
    ⛛  Firewall             + deny policy$
    ⛛  SSH Login            + root disallowed$
    ⛛  SSH Auth             + key-only auth$
-   ⛛  SSH Port             + non-default (2230)$
+   ⛛  SSH Port             + non-default (2020)$
    ⭘  AppArmor             Review$
    ⭘  Auto Updates         Review$
 
@@ -522,7 +522,7 @@
   [+] SSH Auth$
       + key-only auth$
   [+] SSH Port$
-      + non-default (2230)$
+      + non-default (2020)$
   [ ] AppArmor$
       Review$
   [ ] Auto Updates$
@@ -533,7 +533,7 @@
   [+] Firewall             + deny policy$
   [+] SSH Login            + root disallowed$
   [+] SSH Auth             + key-only auth$
-  [+] SSH Port             + non-default (2230)$
+  [+] SSH Port             + non-default (2020)$
   [ ] AppArmor             Review$
   [ ] Auto Updates         Review$
 
@@ -542,6 +542,6 @@
   [+] Firewall             + deny policy$
   [+] SSH Login            + root disallowed$
   [+] SSH Auth             + key-only auth$
-  [+] SSH Port             + non-default (2230)$
+  [+] SSH Port             + non-default (2020)$
   [ ] AppArmor             Review$
   [ ] Auto Updates         Review$

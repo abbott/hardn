@@ -564,7 +564,7 @@ func TestAuditRevert(t *testing.T) {
 			t.Errorf("who: %q, %q, %q; want %q, %q, %q", rv.User, rv.Session, rv.Client, user, session, client)
 		}
 	}
-	const summary = "SSH port 22 to 2230 on web-01.example.net"
+	const summary = "SSH port 22 to 2020 on web-01.example.net"
 	t.Run("confirm", func(t *testing.T) {
 		s := newRevertSeams(t, 0)
 		auditAsAlice(t, s)
@@ -633,12 +633,12 @@ func TestAuditRevert(t *testing.T) {
 	t.Run("rollback that does not finish, then --abandon", func(t *testing.T) {
 		s := newRevertSeamsWith(t, 0, unfinishable)
 		auditAsAlice(t, s)
-		s.f.Respond(hostfake.Response{Stdout: "Rule deleted\n"}, "ufw", "delete", "allow", "2230/tcp")
+		s.f.Respond(hostfake.Response{Stdout: "Rule deleted\n"}, "ufw", "delete", "allow", "2020/tcp")
 		executeHardn(t, "rollback", revertTestID)
 		rec := revertRecord(t, s, output.ModeRollback, output.OutcomeRollbackIncomplete, 1)
 		want := []output.RevertPart{
 			{Kind: "restore", Index: 1, Done: false, What: "/var/backups/hardn/" + revertTestID},
-			{Kind: "undo", Index: 1, Done: true, What: "ufw delete allow 2230/tcp"},
+			{Kind: "undo", Index: 1, Done: true, What: "ufw delete allow 2020/tcp"},
 			{Kind: "reload", Index: 1, Done: false, What: "ssh"},
 		}
 		if s.exit != 1 || len(rec.Errors) != 1 || rec.Errors[0].Code != "ROLLBACK_INCOMPLETE" || rec.Errors[0].Step != "rollback" || !slices.Equal(rec.Result.Revert.Parts, want) {
@@ -706,7 +706,7 @@ func TestAuditRevert(t *testing.T) {
 			s := newRevertSeamsWith(t, 0, unfinishable)
 			auditOnRunHost(t)
 			s.f.AddDir("/var/log", 0o755, 0, 0)
-			s.f.Respond(hostfake.Response{Stdout: "Rule deleted\n"}, "ufw", "delete", "allow", "2230/tcp")
+			s.f.Respond(hostfake.Response{Stdout: "Rule deleted\n"}, "ufw", "delete", "allow", "2020/tcp")
 			rebootSeams(s, time.Hour)
 			executeHardn(t, "rollback", "--boot")
 			rec := revertRecord(t, s, output.ModeBoot, output.OutcomeRollbackIncomplete, 1)

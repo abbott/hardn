@@ -623,10 +623,10 @@ func pveSetup(t *testing.T) (*hostfake.System, revert.Step, func(), func(*testin
 	return f, step, apply, restored
 }
 
-// firewalldSetup: port 2230 let through public at runtime and
+// firewalldSetup: port 2020 let through public at runtime and
 // permanently, firewalld running.
 func firewalldSetup(t *testing.T) (*hostfake.System, revert.Step, func(), func(*testing.T)) {
-	there := map[bool]bool{} // permanent: 2230/tcp added
+	there := map[bool]bool{} // permanent: 2020/tcp added
 	f := newHost(func(cmd string) (hostfake.Response, bool) {
 		perm := strings.Contains(cmd, " --permanent ")
 		switch strings.Replace(cmd, " --permanent", "", 1) {
@@ -636,21 +636,21 @@ func firewalldSetup(t *testing.T) (*hostfake.System, revert.Step, func(), func(*
 			return hostfake.Response{Stdout: "enabled\n"}, true
 		case "firewall-cmd --state":
 			return hostfake.Response{Stdout: "running\n"}, true
-		case "firewall-cmd --zone=public --query-port=2230/tcp":
+		case "firewall-cmd --zone=public --query-port=2020/tcp":
 			if there[perm] {
 				return hostfake.Response{Stdout: "yes\n"}, true
 			}
 			return hostfake.Response{Stdout: "no\n", ExitCode: 1}, true
-		case "firewall-cmd --zone=public --add-port=2230/tcp":
+		case "firewall-cmd --zone=public --add-port=2020/tcp":
 			there[perm] = true
 			return hostfake.Response{Stdout: "success\n"}, true
-		case "firewall-cmd --zone=public --remove-port=2230/tcp":
+		case "firewall-cmd --zone=public --remove-port=2020/tcp":
 			there[perm] = false
 			return hostfake.Response{Stdout: "success\n"}, true
 		}
 		return hostfake.Response{}, false
 	})
-	p := firewalld.Plan{Zones: []string{"public"}, Steps: []firewalld.Step{{Zone: "public", Port: 2230}, {Zone: "public", Port: 2230, Permanent: true}}}
+	p := firewalld.Plan{Zones: []string{"public"}, Steps: []firewalld.Step{{Zone: "public", Port: 2020}, {Zone: "public", Port: 2020, Permanent: true}}}
 	step, err := plans.Firewalld(p.Undo(), "the SSH port hardn let through firewalld")
 	if err != nil {
 		t.Fatal(err)
@@ -668,49 +668,49 @@ func firewalldSetup(t *testing.T) (*hostfake.System, revert.Step, func(), func(*
 	}
 	restored := func(t *testing.T) {
 		if there[false] || there[true] {
-			t.Errorf("2230/tcp still let through: %v", there)
+			t.Errorf("2020/tcp still let through: %v", there)
 		}
 	}
 	return f, step, apply, restored
 }
 
-// selinuxSetup: port 2230 labelled ssh_port_t beside the policy's 22.
+// selinuxSetup: port 2020 labelled ssh_port_t beside the policy's 22.
 func selinuxSetup(t *testing.T) (*hostfake.System, revert.Step, func(), func(*testing.T)) {
 	labelled := false
 	f := newHost(func(cmd string) (hostfake.Response, bool) {
 		switch cmd {
 		case "semanage port -l":
 			if labelled {
-				return hostfake.Response{Stdout: "ssh_port_t tcp 2230, 22\n"}, true
+				return hostfake.Response{Stdout: "ssh_port_t tcp 2020, 22\n"}, true
 			}
 			return hostfake.Response{Stdout: "ssh_port_t tcp 22\n"}, true
-		case "semanage port -a -t ssh_port_t -p tcp 2230":
+		case "semanage port -a -t ssh_port_t -p tcp 2020":
 			labelled = true
 			return hostfake.Response{}, true
-		case "semanage port -d -t ssh_port_t -p tcp 2230":
+		case "semanage port -d -t ssh_port_t -p tcp 2020":
 			labelled = false
 			return hostfake.Response{}, true
 		}
 		return hostfake.Response{}, false
 	})
-	step, err := plans.SELinuxPorts(selinux.PortsUndo{Ports: []uint16{2230}}, "the SSH port's SELinux label hardn added")
+	step, err := plans.SELinuxPorts(selinux.PortsUndo{Ports: []uint16{2020}}, "the SSH port's SELinux label hardn added")
 	if err != nil {
 		t.Fatal(err)
 	}
 	apply := func() {
-		if _, err := f.Run(ctx, "semanage", "port", "-a", "-t", "ssh_port_t", "-p", "tcp", "2230"); err != nil || !labelled {
+		if _, err := f.Run(ctx, "semanage", "port", "-a", "-t", "ssh_port_t", "-p", "tcp", "2020"); err != nil || !labelled {
 			t.Fatalf("label: %v", err)
 		}
 	}
 	restored := func(t *testing.T) {
 		if labelled {
-			t.Error("2230 still ssh_port_t")
+			t.Error("2020 still ssh_port_t")
 		}
 	}
 	return f, step, apply, restored
 }
 
-// firewalldEnableSetup: an Enable from stopped and disabled, 2230 added to
+// firewalldEnableSetup: an Enable from stopped and disabled, 2020 added to
 // public offline, the zone file it created, firewalld started and enabled.
 // The rollback stops, disables, then removes the zone file.
 func firewalldEnableSetup(t *testing.T) (*hostfake.System, revert.Step, func(), func(*testing.T)) {
@@ -735,35 +735,35 @@ func firewalldEnableSetup(t *testing.T) (*hostfake.System, revert.Step, func(), 
 		case "systemctl disable firewalld.service":
 			enabled = "disabled"
 			return hostfake.Response{}, true
-		case "firewall-offline-cmd --zone=public --add-port=2230/tcp":
+		case "firewall-offline-cmd --zone=public --add-port=2020/tcp":
 			added = true
 			f.AddFile(zoneFile, []byte("<zone/>\n"), 0o644, 0, 0)
 			return hostfake.Response{Stdout: "success\n"}, true
-		case "firewall-offline-cmd --zone=public --query-port=2230/tcp":
+		case "firewall-offline-cmd --zone=public --query-port=2020/tcp":
 			if added {
 				return hostfake.Response{Stdout: "yes\n"}, true
 			}
 			return hostfake.Response{Stdout: "no\n", ExitCode: 1}, true
-		case "firewall-offline-cmd --zone=public --remove-port=2230/tcp":
+		case "firewall-offline-cmd --zone=public --remove-port=2020/tcp":
 			added = false
 			return hostfake.Response{Stdout: "success\n"}, true
 		}
 		return hostfake.Response{}, false
 	})
-	u := firewalld.EnableUndo{Start: true, Ports: []firewalld.Step{{Zone: "public", Port: 2230, Permanent: true}}, ZoneFile: zoneFile, Enable: true}
+	u := firewalld.EnableUndo{Start: true, Ports: []firewalld.Step{{Zone: "public", Port: 2020, Permanent: true}}, ZoneFile: zoneFile, Enable: true}
 	step, err := plans.FirewalldEnable(u, "firewalld, which hardn enabled")
 	if err != nil {
 		t.Fatal(err)
 	}
 	apply := func() {
-		for _, a := range [][]string{{"firewall-offline-cmd", "--zone=public", "--add-port=2230/tcp"}, {"systemctl", "start", "firewalld.service"}, {"systemctl", "enable", "firewalld.service"}} {
+		for _, a := range [][]string{{"firewall-offline-cmd", "--zone=public", "--add-port=2020/tcp"}, {"systemctl", "start", "firewalld.service"}, {"systemctl", "enable", "firewalld.service"}} {
 			if _, err := f.Run(ctx, a[0], a[1:]...); err != nil {
 				t.Fatal(err)
 			}
 		}
 	}
 	restored := func(t *testing.T) {
-		// The zone file the add created goes, and 2230 with it.
+		// The zone file the add created goes, and 2020 with it.
 		if _, ok := f.Entry(zoneFile); ok || active != "inactive" || enabled != "disabled" {
 			t.Errorf("after: %s, %s, zone file left %v", active, enabled, ok)
 		}

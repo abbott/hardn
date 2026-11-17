@@ -324,10 +324,10 @@ func (r *run) afterwards(list string) error {
 // (TestLegacyMenuDryRun's case, retired in unit (d)).
 func (r *run) begin(out *parity.LegacyRead, data []byte) (bool, error) {
 	if out.Start == "" {
-		if !bytes.Contains(data, []byte("# NOTE: Debian 13, SSH port 2230; ufw installed and inactive")) {
+		if !bytes.Contains(data, []byte("# NOTE: Debian 13, SSH port 2020; ufw installed and inactive")) {
 			return false, errors.New("no Start line")
 		}
-		out.Start = "Debian 13; ufw inactive, no rules; cfg.SshPort 2230; 0 profiles; dryRun true"
+		out.Start = "Debian 13; ufw inactive, no rules; cfg.SshPort 2020; 0 profiles; dryRun true"
 	}
 	m := startUFW.FindStringSubmatch(out.Start)
 	if m == nil {

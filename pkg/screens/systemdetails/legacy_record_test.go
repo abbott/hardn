@@ -14,7 +14,8 @@ import (
 // (d), next/s1-replace; docs/engine/parity-system-details.md §8): the goldens
 // pkg/characterization recorded of them, frozen under legacyDir before the code they
 // ran was deleted, each at the path it had under pkg/characterization/testdata/golden,
-// its bytes as at 9d54134e. Nothing regenerates them: the tests that wrote them are
+// its bytes as at 9d54134e but for the example SSH port, 2020 here
+// since next/port-2020 (the maintainer, 2026-11-17). Nothing regenerates them: the tests that wrote them are
 // retired, and this package's -update writes testdata/golden/parity.golden and
 // parity-system-details.md's region alone.
 
@@ -27,7 +28,7 @@ var legacyRecord = []struct{ path, sum string }{
 	{"menu/logs_open.golden", "29c85933553bec55fd6a21e91d1df0366dc6afdb97d8bff7e1f3bc0aed839aeb"},
 	{"menu/logs_other_path.golden", "f36092e883bfe905a90044192da9df645355a639e617911b9cdf6827b1334753"},
 	{"menu/logs_other_path_stale.golden", "107ed13931233d579f506086cba485b1869fedda277c2e0909470b926e4fc154"},
-	{"menu/logs_parser.golden", "be9e3a77417cf491412bd53e950e02785c6fa86f1b2137e9553ca81770a38d81"},
+	{"menu/logs_parser.golden", "a0ca0fa74f8ffc9bd71c974d1055756002d8608b14e215b8adfd4075521a70a9"},
 	{"menu/logs_print_flag.golden", "f11888ca38860fa34d0dc57301d9b080683c6d5b405dcd41cb316aa64af5f3f4"},
 	{"menu/logs_print_flag_missing.golden", "6b671172c7725c04647fea3e4986a6bf3d7d7576c8a280ca150cef16991af952"},
 	{"menu/logs_unreadable.golden", "6f96a34ada8b19d1cd1e6bcff3d316273a24fef6885bcb52594413a136c9062e"},

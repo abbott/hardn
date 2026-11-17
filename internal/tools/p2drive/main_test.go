@@ -97,22 +97,22 @@ func TestSetDirectives(t *testing.T) {
 		want string
 		err  bool
 	}{
-		{"a new file", "", port("22", "2230"), dropInHeader + setMarker + "\nPort 22\nPort 2230\n", false},
-		{"p2drive's file again", dropInHeader + setMarker + "\nPort 22\nPort 2230\n",
+		{"a new file", "", port("22", "2020"), dropInHeader + setMarker + "\nPort 22\nPort 2020\n", false},
+		{"p2drive's file again", dropInHeader + setMarker + "\nPort 22\nPort 2020\n",
 			[]migrate.Directive{{Keyword: "PasswordAuthentication", Args: []string{"no"}}},
-			dropInHeader + setMarker + "\nPasswordAuthentication no\nPort 22\nPort 2230\n", false},
+			dropInHeader + setMarker + "\nPasswordAuthentication no\nPort 22\nPort 2020\n", false},
 		{"a migrated file: the labels stay with their lines",
-			"# Managed by hardn.\n# From /etc/ssh/sshd_config.d/manage.conf:\nProtocol 2\nListenAddress 0.0.0.0:2230\nport=2230\n# Every key file the files hardn replaced named, so that no key stops working:\n" + keys,
-			port("2230", "2231"),
-			"# Managed by hardn.\n" + setMarker + "\nPort 2230\nPort 2231\n# From /etc/ssh/sshd_config.d/manage.conf:\nProtocol 2\nListenAddress 0.0.0.0:2230\n# Every key file the files hardn replaced named, so that no key stops working:\n" + keys, false},
+			"# Managed by hardn.\n# From /etc/ssh/sshd_config.d/manage.conf:\nProtocol 2\nListenAddress 0.0.0.0:2020\nport=2020\n# Every key file the files hardn replaced named, so that no key stops working:\n" + keys,
+			port("2020", "2231"),
+			"# Managed by hardn.\n" + setMarker + "\nPort 2020\nPort 2231\n# From /etc/ssh/sshd_config.d/manage.conf:\nProtocol 2\nListenAddress 0.0.0.0:2020\n# Every key file the files hardn replaced named, so that no key stops working:\n" + keys, false},
 		{"a header up to a blank line", "# site header\n\n  Port 2222\nPasswordAuthentication no",
-			port("22", "2230"),
-			"# site header\n\n" + setMarker + "\nPort 22\nPort 2230\nPasswordAuthentication no\n", false},
+			port("22", "2020"),
+			"# site header\n\n" + setMarker + "\nPort 22\nPort 2020\nPasswordAuthentication no\n", false},
 		{"no leading comment", "PermitRootLogin yes\nAllowUsers alice\n",
 			[]migrate.Directive{{Keyword: "PermitRootLogin", Args: []string{"prohibit-password"}}},
 			setMarker + "\nPermitRootLogin prohibit-password\nAllowUsers alice\n", false},
-		{"a Match block", "Port 22\nMatch User alice\n  PasswordAuthentication yes\n", port("2230"), "", true},
-		{"an Include", "Include /etc/ssh/extra/*.conf\n", port("2230"), "", true},
+		{"a Match block", "Port 22\nMatch User alice\n  PasswordAuthentication yes\n", port("2020"), "", true},
+		{"an Include", "Include /etc/ssh/extra/*.conf\n", port("2020"), "", true},
 		{"an argument that needs quotes", "", []migrate.Directive{{Keyword: "Banner", Args: []string{"a b"}}}, "", true},
 		{"no argument", "", []migrate.Directive{{Keyword: "Port"}}, "", true},
 	} {
@@ -144,14 +144,14 @@ func TestWanted(t *testing.T) {
 		return out
 	}
 	after := sshd.Effective{
-		Port:                   sshd.Set{Values: []string{"22", "2230"}, Known: true},
-		Listeners:              sshd.Listeners{SSHD: ls("[::]:22", "0.0.0.0:22", "[::]:2230", "0.0.0.0:2230"), Known: true},
+		Port:                   sshd.Set{Values: []string{"22", "2020"}, Known: true},
+		Listeners:              sshd.Listeners{SSHD: ls("[::]:22", "0.0.0.0:22", "[::]:2020", "0.0.0.0:2020"), Known: true},
 		PermitRootLogin:        sshd.Setting{Value: "prohibit-password", Known: true},
 		PasswordAuthentication: sshd.Setting{Value: "yes", Known: true},
 	}
 	pinned := after
-	pinned.Port.Values = []string{"2230", "2231"}
-	pinned.Listeners.SSHD = ls("0.0.0.0:2230")
+	pinned.Port.Values = []string{"2020", "2231"}
+	pinned.Listeners.SSHD = ls("0.0.0.0:2020")
 	d := func(k, v string) migrate.Directive { return migrate.Directive{Keyword: k, Args: []string{v}} }
 	for _, tc := range []struct {
 		name  string
@@ -159,9 +159,9 @@ func TestWanted(t *testing.T) {
 		set   []migrate.Directive
 		ok    bool
 	}{
-		{"the ports", after, []migrate.Directive{d("Port", "22"), d("Port", "2230")}, true},
+		{"the ports", after, []migrate.Directive{d("Port", "22"), d("Port", "2020")}, true},
 		{"a port sshd does not show", after, []migrate.Directive{d("Port", "2231")}, false},
-		{"a port in the Port set no listener has: a ListenAddress pins its own", pinned, []migrate.Directive{d("Port", "2230"), d("Port", "2231")}, false},
+		{"a port in the Port set no listener has: a ListenAddress pins its own", pinned, []migrate.Directive{d("Port", "2020"), d("Port", "2231")}, false},
 		{"without-password is prohibit-password", after, []migrate.Directive{d("PermitRootLogin", "without-password")}, true},
 		{"another value", after, []migrate.Directive{d("PasswordAuthentication", "no")}, false},
 		{"Unknown is not a pass", after, []migrate.Directive{d("KbdInteractiveAuthentication", "no")}, false},
@@ -175,12 +175,12 @@ func TestWanted(t *testing.T) {
 	}
 }
 
-// TestPort2230 runs the brief's scenario on the fake, up to the
+// TestPort2020 runs the brief's scenario on the fake, up to the
 // confirmation, on Debian's ssh.service and on Ubuntu's ssh.socket: armed
 // first, the firewall before sshd, the backup and the journal before the
 // write, then the reload (on the socket: daemon-reload, the socket's
 // configuration checked, its restart), the listener and MarkApplied.
-func TestPort2230(t *testing.T) {
+func TestPort2020(t *testing.T) {
 	for _, tc := range []struct {
 		name   string
 		vm     func(*testing.T) *vm
@@ -193,16 +193,16 @@ func TestPort2230(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			v := tc.vm(t)
-			code, out, errOut := v.do(context.Background(), tc.facts, "port", "--port", "2230", "--hardn", testHardn)
+			code, out, errOut := v.do(context.Background(), tc.facts, "port", "--port", "2020", "--hardn", testHardn)
 			if code != 0 {
 				t.Fatalf("exit %d; stderr %s\nstdout %s", code, errOut, out)
 			}
 			e, _ := v.f.Entry(sshd.HardnDropIn)
-			if want := dropInHeader + setMarker + "\nPort 22\nPort 2230\n"; v.dropIn() != want || e.Mode.Perm() != 0o644 || e.UID != 0 {
+			if want := dropInHeader + setMarker + "\nPort 22\nPort 2020\n"; v.dropIn() != want || e.Mode.Perm() != 0o644 || e.UID != 0 {
 				t.Errorf("00-hardn.conf %q (mode %v), want %q 0644 root's", e.Data, e.Mode, want)
 			}
-			if want := []string{"[::]:22", "0.0.0.0:22", "[::]:2230", "0.0.0.0:2230"}; !slices.Equal(v.allowed, []uint16{22, 2230}) || !sameStrings(v.bound, want) {
-				t.Errorf("ufw allows %v, sshd listens on %v; want 22 and 2230 both", v.allowed, v.bound)
+			if want := []string{"[::]:22", "0.0.0.0:22", "[::]:2020", "0.0.0.0:2020"}; !slices.Equal(v.allowed, []uint16{22, 2020}) || !sameStrings(v.bound, want) {
+				t.Errorf("ufw allows %v, sshd listens on %v; want 22 and 2020 both", v.allowed, v.bound)
 			}
 			j := v.journal(revert.PendingName)
 			switch {
@@ -210,14 +210,14 @@ func TestPort2230(t *testing.T) {
 				t.Error("the journal is not marked applied")
 			case j.Timer == nil || !slices.Contains(j.Timer.Argv, testHardn) || !slices.Contains(j.Timer.Argv, "rollback"):
 				t.Errorf("timer %+v, want %s rollback <id>", j.Timer, testHardn)
-			case len(j.Undo) != 1 || strings.Join(j.Undo[0].Argv, " ") != "ufw delete allow 2230/tcp":
-				t.Errorf("undo %+v, want ufw delete allow 2230/tcp", j.Undo)
+			case len(j.Undo) != 1 || strings.Join(j.Undo[0].Argv, " ") != "ufw delete allow 2020/tcp":
+				t.Errorf("undo %+v, want ufw delete allow 2020/tcp", j.Undo)
 			case j.Backup == nil || !slices.Equal(j.Backup.Seqs, []int{1}) || j.Backup.Dir != path.Join("/var/backups/hardn", j.ID):
 				t.Errorf("backup %+v", j.Backup)
 			case len(j.Reload) != 1 || j.Reload[0].IfUp || len(j.Reload[0].After) != 2:
 				t.Errorf("reload %+v, want ssh after the forward reload ran, with the restored listeners", j.Reload)
-			case len(j.ConfirmVia) != 2 || j.ConfirmVia[0].Port != 2230 || j.ConfirmVia[1].Port != 2230:
-				t.Errorf("confirmVia %v, want port 2230", j.ConfirmVia)
+			case len(j.ConfirmVia) != 2 || j.ConfirmVia[0].Port != 2020 || j.ConfirmVia[1].Port != 2020:
+				t.Errorf("confirmVia %v, want port 2020", j.ConfirmVia)
 			}
 			// The boot unit first (revert-boot.md): checked, written,
 			// enabled, then the timer.
@@ -234,7 +234,7 @@ func TestPort2230(t *testing.T) {
 				t.Errorf("the plan does not show the boot unit:\n%s", out)
 			}
 			arm := v.index(armed)
-			allow := v.index(runIs("ufw allow 2230/tcp"))
+			allow := v.index(runIs("ufw allow 2020/tcp"))
 			backedUp := v.index(func(c hostfake.Call) bool {
 				return c.Op == "write-atomic" && strings.HasPrefix(c.Path, "/var/backups/hardn/") && strings.HasSuffix(c.Path, "manifest.json")
 			})
@@ -250,7 +250,7 @@ func TestPort2230(t *testing.T) {
 			if _, ok := v.f.Entry(path.Join(runRoot, j.ID)); ok {
 				t.Error("the run directory is left behind")
 			}
-			if !strings.Contains(out, "to port 2230 and run") || !strings.Contains(out, "sudo "+testHardn+" confirm") || !strings.Contains(out, "sha256 ") {
+			if !strings.Contains(out, "to port 2020 and run") || !strings.Contains(out, "sudo "+testHardn+" confirm") || !strings.Contains(out, "sha256 ") {
 				t.Errorf("stdout does not say how to confirm, or what the timer runs:\n%s", out)
 			}
 		})
@@ -265,7 +265,7 @@ func TestPortOpenRC(t *testing.T) {
 	v.hook = func(cmd string) (hostfake.Response, bool) {
 		return hostfake.Response{Err: host.ErrNotFound, ExitCode: -1}, strings.HasPrefix(cmd, "ufw ")
 	}
-	code, out, errOut := v.do(context.Background(), alpine324(), "port", "--port", "2230")
+	code, out, errOut := v.do(context.Background(), alpine324(), "port", "--port", "2020")
 	if code != 0 {
 		t.Fatalf("exit %d; stderr %s\nstdout %s", code, errOut, out)
 	}
@@ -289,7 +289,7 @@ func TestPortOpenRC(t *testing.T) {
 	if e, ok := v.f.Entry(script); !ok || e.Mode.Perm() != 0o755 || !strings.Contains(string(e.Data), "\t"+testHardn+" rollback --boot\n") {
 		t.Errorf("%s: %+v", script, e)
 	}
-	if !strings.Contains(out, "ufw: not installed") || !sameStrings(v.bound, []string{"[::]:22", "0.0.0.0:22", "[::]:2230", "0.0.0.0:2230"}) {
+	if !strings.Contains(out, "ufw: not installed") || !sameStrings(v.bound, []string{"[::]:22", "0.0.0.0:22", "[::]:2020", "0.0.0.0:2020"}) {
 		t.Errorf("sshd listens on %v; stdout:\n%s", v.bound, out)
 	}
 }
@@ -308,7 +308,7 @@ func TestRunLock(t *testing.T) {
 		setup []string // a command run first, of no lockout risk
 		args  []string
 	}{
-		{"port", nil, []string{"port", "--port", "2230", "--hardn", testHardn}},
+		{"port", nil, []string{"port", "--port", "2020", "--hardn", testHardn}},
 		{"sudoers --grant none", grant, []string{"sudoers", "--user", "alice", "--grant", "none", "--hardn", testHardn}},
 	} {
 		setup := func(t *testing.T, v *vm) {
@@ -415,7 +415,7 @@ func TestBootUnitInstalled(t *testing.T) {
 		v.hook = func(cmd string) (hostfake.Response, bool) {
 			return hostfake.Response{Stderr: "hardn-boot.service: Command /usr/local/bin/hardn is not executable\n", ExitCode: 1}, strings.HasPrefix(cmd, "systemd-analyze ")
 		}
-		code, out, errOut := v.do(context.Background(), debian13, "port", "--port", "2230")
+		code, out, errOut := v.do(context.Background(), debian13, "port", "--port", "2020")
 		if code != 1 || !strings.Contains(errOut, "not applied") || !strings.Contains(errOut, revert.ErrBootUnit.Error()) {
 			t.Fatalf("exit %d; stderr %s\nstdout %s", code, errOut, out)
 		}
@@ -425,7 +425,7 @@ func TestBootUnitInstalled(t *testing.T) {
 	})
 	t.Run("--plan-only", func(t *testing.T) {
 		v := newVM(t)
-		code, out, errOut := v.do(context.Background(), debian13, "port", "--port", "2230", "--plan-only")
+		code, out, errOut := v.do(context.Background(), debian13, "port", "--port", "2020", "--plan-only")
 		if code != 0 || !strings.Contains(out, "boot unit, before the timer: write "+u.Path) {
 			t.Fatalf("exit %d; stderr %s\nstdout %s", code, errOut, out)
 		}
@@ -439,7 +439,7 @@ func TestBootUnitInstalled(t *testing.T) {
 	t.Run("a change journalled already", func(t *testing.T) {
 		v := newVM(t)
 		ctx := context.Background()
-		if code, out, errOut := v.do(ctx, debian13, "port", "--port", "2230"); code != 0 {
+		if code, out, errOut := v.do(ctx, debian13, "port", "--port", "2020"); code != 0 {
 			t.Fatalf("port: exit %d; stderr %s\nstdout %s", code, errOut, out)
 		}
 		first := v.journal(revert.PendingName)
@@ -471,16 +471,16 @@ func TestPortUFWEnable(t *testing.T) {
 	v := newVM(t)
 	v.allowed, v.inactive = nil, true
 	v.saveRules()
-	if code, out, errOut := v.do(context.Background(), debian13, "port", "--port", "2230", "--ufw", "enable"); code != 0 {
+	if code, out, errOut := v.do(context.Background(), debian13, "port", "--port", "2020", "--ufw", "enable"); code != 0 {
 		t.Fatalf("exit %d; stderr %s\nstdout %s", code, errOut, out)
 	}
-	order := []int{v.index(armed), v.index(runIs("ufw allow 22/tcp")), v.index(runIs("ufw allow 2230/tcp")),
+	order := []int{v.index(armed), v.index(runIs("ufw allow 22/tcp")), v.index(runIs("ufw allow 2020/tcp")),
 		v.index(runIs("ufw --force enable")), v.index(writeOf(sshd.HardnDropIn)), v.index(runIs("systemctl reload ssh.service"))}
 	if !slices.IsSorted(order) || slices.Contains(order, -1) {
-		t.Errorf("order: armed, allow 22, allow 2230, enable, write, reload at %v; want ascending", order)
+		t.Errorf("order: armed, allow 22, allow 2020, enable, write, reload at %v; want ascending", order)
 	}
-	if v.inactive || !slices.Equal(v.allowed, []uint16{22, 2230}) {
-		t.Errorf("ufw inactive %v, allows %v; want active with 22 and 2230", v.inactive, v.allowed)
+	if v.inactive || !slices.Equal(v.allowed, []uint16{22, 2020}) {
+		t.Errorf("ufw inactive %v, allows %v; want active with 22 and 2020", v.inactive, v.allowed)
 	}
 }
 
@@ -510,7 +510,7 @@ func TestKeyOnly(t *testing.T) {
 // TestRefusedBeforeArm: each refusal comes at plan time, before the timer,
 // the firewall or any write outside the run directory.
 func TestRefusedBeforeArm(t *testing.T) {
-	migrated := "# Managed by hardn.\n# From /etc/ssh/sshd_config.d/manage.conf:\nListenAddress 0.0.0.0:2230\nPort 2230\n"
+	migrated := "# Managed by hardn.\n# From /etc/ssh/sshd_config.d/manage.conf:\nListenAddress 0.0.0.0:2020\nPort 2020\n"
 	for _, tc := range []struct {
 		name  string
 		facts detect.Facts
@@ -518,17 +518,17 @@ func TestRefusedBeforeArm(t *testing.T) {
 		args  []string
 		want  string
 	}{
-		{"a port change on Proxmox VE (§3.18)", proxmox9(), nil, []string{"port", "--port", "2230"}, "port 22"},
+		{"a port change on Proxmox VE (§3.18)", proxmox9(), nil, []string{"port", "--port", "2020"}, "port 22"},
 		{"a ListenAddress in sshd_config pins port 22", debian13, func(v *vm) {
 			v.f.AddFile(sshd.MainConfig, []byte(stockMain+"ListenAddress 0.0.0.0:22\n"), 0o644, 0, 0)
 			v.boot()
-		}, []string{"port", "--port", "2230"}, `pinned by /etc/ssh/sshd_config:4 "ListenAddress 0.0.0.0:22"`},
-		{"a migrated 00-hardn.conf pins 2230", debian13, func(v *vm) {
+		}, []string{"port", "--port", "2020"}, `pinned by /etc/ssh/sshd_config:4 "ListenAddress 0.0.0.0:22"`},
+		{"a migrated 00-hardn.conf pins 2020", debian13, func(v *vm) {
 			v.f.AddFile(sshd.HardnDropIn, []byte(migrated), 0o644, 0, 0)
 			v.boot()
-		}, []string{"port", "--port", "2231"}, `pinned by /etc/ssh/sshd_config.d/00-hardn.conf:3 "ListenAddress 0.0.0.0:2230"`},
-		{"another service holds the new port", debian13, func(v *vm) { v.other = []string{"0.0.0.0:2230"} },
-			[]string{"port", "--port", "2230"}, "already bound"},
+		}, []string{"port", "--port", "2231"}, `pinned by /etc/ssh/sshd_config.d/00-hardn.conf:3 "ListenAddress 0.0.0.0:2020"`},
+		{"another service holds the new port", debian13, func(v *vm) { v.other = []string{"0.0.0.0:2020"} },
+			[]string{"port", "--port", "2020"}, "already bound"},
 		{"legacy hardn files", debian13, func(v *vm) {
 			v.f.AddFile(migrate.ManageConf, fixture(v.t, "v032-manage.conf"), 0o644, 0, 0)
 			v.boot()
@@ -540,45 +540,45 @@ func TestRefusedBeforeArm(t *testing.T) {
 		{"pve-root off Proxmox VE", debian13, nil, []string{"pve-root"}, "for a Proxmox VE host"},
 		// v0.3.x wrote listen.conf and ran no daemon-reload (D9): the socket
 		// still listens on 22, so the rollback's daemon-reload, with
-		// listen.conf restored, would move it to 2230
+		// listen.conf restored, would move it to 2020
 		// (migrate.Plan.CheckRollback, reload.ErrRestoredListeners).
 		{"migrate --apply of listen.conf on a socket host that never read it (D9)", ubuntu2604(), func(v *vm) {
 			v032Files(v)
 			v.configured = []string{"[::]:22", "0.0.0.0:22"}
 			v.bound = slices.Clone(v.configured)
-		}, []string{"migrate", "--apply"}, "ListenStream=2230 is not one of the listeners the socket had"},
-		// The socket configured for 22 beside listen.conf's 2230 (an
+		}, []string{"migrate", "--apply"}, "ListenStream=2020 is not one of the listeners the socket had"},
+		// The socket configured for 22 beside listen.conf's 2020 (an
 		// administrator who added the port first): the rollback's
-		// daemon-reload would leave 2230 alone, and the rollback unfinished.
+		// daemon-reload would leave 2020 alone, and the rollback unfinished.
 		{"migrate --apply where ssh.socket is configured for more than listen.conf", ubuntu2604(), func(v *vm) {
 			v032Files(v)
-			v.configured = []string{"[::]:22", "0.0.0.0:22", "[::]:2230", "0.0.0.0:2230"}
+			v.configured = []string{"[::]:22", "0.0.0.0:22", "[::]:2020", "0.0.0.0:2020"}
 			v.bound = slices.Clone(v.configured)
 		}, []string{"migrate", "--apply"}, "do not give [::]:22, which the socket had"},
 		// A daemon-reload since ssh.socket was last restarted: configured
-		// on listen.conf's 2230, still bound on 22, where this session is.
+		// on listen.conf's 2020, still bound on 22, where this session is.
 		// The migration's hold and its rollback both read configuration, so
 		// the restart would close 22 for good (reload.CheckInEffect).
-		{"migrate --apply where ssh.socket is configured for 2230 and bound on 22", ubuntu2604(), func(v *vm) {
+		{"migrate --apply where ssh.socket is configured for 2020 and bound on 22", ubuntu2604(), func(v *vm) {
 			v032Files(v)
-			v.configured = []string{"[::]:2230"}
+			v.configured = []string{"[::]:2020"}
 			v.bound = []string{"[::]:22", "0.0.0.0:22"}
 		}, []string{"migrate", "--apply"}, "this session is connected to 192.0.2.20:22"},
-		{"migrate --apply, configured for 2230, bound on 22, a session on 2230", ubuntu2604(), func(v *vm) {
+		{"migrate --apply, configured for 2020, bound on 22, a session on 2020", ubuntu2604(), func(v *vm) {
 			v032Files(v)
-			v.configured = []string{"[::]:2230"}
+			v.configured = []string{"[::]:2020"}
 			v.bound = []string{"[::]:22", "0.0.0.0:22"}
-			v.conn = conn2230
-		}, []string{"migrate", "--apply"}, "[[::]:2230] configured, not bound"},
+			v.conn = conn2020
+		}, []string{"migrate", "--apply"}, "[[::]:2020] configured, not bound"},
 		// sshd_config edited and not reloaded: sshd -T shows 2231, sshd
 		// still listens on 22, where this session is.
 		{"a port change where sshd -T is not what sshd listens on", debian13, func(v *vm) {
 			v.f.AddFile(sshd.MainConfig, []byte(stockMain+"Port 2231\n"), 0o644, 0, 0)
-		}, []string{"port", "--port", "2230"}, "this session is connected to 192.0.2.20:22"},
+		}, []string{"port", "--port", "2020"}, "this session is connected to 192.0.2.20:22"},
 		// A remote session whose connection is not known: the port it is
 		// on cannot be shown kept, so a listener change fails closed.
 		{"a port change from a session whose connection is not known", debian13, func(v *vm) { v.conn = "" },
-			[]string{"port", "--port", "2230"}, "the port this session is connected to is not established"},
+			[]string{"port", "--port", "2020"}, "the port this session is connected to is not established"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			v := newVM(t)
@@ -603,7 +603,7 @@ func TestRefusedBeforeArm(t *testing.T) {
 func TestPortRollsBack(t *testing.T) {
 	v := newVM(t)
 	v.failReloads = 1
-	code, out, errOut := v.do(context.Background(), debian13, "port", "--port", "2230", "--hardn", testHardn)
+	code, out, errOut := v.do(context.Background(), debian13, "port", "--port", "2020", "--hardn", testHardn)
 	if code != 1 || !strings.Contains(errOut, "rolled back") {
 		t.Fatalf("exit %d, want 1 rolled back; stderr %s\nstdout %s", code, errOut, out)
 	}
@@ -615,7 +615,7 @@ func TestPortRollsBack(t *testing.T) {
 	}
 	v.cleared()
 	stopped := v.index(func(c hostfake.Call) bool { return c.Op == "run" && c.Argv[0] == "systemctl" && c.Argv[1] == "stop" })
-	undone := v.index(runIs("ufw delete allow 2230/tcp"))
+	undone := v.index(runIs("ufw delete allow 2020/tcp"))
 	if stopped < 0 || !(v.held >= 0 && v.held <= undone && stopped < v.released) {
 		t.Errorf("signals held from call %d to %d; the undo at %d, the timer stopped at %d: want the whole rollback held", v.held, v.released, undone, stopped)
 	}
@@ -631,12 +631,12 @@ func TestFailedAfterArm(t *testing.T) {
 		want  string
 		file  string // 00-hardn.conf at the end
 	}{
-		{"ufw refuses the rule", []string{"port", "--port", "2230"}, func(v *vm) {
+		{"ufw refuses the rule", []string{"port", "--port", "2020"}, func(v *vm) {
 			v.hook = func(cmd string) (hostfake.Response, bool) {
-				return hostfake.Response{Stderr: "ERROR: Could not update running firewall\n", ExitCode: 1}, cmd == "ufw allow 2230/tcp"
+				return hostfake.Response{Stderr: "ERROR: Could not update running firewall\n", ExitCode: 1}, cmd == "ufw allow 2020/tcp"
 			}
 		}, "firewall: ", ""},
-		{"00-hardn.conf changed since the plan", []string{"port", "--port", "2230"}, func(v *vm) {
+		{"00-hardn.conf changed since the plan", []string{"port", "--port", "2020"}, func(v *vm) {
 			v.hook = func(cmd string) (hostfake.Response, bool) {
 				if strings.HasPrefix(cmd, "systemd-run ") {
 					v.f.AddFile(sshd.HardnDropIn, []byte("PermitRootLogin no\n"), 0o644, 0, 0)
@@ -650,7 +650,7 @@ func TestFailedAfterArm(t *testing.T) {
 				return hostfake.Response{}, false
 			}
 		}, "check of the values", ""},
-		{"MarkApplied cannot list the sshd processes", []string{"port", "--port", "2230"}, func(v *vm) {
+		{"MarkApplied cannot list the sshd processes", []string{"port", "--port", "2020"}, func(v *vm) {
 			v.f.AddFile("/proc/77/stat", []byte("unreadable\n"), 0o444, 0, 0)
 		}, "mark applied", ""},
 	} {
@@ -687,7 +687,7 @@ func TestCancelledDuringReload(t *testing.T) {
 		v.down = true
 		return hostfake.Response{Stderr: "signal: interrupt\n", ExitCode: -1}, true
 	}
-	code, out, errOut := v.do(ctx, debian13, "port", "--port", "2230")
+	code, out, errOut := v.do(ctx, debian13, "port", "--port", "2020")
 	if code != 1 || !strings.Contains(errOut, "(rolled back)") {
 		t.Fatalf("exit %d, want 1 rolled back; stderr %s\nstdout %s", code, errOut, out)
 	}
@@ -747,13 +747,13 @@ func TestPVERoot(t *testing.T) {
 }
 
 // v032Debian is a Debian 13 host v0.3.2 hardened: manage.conf's
-// ListenAddress 0.0.0.0:2230 in force, listen.conf inert.
+// ListenAddress 0.0.0.0:2020 in force, listen.conf inert.
 func v032Debian(t *testing.T) *vm {
 	v := newVM(t)
 	v.f.AddFile(migrate.ManageConf, fixture(t, "v032-manage.conf"), 0o644, 0, 0)
 	v.f.AddFile(migrate.ListenConf, fixture(t, "v032-listen.conf"), 0o644, 0, 0)
-	v.allowed = []uint16{2230}
-	v.conn = conn2230
+	v.allowed = []uint16{2020}
+	v.conn = conn2020
 	v.saveRules()
 	v.boot()
 	return v
@@ -779,7 +779,7 @@ func TestMigrate(t *testing.T) {
 		if code != 0 {
 			t.Fatalf("exit %d; stderr %s\nstdout %s", code, errOut, out)
 		}
-		for _, line := range []string{"ListenAddress 0.0.0.0:2230\n", "AuthorizedKeysFile .ssh/authorized_keys .ssh_%u/authorized_keys\n"} {
+		for _, line := range []string{"ListenAddress 0.0.0.0:2020\n", "AuthorizedKeysFile .ssh/authorized_keys .ssh_%u/authorized_keys\n"} {
 			if !strings.Contains(v.dropIn(), line) {
 				t.Errorf("00-hardn.conf lacks %q:\n%s", line, v.dropIn())
 			}
@@ -795,8 +795,8 @@ func TestMigrate(t *testing.T) {
 		if j.Applied == nil || j.Backup == nil || !slices.Equal(j.Backup.Seqs, []int{1, 2, 3}) || len(j.Reload) != 1 || j.Reload[0].IfUp {
 			t.Errorf("journal applied %v, backup %+v, reload %+v", j.Applied != nil, j.Backup, j.Reload)
 		}
-		if !sameStrings(v.bound, []string{"0.0.0.0:2230"}) || v.index(runIs("systemctl reload ssh.service")) < 0 {
-			t.Errorf("sshd listens on %v, want 0.0.0.0:2230, reloaded", v.bound)
+		if !sameStrings(v.bound, []string{"0.0.0.0:2020"}) || v.index(runIs("systemctl reload ssh.service")) < 0 {
+			t.Errorf("sshd listens on %v, want 0.0.0.0:2020, reloaded", v.bound)
 		}
 	})
 	for _, tc := range []struct {
@@ -843,15 +843,15 @@ func v032Files(v *vm) {
 }
 
 // v032Ubuntu is an Ubuntu 26.04 host v0.3.2 hardened and rebooted since:
-// ssh.socket on listen.conf's [::]:2230, sshd-socket-generator installed
-// (a rollback detects the SSH facts again), ufw allowing 22 and 2230.
+// ssh.socket on listen.conf's [::]:2020, sshd-socket-generator installed
+// (a rollback detects the SSH facts again), ufw allowing 22 and 2020.
 func v032Ubuntu(t *testing.T) *vm {
 	v := socketVM(t)
 	v.f.AddFile(detect.SocketGenerator, []byte("ELF"), 0o755, 0, 0)
 	v.f.AddFile(migrate.ManageConf, fixture(t, "v032-manage.conf"), 0o644, 0, 0)
 	v.f.AddFile(migrate.ListenConf, fixture(t, "v032-listen.conf"), 0o644, 0, 0)
-	v.allowed = []uint16{22, 2230}
-	v.conn = conn2230
+	v.allowed = []uint16{22, 2020}
+	v.conn = conn2020
 	v.saveRules()
 	v.boot()
 	return v
@@ -862,7 +862,7 @@ func v032Ubuntu(t *testing.T) *vm {
 // carries the socket's listener before the change. Rolled back when sshd -T
 // does not show the migration: listen.conf and manage.conf back,
 // 00-hardn.conf gone, then daemon-reload, the socket's configuration
-// checked and ssh.socket restarted on listen.conf's [::]:2230.
+// checked and ssh.socket restarted on listen.conf's [::]:2020.
 func TestMigrateSocket(t *testing.T) {
 	listenConf := fixture(t, "v032-listen.conf")
 	t.Run("--apply", func(t *testing.T) {
@@ -876,11 +876,11 @@ func TestMigrateSocket(t *testing.T) {
 		}
 		j := v.journal(revert.PendingName)
 		if j.Applied == nil || len(j.Reload) != 1 || j.Reload[0].IfUp || !slices.Equal(j.Reload[0].SocketDropIns, []string{migrate.ListenConf}) ||
-			len(j.Reload[0].After) != 1 || j.Reload[0].After[0].String() != "[::]:2230" {
-			t.Errorf("journal applied %v, reload %+v; want listen.conf restored and [::]:2230 after", j.Applied != nil, j.Reload)
+			len(j.Reload[0].After) != 1 || j.Reload[0].After[0].String() != "[::]:2020" {
+			t.Errorf("journal applied %v, reload %+v; want listen.conf restored and [::]:2020 after", j.Applied != nil, j.Reload)
 		}
-		if !sameStrings(v.bound, []string{"0.0.0.0:2230", "[::]:2230"}) || v.index(runIs("systemctl restart ssh.socket")) < 0 {
-			t.Errorf("ssh.socket listens on %v, want 0.0.0.0:2230 and [::]:2230, restarted", v.bound)
+		if !sameStrings(v.bound, []string{"0.0.0.0:2020", "[::]:2020"}) || v.index(runIs("systemctl restart ssh.socket")) < 0 {
+			t.Errorf("ssh.socket listens on %v, want 0.0.0.0:2020 and [::]:2020, restarted", v.bound)
 		}
 	})
 	t.Run("--apply, sshd -T not showing the migration: rolled back", func(t *testing.T) {
@@ -913,8 +913,8 @@ func TestMigrateSocket(t *testing.T) {
 		if !slices.IsSorted(order) || order[0] < 0 {
 			t.Errorf("the rollback's restore of listen.conf, daemon-reload, check and restart at %v; want ascending", order)
 		}
-		if !sameStrings(v.bound, []string{"[::]:2230"}) || !sameStrings(v.configured, []string{"[::]:2230"}) {
-			t.Errorf("ssh.socket configured %v, listens on %v; want listen.conf's [::]:2230", v.configured, v.bound)
+		if !sameStrings(v.bound, []string{"[::]:2020"}) || !sameStrings(v.configured, []string{"[::]:2020"}) {
+			t.Errorf("ssh.socket configured %v, listens on %v; want listen.conf's [::]:2020", v.configured, v.bound)
 		}
 		v.cleared()
 	})

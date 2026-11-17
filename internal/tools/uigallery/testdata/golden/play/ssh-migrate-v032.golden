@@ -17,7 +17,7 @@ $
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mssh.socket). Hardened by v0.3.2: its manage.conf␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156m(AuthorizedKeysFile .ssh/authorized_keys␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156m.ssh_%u/authorized_keys, george's keys in ~/.ssh_george), and␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mlisten.conf for 2230 written with no daemon-reload, so␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mlisten.conf for 2020 written with no daemon-reload, so␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mssh.socket still listens on 22.␛[m$
 $
 ␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mSSH␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
@@ -29,7 +29,7 @@ $
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mRoot SSH Login␛[m       ␛[38;2;129;134;156mDisallowed␛[m ␛[38;2;129;134;156mby manage.conf␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mPassword Login␛[m       ␛[38;2;129;134;156mOff␛[m ␛[38;2;129;134;156mby 60-cloudimg-settings.conf␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mSSH Port␛[m             ␛[38;2;129;134;156m22, 2230␛[m ␛[38;2;129;134;156mssh.socket␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mSSH Port␛[m             ␛[38;2;129;134;156m22, 2020␛[m ␛[38;2;129;134;156mssh.socket␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mAllowed Users␛[m        ␛[38;2;129;134;156mgeorge␛[m ␛[38;2;129;134;156mby manage.conf␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mBrute-Force Limit␛[m    ␛[38;2;129;134;156mOn␛[m ␛[38;2;129;134;156msshd's default␛[m$
    ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216mOld Settings␛[m         ␛[38;2;219;184;83mmanage.conf, listen.conf␛[m$
@@ -39,7 +39,7 @@ $
 $
    ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mAllow root key-only␛[m  ␛[38;2;129;134;156mRoot logs in by key alone␛[m$
    ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216mPassword login on␛[m    ␛[38;2;129;134;156mLet passwords log in again␛[m$
-   ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216mChange SSH port␛[m      ␛[38;2;129;134;156mNow 22 and 2230␛[m$
+   ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216mChange SSH port␛[m      ␛[38;2;129;134;156mNow 22 and 2020␛[m$
    ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mMove old settings␛[m    ␛[38;2;129;134;156mInto 00-hardn.conf␛[m$
    ␛[1;38;2;192;196;216m6)␛[m ␛[38;2;192;196;216mSSH keys␛[m             ␛[38;2;129;134;156m3 keys, 2 to review␛[m$
 $
@@ -60,7 +60,7 @@ $
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mRoot SSH Login␛[m       ␛[38;2;129;134;156mDisallowed␛[m ␛[38;2;129;134;156mby manage.conf␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mPassword Login␛[m       ␛[38;2;129;134;156mOff␛[m ␛[38;2;129;134;156mby 60-cloudimg-settings.conf␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mSSH Port␛[m             ␛[38;2;129;134;156m22, 2230␛[m ␛[38;2;129;134;156mssh.socket␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mSSH Port␛[m             ␛[38;2;129;134;156m22, 2020␛[m ␛[38;2;129;134;156mssh.socket␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mAllowed Users␛[m        ␛[38;2;129;134;156mgeorge␛[m ␛[38;2;129;134;156mby manage.conf␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mBrute-Force Limit␛[m    ␛[38;2;129;134;156mOn␛[m ␛[38;2;129;134;156msshd's default␛[m$
    ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216mOld Settings␛[m         ␛[38;2;219;184;83mmanage.conf, listen.conf␛[m$
@@ -70,7 +70,7 @@ $
 $
    ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mAllow root key-only␛[m  ␛[38;2;129;134;156mRoot logs in by key alone␛[m$
    ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216mPassword login on␛[m    ␛[38;2;129;134;156mLet passwords log in again␛[m$
-   ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216mChange SSH port␛[m      ␛[38;2;129;134;156mNow 22 and 2230␛[m$
+   ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216mChange SSH port␛[m      ␛[38;2;129;134;156mNow 22 and 2020␛[m$
    ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mMove old settings␛[m    ␛[38;2;129;134;156mInto 00-hardn.conf␛[m$
    ␛[1;38;2;192;196;216m6)␛[m ␛[38;2;192;196;216mSSH keys␛[m             ␛[38;2;129;134;156m3 keys, 2 to review␛[m$
 $
@@ -79,11 +79,11 @@ $
     ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-4, 6 or q]:␛[m 4$
 $
 ␛[48;2;210;188;19m ␛[m ␛[1;38;2;219;184;83mWarning␛[m$
-␛[48;2;210;188;19m ␛[m ␛[38;2;129;134;156mhardn v0.3.x's listen.conf (port 2230 for ssh.socket) never␛[m$
+␛[48;2;210;188;19m ␛[m ␛[38;2;129;134;156mhardn v0.3.x's listen.conf (port 2020 for ssh.socket) never␛[m$
 ␛[48;2;210;188;19m ␛[m ␛[38;2;129;134;156mtook effect: ssh.socket listens on 22. Moving it now couldn't␛[m$
-␛[48;2;210;188;19m ␛[m ␛[38;2;129;134;156mbe undone. Let 2230 through the firewall, run systemctl␛[m$
+␛[48;2;210;188;19m ␛[m ␛[38;2;129;134;156mbe undone. Let 2020 through the firewall, run systemctl␛[m$
 ␛[48;2;210;188;19m ␛[m ␛[38;2;129;134;156mdaemon-reload and systemctl restart ssh.socket, check a new␛[m$
-␛[48;2;210;188;19m ␛[m ␛[38;2;129;134;156mconnection to 2230 works, then try again.␛[m$
+␛[48;2;210;188;19m ␛[m ␛[38;2;129;134;156mconnection to 2020 works, then try again.␛[m$
 $
 ␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mSSH␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
 $
@@ -94,7 +94,7 @@ $
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mRoot SSH Login␛[m       ␛[38;2;129;134;156mDisallowed␛[m ␛[38;2;129;134;156mby manage.conf␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mPassword Login␛[m       ␛[38;2;129;134;156mOff␛[m ␛[38;2;129;134;156mby 60-cloudimg-settings.conf␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mSSH Port␛[m             ␛[38;2;129;134;156m22, 2230␛[m ␛[38;2;129;134;156mssh.socket␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mSSH Port␛[m             ␛[38;2;129;134;156m22, 2020␛[m ␛[38;2;129;134;156mssh.socket␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mAllowed Users␛[m        ␛[38;2;129;134;156mgeorge␛[m ␛[38;2;129;134;156mby manage.conf␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mBrute-Force Limit␛[m    ␛[38;2;129;134;156mOn␛[m ␛[38;2;129;134;156msshd's default␛[m$
    ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216mOld Settings␛[m         ␛[38;2;219;184;83mmanage.conf, listen.conf␛[m$
@@ -104,7 +104,7 @@ $
 $
    ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mAllow root key-only␛[m  ␛[38;2;129;134;156mRoot logs in by key alone␛[m$
    ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216mPassword login on␛[m    ␛[38;2;129;134;156mLet passwords log in again␛[m$
-   ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216mChange SSH port␛[m      ␛[38;2;129;134;156mNow 22 and 2230␛[m$
+   ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216mChange SSH port␛[m      ␛[38;2;129;134;156mNow 22 and 2020␛[m$
    ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mMove old settings␛[m    ␛[38;2;129;134;156mInto 00-hardn.conf␛[m$
    ␛[1;38;2;192;196;216m6)␛[m ␛[38;2;192;196;216mSSH keys␛[m             ␛[38;2;129;134;156m3 keys, 2 to review␛[m$
 $
@@ -133,7 +133,7 @@ $
 # ssh.socket). Hardened by v0.3.2: its manage.conf$
 # (AuthorizedKeysFile .ssh/authorized_keys$
 # .ssh_%u/authorized_keys, george's keys in ~/.ssh_george), and$
-# listen.conf for 2230 written with no daemon-reload, so$
+# listen.conf for 2020 written with no daemon-reload, so$
 # ssh.socket still listens on 22.$
 $
 # SSH ##########################################################$
@@ -145,7 +145,7 @@ $
 $
    -  Root SSH Login       Disallowed by manage.conf$
    -  Password Login       Off by 60-cloudimg-settings.conf$
-   -  SSH Port             22, 2230 ssh.socket$
+   -  SSH Port             22, 2020 ssh.socket$
    -  Allowed Users        george by manage.conf$
    -  Brute-Force Limit    On sshd's default$
   [ ] Old Settings         manage.conf, listen.conf$
@@ -155,7 +155,7 @@ $
 $
    1) Allow root key-only  Root logs in by key alone$
    2) Password login on    Let passwords log in again$
-   3) Change SSH port      Now 22 and 2230$
+   3) Change SSH port      Now 22 and 2020$
    4) Move old settings    Into 00-hardn.conf$
    6) SSH keys             3 keys, 2 to review$
 $
@@ -176,7 +176,7 @@ $
 $
    -  Root SSH Login       Disallowed by manage.conf$
    -  Password Login       Off by 60-cloudimg-settings.conf$
-   -  SSH Port             22, 2230 ssh.socket$
+   -  SSH Port             22, 2020 ssh.socket$
    -  Allowed Users        george by manage.conf$
    -  Brute-Force Limit    On sshd's default$
   [ ] Old Settings         manage.conf, listen.conf$
@@ -186,7 +186,7 @@ $
 $
    1) Allow root key-only  Root logs in by key alone$
    2) Password login on    Let passwords log in again$
-   3) Change SSH port      Now 22 and 2230$
+   3) Change SSH port      Now 22 and 2020$
    4) Move old settings    Into 00-hardn.conf$
    6) SSH keys             3 keys, 2 to review$
 $
@@ -195,11 +195,11 @@ $
     > Option [0-4, 6 or q]: 4$
 $
 # Warning$
-# hardn v0.3.x's listen.conf (port 2230 for ssh.socket) never$
+# hardn v0.3.x's listen.conf (port 2020 for ssh.socket) never$
 # took effect: ssh.socket listens on 22. Moving it now couldn't$
-# be undone. Let 2230 through the firewall, run systemctl$
+# be undone. Let 2020 through the firewall, run systemctl$
 # daemon-reload and systemctl restart ssh.socket, check a new$
-# connection to 2230 works, then try again.$
+# connection to 2020 works, then try again.$
 $
 # SSH ##########################################################$
 $
@@ -210,7 +210,7 @@ $
 $
    -  Root SSH Login       Disallowed by manage.conf$
    -  Password Login       Off by 60-cloudimg-settings.conf$
-   -  SSH Port             22, 2230 ssh.socket$
+   -  SSH Port             22, 2020 ssh.socket$
    -  Allowed Users        george by manage.conf$
    -  Brute-Force Limit    On sshd's default$
   [ ] Old Settings         manage.conf, listen.conf$
@@ -220,7 +220,7 @@ $
 $
    1) Allow root key-only  Root logs in by key alone$
    2) Password login on    Let passwords log in again$
-   3) Change SSH port      Now 22 and 2230$
+   3) Change SSH port      Now 22 and 2020$
    4) Move old settings    Into 00-hardn.conf$
    6) SSH keys             3 keys, 2 to review$
 $
@@ -250,7 +250,7 @@ $
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mssh.socket). Hardened by v0.3.2: its manage.conf␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156m(AuthorizedKeysFile .ssh/authorized_keys␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156m.ssh_%u/authorized_keys, george's keys in ~/.ssh_george),␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mand listen.conf for 2230 written with no daemon-reload, so␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mand listen.conf for 2020 written with no daemon-reload, so␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mssh.socket still listens on 22.␛[m$
 $
 ␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mSSH␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
@@ -266,7 +266,7 @@ $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mPassword Login␛[m$
       ␛[38;2;129;134;156mOff␛[m ␛[38;2;129;134;156mby 60-cloudimg-settings.conf␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mSSH Port␛[m$
-      ␛[38;2;129;134;156m22, 2230␛[m ␛[38;2;129;134;156mssh.socket␛[m$
+      ␛[38;2;129;134;156m22, 2020␛[m ␛[38;2;129;134;156mssh.socket␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mAllowed Users␛[m$
       ␛[38;2;129;134;156mgeorge␛[m ␛[38;2;129;134;156mby manage.conf␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mBrute-Force Limit␛[m$
@@ -283,7 +283,7 @@ $
    ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216mPassword login on␛[m$
       ␛[38;2;129;134;156mLet passwords log in again␛[m$
    ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216mChange SSH port␛[m$
-      ␛[38;2;129;134;156mNow 22 and 2230␛[m$
+      ␛[38;2;129;134;156mNow 22 and 2020␛[m$
    ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mMove old settings␛[m$
       ␛[38;2;129;134;156mInto 00-hardn.conf␛[m$
    ␛[1;38;2;192;196;216m6)␛[m ␛[38;2;192;196;216mSSH keys␛[m$
@@ -310,7 +310,7 @@ $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mPassword Login␛[m$
       ␛[38;2;129;134;156mOff␛[m ␛[38;2;129;134;156mby 60-cloudimg-settings.conf␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mSSH Port␛[m$
-      ␛[38;2;129;134;156m22, 2230␛[m ␛[38;2;129;134;156mssh.socket␛[m$
+      ␛[38;2;129;134;156m22, 2020␛[m ␛[38;2;129;134;156mssh.socket␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mAllowed Users␛[m$
       ␛[38;2;129;134;156mgeorge␛[m ␛[38;2;129;134;156mby manage.conf␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mBrute-Force Limit␛[m$
@@ -327,7 +327,7 @@ $
    ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216mPassword login on␛[m$
       ␛[38;2;129;134;156mLet passwords log in again␛[m$
    ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216mChange SSH port␛[m$
-      ␛[38;2;129;134;156mNow 22 and 2230␛[m$
+      ␛[38;2;129;134;156mNow 22 and 2020␛[m$
    ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mMove old settings␛[m$
       ␛[38;2;129;134;156mInto 00-hardn.conf␛[m$
    ␛[1;38;2;192;196;216m6)␛[m ␛[38;2;192;196;216mSSH keys␛[m$
@@ -338,11 +338,11 @@ $
     ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-4, 6 or q]:␛[m 4$
 $
 ␛[48;2;210;188;19m ␛[m ␛[1;38;2;219;184;83mWarning␛[m$
-␛[48;2;210;188;19m ␛[m ␛[38;2;129;134;156mhardn v0.3.x's listen.conf (port 2230 for ssh.socket)␛[m$
+␛[48;2;210;188;19m ␛[m ␛[38;2;129;134;156mhardn v0.3.x's listen.conf (port 2020 for ssh.socket)␛[m$
 ␛[48;2;210;188;19m ␛[m ␛[38;2;129;134;156mnever took effect: ssh.socket listens on 22. Moving it now␛[m$
-␛[48;2;210;188;19m ␛[m ␛[38;2;129;134;156mcouldn't be undone. Let 2230 through the firewall, run␛[m$
+␛[48;2;210;188;19m ␛[m ␛[38;2;129;134;156mcouldn't be undone. Let 2020 through the firewall, run␛[m$
 ␛[48;2;210;188;19m ␛[m ␛[38;2;129;134;156msystemctl daemon-reload and systemctl restart ssh.socket,␛[m$
-␛[48;2;210;188;19m ␛[m ␛[38;2;129;134;156mcheck a new connection to 2230 works, then try again.␛[m$
+␛[48;2;210;188;19m ␛[m ␛[38;2;129;134;156mcheck a new connection to 2020 works, then try again.␛[m$
 $
 ␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mSSH␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
 $
@@ -357,7 +357,7 @@ $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mPassword Login␛[m$
       ␛[38;2;129;134;156mOff␛[m ␛[38;2;129;134;156mby 60-cloudimg-settings.conf␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mSSH Port␛[m$
-      ␛[38;2;129;134;156m22, 2230␛[m ␛[38;2;129;134;156mssh.socket␛[m$
+      ␛[38;2;129;134;156m22, 2020␛[m ␛[38;2;129;134;156mssh.socket␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mAllowed Users␛[m$
       ␛[38;2;129;134;156mgeorge␛[m ␛[38;2;129;134;156mby manage.conf␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mBrute-Force Limit␛[m$
@@ -374,7 +374,7 @@ $
    ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216mPassword login on␛[m$
       ␛[38;2;129;134;156mLet passwords log in again␛[m$
    ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216mChange SSH port␛[m$
-      ␛[38;2;129;134;156mNow 22 and 2230␛[m$
+      ␛[38;2;129;134;156mNow 22 and 2020␛[m$
    ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mMove old settings␛[m$
       ␛[38;2;129;134;156mInto 00-hardn.conf␛[m$
    ␛[1;38;2;192;196;216m6)␛[m ␛[38;2;192;196;216mSSH keys␛[m$

@@ -6,7 +6,7 @@
    ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mUnattended Upgrades Mail Reports␛[m$
       ␛[38;2;129;134;156mSend the daily report to alice␛[m$
    ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216mFirewall␛[m$
-      ␛[38;2;129;134;156mAllow port 2230/tcp from 192.0.2.0/24 and deny the re…␛[m$
+      ␛[38;2;129;134;156mAllow port 2020/tcp from 192.0.2.0/24 and deny the re…␛[m$
 $
    ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
 
@@ -14,7 +14,7 @@ $
    ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mUnattended Upgrades Mail Reports␛[m$
       ␛[38;2;129;134;156mSend the daily report to alice␛[m$
    ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216mFirewall␛[m$
-      ␛[38;2;129;134;156mAllow port 2230/tcp from 192.0.2.0/24 and deny the rest␛[m$
+      ␛[38;2;129;134;156mAllow port 2020/tcp from 192.0.2.0/24 and deny the rest␛[m$
 $
    ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
 
@@ -22,7 +22,7 @@ $
    ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mUnattended Upgrades Mail Reports␛[m$
       ␛[38;2;129;134;156mSend the daily report to alice␛[m$
    ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216mFirewall␛[m$
-      ␛[38;2;129;134;156mAllow port 2230/tcp from 192.0.2.0/24 and deny the rest␛[m$
+      ␛[38;2;129;134;156mAllow port 2020/tcp from 192.0.2.0/24 and deny the rest␛[m$
 $
    ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
 
@@ -30,7 +30,7 @@ $
    ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mUnattended Upgrades Mail Reports␛[m$
       ␛[38;2;129;134;156mSend the daily report to alice␛[m$
    ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216mFirewall␛[m$
-      ␛[38;2;129;134;156mAllow port 2230/tcp from 192.0.2.0/24 and deny the...␛[m$
+      ␛[38;2;129;134;156mAllow port 2020/tcp from 192.0.2.0/24 and deny the...␛[m$
 $
    ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
 
@@ -38,7 +38,7 @@ $
    ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mUnattended Upgrades Mail Reports␛[m$
       ␛[38;2;129;134;156mSend the daily report to alice␛[m$
    ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216mFirewall␛[m$
-      ␛[38;2;129;134;156mAllow port 2230/tcp from 192.0.2.0/24 and deny the rest␛[m$
+      ␛[38;2;129;134;156mAllow port 2020/tcp from 192.0.2.0/24 and deny the rest␛[m$
 $
    ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
 
@@ -46,7 +46,7 @@ $
    ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mUnattended Upgrades Mail Reports␛[m$
       ␛[38;2;129;134;156mSend the daily report to alice␛[m$
    ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216mFirewall␛[m$
-      ␛[38;2;129;134;156mAllow port 2230/tcp from 192.0.2.0/24 and deny the rest␛[m$
+      ␛[38;2;129;134;156mAllow port 2020/tcp from 192.0.2.0/24 and deny the rest␛[m$
 $
    ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
 
@@ -54,7 +54,7 @@ $
    ␛[1;38;2;30;34;48m1)␛[m ␛[38;2;30;34;48mUnattended Upgrades Mail Reports␛[m$
       ␛[38;2;87;92;110mSend the daily report to alice␛[m$
    ␛[1;38;2;30;34;48m2)␛[m ␛[38;2;30;34;48mFirewall␛[m$
-      ␛[38;2;87;92;110mAllow port 2230/tcp from 192.0.2.0/24 and deny the re…␛[m$
+      ␛[38;2;87;92;110mAllow port 2020/tcp from 192.0.2.0/24 and deny the re…␛[m$
 $
    ␛[1;38;2;87;92;110m0)␛[m ␛[38;2;87;92;110mReturn␛[m$
 
@@ -62,7 +62,7 @@ $
    ␛[1;38;2;30;34;48m1)␛[m ␛[38;2;30;34;48mUnattended Upgrades Mail Reports␛[m$
       ␛[38;2;87;92;110mSend the daily report to alice␛[m$
    ␛[1;38;2;30;34;48m2)␛[m ␛[38;2;30;34;48mFirewall␛[m$
-      ␛[38;2;87;92;110mAllow port 2230/tcp from 192.0.2.0/24 and deny the rest␛[m$
+      ␛[38;2;87;92;110mAllow port 2020/tcp from 192.0.2.0/24 and deny the rest␛[m$
 $
    ␛[1;38;2;87;92;110m0)␛[m ␛[38;2;87;92;110mReturn␛[m$
 
@@ -70,7 +70,7 @@ $
    ␛[1;38;2;30;34;48m1)␛[m ␛[38;2;30;34;48mUnattended Upgrades Mail Reports␛[m$
       ␛[38;2;87;92;110mSend the daily report to alice␛[m$
    ␛[1;38;2;30;34;48m2)␛[m ␛[38;2;30;34;48mFirewall␛[m$
-      ␛[38;2;87;92;110mAllow port 2230/tcp from 192.0.2.0/24 and deny the rest␛[m$
+      ␛[38;2;87;92;110mAllow port 2020/tcp from 192.0.2.0/24 and deny the rest␛[m$
 $
    ␛[1;38;2;87;92;110m0)␛[m ␛[38;2;87;92;110mReturn␛[m$
 
@@ -78,7 +78,7 @@ $
    ␛[1;38;2;30;34;48m1)␛[m ␛[38;2;30;34;48mUnattended Upgrades Mail Reports␛[m$
       ␛[38;2;87;92;110mSend the daily report to alice␛[m$
    ␛[1;38;2;30;34;48m2)␛[m ␛[38;2;30;34;48mFirewall␛[m$
-      ␛[38;2;87;92;110mAllow port 2230/tcp from 192.0.2.0/24 and deny the...␛[m$
+      ␛[38;2;87;92;110mAllow port 2020/tcp from 192.0.2.0/24 and deny the...␛[m$
 $
    ␛[1;38;2;87;92;110m0)␛[m ␛[38;2;87;92;110mReturn␛[m$
 
@@ -86,7 +86,7 @@ $
    ␛[1;38;2;30;34;48m1)␛[m ␛[38;2;30;34;48mUnattended Upgrades Mail Reports␛[m$
       ␛[38;2;87;92;110mSend the daily report to alice␛[m$
    ␛[1;38;2;30;34;48m2)␛[m ␛[38;2;30;34;48mFirewall␛[m$
-      ␛[38;2;87;92;110mAllow port 2230/tcp from 192.0.2.0/24 and deny the rest␛[m$
+      ␛[38;2;87;92;110mAllow port 2020/tcp from 192.0.2.0/24 and deny the rest␛[m$
 $
    ␛[1;38;2;87;92;110m0)␛[m ␛[38;2;87;92;110mReturn␛[m$
 
@@ -94,7 +94,7 @@ $
    ␛[1;38;2;30;34;48m1)␛[m ␛[38;2;30;34;48mUnattended Upgrades Mail Reports␛[m$
       ␛[38;2;87;92;110mSend the daily report to alice␛[m$
    ␛[1;38;2;30;34;48m2)␛[m ␛[38;2;30;34;48mFirewall␛[m$
-      ␛[38;2;87;92;110mAllow port 2230/tcp from 192.0.2.0/24 and deny the rest␛[m$
+      ␛[38;2;87;92;110mAllow port 2020/tcp from 192.0.2.0/24 and deny the rest␛[m$
 $
    ␛[1;38;2;87;92;110m0)␛[m ␛[38;2;87;92;110mReturn␛[m$
 
@@ -102,7 +102,7 @@ $
    ␛[1;38;5;251m1)␛[m ␛[38;5;251mUnattended Upgrades Mail Reports␛[m$
       ␛[38;5;102mSend the daily report to alice␛[m$
    ␛[1;38;5;251m2)␛[m ␛[38;5;251mFirewall␛[m$
-      ␛[38;5;102mAllow port 2230/tcp from 192.0.2.0/24 and deny the re…␛[m$
+      ␛[38;5;102mAllow port 2020/tcp from 192.0.2.0/24 and deny the re…␛[m$
 $
    ␛[1;38;5;102m0)␛[m ␛[38;5;102mReturn␛[m$
 
@@ -110,7 +110,7 @@ $
    ␛[1;38;5;251m1)␛[m ␛[38;5;251mUnattended Upgrades Mail Reports␛[m$
       ␛[38;5;102mSend the daily report to alice␛[m$
    ␛[1;38;5;251m2)␛[m ␛[38;5;251mFirewall␛[m$
-      ␛[38;5;102mAllow port 2230/tcp from 192.0.2.0/24 and deny the rest␛[m$
+      ␛[38;5;102mAllow port 2020/tcp from 192.0.2.0/24 and deny the rest␛[m$
 $
    ␛[1;38;5;102m0)␛[m ␛[38;5;102mReturn␛[m$
 
@@ -118,7 +118,7 @@ $
    ␛[1;38;5;251m1)␛[m ␛[38;5;251mUnattended Upgrades Mail Reports␛[m$
       ␛[38;5;102mSend the daily report to alice␛[m$
    ␛[1;38;5;251m2)␛[m ␛[38;5;251mFirewall␛[m$
-      ␛[38;5;102mAllow port 2230/tcp from 192.0.2.0/24 and deny the rest␛[m$
+      ␛[38;5;102mAllow port 2020/tcp from 192.0.2.0/24 and deny the rest␛[m$
 $
    ␛[1;38;5;102m0)␛[m ␛[38;5;102mReturn␛[m$
 
@@ -126,7 +126,7 @@ $
    ␛[1;38;5;251m1)␛[m ␛[38;5;251mUnattended Upgrades Mail Reports␛[m$
       ␛[38;5;102mSend the daily report to alice␛[m$
    ␛[1;38;5;251m2)␛[m ␛[38;5;251mFirewall␛[m$
-      ␛[38;5;102mAllow port 2230/tcp from 192.0.2.0/24 and deny the...␛[m$
+      ␛[38;5;102mAllow port 2020/tcp from 192.0.2.0/24 and deny the...␛[m$
 $
    ␛[1;38;5;102m0)␛[m ␛[38;5;102mReturn␛[m$
 
@@ -134,7 +134,7 @@ $
    ␛[1;38;5;251m1)␛[m ␛[38;5;251mUnattended Upgrades Mail Reports␛[m$
       ␛[38;5;102mSend the daily report to alice␛[m$
    ␛[1;38;5;251m2)␛[m ␛[38;5;251mFirewall␛[m$
-      ␛[38;5;102mAllow port 2230/tcp from 192.0.2.0/24 and deny the rest␛[m$
+      ␛[38;5;102mAllow port 2020/tcp from 192.0.2.0/24 and deny the rest␛[m$
 $
    ␛[1;38;5;102m0)␛[m ␛[38;5;102mReturn␛[m$
 
@@ -142,7 +142,7 @@ $
    ␛[1;38;5;251m1)␛[m ␛[38;5;251mUnattended Upgrades Mail Reports␛[m$
       ␛[38;5;102mSend the daily report to alice␛[m$
    ␛[1;38;5;251m2)␛[m ␛[38;5;251mFirewall␛[m$
-      ␛[38;5;102mAllow port 2230/tcp from 192.0.2.0/24 and deny the rest␛[m$
+      ␛[38;5;102mAllow port 2020/tcp from 192.0.2.0/24 and deny the rest␛[m$
 $
    ␛[1;38;5;102m0)␛[m ␛[38;5;102mReturn␛[m$
 
@@ -150,7 +150,7 @@ $
    ␛[1;38;5;235m1)␛[m ␛[38;5;235mUnattended Upgrades Mail Reports␛[m$
       ␛[38;5;59mSend the daily report to alice␛[m$
    ␛[1;38;5;235m2)␛[m ␛[38;5;235mFirewall␛[m$
-      ␛[38;5;59mAllow port 2230/tcp from 192.0.2.0/24 and deny the re…␛[m$
+      ␛[38;5;59mAllow port 2020/tcp from 192.0.2.0/24 and deny the re…␛[m$
 $
    ␛[1;38;5;59m0)␛[m ␛[38;5;59mReturn␛[m$
 
@@ -158,7 +158,7 @@ $
    ␛[1;38;5;235m1)␛[m ␛[38;5;235mUnattended Upgrades Mail Reports␛[m$
       ␛[38;5;59mSend the daily report to alice␛[m$
    ␛[1;38;5;235m2)␛[m ␛[38;5;235mFirewall␛[m$
-      ␛[38;5;59mAllow port 2230/tcp from 192.0.2.0/24 and deny the rest␛[m$
+      ␛[38;5;59mAllow port 2020/tcp from 192.0.2.0/24 and deny the rest␛[m$
 $
    ␛[1;38;5;59m0)␛[m ␛[38;5;59mReturn␛[m$
 
@@ -166,7 +166,7 @@ $
    ␛[1;38;5;235m1)␛[m ␛[38;5;235mUnattended Upgrades Mail Reports␛[m$
       ␛[38;5;59mSend the daily report to alice␛[m$
    ␛[1;38;5;235m2)␛[m ␛[38;5;235mFirewall␛[m$
-      ␛[38;5;59mAllow port 2230/tcp from 192.0.2.0/24 and deny the rest␛[m$
+      ␛[38;5;59mAllow port 2020/tcp from 192.0.2.0/24 and deny the rest␛[m$
 $
    ␛[1;38;5;59m0)␛[m ␛[38;5;59mReturn␛[m$
 
@@ -174,7 +174,7 @@ $
    ␛[1;38;5;235m1)␛[m ␛[38;5;235mUnattended Upgrades Mail Reports␛[m$
       ␛[38;5;59mSend the daily report to alice␛[m$
    ␛[1;38;5;235m2)␛[m ␛[38;5;235mFirewall␛[m$
-      ␛[38;5;59mAllow port 2230/tcp from 192.0.2.0/24 and deny the...␛[m$
+      ␛[38;5;59mAllow port 2020/tcp from 192.0.2.0/24 and deny the...␛[m$
 $
    ␛[1;38;5;59m0)␛[m ␛[38;5;59mReturn␛[m$
 
@@ -182,7 +182,7 @@ $
    ␛[1;38;5;235m1)␛[m ␛[38;5;235mUnattended Upgrades Mail Reports␛[m$
       ␛[38;5;59mSend the daily report to alice␛[m$
    ␛[1;38;5;235m2)␛[m ␛[38;5;235mFirewall␛[m$
-      ␛[38;5;59mAllow port 2230/tcp from 192.0.2.0/24 and deny the rest␛[m$
+      ␛[38;5;59mAllow port 2020/tcp from 192.0.2.0/24 and deny the rest␛[m$
 $
    ␛[1;38;5;59m0)␛[m ␛[38;5;59mReturn␛[m$
 
@@ -190,7 +190,7 @@ $
    ␛[1;38;5;235m1)␛[m ␛[38;5;235mUnattended Upgrades Mail Reports␛[m$
       ␛[38;5;59mSend the daily report to alice␛[m$
    ␛[1;38;5;235m2)␛[m ␛[38;5;235mFirewall␛[m$
-      ␛[38;5;59mAllow port 2230/tcp from 192.0.2.0/24 and deny the rest␛[m$
+      ␛[38;5;59mAllow port 2020/tcp from 192.0.2.0/24 and deny the rest␛[m$
 $
    ␛[1;38;5;59m0)␛[m ␛[38;5;59mReturn␛[m$
 
@@ -198,7 +198,7 @@ $
    ␛[1;37m1)␛[m ␛[37mUnattended Upgrades Mail Reports␛[m$
       ␛[90mSend the daily report to alice␛[m$
    ␛[1;37m2)␛[m ␛[37mFirewall␛[m$
-      ␛[90mAllow port 2230/tcp from 192.0.2.0/24 and deny the re…␛[m$
+      ␛[90mAllow port 2020/tcp from 192.0.2.0/24 and deny the re…␛[m$
 $
    ␛[1;90m0)␛[m ␛[90mReturn␛[m$
 
@@ -206,7 +206,7 @@ $
    ␛[1;37m1)␛[m ␛[37mUnattended Upgrades Mail Reports␛[m$
       ␛[90mSend the daily report to alice␛[m$
    ␛[1;37m2)␛[m ␛[37mFirewall␛[m$
-      ␛[90mAllow port 2230/tcp from 192.0.2.0/24 and deny the rest␛[m$
+      ␛[90mAllow port 2020/tcp from 192.0.2.0/24 and deny the rest␛[m$
 $
    ␛[1;90m0)␛[m ␛[90mReturn␛[m$
 
@@ -214,7 +214,7 @@ $
    ␛[1;37m1)␛[m ␛[37mUnattended Upgrades Mail Reports␛[m$
       ␛[90mSend the daily report to alice␛[m$
    ␛[1;37m2)␛[m ␛[37mFirewall␛[m$
-      ␛[90mAllow port 2230/tcp from 192.0.2.0/24 and deny the rest␛[m$
+      ␛[90mAllow port 2020/tcp from 192.0.2.0/24 and deny the rest␛[m$
 $
    ␛[1;90m0)␛[m ␛[90mReturn␛[m$
 
@@ -222,7 +222,7 @@ $
    ␛[1;37m1)␛[m ␛[37mUnattended Upgrades Mail Reports␛[m$
       ␛[90mSend the daily report to alice␛[m$
    ␛[1;37m2)␛[m ␛[37mFirewall␛[m$
-      ␛[90mAllow port 2230/tcp from 192.0.2.0/24 and deny the...␛[m$
+      ␛[90mAllow port 2020/tcp from 192.0.2.0/24 and deny the...␛[m$
 $
    ␛[1;90m0)␛[m ␛[90mReturn␛[m$
 
@@ -230,7 +230,7 @@ $
    ␛[1;37m1)␛[m ␛[37mUnattended Upgrades Mail Reports␛[m$
       ␛[90mSend the daily report to alice␛[m$
    ␛[1;37m2)␛[m ␛[37mFirewall␛[m$
-      ␛[90mAllow port 2230/tcp from 192.0.2.0/24 and deny the rest␛[m$
+      ␛[90mAllow port 2020/tcp from 192.0.2.0/24 and deny the rest␛[m$
 $
    ␛[1;90m0)␛[m ␛[90mReturn␛[m$
 
@@ -238,7 +238,7 @@ $
    ␛[1;37m1)␛[m ␛[37mUnattended Upgrades Mail Reports␛[m$
       ␛[90mSend the daily report to alice␛[m$
    ␛[1;37m2)␛[m ␛[37mFirewall␛[m$
-      ␛[90mAllow port 2230/tcp from 192.0.2.0/24 and deny the rest␛[m$
+      ␛[90mAllow port 2020/tcp from 192.0.2.0/24 and deny the rest␛[m$
 $
    ␛[1;90m0)␛[m ␛[90mReturn␛[m$
 
@@ -246,7 +246,7 @@ $
    ␛[1;30m1)␛[m ␛[30mUnattended Upgrades Mail Reports␛[m$
       ␛[90mSend the daily report to alice␛[m$
    ␛[1;30m2)␛[m ␛[30mFirewall␛[m$
-      ␛[90mAllow port 2230/tcp from 192.0.2.0/24 and deny the re…␛[m$
+      ␛[90mAllow port 2020/tcp from 192.0.2.0/24 and deny the re…␛[m$
 $
    ␛[1;90m0)␛[m ␛[90mReturn␛[m$
 
@@ -254,7 +254,7 @@ $
    ␛[1;30m1)␛[m ␛[30mUnattended Upgrades Mail Reports␛[m$
       ␛[90mSend the daily report to alice␛[m$
    ␛[1;30m2)␛[m ␛[30mFirewall␛[m$
-      ␛[90mAllow port 2230/tcp from 192.0.2.0/24 and deny the rest␛[m$
+      ␛[90mAllow port 2020/tcp from 192.0.2.0/24 and deny the rest␛[m$
 $
    ␛[1;90m0)␛[m ␛[90mReturn␛[m$
 
@@ -262,7 +262,7 @@ $
    ␛[1;30m1)␛[m ␛[30mUnattended Upgrades Mail Reports␛[m$
       ␛[90mSend the daily report to alice␛[m$
    ␛[1;30m2)␛[m ␛[30mFirewall␛[m$
-      ␛[90mAllow port 2230/tcp from 192.0.2.0/24 and deny the rest␛[m$
+      ␛[90mAllow port 2020/tcp from 192.0.2.0/24 and deny the rest␛[m$
 $
    ␛[1;90m0)␛[m ␛[90mReturn␛[m$
 
@@ -270,7 +270,7 @@ $
    ␛[1;30m1)␛[m ␛[30mUnattended Upgrades Mail Reports␛[m$
       ␛[90mSend the daily report to alice␛[m$
    ␛[1;30m2)␛[m ␛[30mFirewall␛[m$
-      ␛[90mAllow port 2230/tcp from 192.0.2.0/24 and deny the...␛[m$
+      ␛[90mAllow port 2020/tcp from 192.0.2.0/24 and deny the...␛[m$
 $
    ␛[1;90m0)␛[m ␛[90mReturn␛[m$
 
@@ -278,7 +278,7 @@ $
    ␛[1;30m1)␛[m ␛[30mUnattended Upgrades Mail Reports␛[m$
       ␛[90mSend the daily report to alice␛[m$
    ␛[1;30m2)␛[m ␛[30mFirewall␛[m$
-      ␛[90mAllow port 2230/tcp from 192.0.2.0/24 and deny the rest␛[m$
+      ␛[90mAllow port 2020/tcp from 192.0.2.0/24 and deny the rest␛[m$
 $
    ␛[1;90m0)␛[m ␛[90mReturn␛[m$
 
@@ -286,7 +286,7 @@ $
    ␛[1;30m1)␛[m ␛[30mUnattended Upgrades Mail Reports␛[m$
       ␛[90mSend the daily report to alice␛[m$
    ␛[1;30m2)␛[m ␛[30mFirewall␛[m$
-      ␛[90mAllow port 2230/tcp from 192.0.2.0/24 and deny the rest␛[m$
+      ␛[90mAllow port 2020/tcp from 192.0.2.0/24 and deny the rest␛[m$
 $
    ␛[1;90m0)␛[m ␛[90mReturn␛[m$
 
@@ -294,7 +294,7 @@ $
    ␛[1m1)␛[m Unattended Upgrades Mail Reports$
       Send the daily report to alice$
    ␛[1m2)␛[m Firewall$
-      Allow port 2230/tcp from 192.0.2.0/24 and deny the re…$
+      Allow port 2020/tcp from 192.0.2.0/24 and deny the re…$
 $
    ␛[1m0)␛[m Return$
 
@@ -302,7 +302,7 @@ $
    ␛[1m1)␛[m Unattended Upgrades Mail Reports$
       Send the daily report to alice$
    ␛[1m2)␛[m Firewall$
-      Allow port 2230/tcp from 192.0.2.0/24 and deny the rest$
+      Allow port 2020/tcp from 192.0.2.0/24 and deny the rest$
 $
    ␛[1m0)␛[m Return$
 
@@ -310,7 +310,7 @@ $
    ␛[1m1)␛[m Unattended Upgrades Mail Reports$
       Send the daily report to alice$
    ␛[1m2)␛[m Firewall$
-      Allow port 2230/tcp from 192.0.2.0/24 and deny the rest$
+      Allow port 2020/tcp from 192.0.2.0/24 and deny the rest$
 $
    ␛[1m0)␛[m Return$
 
@@ -318,7 +318,7 @@ $
    ␛[1m1)␛[m Unattended Upgrades Mail Reports$
       Send the daily report to alice$
    ␛[1m2)␛[m Firewall$
-      Allow port 2230/tcp from 192.0.2.0/24 and deny the...$
+      Allow port 2020/tcp from 192.0.2.0/24 and deny the...$
 $
    ␛[1m0)␛[m Return$
 
@@ -326,7 +326,7 @@ $
    ␛[1m1)␛[m Unattended Upgrades Mail Reports$
       Send the daily report to alice$
    ␛[1m2)␛[m Firewall$
-      Allow port 2230/tcp from 192.0.2.0/24 and deny the rest$
+      Allow port 2020/tcp from 192.0.2.0/24 and deny the rest$
 $
    ␛[1m0)␛[m Return$
 
@@ -334,7 +334,7 @@ $
    ␛[1m1)␛[m Unattended Upgrades Mail Reports$
       Send the daily report to alice$
    ␛[1m2)␛[m Firewall$
-      Allow port 2230/tcp from 192.0.2.0/24 and deny the rest$
+      Allow port 2020/tcp from 192.0.2.0/24 and deny the rest$
 $
    ␛[1m0)␛[m Return$
 
@@ -342,7 +342,7 @@ $
    ␛[1m1)␛[m Unattended Upgrades Mail Reports$
       Send the daily report to alice$
    ␛[1m2)␛[m Firewall$
-      Allow port 2230/tcp from 192.0.2.0/24 and deny the re…$
+      Allow port 2020/tcp from 192.0.2.0/24 and deny the re…$
 $
    ␛[1m0)␛[m Return$
 
@@ -350,7 +350,7 @@ $
    ␛[1m1)␛[m Unattended Upgrades Mail Reports$
       Send the daily report to alice$
    ␛[1m2)␛[m Firewall$
-      Allow port 2230/tcp from 192.0.2.0/24 and deny the rest$
+      Allow port 2020/tcp from 192.0.2.0/24 and deny the rest$
 $
    ␛[1m0)␛[m Return$
 
@@ -358,7 +358,7 @@ $
    ␛[1m1)␛[m Unattended Upgrades Mail Reports$
       Send the daily report to alice$
    ␛[1m2)␛[m Firewall$
-      Allow port 2230/tcp from 192.0.2.0/24 and deny the rest$
+      Allow port 2020/tcp from 192.0.2.0/24 and deny the rest$
 $
    ␛[1m0)␛[m Return$
 
@@ -366,7 +366,7 @@ $
    ␛[1m1)␛[m Unattended Upgrades Mail Reports$
       Send the daily report to alice$
    ␛[1m2)␛[m Firewall$
-      Allow port 2230/tcp from 192.0.2.0/24 and deny the...$
+      Allow port 2020/tcp from 192.0.2.0/24 and deny the...$
 $
    ␛[1m0)␛[m Return$
 
@@ -374,7 +374,7 @@ $
    ␛[1m1)␛[m Unattended Upgrades Mail Reports$
       Send the daily report to alice$
    ␛[1m2)␛[m Firewall$
-      Allow port 2230/tcp from 192.0.2.0/24 and deny the rest$
+      Allow port 2020/tcp from 192.0.2.0/24 and deny the rest$
 $
    ␛[1m0)␛[m Return$
 
@@ -382,6 +382,6 @@ $
    ␛[1m1)␛[m Unattended Upgrades Mail Reports$
       Send the daily report to alice$
    ␛[1m2)␛[m Firewall$
-      Allow port 2230/tcp from 192.0.2.0/24 and deny the rest$
+      Allow port 2020/tcp from 192.0.2.0/24 and deny the rest$
 $
    ␛[1m0)␛[m Return$

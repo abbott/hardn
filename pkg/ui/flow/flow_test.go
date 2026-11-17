@@ -152,7 +152,7 @@ func disableRoot(e Engine) Flow {
 		Review: func() Review {
 			return Review{Notice: rootWarning, Title: "SSH Configuration", Items: []component.KeyValue{
 				{Key: "Root SSH Login", Value: "Enabled", State: component.ValueBad},
-				{Key: "SSH Port", Value: "2230"},
+				{Key: "SSH Port", Value: "2020"},
 				{Key: "Allowed Users", Value: "alice"},
 			}}
 		},
@@ -186,7 +186,7 @@ func rootDisabled(e Engine) Flow {
 	f.Review = func() Review {
 		return Review{Title: "SSH Configuration", Items: []component.KeyValue{
 			{Key: "Root SSH Login", Value: "Disabled", State: component.ValueOK},
-			{Key: "SSH Port", Value: "2230"},
+			{Key: "SSH Port", Value: "2020"},
 			{Key: "Allowed Users", Value: "alice"},
 		}}
 	}
@@ -197,8 +197,8 @@ func rootDisabled(e Engine) Flow {
 var rootLogin = component.PlanChange{
 	Title: "Set PermitRootLogin no", Target: dropIn, LockoutRisk: true,
 	Diff: diff.Unified(dropIn, dropIn,
-		"# Managed by hardn\nPort 2230\nPermitRootLogin yes\n",
-		"# Managed by hardn\nPort 2230\nPermitRootLogin no\n"),
+		"# Managed by hardn\nPort 2020\nPermitRootLogin yes\n",
+		"# Managed by hardn\nPort 2020\nPermitRootLogin no\n"),
 	Commands: []string{"sshd -t", "systemctl reload ssh"},
 }
 
@@ -333,8 +333,8 @@ func TestPaths(t *testing.T) {
 func TestReview(t *testing.T) {
 	warning := "# Warning\n# Before disabling root SSH login, ensure:"
 	checklist := "   -  Non-root user has sudo privileges\n   -  Non-root user SSH access has been tested\n   -  If SSH fails, a fallback access method is available"
-	section := "  SSH Configuration --------------------------------------------\n\n   -  SSH Port             2230"
-	port := []component.KeyValue{{Key: "SSH Port", Value: "2230"}}
+	section := "  SSH Configuration --------------------------------------------\n\n   -  SSH Port             2020"
+	port := []component.KeyValue{{Key: "SSH Port", Value: "2020"}}
 	tests := []struct {
 		name   string
 		review Review
@@ -624,7 +624,7 @@ func TestNarrow(t *testing.T) {
 	dotted := func(e Engine) Flow {
 		f := disableRoot(e)
 		f.Confirm = func(Plan) Confirm {
-			return Confirm{Question: "Allow 2230/tcp?", Label: "Type the address", Phrase: "192.0.2.123"}
+			return Confirm{Question: "Allow 2020/tcp?", Label: "Type the address", Phrase: "192.0.2.123"}
 		}
 		return f
 	}

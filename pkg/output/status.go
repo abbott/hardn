@@ -182,7 +182,7 @@ const SSHRow = screen.SSHTitle
 
 // The SSH row's words (the maintainer, 2026-11-15;
 // gallery-menu-layout.md §7). sshRowWords are a Configured part's, by the
-// control's detail: "key+password, no root, port 2230" is his text. On
+// control's detail: "key+password, no root, port 2020" is his text. On
 // Proxmox VE root logs in by key, so the row does not say "no root",
 // and "(Proxmox)" is left out to fit the row's 35 cells after "+"
 // (proposed). A detail not listed is said as it is.
@@ -194,19 +194,19 @@ var sshRowWords = map[string]string{
 }
 
 const (
-	sshPort        = "port "             // then the port: "port 2230"
-	sshPorts       = "ports "            // then several: "ports 22 and 2230", "ports 2230, 2231, not 22"
+	sshPort        = "port "             // then the port: "port 2020"
+	sshPorts       = "ports "            // then several: "ports 22 and 2020", "ports 2020, 2231, not 22"
 	sshNPorts      = "%d ports"          // several off 22, Configured: "2 ports", to fit the 35 cells
 	sshDefaultPort = "default port (22)" // his text
-	sshNot22       = ", not 22"          // Proxmox VE, off its port: "port 2230, not 22"
+	sshNot22       = ", not 22"          // Proxmox VE, off its port: "port 2020, not 22"
 	sshPortUnknown = "port: "            // then why the port is not read: "port: can't read"
 )
 
-// portWords are the SSH Port row p's words in the SSH row: "port 2230"
+// portWords are the SSH Port row p's words in the SSH row: "port 2020"
 // off 22, "2 ports" for several, which the SSH screen's section lists,
 // "default port (22)" on 22,
-// "ports 22 and 2230" on both. Proxmox VE's baseline is 22: Configured
-// there is "port 22", and off it "port 2230, not 22". Any other detail is
+// "ports 22 and 2020" on both. Proxmox VE's baseline is 22: Configured
+// there is "port 22", and off it "port 2020, not 22". Any other detail is
 // said as it is ("other ports configured").
 func portWords(p component.StatusRow) string {
 	ok := p.State == component.StatusConfigured
@@ -244,14 +244,14 @@ func portWords(p component.StatusRow) string {
 //
 // Then the port. Where that pair is Configured: with the port Configured
 // too, the three parts in the row's words, auth, login, port ("key-only,
-// no root, port 2230"); with the port on 22, or on 22 and another,
+// no root, port 2020"); with the port on 22, or on 22 and another,
 // the row is Partial and says the port alone ("default port (22)"), never
 // Not Configured for the port's sake; with the port not read it is Unknown
 // ("port: can't read"). Where the pair is not Configured the row is the
 // pair's, and a port on 22 is a line under it in the warning colour
 // ("Default port (22)"); a port off 22, or not read, adds nothing there:
 // the level's factor says a part not read. On Proxmox VE, whose port is
-// 22, the line is for a port off it ("Port 2230, not 22"). The row is
+// 22, the line is for a port off it ("Port 2020, not 22"). The row is
 // Configured for the three Configured alone: with a part Not Applicable
 // (no SSH server, read between two checks) and none off or not read, it
 // is Not Applicable, "no SSH server".

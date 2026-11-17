@@ -40,7 +40,7 @@ const (
 
 // Listener is an address and port in the journal (sshd.Listener's fields).
 // CheckConfirm takes an unspecified address (0.0.0.0, ::) as any address of
-// either family: a dual-stack socket (ssh.socket's [::]:2230) takes IPv4
+// either family: a dual-stack socket (ssh.socket's [::]:2020) takes IPv4
 // connections as IPv4-mapped addresses, which ParseConn unmaps.
 type Listener struct {
 	Addr    netip.Addr `json:"addr"`

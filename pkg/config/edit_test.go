@@ -25,7 +25,7 @@ func load(t *testing.T, data string) *Config {
 // TestEdit edits each form of hardn.yml and pins the exact bytes: the
 // setting changed alone, every other byte as it was; or the refusal.
 func TestEdit(t *testing.T) {
-	port := func(c *Config) { c.SshPort = 2230 }
+	port := func(c *Config) { c.SshPort = 2020 }
 	user := func(c *Config) { c.Username = "bob" }
 	list := func(ns ...string) func(*Config) { return func(c *Config) { c.Nameservers = ns } }
 	for _, tt := range []struct {
@@ -38,7 +38,7 @@ func TestEdit(t *testing.T) {
 		{name: "a scalar, the comments beside and above kept",
 			in:   "# hardn's configuration\nusername: alice    # the admin\n\n# SSH\nsshPort: 22 # the port\n",
 			set:  port,
-			want: "# hardn's configuration\nusername: alice    # the admin\n\n# SSH\nsshPort: 2230 # the port\n"},
+			want: "# hardn's configuration\nusername: alice    # the admin\n\n# SSH\nsshPort: 2020 # the port\n"},
 		{name: "double quotes kept", in: "username: \"alice\" # q\n", set: user, want: "username: \"bob\" # q\n"},
 		{name: "single quotes kept", in: "username: 'alice'\n", set: user, want: "username: 'bob'\n"},
 		{name: "plain to a value that needs quotes", in: "username: x\n", set: func(c *Config) { c.Username = "" }, want: "username: \"\"\n"},
@@ -46,7 +46,7 @@ func TestEdit(t *testing.T) {
 		{name: "characters before the value", in: "lang: \"ключ\"\nusername: alice # é\n", set: user, want: "lang: \"ключ\"\nusername: bob # é\n"},
 		{name: "a quoted value over two lines", in: "username: \"alice\n  # smith\" # c\nsshPort: 22\n", set: user, want: "username: \"bob\" # c\nsshPort: 22\n"},
 		{name: "a # inside a plain value", in: "username: alice#1 # c\n", set: user, want: "username: bob # c\n"},
-		{name: "a mapping indented as a whole", in: "  username: alice\n", set: port, want: "  username: alice\n  sshPort: 2230\n"},
+		{name: "a mapping indented as a whole", in: "  username: alice\n", set: port, want: "  username: alice\n  sshPort: 2020\n"},
 		{name: "a value on the next line", in: "username:\n  alice\nsshPort: 22\n", set: user, want: "username:\n  bob\nsshPort: 22\n"},
 		{name: "a plain value over two lines", in: "username: alice\n  smith  # c\nsshPort: 22\n", set: user, want: "username: bob  # c\nsshPort: 22\n"},
 		{name: "a block scalar, its header comment kept", in: "username: |  # odd\n  alice\n  # text\nsshPort: 22\n", set: user, want: "username: bob  # odd\nsshPort: 22\n"},
@@ -73,9 +73,9 @@ func TestEdit(t *testing.T) {
 			set:  list("192.0.2.52", "192.0.2.54"),
 			want: "nameservers:\n  - 192.0.2.52\n  - 192.0.2.54  # two\n"},
 		{name: "a block list replaced whole (a preset): the comments before its first item kept",
-			in:   "nameservers:\n  # ours: see the runbook before changing\n\n  - 192.0.2.54\n  - 2001:db8::54\nsshPort: 2230\n",
+			in:   "nameservers:\n  # ours: see the runbook before changing\n\n  - 192.0.2.54\n  - 2001:db8::54\nsshPort: 2020\n",
 			set:  list("1.1.1.1", "1.0.0.1"),
-			want: "nameservers:\n  # ours: see the runbook before changing\n\n  - 1.1.1.1\n  - 1.0.0.1\nsshPort: 2230\n"},
+			want: "nameservers:\n  # ours: see the runbook before changing\n\n  - 1.1.1.1\n  - 1.0.0.1\nsshPort: 2020\n"},
 		{name: "a block list whose dashes are at its key's column",
 			in: "nameservers:\n- 192.0.2.54\nsshPort: 22\n", set: list("192.0.2.54", "192.0.2.53"),
 			want: "nameservers:\n- 192.0.2.54\n- 192.0.2.53\nsshPort: 22\n"},
@@ -101,36 +101,36 @@ func TestEdit(t *testing.T) {
 		{name: "list items that are mappings: one kept, one added without its empty fields, its list as the first's",
 			in: "ufwAppProfiles:\n  - name: web # ours\n    ports: [80/tcp]\n",
 			set: func(c *Config) {
-				c.UfwAppProfiles = append(c.UfwAppProfiles, UfwAppProfile{Name: "ssh", Ports: []string{"2230/tcp"}})
+				c.UfwAppProfiles = append(c.UfwAppProfiles, UfwAppProfile{Name: "ssh", Ports: []string{"2020/tcp"}})
 			},
-			want: "ufwAppProfiles:\n  - name: web # ours\n    ports: [80/tcp]\n  - name: ssh\n    ports: [2230/tcp]\n"},
+			want: "ufwAppProfiles:\n  - name: web # ours\n    ports: [80/tcp]\n  - name: ssh\n    ports: [2020/tcp]\n"},
 		{name: "list items that are mappings: a block list in the first, an empty item",
 			in: "ufwAppProfiles:\n- name: web\n  ports:\n      - 80/tcp\n",
 			set: func(c *Config) {
-				c.UfwAppProfiles = append(c.UfwAppProfiles, UfwAppProfile{Name: "ssh", Title: "SSH", Ports: []string{"2230/tcp"}}, UfwAppProfile{})
+				c.UfwAppProfiles = append(c.UfwAppProfiles, UfwAppProfile{Name: "ssh", Title: "SSH", Ports: []string{"2020/tcp"}}, UfwAppProfile{})
 			},
-			want: "ufwAppProfiles:\n- name: web\n  ports:\n      - 80/tcp\n- name: ssh\n  title: SSH\n  ports:\n      - 2230/tcp\n- {}\n"},
+			want: "ufwAppProfiles:\n- name: web\n  ports:\n      - 80/tcp\n- name: ssh\n  title: SSH\n  ports:\n      - 2020/tcp\n- {}\n"},
 
 		{name: "a key added at the end of the mapping, before the comments after it",
-			in: "username: alice\n\n# the end\n", set: port, want: "username: alice\nsshPort: 2230\n\n# the end\n"},
+			in: "username: alice\n\n# the end\n", set: port, want: "username: alice\nsshPort: 2020\n\n# the end\n"},
 		{name: "a key added after a block list", in: "nameservers:\n  - 192.0.2.54\n# end\n", set: port,
-			want: "nameservers:\n  - 192.0.2.54\nsshPort: 2230\n# end\n"},
+			want: "nameservers:\n  - 192.0.2.54\nsshPort: 2020\n# end\n"},
 		{name: "a key added after a list's commented-out items", in: "nameservers:\n  - 192.0.2.54\n\n  # - 192.0.2.52\n\n# end\n", set: port,
-			want: "nameservers:\n  - 192.0.2.54\n\n  # - 192.0.2.52\nsshPort: 2230\n\n# end\n"},
+			want: "nameservers:\n  - 192.0.2.54\n\n  # - 192.0.2.52\nsshPort: 2020\n\n# end\n"},
 		{name: "a key added after a block scalar and the comment after it", in: "username: |\n    alice\n  # about it\n", set: port,
-			want: "username: |\n    alice\n  # about it\nsshPort: 2230\n"},
+			want: "username: |\n    alice\n  # about it\nsshPort: 2020\n"},
 		{name: "a list added in the file's block style", in: "sshAllowedUsers:\n- 'alice'\n", set: list("192.0.2.53"),
 			want: "sshAllowedUsers:\n- 'alice'\nnameservers:\n- '192.0.2.53'\n"},
 		{name: "a key added after a list in brackets over several lines", in: "nameservers: [\n  192.0.2.54\n]\n# end\n", set: port,
-			want: "nameservers: [\n  192.0.2.54\n]\nsshPort: 2230\n# end\n"},
+			want: "nameservers: [\n  192.0.2.54\n]\nsshPort: 2020\n# end\n"},
 		{name: "a key added after a block scalar", in: "username: |\n  alice\n\n# end\n", set: port,
-			want: "username: |\n  alice\nsshPort: 2230\n\n# end\n"},
+			want: "username: |\n  alice\nsshPort: 2020\n\n# end\n"},
 		{name: "a default is not written", in: "username: alice\n", set: func(c *Config) { c.SshPort = 22; c.EnableBackups = true }, want: "username: alice\n"},
 		{name: "confirmTimeout added",
 			in: "username: alice\n", set: func(c *Config) { c.ConfirmTimeout = "3m" }, want: "username: alice\nconfirmTimeout: 3m\n"},
 		{name: "confirmTimeout emptied", in: "confirmTimeout: 3m # long\n", set: func(c *Config) { c.ConfirmTimeout = "" }, want: "confirmTimeout: \"\" # long\n"},
 		{name: "a deprecated bool kept while its value is", in: "permitRootLogin: false # old\n", set: port,
-			want: "permitRootLogin: false # old\nsshPort: 2230\n"},
+			want: "permitRootLogin: false # old\nsshPort: 2020\n"},
 		{name: "a deprecated bool replaced by its string when its value changes", in: "permitRootLogin: false # old\n",
 			set: func(c *Config) { _ = c.SetRootLogin(RootLoginYes) }, want: "permitRootLogin: \"yes\" # old\n"},
 		{name: "logsconfig, origin/main's, left as the file has it", in: "logsconfig:\n    logfilepath: \"\"\nusername: alice\n",
@@ -140,27 +140,27 @@ func TestEdit(t *testing.T) {
 		{name: "an unknown key kept", in: "legacy: 1\nusername: alice\n", set: user, want: "legacy: 1\nusername: bob\n"},
 
 		{name: "a mapping in braces", in: "{username: alice, sshPort: 22}  # all\n",
-			set:  func(c *Config) { c.SshPort = 2230; c.Nameservers = []string{"192.0.2.53"} },
-			want: "{username: alice, sshPort: 2230, nameservers: [192.0.2.53]}  # all\n"},
-		{name: "an empty mapping in braces", in: "{}\n", set: port, want: "{sshPort: 2230}\n"},
+			set:  func(c *Config) { c.SshPort = 2020; c.Nameservers = []string{"192.0.2.53"} },
+			want: "{username: alice, sshPort: 2020, nameservers: [192.0.2.53]}  # all\n"},
+		{name: "an empty mapping in braces", in: "{}\n", set: port, want: "{sshPort: 2020}\n"},
 		{name: "a value in braces that needs quotes there", in: "{username: alice}\n", set: func(c *Config) { c.Username = "bob, george" },
 			want: "{username: 'bob, george'}\n"},
 		{name: "a value added in braces that needs quotes there", in: "{sshPort: 22}\n", set: func(c *Config) { c.Username = "bob, george" },
 			want: "{sshPort: 22, username: 'bob, george'}\n"},
 		{name: "CRLF line ends", in: "# c\r\nusername: alice\r\nnameservers:\r\n  - 192.0.2.54\r\n",
-			set:  func(c *Config) { c.Nameservers = []string{"192.0.2.54", "192.0.2.53"}; c.SshPort = 2230 },
-			want: "# c\r\nusername: alice\r\nnameservers:\r\n  - 192.0.2.54\r\n  - 192.0.2.53\r\nsshPort: 2230\r\n"},
+			set:  func(c *Config) { c.Nameservers = []string{"192.0.2.54", "192.0.2.53"}; c.SshPort = 2020 },
+			want: "# c\r\nusername: alice\r\nnameservers:\r\n  - 192.0.2.54\r\n  - 192.0.2.53\r\nsshPort: 2020\r\n"},
 		{name: "a byte order mark", in: "\xef\xbb\xbfusername: alice\n", set: user, want: "\xef\xbb\xbfusername: bob\n"},
 		{name: "the last key with no line break", in: "username: alice", set: user, want: "username: bob"},
 		{name: "the last key with no value and no line break", in: "username:", set: user, want: "username: bob"},
-		{name: "a key added after the last with no line break", in: "username: alice", set: port, want: "username: alice\nsshPort: 2230"},
-		{name: "comments alone", in: "# hardn\n# nothing yet\n", set: port, want: "# hardn\n# nothing yet\nsshPort: 2230\n"},
-		{name: "comments alone, no last line break", in: "# hardn", set: port, want: "# hardn\nsshPort: 2230\n"},
+		{name: "a key added after the last with no line break", in: "username: alice", set: port, want: "username: alice\nsshPort: 2020"},
+		{name: "comments alone", in: "# hardn\n# nothing yet\n", set: port, want: "# hardn\n# nothing yet\nsshPort: 2020\n"},
+		{name: "comments alone, no last line break", in: "# hardn", set: port, want: "# hardn\nsshPort: 2020\n"},
 		{name: "an empty file", in: "", set: list("192.0.2.53"), want: "nameservers:\n  - 192.0.2.53\n"},
 		{name: "a leading ---", in: "---\nusername: alice\n", set: user, want: "---\nusername: bob\n"},
-		{name: "a lone ---", in: "--- # hardn\n", set: port, want: "--- # hardn\nsshPort: 2230\n"},
+		{name: "a lone ---", in: "--- # hardn\n", set: port, want: "--- # hardn\nsshPort: 2020\n"},
 		{name: "a directive", in: "%YAML 1.1\n---\nusername: alice\n", set: user, want: "%YAML 1.1\n---\nusername: bob\n"},
-		{name: "an alias on an unchanged key kept", in: "x: &u alice\nusername: *u\nsshPort: 22\n", set: port, want: "x: &u alice\nusername: *u\nsshPort: 2230\n"},
+		{name: "an alias on an unchanged key kept", in: "x: &u alice\nusername: *u\nsshPort: 22\n", set: port, want: "x: &u alice\nusername: *u\nsshPort: 2020\n"},
 		{name: "nothing changed", in: "# c\nusername: alice\n", set: func(*Config) {}, want: "# c\nusername: alice\n"},
 
 		{name: "several documents", in: "username: alice\n---\nsshPort: 22\n", set: user, err: ErrNotEditable, why: "holds more than one YAML document"},
@@ -216,7 +216,7 @@ func TestEdit(t *testing.T) {
 func TestEditExample(t *testing.T) {
 	c := load(t, ExampleConfigContent)
 	c.Nameservers = []string{"9.9.9.9", "1.1.1.1"}
-	c.SshPort = 2230
+	c.SshPort = 2020
 	c.ConfirmTimeout = "3m"
 	got, err := Edit([]byte(ExampleConfigContent), c)
 	if err != nil {
@@ -225,7 +225,7 @@ func TestEditExample(t *testing.T) {
 	want := strings.Replace(ExampleConfigContent, "nameservers:                      # DNS servers to configure\n  - \"1.1.1.1\"\n",
 		"nameservers:                      # DNS servers to configure\n  - \"9.9.9.9\"\n  - \"1.1.1.1\"\n", 1)
 	want = strings.Replace(want, "\n  - \"1.0.0.1\"\n", "\n", 1)
-	want = strings.Replace(want, "sshPort: 22                       # SSH port", "sshPort: 2230                       # SSH port", 1)
+	want = strings.Replace(want, "sshPort: 22                       # SSH port", "sshPort: 2020                       # SSH port", 1)
 	want += "confirmTimeout: 3m\n"
 	if string(got) != want {
 		t.Errorf("Edit of the example:\n%s\nwant\n%s", got, want)
@@ -239,7 +239,7 @@ func TestEditExample(t *testing.T) {
 func TestEditSettings(t *testing.T) {
 	const in = "# hardn\ndryRun: true\nusername: alice\nnameservers:\n  - \"192.0.2.54\"\n"
 	c := load(t, in)
-	c.DryRun, c.Username, c.SshPort = false, "george", 2230
+	c.DryRun, c.Username, c.SshPort = false, "george", 2020
 	if got, err := Edit([]byte(in), c, "nameservers"); err != nil || string(got) != in {
 		t.Errorf("Edit of nameservers, unchanged = %q, %v; want the file as it is", got, err)
 	}
@@ -248,7 +248,7 @@ func TestEditSettings(t *testing.T) {
 	if got, err := Edit([]byte(in), c, "nameservers"); err != nil || string(got) != want {
 		t.Errorf("Edit of nameservers = %q, %v; want %q", got, err, want)
 	}
-	want = "# hardn\ndryRun: true\nusername: alice\nnameservers:\n  - \"1.1.1.1\"\n  - \"1.0.0.1\"\nsshPort: 2230\n"
+	want = "# hardn\ndryRun: true\nusername: alice\nnameservers:\n  - \"1.1.1.1\"\n  - \"1.0.0.1\"\nsshPort: 2020\n"
 	if got, err := Edit([]byte(in), c, "nameservers", "sshPort"); err != nil || string(got) != want {
 		t.Errorf("Edit of nameservers and sshPort = %q, %v; want %q", got, err, want)
 	}
@@ -297,7 +297,7 @@ func TestEditChecks(t *testing.T) {
 	}
 	for _, tt := range []struct{ out, key string }{
 		{"username: alice\nlegacy: 1\nlogsconfig: {logfilepath: x}\n", "username"},
-		{"username: bob\nlegacy: 1\nlogsconfig: {logfilepath: x}\nsshPort: 2230\n", "sshPort"},
+		{"username: bob\nlegacy: 1\nlogsconfig: {logfilepath: x}\nsshPort: 2020\n", "sshPort"},
 		{"username: bob\nlegacy: 2\nlogsconfig: {logfilepath: x}\n", "legacy"},
 		{"username: bob\nlogsconfig: {logfilepath: x}\n", "legacy"},
 		{"username: bob\nlegacy: 1\nlogsconfig: {logfilepath: y}\n", "logsconfig"},
@@ -354,7 +354,7 @@ func TestEditKeepsTheRest(t *testing.T) {
 			c.Nameservers, changed["nameservers"] = pick(pool), true
 		}
 		if r.IntN(3) == 0 {
-			c.SshPort, changed["sshPort"] = 2230, true
+			c.SshPort, changed["sshPort"] = 2020, true
 		}
 		if r.IntN(3) == 0 {
 			c.BackupPath, changed["backupPath"] = "/srv/backups/hardn", true
@@ -427,7 +427,7 @@ func FuzzEdit(f *testing.F) {
 		var settings []string
 		switch which % 9 {
 		case 0:
-			c.SshPort = 2230
+			c.SshPort = 2020
 		case 1:
 			c.Username = "bob"
 		case 2:
@@ -437,7 +437,7 @@ func FuzzEdit(f *testing.F) {
 		case 4:
 			c.SshKeys = []string{"alice", "bob"}
 		case 5:
-			c.UfwAppProfiles = append(c.UfwAppProfiles, UfwAppProfile{Name: "ssh", Ports: []string{"2230/tcp"}})
+			c.UfwAppProfiles = append(c.UfwAppProfiles, UfwAppProfile{Name: "ssh", Ports: []string{"2020/tcp"}})
 		case 6:
 			c.ConfirmTimeout = "3m"
 		case 7:

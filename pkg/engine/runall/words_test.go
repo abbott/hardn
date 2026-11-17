@@ -48,7 +48,7 @@ func TestWords(t *testing.T) {
 
 // journal is a journalled change of risk, applied or not.
 func journal(risk revert.Risk, applied bool) *revert.Journal {
-	j := &revert.Journal{ID: "c-0001", Summary: "SSH port 22 to 2230", Risk: risk, Rollback: &revert.Progress{}}
+	j := &revert.Journal{ID: "c-0001", Summary: "SSH port 22 to 2020", Risk: risk, Rollback: &revert.Progress{}}
 	if applied {
 		j.Applied = &revert.Applied{}
 	}

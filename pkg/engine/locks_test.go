@@ -86,7 +86,7 @@ func TestLocksDuringApply(t *testing.T) {
 			ctx := context.Background()
 			h := newHost(t)
 			e := New(h, testOptions(h, &holds{}, nil, debian13))
-			fw := command("example.port/allow", StageFirewall, RiskLockout, argv(allow2230), argv(delete2230))
+			fw := command("example.port/allow", StageFirewall, RiskLockout, argv(allow2020), argv(delete2020))
 			var took time.Duration
 			var locks []string
 			inner := fw.Apply

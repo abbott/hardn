@@ -152,9 +152,9 @@ func TestFileSetsMerged(t *testing.T) {
 	}{
 		{"base: &b {sshPort: 2222, username: al}\n<<: *b\n", 2222, "al", map[string]bool{"sshPort": true, "username": true, "backupPath": false, "<<": false}},
 		{"<<: {sshPort: 2222, username: al}\n", 2222, "al", map[string]bool{"sshPort": true, "username": true}},
-		{"a: &a {sshPort: 2222}\nb: &b {sshPort: 2230, username: al}\n<<: [*a, *b]\n", 2222, "al", map[string]bool{"sshPort": true, "username": true}},
-		{"<<: [{username: al}, {username: bo, sshPort: 2230}]\n", 2230, "al", map[string]bool{"sshPort": true, "username": true}},
-		{"b: &b {sshPort: 2222, username: al}\n<<: *b\nsshPort: 2230\n", 2230, "al", map[string]bool{"sshPort": true, "username": true}},
+		{"a: &a {sshPort: 2222}\nb: &b {sshPort: 2020, username: al}\n<<: [*a, *b]\n", 2222, "al", map[string]bool{"sshPort": true, "username": true}},
+		{"<<: [{username: al}, {username: bo, sshPort: 2020}]\n", 2020, "al", map[string]bool{"sshPort": true, "username": true}},
+		{"b: &b {sshPort: 2222, username: al}\n<<: *b\nsshPort: 2020\n", 2020, "al", map[string]bool{"sshPort": true, "username": true}},
 		{"b: &b {sshPort: 2222, username: al}\nsshPort:\n<<: *b\n", 22, "al", map[string]bool{"sshPort": false, "username": true}},
 		{"a: &a {username: al}\nb: &b {<<: *a, sshPort: 2222}\n<<: *b\n", 2222, "al", map[string]bool{"sshPort": true, "username": true}},
 		{"b: &b {sshPort: ~, username: al}\n<<: *b\n", 22, "al", map[string]bool{"sshPort": false, "username": true}},

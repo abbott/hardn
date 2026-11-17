@@ -122,24 +122,24 @@ func TestPlanSSHPort(t *testing.T) {
 		port uint16
 		want error
 		step bool
-	}{{2230, nil, true}, {22, nil, false}, {8443, selinux.ErrPortTaken, false}} {
+	}{{2020, nil, true}, {22, nil, false}, {8443, selinux.ErrPortTaken, false}} {
 		f := host1("1")
 		f.Respond(hostfake.Response{Stdout: portList}, "semanage", "port", "-l")
 		s, err := selinux.PlanSSHPort(ctx, f, c.port)
 		if !errors.Is(err, c.want) || (c.want == nil) != (err == nil) || (s != nil) != c.step {
 			t.Errorf("%d: %+v, %v", c.port, s, err)
 		}
-		if s != nil && (s.Argv[2] != "-a" || s.Port != 2230 || s.Argv[7] != "2230") {
+		if s != nil && (s.Argv[2] != "-a" || s.Port != 2020 || s.Argv[7] != "2020") {
 			t.Errorf("%d: %+v", c.port, s)
 		}
 	}
 	f := host1("0")
 	f.Respond(hostfake.Response{Err: host.ErrNotFound}, "semanage", "port", "-l")
-	if _, err := selinux.PlanSSHPort(ctx, f, 2230); !errors.Is(err, selinux.ErrNoSemanage) {
+	if _, err := selinux.PlanSSHPort(ctx, f, 2020); !errors.Is(err, selinux.ErrNoSemanage) {
 		t.Errorf("permissive, no semanage: %v", err)
 	}
 	f = host1("")
-	if s, err := selinux.PlanSSHPort(ctx, f, 2230); s != nil || err != nil || len(f.Runs()) != 0 {
+	if s, err := selinux.PlanSSHPort(ctx, f, 2020); s != nil || err != nil || len(f.Runs()) != 0 {
 		t.Errorf("disabled: %+v, %v, ran %q", s, err, f.Runs())
 	}
 }
@@ -152,7 +152,7 @@ func TestRollbackPorts(t *testing.T) {
 	f := host1("1")
 	f.Respond(hostfake.Response{Stdout: portList + "ssh_port_t tcp 2240, 22\n"}, "semanage", "port", "-l")
 	f.Respond(hostfake.Response{}, "semanage", "port", "-d", "-t", "ssh_port_t", "-p", "tcp", "2240")
-	if err := selinux.RollbackPorts(ctx, f, selinux.PortsUndo{Ports: []uint16{2230, 2240}}); err != nil || len(f.Runs()) != 2 {
+	if err := selinux.RollbackPorts(ctx, f, selinux.PortsUndo{Ports: []uint16{2020, 2240}}); err != nil || len(f.Runs()) != 2 {
 		t.Errorf("rollback: %v, ran %q", err, f.Runs())
 	}
 	if err := selinux.RollbackPorts(ctx, f, selinux.PortsUndo{Ports: []uint16{0}}); err == nil {

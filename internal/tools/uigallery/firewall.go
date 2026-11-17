@@ -65,14 +65,14 @@ func fwHosts() []fwHost {
 			note: hostFQDN + " runs Ubuntu 26.04 as shipped: ufw installed and inactive, ENABLED=no, no rule, sshd socket-activated on [::]:22 (vmtest.md §4.9)."},
 		{name: "active22", label: "Active on 22", about: "Deny policy, SSH let through", host: fwDebian,
 			note: deb + "ufw active, default deny incoming, allowing 22, where sshd listens."},
-		{name: "hardened", label: "Hardened", about: "Deny policy, sshd on 2230", host: func() *fakeHost { return ufwOn(fwHardened()) },
-			note: deb + "After hardn: sshd reloaded onto 2230, ufw active, default deny incoming, allowing 2230 alone."},
+		{name: "hardened", label: "Hardened", about: "Deny policy, sshd on 2020", host: func() *fakeHost { return ufwOn(fwHardened()) },
+			note: deb + "After hardn: sshd reloaded onto 2020, ufw active, default deny incoming, allowing 2020 alone."},
 		{name: "allow-policy", label: "Allow policy", about: "ufw on, refusing nothing", host: fwWith(ufwSim{incoming: "allow", active: true, enabled: true}),
 			note: deb + "ufw active, default allow incoming, no rule: it refuses nothing."},
 		{name: "lockout", label: "Lockout", about: "ufw refuses SSH", host: func() *fakeHost { return ufwOn(lockout().withHardnYML(fwYML)) },
-			note: deb + "sshd on 2230, ufw active allowing 443 alone: a new SSH session is refused. Item 1 lets it through."},
+			note: deb + "sshd on 2020, ufw active allowing 443 alone: a new SSH session is refused. Item 1 lets it through."},
 		{name: "lockout-at-start", label: "Lockout at start", about: "Stopped, saved rules refuse SSH", host: func() *fakeHost { return ufwOn(lockoutAtStart().withHardnYML(fwYML)) },
-			note: deb + "sshd on 2230, ufw stopped with ENABLED=yes, its saved rules allowing 443 alone: the next boot refuses SSH. hardn refuses to plan over the disagreement."},
+			note: deb + "sshd on 2020, ufw stopped with ENABLED=yes, its saved rules allowing 443 alone: the next boot refuses SSH. hardn refuses to plan over the disagreement."},
 		{name: "allowlist", label: "Allowlist", about: "SSH from some sources", host: fwWith(ufwSim{incoming: "deny", active: true, enabled: true, rules: []simRule{{action: "allow", port: "22", src: "192.0.2.0/24"}, {action: "allow", port: "22", src: "2001:db8::/32"}}}),
 			note: deb + "ufw active, default deny incoming, SSH let through from 192.0.2.0/24 and 2001:db8::/32 alone."},
 		{name: "ipv4-allowlist", label: "IPv4 allowlist", about: "SSH refused on IPv6", host: fwWith(ufwSim{incoming: "deny", active: true, enabled: true, rules: []simRule{{action: "allow", port: "22", src: "192.0.2.0/24"}, {action: "allow", port: "22", src: "198.51.100.0/24"}}}),
@@ -81,10 +81,10 @@ func fwHosts() []fwHost {
 			note: deb + "ufw active, default deny incoming, allowing 22, IPV6=no, sshd on [::]:22 too: ufw drops all IPv6, SSH gets in over IPv4 alone (Partial ssh IPv4 only). Item 1 is Disable."},
 		{name: "blocklist", label: "Blocklist", about: "A saved deny before the allow", host: fwWith(ufwSim{incoming: "deny", rules: []simRule{{action: "deny", port: "22", src: "198.51.100.0/24"}, {action: "allow", port: "22"}}}),
 			note: deb + "ufw inactive, its saved rules denying 198.51.100.0/24 on 22 before allowing 22: whether the session's own address is among them is not established, so Enable refuses (ufw.ErrBlocks; P-33 (3))."},
-		{name: "edit-2230", label: "Edit not reloaded", about: "Configured 2230, sshd on 22", host: fwEdit,
-			note: deb + "Port 2230 in hardn's drop-in, sshd not reloaded, so still on 22, ufw inactive. What accepts SSH is not what is configured, so Enable refuses (decision 2; mock stale-listener has what the real plan does)."},
-		{name: "moved-2230", label: "Bound elsewhere", about: "Configured 22, sshd on 2230", host: fwMoved,
-			note: deb + "ufw active, allowing 22, sshd -T says 22, 2230 bound: ufw refuses what accepts SSH, and ss doesn't say whose 2230 is, so it gets no row. Enable refuses (decision 2)."},
+		{name: "edit-2020", label: "Edit not reloaded", about: "Configured 2020, sshd on 22", host: fwEdit,
+			note: deb + "Port 2020 in hardn's drop-in, sshd not reloaded, so still on 22, ufw inactive. What accepts SSH is not what is configured, so Enable refuses (decision 2; mock stale-listener has what the real plan does)."},
+		{name: "moved-2020", label: "Bound elsewhere", about: "Configured 22, sshd on 2020", host: fwMoved,
+			note: deb + "ufw active, allowing 22, sshd -T says 22, 2020 bound: ufw refuses what accepts SSH, and ss doesn't say whose 2020 is, so it gets no row. Enable refuses (decision 2)."},
 		{name: "denied", label: "Denied", about: "ufw denies 22", host: fwWith(ufwSim{incoming: "deny", active: true, enabled: true, rules: []simRule{{action: "deny", port: "22"}}}),
 			note: deb + "ufw active, with deny 22/tcp: hardn doesn't change a rule it finds, so it has nothing to plan and refuses, saying what to do."},
 		{name: "alpine324", label: "Alpine 3.24", about: "No ufw", host: func() *fakeHost { return fwNoUFW(alpine324Platform) },
@@ -138,7 +138,7 @@ func findFWHost(name string) (fwHost, bool) {
 
 // fwSession is the session that applies a change on h: alice's connection to
 // the port sshd is bound on (applySession's, whose port is 22; on a host moved
-// to 2230 a session on 22 would keep a port nothing listens on).
+// to 2020 a session on 22 would keep a port nothing listens on).
 func fwSession(h *fakeHost) revert.Session {
 	s := applySession
 	if len(h.bound) > 0 {

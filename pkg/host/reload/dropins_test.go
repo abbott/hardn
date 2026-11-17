@@ -16,21 +16,21 @@ import (
 
 func TestReadSocketDropIns(t *testing.T) {
 	h := hostfake.New(host.Options{})
-	// v0.3.2's listen.conf (pkg/ssh/ssh.go at v0.3.2), port 2230.
-	h.AddFile("/etc/systemd/system/ssh.socket.d/listen.conf", []byte("[Socket]\nListenStream=\nListenStream=2230\n"), 0o644, 0, 0)
-	h.AddFile("/etc/systemd/system/ssh.socket.d/20-cont.conf", []byte("[Service]\nListenStream=1\n[Socket]\n; a comment\nListenStream=\\\n# skipped\n  192.0.2.10:2230\n"), 0o644, 0, 0)
+	// v0.3.2's listen.conf (pkg/ssh/ssh.go at v0.3.2), port 2020.
+	h.AddFile("/etc/systemd/system/ssh.socket.d/listen.conf", []byte("[Socket]\nListenStream=\nListenStream=2020\n"), 0o644, 0, 0)
+	h.AddFile("/etc/systemd/system/ssh.socket.d/20-cont.conf", []byte("[Service]\nListenStream=1\n[Socket]\n; a comment\nListenStream=\\\n# skipped\n  192.0.2.10:2020\n"), 0o644, 0, 0)
 	h.AddFile("/etc/systemd/system/ssh.socket.d/notes.txt", []byte("[Socket]\nListenStream=9\n"), 0o644, 0, 0)
 	h.AddFile("/run/systemd/system/ssh.socket.d/10-bind.conf", []byte("[Socket]\n# ListenStream=1\nBindIPv6Only=both\n"), 0o644, 0, 0)
 	h.AddSymlink("/usr/lib/systemd/system/ssh.socket.d/50-vendor.conf", "/dev/null")
-	h.AddFile("/run/systemd/generator/ssh.socket.d/addresses.conf", []byte("[Socket]\nListenStream=\nListenStream=0.0.0.0:2230\n"), 0o644, 0, 0)
+	h.AddFile("/run/systemd/generator/ssh.socket.d/addresses.conf", []byte("[Socket]\nListenStream=\nListenStream=0.0.0.0:2020\n"), 0o644, 0, 0)
 
 	d, err := reload.ReadSocketDropIns(context.Background(), h)
 	if err != nil {
 		t.Fatal(err)
 	}
 	want := reload.SocketDropIns{Read: true, Files: []reload.SocketDropIn{
-		{Path: "/etc/systemd/system/ssh.socket.d/20-cont.conf", Listen: []string{"192.0.2.10:2230"}},
-		{Path: "/etc/systemd/system/ssh.socket.d/listen.conf", Listen: []string{"", "2230"}},
+		{Path: "/etc/systemd/system/ssh.socket.d/20-cont.conf", Listen: []string{"192.0.2.10:2020"}},
+		{Path: "/etc/systemd/system/ssh.socket.d/listen.conf", Listen: []string{"", "2020"}},
 		{Path: "/run/systemd/system/ssh.socket.d/10-bind.conf"},
 		{Path: "/usr/lib/systemd/system/ssh.socket.d/50-vendor.conf", Masked: true},
 	}}
@@ -106,7 +106,7 @@ func TestOpenRCFlavour(t *testing.T) {
 			h.AddFile(reload.OpenRCConfd, []byte("SSHD_OPTS=\"-f /etc/ssh/sshd_config.alt\"\n"), 0o644, 0, 0)
 		}, "", reload.ErrConfd},
 		{"conf.d overrides a keyword", func(h *hostfake.System) {
-			h.AddFile(reload.OpenRCConfd, []byte("command_args=\"-o Port=2230\"\n"), 0o644, 0, 0)
+			h.AddFile(reload.OpenRCConfd, []byte("command_args=\"-o Port=2020\"\n"), 0o644, 0, 0)
 		}, "", reload.ErrConfd},
 		{"conf.d unreadable", func(h *hostfake.System) { h.AddDir(reload.OpenRCConfd, 0o755, 0, 0) }, "", syscall.EISDIR},
 		{"binary directory unreadable", func(h *hostfake.System) { h.AddFile("/usr/sbin", nil, 0o644, 0, 0) }, "", syscall.ENOTDIR},

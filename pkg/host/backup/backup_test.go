@@ -138,7 +138,7 @@ func TestBackupRestoreRoundTrip(t *testing.T) {
 
 		// The change: new content and mode, a new file, a write through
 		// the link to the file it points to.
-		must(t, w.sys.WriteFileAtomic(ctx, w.path("etc/ssh/sshd_config"), []byte("Port 2230\n"), 0o600, -1, -1))
+		must(t, w.sys.WriteFileAtomic(ctx, w.path("etc/ssh/sshd_config"), []byte("Port 2020\n"), 0o600, -1, -1))
 		must(t, w.sys.WriteFileAtomic(ctx, w.path("etc/sudoers.d/hardn-alice"), []byte("alice ALL=(ALL) ALL\n"), 0o440, -1, -1))
 		must(t, w.sys.WriteFileAtomic(ctx, w.path("etc/pve/priv/authorized_keys"), []byte("changed\n"), 0o600, -1, -1))
 
@@ -601,7 +601,7 @@ func TestRestoreRefuses(t *testing.T) {
 	m := run.Manifest()
 	// Corrupt the copy of sshd_config, put a directory where the created
 	// file was, replace the symlink with a file, and change hardn.yml.
-	f.AddFile(filepath.Join(m.Dir, m.Entries[0].File.Backup), []byte("Port 2230\n"), 0o600, 0, 0)
+	f.AddFile(filepath.Join(m.Dir, m.Entries[0].File.Backup), []byte("Port 2020\n"), 0o600, 0, 0)
 	f.AddDir("/etc/sudoers.d/hardn-alice", 0o755, 0, 0)
 	must(t, w.sys.Remove(ctx, "/root/.ssh/authorized_keys"))
 	f.AddFile("/root/.ssh/authorized_keys", []byte("k\n"), 0o600, 0, 0)

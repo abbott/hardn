@@ -140,12 +140,12 @@ func (h *fakeHost) journalled(name string) bool {
 
 // TestPlayEngine plays each scenario and checks the simulated host it
 // leaves, beside the screen: the change applied and waiting for
-// confirmation, with port 22 held beside 2230 and ufw letting 2230
+// confirmation, with port 22 held beside 2020 and ufw letting 2020
 // through; key-only login; ufw active; alice's grant, with no journal
 // left; nothing changed outside the run directory for the refused plan
 // and the dry run; the failed reload rolled back, under the gallery's
 // signal hold, which the engine took once; the confirmation and its
-// clean-up, which leave 2230 alone, in sshd -T, ss and ufw. Each scenario's
+// clean-up, which leave 2020 alone, in sshd -T, ss and ufw. Each scenario's
 // steps run in brief 2.3's order: the revert timer armed before the
 // firewall, the firewall before the file, the file before the reload.
 func TestPlayEngine(t *testing.T) {
@@ -159,14 +159,14 @@ func TestPlayEngine(t *testing.T) {
 		return func(t *testing.T, h *fakeHost) {
 			t.Helper()
 			waiting(t, h)
-			if d := h.dropIn(); !strings.Contains(d, "Port 22\nPort 2230\n") {
-				t.Errorf("00-hardn.conf:\n%s\nwant Port 22 held beside Port 2230", d)
+			if d := h.dropIn(); !strings.Contains(d, "Port 22\nPort 2020\n") {
+				t.Errorf("00-hardn.conf:\n%s\nwant Port 22 held beside Port 2020", d)
 			}
-			if !slices.Contains(h.bound, "0.0.0.0:2230") || !slices.Contains(h.bound, "0.0.0.0:22") {
-				t.Errorf("sshd binds %v, want 22 and 2230", h.bound)
+			if !slices.Contains(h.bound, "0.0.0.0:2020") || !slices.Contains(h.bound, "0.0.0.0:22") {
+				t.Errorf("sshd binds %v, want 22 and 2020", h.bound)
 			}
-			if ufw && !slices.Equal(h.allowed, []uint16{22, 2230}) {
-				t.Errorf("ufw allows %v, want 22 and 2230", h.allowed)
+			if ufw && !slices.Equal(h.allowed, []uint16{22, 2020}) {
+				t.Errorf("ufw allows %v, want 22 and 2020", h.allowed)
 			}
 		}
 	}
@@ -194,10 +194,10 @@ func TestPlayEngine(t *testing.T) {
 		check  func(*testing.T, *fakeHost)
 		order  []string // commands and files the host changed, in this order
 	}{
-		{"ssh-port-debian13", 0, []string{"Add SSH port 2230", "Operation Successful", "reverts automatically in 3:01", "port 2230", "sudo hardn confirm", "rolled back at 12:03:01 UTC"},
-			held(true), []string{"systemd-run", "ufw allow 2230/tcp", sshd.HardnDropIn, "systemctl reload ssh.service"}},
+		{"ssh-port-debian13", 0, []string{"Add SSH port 2020", "Operation Successful", "reverts automatically in 3:01", "port 2020", "sudo hardn confirm", "rolled back at 12:03:01 UTC"},
+			held(true), []string{"systemd-run", "ufw allow 2020/tcp", sshd.HardnDropIn, "systemctl reload ssh.service"}},
 		{"ssh-port-ubuntu2604", 0, []string{"Reload sshd (ssh.socket)", "Operation Successful", "reverts automatically in 3:01"},
-			held(true), []string{"systemd-run", "ufw allow 2230/tcp", sshd.HardnDropIn, "systemctl daemon-reload", "systemctl restart ssh.socket"}},
+			held(true), []string{"systemd-run", "ufw allow 2020/tcp", sshd.HardnDropIn, "systemctl daemon-reload", "systemctl restart ssh.socket"}},
 		{"ssh-port-alpine324", 0, []string{"Reload sshd (openrc sshd)", "Operation Successful", "doas hardn confirm", "rolled back at about 12:03:00 UTC"},
 			held(false), []string{"/bin/sh -c", sshd.HardnDropIn, "rc-service sshd reload"}},
 		{"keyonly-debian13", 0, []string{"Disallow password login", "Operation Successful", "open a new SSH session and run"},
@@ -225,10 +225,10 @@ func TestPlayEngine(t *testing.T) {
 			}, []string{"/etc/sudoers.d/hardn-grant-alice"}},
 		{"refused-d9-ubuntu2604", 0, []string{"Operation Failed", "never took effect", "(SSH_LISTEN_CONF_NOT_IN_EFFECT)", "To go on: first make sure the firewall", "Nothing was applied."},
 			untouched, nil},
-		{"failed-reload-debian13", 1, []string{"Reload sshd (ssh.service) Failed COMMAND_FAILED", "sshd -T shows ports 22, 2230 Skipped", "Operation Failed",
-			"Add SSH port 2230 Rolled back", "ufw: allow 2230/tcp Rolled back", "Job for ssh.service failed", "Rolled back from the journal"},
+		{"failed-reload-debian13", 1, []string{"Reload sshd (ssh.service) Failed COMMAND_FAILED", "sshd -T shows ports 22, 2020 Skipped", "Operation Failed",
+			"Add SSH port 2020 Rolled back", "ufw: allow 2020/tcp Rolled back", "Job for ssh.service failed", "Rolled back from the journal"},
 			func(t *testing.T, h *fakeHost) {
-				if d := h.dropIn(); d != "" || !slices.Equal(h.allowed, []uint16{22}) || slices.Contains(h.bound, "0.0.0.0:2230") {
+				if d := h.dropIn(); d != "" || !slices.Equal(h.allowed, []uint16{22}) || slices.Contains(h.bound, "0.0.0.0:2020") {
 					t.Errorf("not rolled back: 00-hardn.conf %q, ufw %v, sshd on %v", d, h.allowed, h.bound)
 				}
 				for _, name := range []string{revert.PendingName, revert.RollbackName} {
@@ -236,16 +236,16 @@ func TestPlayEngine(t *testing.T) {
 						t.Errorf("%s left", name)
 					}
 				}
-			}, []string{"systemd-run", "ufw allow 2230/tcp", sshd.HardnDropIn, "systemctl reload ssh.service",
-				"ufw delete allow 2230/tcp", "systemctl reload ssh.service", "systemctl stop hardn-revert-"}},
+			}, []string{"systemd-run", "ufw allow 2020/tcp", sshd.HardnDropIn, "systemctl reload ssh.service",
+				"ufw delete allow 2020/tcp", "systemctl reload ssh.service", "systemctl stop hardn-revert-"}},
 		{"confirm-cleanup-debian13", 0, []string{"reverts automatically in 3:01", "runs sudo hardn confirm", "confirmed (", "Drop SSH port 22",
 			"Operation Successful", "Port 22, which change", "ufw's rule for 22/tcp, which hardn added, is deleted"},
 			func(t *testing.T, h *fakeHost) {
-				if d := h.dropIn(); strings.Contains(d, "Port 22\n") || !strings.Contains(d, "Port 2230\n") {
-					t.Errorf("00-hardn.conf:\n%s\nwant Port 2230 alone", d)
+				if d := h.dropIn(); strings.Contains(d, "Port 22\n") || !strings.Contains(d, "Port 2020\n") {
+					t.Errorf("00-hardn.conf:\n%s\nwant Port 2020 alone", d)
 				}
-				if !slices.Equal(h.allowed, []uint16{2230}) || slices.Contains(h.bound, "0.0.0.0:22") {
-					t.Errorf("ufw allows %v, sshd binds %v; want 2230 alone", h.allowed, h.bound)
+				if !slices.Equal(h.allowed, []uint16{2020}) || slices.Contains(h.bound, "0.0.0.0:22") {
+					t.Errorf("ufw allows %v, sshd binds %v; want 2020 alone", h.allowed, h.bound)
 				}
 				if h.journalled(revert.PendingName) || !h.journalled(revert.ConfirmedName) {
 					t.Error("the confirmation is not journalled as confirmed")
@@ -256,7 +256,7 @@ func TestPlayEngine(t *testing.T) {
 				if j := h.journal(t, revert.ConfirmedName); j.Applied == nil || !slices.Equal(j.Applied.SSHD, []revert.ProcStart{{PID: applySSHDPID, Start: applySSHDStart}, {PID: listenerPID, Start: 1200}}) {
 					t.Errorf("the apply's sshd processes: %+v", j.Applied)
 				}
-			}, []string{"ufw allow 22/tcp", "ufw allow 2230/tcp", "ufw --force enable", sshd.HardnDropIn, "systemctl reload ssh.service",
+			}, []string{"ufw allow 22/tcp", "ufw allow 2020/tcp", "ufw --force enable", sshd.HardnDropIn, "systemctl reload ssh.service",
 				"systemctl stop hardn-revert-", "ufw delete allow 22/tcp", sshd.HardnDropIn, "systemctl reload ssh.service"}},
 		// P-41's warning, a line before the plan since next/s2-flow-review,
 		// and not after it.
@@ -362,7 +362,7 @@ func TestPlayEngineUsage(t *testing.T) {
 	}
 }
 
-// TestPlayEngineSmoke plays the 2230 change with its confirmation and
+// TestPlayEngineSmoke plays the 2020 change with its confirmation and
 // clean-up in every profile, both themes and both glyph sets, at 60 and 80
 // columns: exit status 0, and no line wider than the terminal but a
 // header, which shows its whole name, and a prompt's line with the answer
@@ -447,23 +447,23 @@ func TestRecorderSteps(t *testing.T) {
 		run("ss", "-Htln")
 		run("systemd-run", "--unit=hardn-revert-x", "--on-active=180s", galleryHardn, "rollback", "x")
 		r.event(engine.Event{Index: 0, State: engine.EventRunning})
-		run("ufw", "allow", "2230/tcp")
+		run("ufw", "allow", "2020/tcp")
 		r.event(engine.Event{Index: 0, State: engine.EventDone})
 		tc.last(h, r, run)
-		run("ufw", "delete", "allow", "2230/tcp")
+		run("ufw", "delete", "allow", "2020/tcp")
 		r.event(engine.Event{Index: 0, State: engine.EventRolledBack})
 		r.end()
 		r.failedWith(tc.failure)
-		r.setPlan(&engine.Plan{Changes: []engine.Change{{Summary: "Allow 2230"}, {Summary: "Reload sshd"}}})
+		r.setPlan(&engine.Plan{Changes: []engine.Change{{Summary: "Allow 2020"}, {Summary: "Reload sshd"}}})
 		var got []string
 		for _, s := range r.steps() {
 			got = append(got, s.Title+": "+strings.Join(s.Commands, "; ")+" ["+s.Target+"]")
 		}
 		want := []string{
 			"Armed the revert timer: systemd-run --unit=hardn-revert-x --on-active=180s /usr/local/bin/hardn rollback x []",
-			"Applied: Allow 2230: ufw allow 2230/tcp []",
+			"Applied: Allow 2020: ufw allow 2020/tcp []",
 			tc.want,
-			tc.after + ": ufw delete allow 2230/tcp []",
+			tc.after + ": ufw delete allow 2020/tcp []",
 		}
 		if !slices.Equal(got, want) {
 			t.Errorf("%s: the record:\n%s\nwant\n%s", tc.name, strings.Join(got, "\n"), strings.Join(want, "\n"))
@@ -581,7 +581,7 @@ func TestFakeHost(t *testing.T) {
 	}
 }
 
-// TestConfirmFromNewConnection plays the 2230 change with ufw's enable,
+// TestConfirmFromNewConnection plays the 2020 change with ufw's enable,
 // then hardn confirm, on hosts the scenario does not show: a connection
 // that was open when the change was applied, which the claim refuses
 // (revert.ErrOldConnection), so nothing is confirmed or cleaned up; and a
@@ -609,7 +609,7 @@ func TestConfirmFromNewConnection(t *testing.T) {
 		{"the clean-up's reload fails", inactiveUFW, func(h *fakeHost) { h.failReloads = 1 }, 1,
 			[]string{"confirmed (", "Reload sshd (ssh.service) Failed", "Operation Failed", "Rolled back", "Port 22, which change", "is still open", "To finish the clean-up"},
 			func(t *testing.T, h *fakeHost) {
-				if h.journalled(revert.PendingName) || !h.journalled(revert.ConfirmedName) || !strings.Contains(h.dropIn(), "Port 22\nPort 2230\n") {
+				if h.journalled(revert.PendingName) || !h.journalled(revert.ConfirmedName) || !strings.Contains(h.dropIn(), "Port 22\nPort 2020\n") {
 					t.Errorf("want the change confirmed and port 22 left; 00-hardn.conf:\n%s", h.dropIn())
 				}
 			}},

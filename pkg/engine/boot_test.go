@@ -27,7 +27,7 @@ var alpine324 = detect.Facts{
 // portControl is a lockout-risk control with one firewall change.
 func portControl() Control {
 	return &stub{id: "example.port", title: "Port", changes: []Change{
-		command("example.port/allow", StageFirewall, RiskLockout, argv(allow2230), argv(delete2230))}}
+		command("example.port/allow", StageFirewall, RiskLockout, argv(allow2020), argv(delete2020))}}
 }
 
 // changeIDs are p's changes' ids, in order.
@@ -390,7 +390,7 @@ func TestBootUnitFails(t *testing.T) {
 		e := New(h, o)
 		h.failOn("example-check")
 		c := &stub{id: "example.port", title: "Port", changes: []Change{
-			command("example.port/allow", StageFirewall, RiskLockout, argv(allow2230), argv(delete2230)),
+			command("example.port/allow", StageFirewall, RiskLockout, argv(allow2020), argv(delete2020)),
 			command("example.port/check", StageVerify, RiskLockout, argv("example-check"), nil)}}
 		p, err := e.Plan(ctx, []Control{c}, nil)
 		if err != nil || p.Err() != nil {

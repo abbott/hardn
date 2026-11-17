@@ -9,7 +9,7 @@ dmzSubnet: "192.0.2"
 nameservers:
   - "192.0.2.53"
   - "192.0.2.54"
-sshPort: 2230
+sshPort: 2020
 permitRootLogin: false
 sshAllowedUsers:
   - "alice"

@@ -46,7 +46,7 @@ func TestProgress(t *testing.T) {
 2 example.port/reload running
 2 example.port/reload done
 3 example.port/verify running
-3 example.port/verify done: 2230 effective
+3 example.port/verify done: 2020 effective
 `},
 		{"failed and rolled back", true, `0 example.port/allow running
 0 example.port/allow done
@@ -160,7 +160,7 @@ func TestUndoneByItself(t *testing.T) {
 			events: "1 example.dns/apply rolled-back\n0 example.port/allow rolled-back\n"},
 		{name: "refused before it acted", ran: Ran{Rollback: &Undo{}}, step: StepApply, rolledBack: true,
 			events: "0 example.port/allow rolled-back\n"},
-		{name: "undid itself, the rollback not finished", ran: Ran{Rollback: &Undo{}, Undone: true}, fail: delete2230, step: StepApply, undone: true,
+		{name: "undid itself, the rollback not finished", ran: Ran{Rollback: &Undo{}, Undone: true}, fail: delete2020, step: StepApply, undone: true,
 			events: "1 example.dns/apply rolled-back\n"},
 		{name: "undid itself, the journal after it not written", ran: Ran{Rollback: &Undo{}, Undone: true}, journalAfter: true, step: StepJournalAfter,
 			undone: true, rolledBack: true, events: "1 example.dns/apply rolled-back\n0 example.port/allow rolled-back\n"},
@@ -178,7 +178,7 @@ func TestUndoneByItself(t *testing.T) {
 			var evs []Event
 			o.Progress = func(ev Event) { evs = append(evs, ev) }
 			e := New(h, o)
-			allow := command("example.port/allow", StageFirewall, RiskPlain, argv(allow2230), argv(delete2230))
+			allow := command("example.port/allow", StageFirewall, RiskPlain, argv(allow2020), argv(delete2020))
 			unit := Change{ID: "example.dns/apply", Summary: "Set the resolvers", Risk: RiskPlain, Stage: StageFiles, Rollback: tc.rollback,
 				Apply: func(context.Context, host.System, Run) (Ran, error) {
 					if tc.journalAfter {

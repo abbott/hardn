@@ -16,7 +16,7 @@ import (
 // say IfUp (next/p3-steps).
 func TestJournalUndo(t *testing.T) {
 	ssh := func(ifUp bool, kws ...string) revert.Reload {
-		return revert.Reload{Service: revert.ReloadSSH, Keywords: kws, After: []revert.Listener{any2230}, IfUp: ifUp}
+		return revert.Reload{Service: revert.ReloadSSH, Keywords: kws, After: []revert.Listener{any2020}, IfUp: ifUp}
 	}
 	step := func(argv ...string) revert.Step { return revert.Step{Op: revert.OpRun, Argv: argv, Why: "synthetic"} }
 	for _, tc := range []struct {

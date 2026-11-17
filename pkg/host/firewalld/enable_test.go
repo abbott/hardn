@@ -250,7 +250,7 @@ func argvsEqual(a, b [][]string) bool {
 var stopped = firewalld.State{Installed: detect.Yes, Running: detect.No, Enabled: detect.No, Unit: "disabled"}
 
 // TestPlanEnable: from a stopped firewalld, port 22 needs nothing where
-// the default zone has ssh; 2230 is added to the default zone offline,
+// the default zone has ssh; 2020 is added to the default zone offline,
 // and the zone file it creates is the undo's; a bound zone is checked,
 // and one that doesn't let SSH through is refused, as are a masked unit,
 // an unknown word, CleanupOnExit off and another firewall. It reads only,
@@ -263,16 +263,16 @@ func TestPlanEnable(t *testing.T) {
 		!argvsEqual(p.Commands(), [][]string{{"systemctl", "start", "firewalld.service"}, {"systemctl", "enable", "firewalld.service"}}) {
 		t.Errorf("22: %+v, %v", p, err)
 	}
-	p, err = firewalld.PlanEnable(ctx, m.h, stopped, []uint16{22, 2230})
-	if err != nil || !slices.Equal(p.Steps, []firewalld.Step{{Zone: "public", Port: 2230, Permanent: true}}) || p.ZoneFile != "/etc/firewalld/zones/public.xml" ||
-		!slices.Equal(p.Commands()[0], []string{"firewall-offline-cmd", "--zone=public", "--add-port=2230/tcp"}) {
-		t.Errorf("2230: %+v, %v", p, err)
+	p, err = firewalld.PlanEnable(ctx, m.h, stopped, []uint16{22, 2020})
+	if err != nil || !slices.Equal(p.Steps, []firewalld.Step{{Zone: "public", Port: 2020, Permanent: true}}) || p.ZoneFile != "/etc/firewalld/zones/public.xml" ||
+		!slices.Equal(p.Commands()[0], []string{"firewall-offline-cmd", "--zone=public", "--add-port=2020/tcp"}) {
+		t.Errorf("2020: %+v, %v", p, err)
 	}
 	if u := p.Undo(); !u.Start || !u.Enable || u.ZoneFile != p.ZoneFile || !slices.Equal(u.Ports, p.Steps) {
 		t.Errorf("undo %+v", u)
 	}
 	m.h.AddFile("/etc/firewalld/zones/public.xml", []byte("<zone/>\n"), 0o644, 0, 0)
-	if p, err := firewalld.PlanEnable(ctx, m.h, firewalld.State{Installed: detect.Yes, Running: detect.No, Unit: "enabled"}, []uint16{2230}); err != nil || p.ZoneFile != "" || p.Enable {
+	if p, err := firewalld.PlanEnable(ctx, m.h, firewalld.State{Installed: detect.Yes, Running: detect.No, Unit: "enabled"}, []uint16{2020}); err != nil || p.ZoneFile != "" || p.Enable {
 		t.Errorf("the zone file there, enabled: %+v, %v", p, err)
 	}
 	for _, r := range m.ran {
@@ -303,13 +303,13 @@ func TestPlanEnable(t *testing.T) {
 		{"iptables unread, systemd 252", stopped, func(m *model) { m.others = map[string]string{"iptables.service": "access denied (252)"} }, firewalld.ErrUnknown},
 		{"iptables prints nothing", stopped, func(m *model) { m.others = map[string]string{"iptables.service": ""} }, firewalld.ErrUnknown},
 		{"NetworkManager binds eth0 to drop", stopped, func(m *model) { m.nm = "drop" }, firewalld.ErrZoneNoSSH},
-		{"a zone file binds a source to internal, no 2230", stopped, func(m *model) { m.zones["internal"].source = []string{"10.0.0.0/8"} }, firewalld.ErrZoneNoSSH},
+		{"a zone file binds a source to internal, no 2020", stopped, func(m *model) { m.zones["internal"].source = []string{"10.0.0.0/8"} }, firewalld.ErrZoneNoSSH},
 	} {
 		m := newModel(t)
 		if c.edit != nil {
 			c.edit(m)
 		}
-		if _, err := firewalld.PlanEnable(ctx, m.h, c.st, []uint16{22, 2230}); !errors.Is(err, c.want) {
+		if _, err := firewalld.PlanEnable(ctx, m.h, c.st, []uint16{22, 2020}); !errors.Is(err, c.want) {
 			t.Errorf("%s: %v, want %v", c.name, err, c.want)
 		}
 	}
@@ -320,7 +320,7 @@ func TestPlanEnable(t *testing.T) {
 	}
 	m = newModel(t)
 	m.nm = "trusted" // accepts everything: nothing to add, nothing refused
-	if p, err := firewalld.PlanEnable(ctx, m.h, stopped, []uint16{2230}); err != nil || !slices.Equal(p.Zones, []string{"public", "trusted"}) {
+	if p, err := firewalld.PlanEnable(ctx, m.h, stopped, []uint16{2020}); err != nil || !slices.Equal(p.Zones, []string{"public", "trusted"}) {
 		t.Errorf("trusted: %+v, %v", p, err)
 	}
 }
@@ -334,7 +334,7 @@ func TestLets(t *testing.T) {
 	ctx := context.Background()
 	m := newModel(t)
 	m.zones["public"].ports = []string{"3478/udp", "8000-8010/tcp"}
-	p, err := firewalld.PlanEnable(ctx, m.h, stopped, []uint16{22, 2230})
+	p, err := firewalld.PlanEnable(ctx, m.h, stopped, []uint16{22, 2020})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -344,7 +344,7 @@ func TestLets(t *testing.T) {
 		want  bool
 	}{
 		{9090, "tcp", true}, {546, "udp", true}, {546, "tcp", false}, {3478, "udp", true}, {3478, "tcp", false},
-		{8005, "tcp", true}, {8005, "udp", false}, {2230, "tcp", true}, {5432, "tcp", false},
+		{8005, "tcp", true}, {8005, "udp", false}, {2020, "tcp", true}, {5432, "tcp", false},
 	} {
 		if got, err := p.Lets(ctx, m.h, c.port, c.proto); got != c.want || err != nil {
 			t.Errorf("%d/%s: %t, %v; want %t", c.port, c.proto, got, err, c.want)
@@ -370,11 +370,11 @@ func TestExecuteEnable(t *testing.T) {
 	ctx := context.Background()
 	m := newModel(t)
 	m.readyAfter = 3
-	p, err := firewalld.PlanEnable(ctx, m.h, stopped, []uint16{22, 2230})
+	p, err := firewalld.PlanEnable(ctx, m.h, stopped, []uint16{22, 2020})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := firewalld.ExecuteEnable(ctx, m.h, p); err != nil || m.active != "active" || m.enabled != "enabled" || !slices.Contains(m.runtime["public"].ports, "2230/tcp") {
+	if err := firewalld.ExecuteEnable(ctx, m.h, p); err != nil || m.active != "active" || m.enabled != "enabled" || !slices.Contains(m.runtime["public"].ports, "2020/tcp") {
 		t.Fatalf("enable: %v; %s, %s, runtime public %+v", err, m.active, m.enabled, m.runtime["public"])
 	}
 	m = newModel(t)
@@ -414,7 +414,7 @@ func TestRollbackEnable(t *testing.T) {
 	ctx := context.Background()
 	enable := func(m *model, st firewalld.State) firewalld.EnablePlan {
 		t.Helper()
-		p, err := firewalld.PlanEnable(ctx, m.h, st, []uint16{22, 2230})
+		p, err := firewalld.PlanEnable(ctx, m.h, st, []uint16{22, 2020})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -452,7 +452,7 @@ func TestRollbackEnable(t *testing.T) {
 	if err := firewalld.RollbackEnable(ctx, m.h, p.Undo()); err != nil || p.ZoneFile != "" {
 		t.Fatal(err, p.ZoneFile)
 	}
-	if _, ok := m.h.Entry(firewalld.ZoneDir + "/public.xml"); !ok || slices.Contains(m.zones["public"].ports, "2230/tcp") || m.enabled != "disabled" {
+	if _, ok := m.h.Entry(firewalld.ZoneDir + "/public.xml"); !ok || slices.Contains(m.zones["public"].ports, "2020/tcp") || m.enabled != "disabled" {
 		t.Errorf("the operator's zone file: kept %v, public %+v, %s", ok, m.zones["public"], m.enabled)
 	}
 	noStartNoCmd("the operator's zone file", m.ran)
@@ -477,17 +477,17 @@ func TestRollbackEnable(t *testing.T) {
 		c.edit(m)
 		err := firewalld.RollbackEnable(ctx, m.h, p.Undo())
 		_, file := m.h.Entry(p.ZoneFile)
-		if (err != nil) != c.err || !file || !slices.Contains(m.zones["public"].ports, "2230/tcp") {
+		if (err != nil) != c.err || !file || !slices.Contains(m.zones["public"].ports, "2020/tcp") {
 			t.Errorf("%s: %v; zone file kept %v, public %+v", c.name, err, file, m.zones["public"])
 		}
 		noStartNoCmd(c.name, m.ran)
 	}
 	for _, u := range []firewalld.EnableUndo{
-		{Ports: []firewalld.Step{{Zone: "public", Port: 2230}}},
+		{Ports: []firewalld.Step{{Zone: "public", Port: 2020}}},
 		{ZoneFile: "/etc/passwd"},
 		{ZoneFile: "/etc/firewalld/zones/a b.xml"},
 		{ZoneFile: "/etc/firewalld/zones/public.xml"}, // no ports
-		{ZoneFile: "/etc/firewalld/zones/drop.xml", Ports: []firewalld.Step{{Zone: "public", Port: 2230, Permanent: true}}},
+		{ZoneFile: "/etc/firewalld/zones/drop.xml", Ports: []firewalld.Step{{Zone: "public", Port: 2020, Permanent: true}}},
 		{ZoneOld: true},
 	} {
 		if err := u.Check(); !errors.Is(err, fs.ErrInvalid) {

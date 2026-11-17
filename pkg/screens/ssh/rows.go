@@ -92,7 +92,7 @@ func mainView(h reading) screen.SSH {
 	return v
 }
 
-// portWords are the ports sshd listens on, "22" or "22 and 2230"; "" where
+// portWords are the ports sshd listens on, "22" or "22 and 2020"; "" where
 // they are not read.
 func portWords(h reading) string { return strings.Join(ports(h), " and ") }
 

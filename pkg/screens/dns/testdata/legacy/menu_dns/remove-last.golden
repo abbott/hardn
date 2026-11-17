@@ -29,7 +29,7 @@ written:
         | backupPath: /var/backups/hardn
         | dmzSubnet: ""
         | nameservers: []
-        | sshPort: 2230
+        | sshPort: 2020
         | permitRootLogin: false
         | sshAllowedUsers:
         |     - alice

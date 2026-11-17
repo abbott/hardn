@@ -15,12 +15,12 @@ import (
 )
 
 const (
-	allow2230  = "ufw allow 2230/tcp"
-	delete2230 = "ufw delete allow 2230/tcp"
+	allow2020  = "ufw allow 2020/tcp"
+	delete2020 = "ufw delete allow 2020/tcp"
 	reloadWeb  = "systemctl reload example.service"
 	reloadBack = "systemctl try-reload-or-restart example.service"
 	oldConf    = "listen 22\n"
-	newConf    = "listen 22\nlisten 2230\n"
+	newConf    = "listen 22\nlisten 2020\n"
 )
 
 func argv(s string) []string { return strings.Fields(s) }
@@ -62,7 +62,7 @@ const (
 )
 
 func (pp *portPlan) controls() []Control {
-	fw := command("example.port/allow", StageFirewall, RiskLockout, argv(allow2230), argv(delete2230), argv(delete2230))
+	fw := command("example.port/allow", StageFirewall, RiskLockout, argv(allow2020), argv(delete2020), argv(delete2020))
 	if pp.cancel != nil || pp.afterFirewall != nil {
 		inner := fw.Apply
 		fw.Apply = func(ctx context.Context, sys host.System, run Run) (Ran, error) {
@@ -78,7 +78,7 @@ func (pp *portPlan) controls() []Control {
 	}
 	old := oldConf
 	w := writeChange("example.port/write", confPath, &old, newConf, RiskLockout)
-	w.ConfirmVia = []revert.Listener{any2230}
+	w.ConfirmVia = []revert.Listener{any2020}
 	if pp.written || pp.afterWrite != nil {
 		inner := w.Apply
 		w.Apply = func(ctx context.Context, sys host.System, run Run) (Ran, error) {
@@ -93,16 +93,16 @@ func (pp *portPlan) controls() []Control {
 		}
 	}
 	reload := command("example.port/reload", StageReload, RiskLockout, argv(reloadWeb), argv(reloadBack))
-	verify := Change{ID: "example.port/verify", Summary: "Check that 2230 is listened on", Risk: RiskLockout, Stage: StageVerify,
+	verify := Change{ID: "example.port/verify", Summary: "Check that 2020 is listened on", Risk: RiskLockout, Stage: StageVerify,
 		Apply: func(ctx context.Context, sys host.System, _ Run) (Ran, error) {
 			if pp.panics {
 				panic("fixture: a bug in the check")
 			}
 			data, err := sys.ReadFile(ctx, confPath)
 			if err != nil || string(data) != newConf || pp.failVer {
-				return Ran{}, errors.New("fixture: 2230 is not among the effective listeners")
+				return Ran{}, errors.New("fixture: 2020 is not among the effective listeners")
 			}
-			return Ran{Detail: "2230 effective"}, nil
+			return Ran{Detail: "2020 effective"}, nil
 		}}
 	planned := []Change{verify, reload, w, fw} // planned out of order on purpose
 	if pp.early {
@@ -143,7 +143,7 @@ func TestApplyLockout(t *testing.T) {
 		t.Fatalf("Apply: %v", err)
 	}
 	want := `systemd-run --unit=hardn-revert-<id> "--description=hardn: roll back change <id> unless confirmed" --on-active=180s --timer-property=AccuracySec=1s /usr/local/bin/hardn rollback <id>
-ufw allow 2230/tcp
+ufw allow 2020/tcp
 systemctl reload example.service
 systemctl list-timers --all --output=json --no-pager hardn-revert-<id>.timer
 `
@@ -153,10 +153,10 @@ systemctl list-timers --all --output=json --no-pager hardn-revert-<id>.timer
 	// Written ahead: each change found its own undo, and every earlier
 	// one's, in the journal, last first; the write found its backup there.
 	journalled := map[string]string{
-		"example.port/allow":  "undo [ufw delete allow 2230/tcp] backup []",
-		"example.port/write":  "undo [ufw delete allow 2230/tcp] backup [1]",
-		"example.port/reload": "undo [systemctl try-reload-or-restart example.service ufw delete allow 2230/tcp] backup [1]",
-		"example.port/verify": "undo [systemctl try-reload-or-restart example.service ufw delete allow 2230/tcp] backup [1]",
+		"example.port/allow":  "undo [ufw delete allow 2020/tcp] backup []",
+		"example.port/write":  "undo [ufw delete allow 2020/tcp] backup [1]",
+		"example.port/reload": "undo [systemctl try-reload-or-restart example.service ufw delete allow 2020/tcp] backup [1]",
+		"example.port/verify": "undo [systemctl try-reload-or-restart example.service ufw delete allow 2020/tcp] backup [1]",
 	}
 	for id, w := range journalled {
 		j, ok := pp.at[id]
@@ -175,17 +175,17 @@ systemctl list-timers --all --output=json --no-pager hardn-revert-<id>.timer
 	if err != nil || st.Pending == nil || st.Pending.Applied == nil {
 		t.Fatalf("after Apply: %+v, %v; want the change applied, waiting", st, err)
 	}
-	if !slices.Equal(st.Pending.ConfirmVia, []revert.Listener{any2230}) {
+	if !slices.Equal(st.Pending.ConfirmVia, []revert.Listener{any2020}) {
 		t.Errorf("confirmVia %v", st.Pending.ConfirmVia)
 	}
 	if got, _ := h.content(t, confPath); got != newConf {
 		t.Errorf("%s: %q", confPath, got)
 	}
 	c := res.Confirm
-	if c == nil || c.ID != p.ID || c.Approximate || !c.Deadline.Equal(trigger.Truncate(time.Microsecond)) || !slices.Equal(c.Via, []revert.Listener{any2230}) {
-		t.Errorf("confirm %+v; want the timer's %s, exact, via 2230", c, trigger)
+	if c == nil || c.ID != p.ID || c.Approximate || !c.Deadline.Equal(trigger.Truncate(time.Microsecond)) || !slices.Equal(c.Via, []revert.Listener{any2020}) {
+		t.Errorf("confirm %+v; want the timer's %s, exact, via 2020", c, trigger)
 	}
-	if len(res.Applied) != 4 || res.Applied[3] != (Applied{Change: "example.port/verify", Detail: "2230 effective"}) || res.Failed != nil {
+	if len(res.Applied) != 4 || res.Applied[3] != (Applied{Change: "example.port/verify", Detail: "2020 effective"}) || res.Failed != nil {
 		t.Errorf("result %+v", res)
 	}
 	if hs.held != 0 {
@@ -250,37 +250,37 @@ func TestFailureRollsBack(t *testing.T) {
 		{"an account", func(h *testHost, pp *portPlan, _ context.CancelFunc) { pp.early = true; h.failOn(addKey) },
 			"example.port/key", StepApply, "undo [example-key remove alice example-pkg remove example-tool] backup []",
 			removeKey + "\n" + removeTool},
-		{"the firewall", func(h *testHost, _ *portPlan, _ context.CancelFunc) { h.failOn(allow2230) },
-			"example.port/allow", StepApply, "undo [ufw delete allow 2230/tcp] backup []", delete2230},
+		{"the firewall", func(h *testHost, _ *portPlan, _ context.CancelFunc) { h.failOn(allow2020) },
+			"example.port/allow", StepApply, "undo [ufw delete allow 2020/tcp] backup []", delete2020},
 		{"a backup, the file replaced by a directory since the plan", func(h *testHost, pp *portPlan, _ context.CancelFunc) {
 			pp.afterFirewall = func() {
 				_ = h.System.Remove(context.Background(), confPath)
 				h.AddDir(confPath, 0o755, 0, 0) // a backup refuses a directory
 			}
-		}, "example.port/write", StepBackup, "undo [ufw delete allow 2230/tcp] backup []", delete2230},
+		}, "example.port/write", StepBackup, "undo [ufw delete allow 2020/tcp] backup []", delete2020},
 		{"the journal before the write", func(h *testHost, pp *portPlan, _ context.CancelFunc) {
 			pp.afterFirewall = func() { h.failNextJournal(2) } // the firewall's journal after it, then the write's before
-		}, "example.port/write", StepJournal, "undo [ufw delete allow 2230/tcp] backup []", delete2230},
+		}, "example.port/write", StepJournal, "undo [ufw delete allow 2020/tcp] backup []", delete2020},
 		{"the journal after the write", func(h *testHost, pp *portPlan, _ context.CancelFunc) {
 			pp.afterWrite = func() { h.failNextJournal(1) } // no Ran.Rollback: the journal before it holds its undo
-		}, "example.port/write", StepJournalAfter, "undo [ufw delete allow 2230/tcp] backup [1]", delete2230},
+		}, "example.port/write", StepJournalAfter, "undo [ufw delete allow 2020/tcp] backup [1]", delete2020},
 		{"the write", func(_ *testHost, pp *portPlan, _ context.CancelFunc) { pp.written = true },
-			"example.port/write", StepApply, "undo [ufw delete allow 2230/tcp] backup [1]", delete2230},
+			"example.port/write", StepApply, "undo [ufw delete allow 2020/tcp] backup [1]", delete2020},
 		{"the reload", func(h *testHost, _ *portPlan, _ context.CancelFunc) { h.failOn(reloadWeb) },
-			"example.port/reload", StepApply, "undo [systemctl try-reload-or-restart example.service ufw delete allow 2230/tcp] backup [1]",
-			reloadBack + "\n" + delete2230},
+			"example.port/reload", StepApply, "undo [systemctl try-reload-or-restart example.service ufw delete allow 2020/tcp] backup [1]",
+			reloadBack + "\n" + delete2020},
 		{"the check of the effective values", func(_ *testHost, pp *portPlan, _ context.CancelFunc) { pp.failVer = true },
-			"example.port/verify", StepApply, "undo [systemctl try-reload-or-restart example.service ufw delete allow 2230/tcp] backup [1]",
-			reloadBack + "\n" + delete2230},
+			"example.port/verify", StepApply, "undo [systemctl try-reload-or-restart example.service ufw delete allow 2020/tcp] backup [1]",
+			reloadBack + "\n" + delete2020},
 		{"a panic in the check", func(_ *testHost, pp *portPlan, _ context.CancelFunc) { pp.panics = true },
-			"example.port/verify", StepApply, "undo [systemctl try-reload-or-restart example.service ufw delete allow 2230/tcp] backup [1]",
-			reloadBack + "\n" + delete2230},
+			"example.port/verify", StepApply, "undo [systemctl try-reload-or-restart example.service ufw delete allow 2020/tcp] backup [1]",
+			reloadBack + "\n" + delete2020},
 		{"MarkApplied", func(h *testHost, _ *portPlan, _ context.CancelFunc) {
 			h.AddDir("/proc/4100", 0o555, 0, 0) // a process whose stat cannot be read
-		}, "", StepMarkApplied, "undo [systemctl try-reload-or-restart example.service ufw delete allow 2230/tcp] backup [1]",
-			reloadBack + "\n" + delete2230},
+		}, "", StepMarkApplied, "undo [systemctl try-reload-or-restart example.service ufw delete allow 2020/tcp] backup [1]",
+			reloadBack + "\n" + delete2020},
 		{"Ctrl-C after the firewall", func(_ *testHost, pp *portPlan, cancel context.CancelFunc) { pp.cancel = cancel },
-			"example.port/write", StepStart, "undo [ufw delete allow 2230/tcp] backup []", delete2230},
+			"example.port/write", StepStart, "undo [ufw delete allow 2020/tcp] backup []", delete2020},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -348,15 +348,15 @@ func TestCancelledDuringApply(t *testing.T) {
 	h := newHost(t)
 	hs := &holds{}
 	e := New(h, testOptions(h, hs, nil, debian13))
-	fw := Change{ID: "example.port/allow", Summary: "Allow 22 and 2230", Risk: RiskLockout, Stage: StageFirewall,
-		Rollback: Undo{Steps: runSteps(argv(delete2230))},
+	fw := Change{ID: "example.port/allow", Summary: "Allow 22 and 2020", Risk: RiskLockout, Stage: StageFirewall,
+		Rollback: Undo{Steps: runSteps(argv(delete2020))},
 		Apply: func(ctx context.Context, sys host.System, _ Run) (Ran, error) {
 			_, err := sys.Run(ctx, "ufw", "allow", "22/tcp")
 			if err == nil {
-				_, err = sys.Run(ctx, "ufw", "allow", "2230/tcp")
+				_, err = sys.Run(ctx, "ufw", "allow", "2020/tcp")
 			}
 			cancel() // Ctrl-C while ufw ran: it added both rules
-			u := Undo{Steps: runSteps(argv(delete2230), argv("ufw delete allow 22/tcp"))}
+			u := Undo{Steps: runSteps(argv(delete2020), argv("ufw delete allow 22/tcp"))}
 			return Ran{Rollback: &u}, errors.Join(err, ctx.Err())
 		}}
 	p, err := e.Plan(ctx, []Control{&stub{id: "example.port", title: "Example port", changes: []Change{fw}}}, nil)
@@ -370,10 +370,10 @@ func TestCancelledDuringApply(t *testing.T) {
 	if hs.pending == nil {
 		t.Fatal("no journal at the rollback")
 	}
-	if got, want := journalWords(*hs.pending), "undo [ufw delete allow 2230/tcp ufw delete allow 22/tcp] backup []"; got != want {
+	if got, want := journalWords(*hs.pending), "undo [ufw delete allow 2020/tcp ufw delete allow 22/tcp] backup []"; got != want {
 		t.Errorf("journal at the rollback %s, want %s (written after the cancellation)", got, want)
 	}
-	if got := h.runs(p.ID); !strings.Contains(got, "ufw delete allow 2230/tcp\nufw delete allow 22/tcp\nsystemctl stop hardn-revert-<id>.timer\n") {
+	if got := h.runs(p.ID); !strings.Contains(got, "ufw delete allow 2020/tcp\nufw delete allow 22/tcp\nsystemctl stop hardn-revert-<id>.timer\n") {
 		t.Errorf("commands:\n%s", got)
 	}
 }
@@ -438,7 +438,7 @@ func TestJournalAfterFails(t *testing.T) {
 		fail  bool          // the journal write after the step fails
 		want  error
 	}{
-		{"the write fails", runSteps(argv(delete2230), argv("ufw delete allow 22/tcp")), true, nil},
+		{"the write fails", runSteps(argv(delete2020), argv("ufw delete allow 22/tcp")), true, nil},
 		{"revert refuses the undo", []revert.Step{{Op: revert.OpRun}}, false, revert.ErrJournal},
 	}
 	for _, c := range cases {
@@ -447,12 +447,12 @@ func TestJournalAfterFails(t *testing.T) {
 			h := newHost(t)
 			hs := &holds{}
 			e := New(h, testOptions(h, hs, nil, debian13))
-			fw := Change{ID: "example.port/allow", Summary: "Allow 22 and 2230", Risk: RiskLockout, Stage: StageFirewall,
-				Rollback: Undo{Steps: runSteps(argv(delete2230))},
+			fw := Change{ID: "example.port/allow", Summary: "Allow 22 and 2020", Risk: RiskLockout, Stage: StageFirewall,
+				Rollback: Undo{Steps: runSteps(argv(delete2020))},
 				Apply: func(ctx context.Context, sys host.System, _ Run) (Ran, error) {
 					_, err := sys.Run(ctx, "ufw", "allow", "22/tcp")
 					if err == nil {
-						_, err = sys.Run(ctx, "ufw", "allow", "2230/tcp")
+						_, err = sys.Run(ctx, "ufw", "allow", "2020/tcp")
 					}
 					if c.fail {
 						h.failNextJournal(1)
@@ -475,10 +475,10 @@ func TestJournalAfterFails(t *testing.T) {
 				!slices.EqualFunc(fe.Unjournalled.Undo.Steps, c.after, func(a, b revert.Step) bool { return slices.Equal(a.Argv, b.Argv) }) {
 				t.Errorf("step %q, unjournalled %+v", fe.Step, fe.Unjournalled)
 			}
-			if got := journalWords(*hs.pending); got != "undo [ufw delete allow 2230/tcp] backup []" {
+			if got := journalWords(*hs.pending); got != "undo [ufw delete allow 2020/tcp] backup []" {
 				t.Errorf("journal at the rollback %s: the one written before the step", got)
 			}
-			if got := h.runs(p.ID); !strings.HasSuffix(got, "ufw delete allow 2230/tcp\nsystemctl stop hardn-revert-<id>.timer\n") {
+			if got := h.runs(p.ID); !strings.HasSuffix(got, "ufw delete allow 2020/tcp\nsystemctl stop hardn-revert-<id>.timer\n") {
 				t.Errorf("commands:\n%s", got)
 			}
 			if c.fail && !strings.Contains(err.Error(), "ufw delete allow 22/tcp") {
@@ -527,7 +527,7 @@ func TestArmFails(t *testing.T) {
 	hs := &holds{}
 	e := New(h, testOptions(h, hs, nil, debian13))
 	ran := false
-	fw := command("example.port/allow", StageFirewall, RiskLockout, argv(allow2230), argv(delete2230))
+	fw := command("example.port/allow", StageFirewall, RiskLockout, argv(allow2020), argv(delete2020))
 	inner := fw.Apply
 	fw.Apply = func(ctx context.Context, sys host.System, run Run) (Ran, error) {
 		ran = true

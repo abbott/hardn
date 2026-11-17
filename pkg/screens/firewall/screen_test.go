@@ -58,8 +58,8 @@ func TestScreen(t *testing.T) {
 		{"lockout-at-start", "Review ~ enabled, not running", "1 Enable firewall" + p2, false},
 		{"allowlist", "Partial ~ ssh allowlist", "1 Disable firewall" + p2, false},
 		{"blocklist", "Review ~ inactive", "1 Enable firewall" + p2, false},
-		{"edit-2230", "Review ~ inactive", "1 Enable firewall" + p2, false},
-		{"moved-2230", "Unknown ~ ssh config not in effect", "1 Repair firewall" + p2 + d3, false},
+		{"edit-2020", "Review ~ inactive", "1 Enable firewall" + p2, false},
+		{"moved-2020", "Unknown ~ ssh config not in effect", "1 Repair firewall" + p2 + d3, false},
 		{"denied", "Partial ~ ssh blocked", "1 Repair firewall" + p2 + d3, false},
 		{"alpine324", "Review ~ no ufw", "1 Install UFW", false},
 		{"alpine-stock", "Review ~ no ufw", "1 Install UFW", false},
@@ -95,7 +95,7 @@ func TestScreen(t *testing.T) {
 
 // TestRows holds what the sections say to the readers (the gallery's
 // TestFirewallRows, BootRow, AtBoot, InactiveMarks, IPv6Off): every listener with
-// ufw's verdict, never hardn.yml's sshPort (2230 in none.yml); the rules from ufw
+// ufw's verdict, never hardn.yml's sshPort (2020 in none.yml); the rules from ufw
 // status verbose or, inactive, its files, said as saved; none a muted item; a
 // refused listener marked only where no bound listener of its port is let in;
 // nothing marked good while ufw filters nothing. ASCII's markers tell ok, plain,
@@ -105,13 +105,13 @@ func TestRows(t *testing.T) {
 	for _, tt := range []struct {
 		host, key, value, marker string
 	}{
-		{"hardened", "[::]:2230", "Allowed", "[+]"},
-		{"hardened", "0.0.0.0:2230", "Allowed", "[+]"},
-		{"active22", "[::]:22", "Allowed", "[+]"}, // hardn.yml says 2230
-		{"lockout", "[::]:2230", "Refused", "[ ]"},
-		{"lockout-at-start", "[::]:2230", "Refused at start", "[ ]"},
-		{"lockout", "0.0.0.0:2230", "Refused", "[ ]"},
-		{"lockout-at-start", "0.0.0.0:2230", "Refused at start", "[ ]"},
+		{"hardened", "[::]:2020", "Allowed", "[+]"},
+		{"hardened", "0.0.0.0:2020", "Allowed", "[+]"},
+		{"active22", "[::]:22", "Allowed", "[+]"}, // hardn.yml says 2020
+		{"lockout", "[::]:2020", "Refused", "[ ]"},
+		{"lockout-at-start", "[::]:2020", "Refused at start", "[ ]"},
+		{"lockout", "0.0.0.0:2020", "Refused", "[ ]"},
+		{"lockout-at-start", "0.0.0.0:2020", "Refused at start", "[ ]"},
 		{"denied", "[::]:22", "Refused", "[ ]"},
 		// Refused on IPv6 beside IPv4 let in on the same port: plain, no mark.
 		{"one-family", "[::]:22", "Refused", ""},
@@ -123,8 +123,8 @@ func TestRows(t *testing.T) {
 		{"ipv6-off-active", "0.0.0.0:22", "Allowed", "[+]"},
 		{"v4-at-start", "[::]:22", "Refused at start", ""},
 		{"v4-at-start", "0.0.0.0:22", "Not filtered", ""},
-		{"edit-2230", "0.0.0.0:2230", "Not filtered Not bound", "[ ]"},
-		{"edit-2230", "0.0.0.0:22", "Not filtered Not configured", "[ ]"},
+		{"edit-2020", "0.0.0.0:2020", "Not filtered Not bound", "[ ]"},
+		{"edit-2020", "0.0.0.0:22", "Not filtered Not configured", "[ ]"},
 		{"ubuntu2604", "No firewall rules configured", "", ""},
 		{"ubuntu2604", "Incoming policy", "Deny", ""},
 		{"blocklist", "22/tcp from 198.51.100.0/24", "Deny Saved", "[ ]"},
@@ -143,7 +143,7 @@ func TestRows(t *testing.T) {
 		{"pve-stopped", "Service", "Stopped", "[ ]"},
 		{"pve-stopped", "Enabled", "Yes", ""},
 		{"pve-stopped", "Incoming policy", "Drop", ""},
-		{"pve-moved", "SSH (22)", "Management network sshd on 2230", "[ ]"},
+		{"pve-moved", "SSH (22)", "Management network sshd on 2020", "[ ]"},
 		{"pve-blacklist", "Blacklist", "Has entries", "[ ]"},
 		{"pve-ufw-left", "ufw", "Left on Run ufw disable", "[ ]"},
 		{"pve-ufw-unread", "ufw", "Not read", "[ ]"},
@@ -178,7 +178,7 @@ func TestRows(t *testing.T) {
 			}
 		}
 	}
-	if want := []string{"[+] [::]:2230 Allowed", "[+] 0.0.0.0:2230 Allowed"}; !slices.Equal(ssh, want) {
+	if want := []string{"[+] [::]:2020 Allowed", "[+] 0.0.0.0:2020 Allowed"}; !slices.Equal(ssh, want) {
 		t.Errorf("hardened: SSH section %q, want %q:\n%s", ssh, want, out)
 	}
 	// pve9 draws no ufw row: ufw.conf is not there.
@@ -195,8 +195,8 @@ func TestRefusedBeforeAsking(t *testing.T) {
 	for host, words := range map[string]string{
 		"lockout-at-start":         "ufw is set to start at boot but isn't running. Check that its rules let SSH through, then run ufw enable.",
 		"blocklist":                "A saved ufw rule would block SSH on port 22, for some addresses or all. Remove it with ufw delete, then try again.",
-		"edit-2230":                "sshd isn't listening where its config says, so hardn can't tell which ports SSH uses. Reload sshd or restart ssh.socket, then try again.",
-		"moved-2230":               "sshd isn't listening where its config says",
+		"edit-2020":                "sshd isn't listening where its config says, so hardn can't tell which ports SSH uses. Reload sshd or restart ssh.socket, then try again.",
+		"moved-2020":               "sshd isn't listening where its config says",
 		"bound-elsewhere-inactive": "sshd isn't listening where its config says",
 		"denied":                   "ufw refuses SSH on [::]:22, and hardn doesn't change a rule it finds. Fix it with ufw allow or ufw delete, then try again.",
 		"alpine-stock":             "hardn can't find ufw in apk's package lists. Check the network and the community repository, run apk update, then try again.",
@@ -345,7 +345,7 @@ func TestEnable(t *testing.T) {
 		t.Errorf("declined with 0: Run = %v, active %t, wrote %v:\n%s", p.err, h.active, writes(h, n), p.out)
 	}
 	for _, tt := range []struct{ host, answer, title, check string }{
-		{"allow-policy", hostName, "Set Deny Policy #", "deny"}, {"lockout", hostName, "Let SSH Through #", "2230"},
+		{"allow-policy", hostName, "Set Deny Policy #", "deny"}, {"lockout", hostName, "Let SSH Through #", "2020"},
 		{"unit-off", "y", "Start at Boot #", "unit"}, {"alpine-runlevel", "y", "Start at Boot #", "runlevel"},
 	} {
 		h, cfg := screenHost(t, tt.host)
@@ -354,7 +354,7 @@ func TestEnable(t *testing.T) {
 			t.Errorf("%s: Run = %v, %d unread:\n%s", tt.host, p.err, p.unread, p.out)
 			continue
 		}
-		ok := map[string]bool{"deny": h.incoming == "deny", "2230": hasRule(h, "2230"), "unit": h.unit == "enabled",
+		ok := map[string]bool{"deny": h.incoming == "deny", "2020": hasRule(h, "2020"), "unit": h.unit == "enabled",
 			"runlevel": strings.Contains(strings.Join(writes(h, 0), "\n"), "rc-update add ufw default")}[tt.check]
 		if !ok {
 			t.Errorf("%s: %s not done: %v", tt.host, tt.check, writes(h, 0))
@@ -424,7 +424,7 @@ func TestHostnameAtTheQuestion(t *testing.T) {
 // TestDisable: Disable, from item 1 or beside a repair, plain y/N under its
 // warning; ufw stopped, its rules kept; n changes nothing.
 func TestDisable(t *testing.T) {
-	for host, key := range map[string]string{"active22": "1", "lockout": "4", "moved-2230": "4"} {
+	for host, key := range map[string]string{"active22": "1", "lockout": "4", "moved-2020": "4"} {
 		h, cfg := screenHost(t, host)
 		p := play(h, h, cfg, false, key, "y", "0")
 		if p.err != nil || len(p.runs) != 1 || p.runs[0].Err != nil || h.active || len(h.rules) == 0 {
@@ -616,7 +616,7 @@ func TestProxmox(t *testing.T) {
 func TestHeights(t *testing.T) {
 	// Since next/listening-ports each of ufw's screens has the Ports section: four lines with one port, five with two.
 	want := map[string]int{"debian13": 24, "ubuntu2604": 34, "active22": 35, "hardened": 35, "allow-policy": 35, "lockout": 37,
-		"lockout-at-start": 34, "allowlist": 36, "blocklist": 38, "edit-2230": 35, "moved-2230": 37, "denied": 35, "alpine324": 24, "alpine-stock": 25,
+		"lockout-at-start": 34, "allowlist": 36, "blocklist": 38, "edit-2020": 35, "moved-2020": 37, "denied": 35, "alpine324": 24, "alpine-stock": 25,
 		"alpine-runlevel": 36, "unit-off": 36, "pve9": 17, "pve9-drop": 17, "profiles": 40, "sub-profiles": 16} // ufw installed: item 3, Trusted Interfaces, a line more; SSH's plain allow on an active ufw: item 5, Limit SSH, another
 	for name, lines := range want {
 		host, keys, at, title := name, []string{"0"}, 0, "Firewall Settings"

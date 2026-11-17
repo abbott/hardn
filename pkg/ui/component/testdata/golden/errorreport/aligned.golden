@@ -6,9 +6,9 @@
 ␛[48;2;231;70;105m ␛[m ␛[1;38;2;231;70;105mOperation Failed␛[m$
 ␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156mReload sshd (ssh.service): exit status 1 (COMMAND_FAILED)␛[m$
 $
-   ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216mAdd SSH port 2230␛[m$
+   ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216mAdd SSH port 2020␛[m$
       ␛[38;2;219;184;83mRolled back␛[m$
-   ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216mufw: allow 2230/tcp␛[m$
+   ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216mufw: allow 2020/tcp␛[m$
       ␛[38;2;219;184;83mRolled back␛[m$
 $
       ␛[38;2;129;134;156m$ systemctl reload ssh.service␛[m$
@@ -21,8 +21,8 @@ $
 ␛[48;2;231;70;105m ␛[m ␛[1;38;2;231;70;105mOperation Failed␛[m$
 ␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156mReload sshd (ssh.service): exit status 1 (COMMAND_FAILED)␛[m$
 $
-   ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216mAdd SSH port 2230␛[m             ␛[38;2;219;184;83mRolled back␛[m$
-   ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216mufw: allow 2230/tcp␛[m           ␛[38;2;219;184;83mRolled back␛[m$
+   ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216mAdd SSH port 2020␛[m             ␛[38;2;219;184;83mRolled back␛[m$
+   ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216mufw: allow 2020/tcp␛[m           ␛[38;2;219;184;83mRolled back␛[m$
 $
       ␛[38;2;129;134;156m$ systemctl reload ssh.service␛[m$
       ␛[38;2;129;134;156mJob for ssh.service failed because the control process␛[m$
@@ -34,8 +34,8 @@ $
 ␛[48;2;231;70;105m ␛[m ␛[1;38;2;231;70;105mOperation Failed␛[m$
 ␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156mReload sshd (ssh.service): exit status 1 (COMMAND_FAILED)␛[m$
 $
-   ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216mAdd SSH port 2230␛[m             ␛[38;2;219;184;83mRolled back␛[m$
-   ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216mufw: allow 2230/tcp␛[m           ␛[38;2;219;184;83mRolled back␛[m$
+   ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216mAdd SSH port 2020␛[m             ␛[38;2;219;184;83mRolled back␛[m$
+   ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216mufw: allow 2020/tcp␛[m           ␛[38;2;219;184;83mRolled back␛[m$
 $
       ␛[38;2;129;134;156m$ systemctl reload ssh.service␛[m$
       ␛[38;2;129;134;156mJob for ssh.service failed because the control process␛[m$
@@ -47,9 +47,9 @@ $
 ␛[48;2;231;70;105m ␛[m ␛[1;38;2;231;70;105mOperation Failed␛[m$
 ␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156mReload sshd (ssh.service): exit status 1 (COMMAND_FAILED)␛[m$
 $
-  ␛[38;2;219;184;83m[ ]␛[m ␛[38;2;192;196;216mAdd SSH port 2230␛[m$
+  ␛[38;2;219;184;83m[ ]␛[m ␛[38;2;192;196;216mAdd SSH port 2020␛[m$
       ␛[38;2;219;184;83mRolled back␛[m$
-  ␛[38;2;219;184;83m[ ]␛[m ␛[38;2;192;196;216mufw: allow 2230/tcp␛[m$
+  ␛[38;2;219;184;83m[ ]␛[m ␛[38;2;192;196;216mufw: allow 2020/tcp␛[m$
       ␛[38;2;219;184;83mRolled back␛[m$
 $
       ␛[38;2;129;134;156m$ systemctl reload ssh.service␛[m$
@@ -62,8 +62,8 @@ $
 ␛[48;2;231;70;105m ␛[m ␛[1;38;2;231;70;105mOperation Failed␛[m$
 ␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156mReload sshd (ssh.service): exit status 1 (COMMAND_FAILED)␛[m$
 $
-  ␛[38;2;219;184;83m[ ]␛[m ␛[38;2;192;196;216mAdd SSH port 2230␛[m             ␛[38;2;219;184;83mRolled back␛[m$
-  ␛[38;2;219;184;83m[ ]␛[m ␛[38;2;192;196;216mufw: allow 2230/tcp␛[m           ␛[38;2;219;184;83mRolled back␛[m$
+  ␛[38;2;219;184;83m[ ]␛[m ␛[38;2;192;196;216mAdd SSH port 2020␛[m             ␛[38;2;219;184;83mRolled back␛[m$
+  ␛[38;2;219;184;83m[ ]␛[m ␛[38;2;192;196;216mufw: allow 2020/tcp␛[m           ␛[38;2;219;184;83mRolled back␛[m$
 $
       ␛[38;2;129;134;156m$ systemctl reload ssh.service␛[m$
       ␛[38;2;129;134;156mJob for ssh.service failed because the control process␛[m$
@@ -75,8 +75,8 @@ $
 ␛[48;2;231;70;105m ␛[m ␛[1;38;2;231;70;105mOperation Failed␛[m$
 ␛[48;2;231;70;105m ␛[m ␛[38;2;129;134;156mReload sshd (ssh.service): exit status 1 (COMMAND_FAILED)␛[m$
 $
-  ␛[38;2;219;184;83m[ ]␛[m ␛[38;2;192;196;216mAdd SSH port 2230␛[m             ␛[38;2;219;184;83mRolled back␛[m$
-  ␛[38;2;219;184;83m[ ]␛[m ␛[38;2;192;196;216mufw: allow 2230/tcp␛[m           ␛[38;2;219;184;83mRolled back␛[m$
+  ␛[38;2;219;184;83m[ ]␛[m ␛[38;2;192;196;216mAdd SSH port 2020␛[m             ␛[38;2;219;184;83mRolled back␛[m$
+  ␛[38;2;219;184;83m[ ]␛[m ␛[38;2;192;196;216mufw: allow 2020/tcp␛[m           ␛[38;2;219;184;83mRolled back␛[m$
 $
       ␛[38;2;129;134;156m$ systemctl reload ssh.service␛[m$
       ␛[38;2;129;134;156mJob for ssh.service failed because the control process␛[m$
@@ -88,9 +88,9 @@ $
 ␛[48;2;194;37;74m ␛[m ␛[1;38;2;194;37;74mOperation Failed␛[m$
 ␛[48;2;194;37;74m ␛[m ␛[38;2;87;92;110mReload sshd (ssh.service): exit status 1 (COMMAND_FAILED)␛[m$
 $
-   ␛[38;2;138;97;0m⭘␛[m  ␛[38;2;30;34;48mAdd SSH port 2230␛[m$
+   ␛[38;2;138;97;0m⭘␛[m  ␛[38;2;30;34;48mAdd SSH port 2020␛[m$
       ␛[38;2;138;97;0mRolled back␛[m$
-   ␛[38;2;138;97;0m⭘␛[m  ␛[38;2;30;34;48mufw: allow 2230/tcp␛[m$
+   ␛[38;2;138;97;0m⭘␛[m  ␛[38;2;30;34;48mufw: allow 2020/tcp␛[m$
       ␛[38;2;138;97;0mRolled back␛[m$
 $
       ␛[38;2;87;92;110m$ systemctl reload ssh.service␛[m$
@@ -103,8 +103,8 @@ $
 ␛[48;2;194;37;74m ␛[m ␛[1;38;2;194;37;74mOperation Failed␛[m$
 ␛[48;2;194;37;74m ␛[m ␛[38;2;87;92;110mReload sshd (ssh.service): exit status 1 (COMMAND_FAILED)␛[m$
 $
-   ␛[38;2;138;97;0m⭘␛[m  ␛[38;2;30;34;48mAdd SSH port 2230␛[m             ␛[38;2;138;97;0mRolled back␛[m$
-   ␛[38;2;138;97;0m⭘␛[m  ␛[38;2;30;34;48mufw: allow 2230/tcp␛[m           ␛[38;2;138;97;0mRolled back␛[m$
+   ␛[38;2;138;97;0m⭘␛[m  ␛[38;2;30;34;48mAdd SSH port 2020␛[m             ␛[38;2;138;97;0mRolled back␛[m$
+   ␛[38;2;138;97;0m⭘␛[m  ␛[38;2;30;34;48mufw: allow 2020/tcp␛[m           ␛[38;2;138;97;0mRolled back␛[m$
 $
       ␛[38;2;87;92;110m$ systemctl reload ssh.service␛[m$
       ␛[38;2;87;92;110mJob for ssh.service failed because the control process␛[m$
@@ -116,8 +116,8 @@ $
 ␛[48;2;194;37;74m ␛[m ␛[1;38;2;194;37;74mOperation Failed␛[m$
 ␛[48;2;194;37;74m ␛[m ␛[38;2;87;92;110mReload sshd (ssh.service): exit status 1 (COMMAND_FAILED)␛[m$
 $
-   ␛[38;2;138;97;0m⭘␛[m  ␛[38;2;30;34;48mAdd SSH port 2230␛[m             ␛[38;2;138;97;0mRolled back␛[m$
-   ␛[38;2;138;97;0m⭘␛[m  ␛[38;2;30;34;48mufw: allow 2230/tcp␛[m           ␛[38;2;138;97;0mRolled back␛[m$
+   ␛[38;2;138;97;0m⭘␛[m  ␛[38;2;30;34;48mAdd SSH port 2020␛[m             ␛[38;2;138;97;0mRolled back␛[m$
+   ␛[38;2;138;97;0m⭘␛[m  ␛[38;2;30;34;48mufw: allow 2020/tcp␛[m           ␛[38;2;138;97;0mRolled back␛[m$
 $
       ␛[38;2;87;92;110m$ systemctl reload ssh.service␛[m$
       ␛[38;2;87;92;110mJob for ssh.service failed because the control process␛[m$
@@ -129,9 +129,9 @@ $
 ␛[48;2;194;37;74m ␛[m ␛[1;38;2;194;37;74mOperation Failed␛[m$
 ␛[48;2;194;37;74m ␛[m ␛[38;2;87;92;110mReload sshd (ssh.service): exit status 1 (COMMAND_FAILED)␛[m$
 $
-  ␛[38;2;138;97;0m[ ]␛[m ␛[38;2;30;34;48mAdd SSH port 2230␛[m$
+  ␛[38;2;138;97;0m[ ]␛[m ␛[38;2;30;34;48mAdd SSH port 2020␛[m$
       ␛[38;2;138;97;0mRolled back␛[m$
-  ␛[38;2;138;97;0m[ ]␛[m ␛[38;2;30;34;48mufw: allow 2230/tcp␛[m$
+  ␛[38;2;138;97;0m[ ]␛[m ␛[38;2;30;34;48mufw: allow 2020/tcp␛[m$
       ␛[38;2;138;97;0mRolled back␛[m$
 $
       ␛[38;2;87;92;110m$ systemctl reload ssh.service␛[m$
@@ -144,8 +144,8 @@ $
 ␛[48;2;194;37;74m ␛[m ␛[1;38;2;194;37;74mOperation Failed␛[m$
 ␛[48;2;194;37;74m ␛[m ␛[38;2;87;92;110mReload sshd (ssh.service): exit status 1 (COMMAND_FAILED)␛[m$
 $
-  ␛[38;2;138;97;0m[ ]␛[m ␛[38;2;30;34;48mAdd SSH port 2230␛[m             ␛[38;2;138;97;0mRolled back␛[m$
-  ␛[38;2;138;97;0m[ ]␛[m ␛[38;2;30;34;48mufw: allow 2230/tcp␛[m           ␛[38;2;138;97;0mRolled back␛[m$
+  ␛[38;2;138;97;0m[ ]␛[m ␛[38;2;30;34;48mAdd SSH port 2020␛[m             ␛[38;2;138;97;0mRolled back␛[m$
+  ␛[38;2;138;97;0m[ ]␛[m ␛[38;2;30;34;48mufw: allow 2020/tcp␛[m           ␛[38;2;138;97;0mRolled back␛[m$
 $
       ␛[38;2;87;92;110m$ systemctl reload ssh.service␛[m$
       ␛[38;2;87;92;110mJob for ssh.service failed because the control process␛[m$
@@ -157,8 +157,8 @@ $
 ␛[48;2;194;37;74m ␛[m ␛[1;38;2;194;37;74mOperation Failed␛[m$
 ␛[48;2;194;37;74m ␛[m ␛[38;2;87;92;110mReload sshd (ssh.service): exit status 1 (COMMAND_FAILED)␛[m$
 $
-  ␛[38;2;138;97;0m[ ]␛[m ␛[38;2;30;34;48mAdd SSH port 2230␛[m             ␛[38;2;138;97;0mRolled back␛[m$
-  ␛[38;2;138;97;0m[ ]␛[m ␛[38;2;30;34;48mufw: allow 2230/tcp␛[m           ␛[38;2;138;97;0mRolled back␛[m$
+  ␛[38;2;138;97;0m[ ]␛[m ␛[38;2;30;34;48mAdd SSH port 2020␛[m             ␛[38;2;138;97;0mRolled back␛[m$
+  ␛[38;2;138;97;0m[ ]␛[m ␛[38;2;30;34;48mufw: allow 2020/tcp␛[m           ␛[38;2;138;97;0mRolled back␛[m$
 $
       ␛[38;2;87;92;110m$ systemctl reload ssh.service␛[m$
       ␛[38;2;87;92;110mJob for ssh.service failed because the control process␛[m$
@@ -170,9 +170,9 @@ $
 ␛[48;5;204m ␛[m ␛[1;38;5;204mOperation Failed␛[m$
 ␛[48;5;204m ␛[m ␛[38;5;102mReload sshd (ssh.service): exit status 1 (COMMAND_FAILED)␛[m$
 $
-   ␛[38;5;179m⭘␛[m  ␛[38;5;251mAdd SSH port 2230␛[m$
+   ␛[38;5;179m⭘␛[m  ␛[38;5;251mAdd SSH port 2020␛[m$
       ␛[38;5;179mRolled back␛[m$
-   ␛[38;5;179m⭘␛[m  ␛[38;5;251mufw: allow 2230/tcp␛[m$
+   ␛[38;5;179m⭘␛[m  ␛[38;5;251mufw: allow 2020/tcp␛[m$
       ␛[38;5;179mRolled back␛[m$
 $
       ␛[38;5;102m$ systemctl reload ssh.service␛[m$
@@ -185,8 +185,8 @@ $
 ␛[48;5;204m ␛[m ␛[1;38;5;204mOperation Failed␛[m$
 ␛[48;5;204m ␛[m ␛[38;5;102mReload sshd (ssh.service): exit status 1 (COMMAND_FAILED)␛[m$
 $
-   ␛[38;5;179m⭘␛[m  ␛[38;5;251mAdd SSH port 2230␛[m             ␛[38;5;179mRolled back␛[m$
-   ␛[38;5;179m⭘␛[m  ␛[38;5;251mufw: allow 2230/tcp␛[m           ␛[38;5;179mRolled back␛[m$
+   ␛[38;5;179m⭘␛[m  ␛[38;5;251mAdd SSH port 2020␛[m             ␛[38;5;179mRolled back␛[m$
+   ␛[38;5;179m⭘␛[m  ␛[38;5;251mufw: allow 2020/tcp␛[m           ␛[38;5;179mRolled back␛[m$
 $
       ␛[38;5;102m$ systemctl reload ssh.service␛[m$
       ␛[38;5;102mJob for ssh.service failed because the control process␛[m$
@@ -198,8 +198,8 @@ $
 ␛[48;5;204m ␛[m ␛[1;38;5;204mOperation Failed␛[m$
 ␛[48;5;204m ␛[m ␛[38;5;102mReload sshd (ssh.service): exit status 1 (COMMAND_FAILED)␛[m$
 $
-   ␛[38;5;179m⭘␛[m  ␛[38;5;251mAdd SSH port 2230␛[m             ␛[38;5;179mRolled back␛[m$
-   ␛[38;5;179m⭘␛[m  ␛[38;5;251mufw: allow 2230/tcp␛[m           ␛[38;5;179mRolled back␛[m$
+   ␛[38;5;179m⭘␛[m  ␛[38;5;251mAdd SSH port 2020␛[m             ␛[38;5;179mRolled back␛[m$
+   ␛[38;5;179m⭘␛[m  ␛[38;5;251mufw: allow 2020/tcp␛[m           ␛[38;5;179mRolled back␛[m$
 $
       ␛[38;5;102m$ systemctl reload ssh.service␛[m$
       ␛[38;5;102mJob for ssh.service failed because the control process␛[m$
@@ -211,9 +211,9 @@ $
 ␛[48;5;204m ␛[m ␛[1;38;5;204mOperation Failed␛[m$
 ␛[48;5;204m ␛[m ␛[38;5;102mReload sshd (ssh.service): exit status 1 (COMMAND_FAILED)␛[m$
 $
-  ␛[38;5;179m[ ]␛[m ␛[38;5;251mAdd SSH port 2230␛[m$
+  ␛[38;5;179m[ ]␛[m ␛[38;5;251mAdd SSH port 2020␛[m$
       ␛[38;5;179mRolled back␛[m$
-  ␛[38;5;179m[ ]␛[m ␛[38;5;251mufw: allow 2230/tcp␛[m$
+  ␛[38;5;179m[ ]␛[m ␛[38;5;251mufw: allow 2020/tcp␛[m$
       ␛[38;5;179mRolled back␛[m$
 $
       ␛[38;5;102m$ systemctl reload ssh.service␛[m$
@@ -226,8 +226,8 @@ $
 ␛[48;5;204m ␛[m ␛[1;38;5;204mOperation Failed␛[m$
 ␛[48;5;204m ␛[m ␛[38;5;102mReload sshd (ssh.service): exit status 1 (COMMAND_FAILED)␛[m$
 $
-  ␛[38;5;179m[ ]␛[m ␛[38;5;251mAdd SSH port 2230␛[m             ␛[38;5;179mRolled back␛[m$
-  ␛[38;5;179m[ ]␛[m ␛[38;5;251mufw: allow 2230/tcp␛[m           ␛[38;5;179mRolled back␛[m$
+  ␛[38;5;179m[ ]␛[m ␛[38;5;251mAdd SSH port 2020␛[m             ␛[38;5;179mRolled back␛[m$
+  ␛[38;5;179m[ ]␛[m ␛[38;5;251mufw: allow 2020/tcp␛[m           ␛[38;5;179mRolled back␛[m$
 $
       ␛[38;5;102m$ systemctl reload ssh.service␛[m$
       ␛[38;5;102mJob for ssh.service failed because the control process␛[m$
@@ -239,8 +239,8 @@ $
 ␛[48;5;204m ␛[m ␛[1;38;5;204mOperation Failed␛[m$
 ␛[48;5;204m ␛[m ␛[38;5;102mReload sshd (ssh.service): exit status 1 (COMMAND_FAILED)␛[m$
 $
-  ␛[38;5;179m[ ]␛[m ␛[38;5;251mAdd SSH port 2230␛[m             ␛[38;5;179mRolled back␛[m$
-  ␛[38;5;179m[ ]␛[m ␛[38;5;251mufw: allow 2230/tcp␛[m           ␛[38;5;179mRolled back␛[m$
+  ␛[38;5;179m[ ]␛[m ␛[38;5;251mAdd SSH port 2020␛[m             ␛[38;5;179mRolled back␛[m$
+  ␛[38;5;179m[ ]␛[m ␛[38;5;251mufw: allow 2020/tcp␛[m           ␛[38;5;179mRolled back␛[m$
 $
       ␛[38;5;102m$ systemctl reload ssh.service␛[m$
       ␛[38;5;102mJob for ssh.service failed because the control process␛[m$
@@ -252,9 +252,9 @@ $
 ␛[48;5;161m ␛[m ␛[1;38;5;161mOperation Failed␛[m$
 ␛[48;5;161m ␛[m ␛[38;5;59mReload sshd (ssh.service): exit status 1 (COMMAND_FAILED)␛[m$
 $
-   ␛[38;5;94m⭘␛[m  ␛[38;5;235mAdd SSH port 2230␛[m$
+   ␛[38;5;94m⭘␛[m  ␛[38;5;235mAdd SSH port 2020␛[m$
       ␛[38;5;94mRolled back␛[m$
-   ␛[38;5;94m⭘␛[m  ␛[38;5;235mufw: allow 2230/tcp␛[m$
+   ␛[38;5;94m⭘␛[m  ␛[38;5;235mufw: allow 2020/tcp␛[m$
       ␛[38;5;94mRolled back␛[m$
 $
       ␛[38;5;59m$ systemctl reload ssh.service␛[m$
@@ -267,8 +267,8 @@ $
 ␛[48;5;161m ␛[m ␛[1;38;5;161mOperation Failed␛[m$
 ␛[48;5;161m ␛[m ␛[38;5;59mReload sshd (ssh.service): exit status 1 (COMMAND_FAILED)␛[m$
 $
-   ␛[38;5;94m⭘␛[m  ␛[38;5;235mAdd SSH port 2230␛[m             ␛[38;5;94mRolled back␛[m$
-   ␛[38;5;94m⭘␛[m  ␛[38;5;235mufw: allow 2230/tcp␛[m           ␛[38;5;94mRolled back␛[m$
+   ␛[38;5;94m⭘␛[m  ␛[38;5;235mAdd SSH port 2020␛[m             ␛[38;5;94mRolled back␛[m$
+   ␛[38;5;94m⭘␛[m  ␛[38;5;235mufw: allow 2020/tcp␛[m           ␛[38;5;94mRolled back␛[m$
 $
       ␛[38;5;59m$ systemctl reload ssh.service␛[m$
       ␛[38;5;59mJob for ssh.service failed because the control process␛[m$
@@ -280,8 +280,8 @@ $
 ␛[48;5;161m ␛[m ␛[1;38;5;161mOperation Failed␛[m$
 ␛[48;5;161m ␛[m ␛[38;5;59mReload sshd (ssh.service): exit status 1 (COMMAND_FAILED)␛[m$
 $
-   ␛[38;5;94m⭘␛[m  ␛[38;5;235mAdd SSH port 2230␛[m             ␛[38;5;94mRolled back␛[m$
-   ␛[38;5;94m⭘␛[m  ␛[38;5;235mufw: allow 2230/tcp␛[m           ␛[38;5;94mRolled back␛[m$
+   ␛[38;5;94m⭘␛[m  ␛[38;5;235mAdd SSH port 2020␛[m             ␛[38;5;94mRolled back␛[m$
+   ␛[38;5;94m⭘␛[m  ␛[38;5;235mufw: allow 2020/tcp␛[m           ␛[38;5;94mRolled back␛[m$
 $
       ␛[38;5;59m$ systemctl reload ssh.service␛[m$
       ␛[38;5;59mJob for ssh.service failed because the control process␛[m$
@@ -293,9 +293,9 @@ $
 ␛[48;5;161m ␛[m ␛[1;38;5;161mOperation Failed␛[m$
 ␛[48;5;161m ␛[m ␛[38;5;59mReload sshd (ssh.service): exit status 1 (COMMAND_FAILED)␛[m$
 $
-  ␛[38;5;94m[ ]␛[m ␛[38;5;235mAdd SSH port 2230␛[m$
+  ␛[38;5;94m[ ]␛[m ␛[38;5;235mAdd SSH port 2020␛[m$
       ␛[38;5;94mRolled back␛[m$
-  ␛[38;5;94m[ ]␛[m ␛[38;5;235mufw: allow 2230/tcp␛[m$
+  ␛[38;5;94m[ ]␛[m ␛[38;5;235mufw: allow 2020/tcp␛[m$
       ␛[38;5;94mRolled back␛[m$
 $
       ␛[38;5;59m$ systemctl reload ssh.service␛[m$
@@ -308,8 +308,8 @@ $
 ␛[48;5;161m ␛[m ␛[1;38;5;161mOperation Failed␛[m$
 ␛[48;5;161m ␛[m ␛[38;5;59mReload sshd (ssh.service): exit status 1 (COMMAND_FAILED)␛[m$
 $
-  ␛[38;5;94m[ ]␛[m ␛[38;5;235mAdd SSH port 2230␛[m             ␛[38;5;94mRolled back␛[m$
-  ␛[38;5;94m[ ]␛[m ␛[38;5;235mufw: allow 2230/tcp␛[m           ␛[38;5;94mRolled back␛[m$
+  ␛[38;5;94m[ ]␛[m ␛[38;5;235mAdd SSH port 2020␛[m             ␛[38;5;94mRolled back␛[m$
+  ␛[38;5;94m[ ]␛[m ␛[38;5;235mufw: allow 2020/tcp␛[m           ␛[38;5;94mRolled back␛[m$
 $
       ␛[38;5;59m$ systemctl reload ssh.service␛[m$
       ␛[38;5;59mJob for ssh.service failed because the control process␛[m$
@@ -321,8 +321,8 @@ $
 ␛[48;5;161m ␛[m ␛[1;38;5;161mOperation Failed␛[m$
 ␛[48;5;161m ␛[m ␛[38;5;59mReload sshd (ssh.service): exit status 1 (COMMAND_FAILED)␛[m$
 $
-  ␛[38;5;94m[ ]␛[m ␛[38;5;235mAdd SSH port 2230␛[m             ␛[38;5;94mRolled back␛[m$
-  ␛[38;5;94m[ ]␛[m ␛[38;5;235mufw: allow 2230/tcp␛[m           ␛[38;5;94mRolled back␛[m$
+  ␛[38;5;94m[ ]␛[m ␛[38;5;235mAdd SSH port 2020␛[m             ␛[38;5;94mRolled back␛[m$
+  ␛[38;5;94m[ ]␛[m ␛[38;5;235mufw: allow 2020/tcp␛[m           ␛[38;5;94mRolled back␛[m$
 $
       ␛[38;5;59m$ systemctl reload ssh.service␛[m$
       ␛[38;5;59mJob for ssh.service failed because the control process␛[m$
@@ -334,9 +334,9 @@ $
 ␛[101m ␛[m ␛[1;91mOperation Failed␛[m$
 ␛[101m ␛[m ␛[90mReload sshd (ssh.service): exit status 1 (COMMAND_FAILED)␛[m$
 $
-   ␛[33m⭘␛[m  ␛[37mAdd SSH port 2230␛[m$
+   ␛[33m⭘␛[m  ␛[37mAdd SSH port 2020␛[m$
       ␛[33mRolled back␛[m$
-   ␛[33m⭘␛[m  ␛[37mufw: allow 2230/tcp␛[m$
+   ␛[33m⭘␛[m  ␛[37mufw: allow 2020/tcp␛[m$
       ␛[33mRolled back␛[m$
 $
       ␛[90m$ systemctl reload ssh.service␛[m$
@@ -349,8 +349,8 @@ $
 ␛[101m ␛[m ␛[1;91mOperation Failed␛[m$
 ␛[101m ␛[m ␛[90mReload sshd (ssh.service): exit status 1 (COMMAND_FAILED)␛[m$
 $
-   ␛[33m⭘␛[m  ␛[37mAdd SSH port 2230␛[m             ␛[33mRolled back␛[m$
-   ␛[33m⭘␛[m  ␛[37mufw: allow 2230/tcp␛[m           ␛[33mRolled back␛[m$
+   ␛[33m⭘␛[m  ␛[37mAdd SSH port 2020␛[m             ␛[33mRolled back␛[m$
+   ␛[33m⭘␛[m  ␛[37mufw: allow 2020/tcp␛[m           ␛[33mRolled back␛[m$
 $
       ␛[90m$ systemctl reload ssh.service␛[m$
       ␛[90mJob for ssh.service failed because the control process␛[m$
@@ -362,8 +362,8 @@ $
 ␛[101m ␛[m ␛[1;91mOperation Failed␛[m$
 ␛[101m ␛[m ␛[90mReload sshd (ssh.service): exit status 1 (COMMAND_FAILED)␛[m$
 $
-   ␛[33m⭘␛[m  ␛[37mAdd SSH port 2230␛[m             ␛[33mRolled back␛[m$
-   ␛[33m⭘␛[m  ␛[37mufw: allow 2230/tcp␛[m           ␛[33mRolled back␛[m$
+   ␛[33m⭘␛[m  ␛[37mAdd SSH port 2020␛[m             ␛[33mRolled back␛[m$
+   ␛[33m⭘␛[m  ␛[37mufw: allow 2020/tcp␛[m           ␛[33mRolled back␛[m$
 $
       ␛[90m$ systemctl reload ssh.service␛[m$
       ␛[90mJob for ssh.service failed because the control process␛[m$
@@ -375,9 +375,9 @@ $
 ␛[101m ␛[m ␛[1;91mOperation Failed␛[m$
 ␛[101m ␛[m ␛[90mReload sshd (ssh.service): exit status 1 (COMMAND_FAILED)␛[m$
 $
-  ␛[33m[ ]␛[m ␛[37mAdd SSH port 2230␛[m$
+  ␛[33m[ ]␛[m ␛[37mAdd SSH port 2020␛[m$
       ␛[33mRolled back␛[m$
-  ␛[33m[ ]␛[m ␛[37mufw: allow 2230/tcp␛[m$
+  ␛[33m[ ]␛[m ␛[37mufw: allow 2020/tcp␛[m$
       ␛[33mRolled back␛[m$
 $
       ␛[90m$ systemctl reload ssh.service␛[m$
@@ -390,8 +390,8 @@ $
 ␛[101m ␛[m ␛[1;91mOperation Failed␛[m$
 ␛[101m ␛[m ␛[90mReload sshd (ssh.service): exit status 1 (COMMAND_FAILED)␛[m$
 $
-  ␛[33m[ ]␛[m ␛[37mAdd SSH port 2230␛[m             ␛[33mRolled back␛[m$
-  ␛[33m[ ]␛[m ␛[37mufw: allow 2230/tcp␛[m           ␛[33mRolled back␛[m$
+  ␛[33m[ ]␛[m ␛[37mAdd SSH port 2020␛[m             ␛[33mRolled back␛[m$
+  ␛[33m[ ]␛[m ␛[37mufw: allow 2020/tcp␛[m           ␛[33mRolled back␛[m$
 $
       ␛[90m$ systemctl reload ssh.service␛[m$
       ␛[90mJob for ssh.service failed because the control process␛[m$
@@ -403,8 +403,8 @@ $
 ␛[101m ␛[m ␛[1;91mOperation Failed␛[m$
 ␛[101m ␛[m ␛[90mReload sshd (ssh.service): exit status 1 (COMMAND_FAILED)␛[m$
 $
-  ␛[33m[ ]␛[m ␛[37mAdd SSH port 2230␛[m             ␛[33mRolled back␛[m$
-  ␛[33m[ ]␛[m ␛[37mufw: allow 2230/tcp␛[m           ␛[33mRolled back␛[m$
+  ␛[33m[ ]␛[m ␛[37mAdd SSH port 2020␛[m             ␛[33mRolled back␛[m$
+  ␛[33m[ ]␛[m ␛[37mufw: allow 2020/tcp␛[m           ␛[33mRolled back␛[m$
 $
       ␛[90m$ systemctl reload ssh.service␛[m$
       ␛[90mJob for ssh.service failed because the control process␛[m$
@@ -416,9 +416,9 @@ $
 ␛[41m ␛[m ␛[1;31mOperation Failed␛[m$
 ␛[41m ␛[m ␛[90mReload sshd (ssh.service): exit status 1 (COMMAND_FAILED)␛[m$
 $
-   ␛[33m⭘␛[m  ␛[30mAdd SSH port 2230␛[m$
+   ␛[33m⭘␛[m  ␛[30mAdd SSH port 2020␛[m$
       ␛[33mRolled back␛[m$
-   ␛[33m⭘␛[m  ␛[30mufw: allow 2230/tcp␛[m$
+   ␛[33m⭘␛[m  ␛[30mufw: allow 2020/tcp␛[m$
       ␛[33mRolled back␛[m$
 $
       ␛[90m$ systemctl reload ssh.service␛[m$
@@ -431,8 +431,8 @@ $
 ␛[41m ␛[m ␛[1;31mOperation Failed␛[m$
 ␛[41m ␛[m ␛[90mReload sshd (ssh.service): exit status 1 (COMMAND_FAILED)␛[m$
 $
-   ␛[33m⭘␛[m  ␛[30mAdd SSH port 2230␛[m             ␛[33mRolled back␛[m$
-   ␛[33m⭘␛[m  ␛[30mufw: allow 2230/tcp␛[m           ␛[33mRolled back␛[m$
+   ␛[33m⭘␛[m  ␛[30mAdd SSH port 2020␛[m             ␛[33mRolled back␛[m$
+   ␛[33m⭘␛[m  ␛[30mufw: allow 2020/tcp␛[m           ␛[33mRolled back␛[m$
 $
       ␛[90m$ systemctl reload ssh.service␛[m$
       ␛[90mJob for ssh.service failed because the control process␛[m$
@@ -444,8 +444,8 @@ $
 ␛[41m ␛[m ␛[1;31mOperation Failed␛[m$
 ␛[41m ␛[m ␛[90mReload sshd (ssh.service): exit status 1 (COMMAND_FAILED)␛[m$
 $
-   ␛[33m⭘␛[m  ␛[30mAdd SSH port 2230␛[m             ␛[33mRolled back␛[m$
-   ␛[33m⭘␛[m  ␛[30mufw: allow 2230/tcp␛[m           ␛[33mRolled back␛[m$
+   ␛[33m⭘␛[m  ␛[30mAdd SSH port 2020␛[m             ␛[33mRolled back␛[m$
+   ␛[33m⭘␛[m  ␛[30mufw: allow 2020/tcp␛[m           ␛[33mRolled back␛[m$
 $
       ␛[90m$ systemctl reload ssh.service␛[m$
       ␛[90mJob for ssh.service failed because the control process␛[m$
@@ -457,9 +457,9 @@ $
 ␛[41m ␛[m ␛[1;31mOperation Failed␛[m$
 ␛[41m ␛[m ␛[90mReload sshd (ssh.service): exit status 1 (COMMAND_FAILED)␛[m$
 $
-  ␛[33m[ ]␛[m ␛[30mAdd SSH port 2230␛[m$
+  ␛[33m[ ]␛[m ␛[30mAdd SSH port 2020␛[m$
       ␛[33mRolled back␛[m$
-  ␛[33m[ ]␛[m ␛[30mufw: allow 2230/tcp␛[m$
+  ␛[33m[ ]␛[m ␛[30mufw: allow 2020/tcp␛[m$
       ␛[33mRolled back␛[m$
 $
       ␛[90m$ systemctl reload ssh.service␛[m$
@@ -472,8 +472,8 @@ $
 ␛[41m ␛[m ␛[1;31mOperation Failed␛[m$
 ␛[41m ␛[m ␛[90mReload sshd (ssh.service): exit status 1 (COMMAND_FAILED)␛[m$
 $
-  ␛[33m[ ]␛[m ␛[30mAdd SSH port 2230␛[m             ␛[33mRolled back␛[m$
-  ␛[33m[ ]␛[m ␛[30mufw: allow 2230/tcp␛[m           ␛[33mRolled back␛[m$
+  ␛[33m[ ]␛[m ␛[30mAdd SSH port 2020␛[m             ␛[33mRolled back␛[m$
+  ␛[33m[ ]␛[m ␛[30mufw: allow 2020/tcp␛[m           ␛[33mRolled back␛[m$
 $
       ␛[90m$ systemctl reload ssh.service␛[m$
       ␛[90mJob for ssh.service failed because the control process␛[m$
@@ -485,8 +485,8 @@ $
 ␛[41m ␛[m ␛[1;31mOperation Failed␛[m$
 ␛[41m ␛[m ␛[90mReload sshd (ssh.service): exit status 1 (COMMAND_FAILED)␛[m$
 $
-  ␛[33m[ ]␛[m ␛[30mAdd SSH port 2230␛[m             ␛[33mRolled back␛[m$
-  ␛[33m[ ]␛[m ␛[30mufw: allow 2230/tcp␛[m           ␛[33mRolled back␛[m$
+  ␛[33m[ ]␛[m ␛[30mAdd SSH port 2020␛[m             ␛[33mRolled back␛[m$
+  ␛[33m[ ]␛[m ␛[30mufw: allow 2020/tcp␛[m           ␛[33mRolled back␛[m$
 $
       ␛[90m$ systemctl reload ssh.service␛[m$
       ␛[90mJob for ssh.service failed because the control process␛[m$
@@ -498,9 +498,9 @@ $
 █ ␛[1mOperation Failed␛[m$
 █ Reload sshd (ssh.service): exit status 1 (COMMAND_FAILED)$
 $
-   ⭘  Add SSH port 2230$
+   ⭘  Add SSH port 2020$
       Rolled back$
-   ⭘  ufw: allow 2230/tcp$
+   ⭘  ufw: allow 2020/tcp$
       Rolled back$
 $
       $ systemctl reload ssh.service$
@@ -513,8 +513,8 @@ $
 █ ␛[1mOperation Failed␛[m$
 █ Reload sshd (ssh.service): exit status 1 (COMMAND_FAILED)$
 $
-   ⭘  Add SSH port 2230             Rolled back$
-   ⭘  ufw: allow 2230/tcp           Rolled back$
+   ⭘  Add SSH port 2020             Rolled back$
+   ⭘  ufw: allow 2020/tcp           Rolled back$
 $
       $ systemctl reload ssh.service$
       Job for ssh.service failed because the control process$
@@ -526,8 +526,8 @@ $
 █ ␛[1mOperation Failed␛[m$
 █ Reload sshd (ssh.service): exit status 1 (COMMAND_FAILED)$
 $
-   ⭘  Add SSH port 2230             Rolled back$
-   ⭘  ufw: allow 2230/tcp           Rolled back$
+   ⭘  Add SSH port 2020             Rolled back$
+   ⭘  ufw: allow 2020/tcp           Rolled back$
 $
       $ systemctl reload ssh.service$
       Job for ssh.service failed because the control process$
@@ -539,9 +539,9 @@ $
 # ␛[1mOperation Failed␛[m$
 # Reload sshd (ssh.service): exit status 1 (COMMAND_FAILED)$
 $
-  [ ] Add SSH port 2230$
+  [ ] Add SSH port 2020$
       Rolled back$
-  [ ] ufw: allow 2230/tcp$
+  [ ] ufw: allow 2020/tcp$
       Rolled back$
 $
       $ systemctl reload ssh.service$
@@ -554,8 +554,8 @@ $
 # ␛[1mOperation Failed␛[m$
 # Reload sshd (ssh.service): exit status 1 (COMMAND_FAILED)$
 $
-  [ ] Add SSH port 2230             Rolled back$
-  [ ] ufw: allow 2230/tcp           Rolled back$
+  [ ] Add SSH port 2020             Rolled back$
+  [ ] ufw: allow 2020/tcp           Rolled back$
 $
       $ systemctl reload ssh.service$
       Job for ssh.service failed because the control process$
@@ -567,8 +567,8 @@ $
 # ␛[1mOperation Failed␛[m$
 # Reload sshd (ssh.service): exit status 1 (COMMAND_FAILED)$
 $
-  [ ] Add SSH port 2230             Rolled back$
-  [ ] ufw: allow 2230/tcp           Rolled back$
+  [ ] Add SSH port 2020             Rolled back$
+  [ ] ufw: allow 2020/tcp           Rolled back$
 $
       $ systemctl reload ssh.service$
       Job for ssh.service failed because the control process$
@@ -580,9 +580,9 @@ $
 █ ␛[1mOperation Failed␛[m$
 █ Reload sshd (ssh.service): exit status 1 (COMMAND_FAILED)$
 $
-   ⭘  Add SSH port 2230$
+   ⭘  Add SSH port 2020$
       Rolled back$
-   ⭘  ufw: allow 2230/tcp$
+   ⭘  ufw: allow 2020/tcp$
       Rolled back$
 $
       $ systemctl reload ssh.service$
@@ -595,8 +595,8 @@ $
 █ ␛[1mOperation Failed␛[m$
 █ Reload sshd (ssh.service): exit status 1 (COMMAND_FAILED)$
 $
-   ⭘  Add SSH port 2230             Rolled back$
-   ⭘  ufw: allow 2230/tcp           Rolled back$
+   ⭘  Add SSH port 2020             Rolled back$
+   ⭘  ufw: allow 2020/tcp           Rolled back$
 $
       $ systemctl reload ssh.service$
       Job for ssh.service failed because the control process$
@@ -608,8 +608,8 @@ $
 █ ␛[1mOperation Failed␛[m$
 █ Reload sshd (ssh.service): exit status 1 (COMMAND_FAILED)$
 $
-   ⭘  Add SSH port 2230             Rolled back$
-   ⭘  ufw: allow 2230/tcp           Rolled back$
+   ⭘  Add SSH port 2020             Rolled back$
+   ⭘  ufw: allow 2020/tcp           Rolled back$
 $
       $ systemctl reload ssh.service$
       Job for ssh.service failed because the control process$
@@ -621,9 +621,9 @@ $
 # ␛[1mOperation Failed␛[m$
 # Reload sshd (ssh.service): exit status 1 (COMMAND_FAILED)$
 $
-  [ ] Add SSH port 2230$
+  [ ] Add SSH port 2020$
       Rolled back$
-  [ ] ufw: allow 2230/tcp$
+  [ ] ufw: allow 2020/tcp$
       Rolled back$
 $
       $ systemctl reload ssh.service$
@@ -636,8 +636,8 @@ $
 # ␛[1mOperation Failed␛[m$
 # Reload sshd (ssh.service): exit status 1 (COMMAND_FAILED)$
 $
-  [ ] Add SSH port 2230             Rolled back$
-  [ ] ufw: allow 2230/tcp           Rolled back$
+  [ ] Add SSH port 2020             Rolled back$
+  [ ] ufw: allow 2020/tcp           Rolled back$
 $
       $ systemctl reload ssh.service$
       Job for ssh.service failed because the control process$
@@ -649,8 +649,8 @@ $
 # ␛[1mOperation Failed␛[m$
 # Reload sshd (ssh.service): exit status 1 (COMMAND_FAILED)$
 $
-  [ ] Add SSH port 2230             Rolled back$
-  [ ] ufw: allow 2230/tcp           Rolled back$
+  [ ] Add SSH port 2020             Rolled back$
+  [ ] ufw: allow 2020/tcp           Rolled back$
 $
       $ systemctl reload ssh.service$
       Job for ssh.service failed because the control process$

@@ -51,7 +51,7 @@ func TestBestEffortFinding(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			h := newHost(t)
 			e := New(h, testOptions(h, nil, nil, tc.facts))
-			p, err := e.Plan(ctx, []Control{fileControl{id: "example.file", path: confPath, want: "listen 2230\n"}}, nil)
+			p, err := e.Plan(ctx, []Control{fileControl{id: "example.file", path: confPath, want: "listen 2020\n"}}, nil)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -73,7 +73,7 @@ func TestBestEffortFinding(t *testing.T) {
 			}
 			// Planned again on the result, nothing to change: the finding
 			// stays, since every plan made on the release carries it.
-			p, err = e.Plan(ctx, []Control{fileControl{id: "example.file", path: confPath, want: "listen 2230\n"}}, nil)
+			p, err = e.Plan(ctx, []Control{fileControl{id: "example.file", path: confPath, want: "listen 2020\n"}}, nil)
 			if err != nil || !p.Empty() {
 				t.Fatalf("planned again: %v, %d changes", err, len(p.Changes))
 			}
@@ -154,7 +154,7 @@ func TestEndOfSupportFinding(t *testing.T) {
 			o := testOptions(h, nil, nil, facts)
 			o.Revert.Now = func() time.Time { return day(tc.today) }
 			e := New(h, o)
-			p, err := e.Plan(ctx, []Control{fileControl{id: "example.file", path: confPath, want: "listen 2230\n"}}, nil)
+			p, err := e.Plan(ctx, []Control{fileControl{id: "example.file", path: confPath, want: "listen 2020\n"}}, nil)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -201,8 +201,8 @@ func TestCustomDistributions(t *testing.T) {
 		}
 		return f
 	}
-	one := []Control{fileControl{id: "example.file", path: confPath, want: "listen 2230\n"}}
-	many := []Control{fileControl{id: "example.file", path: confPath, want: "listen 2230\n"}, fileControl{id: "example.other", path: confPath + ".other", want: "x\n"}}
+	one := []Control{fileControl{id: "example.file", path: confPath, want: "listen 2020\n"}}
+	many := []Control{fileControl{id: "example.file", path: confPath, want: "listen 2020\n"}, fileControl{id: "example.other", path: confPath + ".other", want: "x\n"}}
 	for _, tc := range []struct {
 		name     string
 		facts    detect.Facts

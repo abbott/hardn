@@ -16,15 +16,15 @@ import (
 )
 
 // Synthetic values only: alice and bob, web-01.example.net, 192.0.2.0/24,
-// port 2230.
+// port 2020.
 const (
 	testID    = "20261018T120000Z-1a2b3c4d"
 	otherID   = "20261018T130000Z-5e6f7a8b"
 	testHardn = "/usr/local/bin/hardn"
 	// The session that applied the change, on port 22, and a new one on
-	// 2230 from the same client.
+	// 2020 from the same client.
 	applyConn = "192.0.2.10 50022 192.0.2.20 22"
-	newConn   = "192.0.2.10 50123 192.0.2.20 2230"
+	newConn   = "192.0.2.10 50123 192.0.2.20 2020"
 )
 
 // Processes in the fake's /proc: the sshd listener; the sshd-session of
@@ -47,7 +47,7 @@ var (
 	testNow = time.Date(2026, 10, 18, 12, 0, 0, 0, time.UTC)
 	systemd = detect.Init{Kind: detect.Systemd, Running: detect.Yes, Source: detect.SystemdRunDir}
 	openrc  = detect.Init{Kind: detect.OpenRC, Running: detect.Yes, Source: detect.OpenRCRunDir}
-	any2230 = Listener{Addr: netip.IPv4Unspecified(), Port: 2230}
+	any2020 = Listener{Addr: netip.IPv4Unspecified(), Port: 2020}
 )
 
 // newHost is a fake host with hardn installed and the parents of the state
@@ -147,7 +147,7 @@ func remote(conn string, sshd int) Session {
 	return Session{Remote: true, Conn: conn, SSHD: sshdOf(sshd), Source: "SSH_CONNECTION"}
 }
 
-// newSession is a connection made after the apply, to port 2230.
+// newSession is a connection made after the apply, to port 2020.
 var newSession = remote(newConn, newSSHD)
 
 // markApplied ends the apply of the pending change on f, with sshds
@@ -175,13 +175,13 @@ func testOptions(c *clock, log *bytes.Buffer) Options {
 	return o
 }
 
-// lockout is the engine's journal for a port change to 2230, before Arm.
+// lockout is the engine's journal for a port change to 2020, before Arm.
 func lockout() Journal {
 	return Journal{
 		ID: testID, Risk: RiskLockout, TimeoutSeconds: 180,
-		Summary:    "SSH port 22 to 2230 on web-01.example.net",
+		Summary:    "SSH port 22 to 2020 on web-01.example.net",
 		Session:    remote(applyConn, applySSHD),
-		ConfirmVia: []Listener{any2230},
+		ConfirmVia: []Listener{any2020},
 	}
 }
 
