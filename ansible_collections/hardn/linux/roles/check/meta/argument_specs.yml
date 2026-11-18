@@ -1,0 +1,22 @@
+---
+argument_specs:
+  main:
+    short_description: Compare each host with its saved baseline (hardn check)
+    description:
+      - Runs C(hardn check --output json). It only reads, so it runs under C(--check) too.
+      - No difference is ok; a difference is changed, each one listed. An error or no baseline fails.
+      - With C(hardn_check_accept), runs C(hardn check --accept --output json) instead, which saves
+        the host as the baseline. Skipped under C(--check).
+    options:
+      hardn_check_accept:
+        description: Save the host as it is now as the baseline (C(--accept)).
+        type: bool
+        default: false
+      hardn_bin:
+        description: Where hardn is on the host.
+        type: str
+        default: /usr/local/bin/hardn
+      hardn_become:
+        description: Run hardn with C(become). hardn check needs root.
+        type: bool
+        default: true

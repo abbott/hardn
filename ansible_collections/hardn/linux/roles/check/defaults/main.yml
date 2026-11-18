@@ -1,0 +1,4 @@
+---
+hardn_check_accept: false
+hardn_bin: /usr/local/bin/hardn
+hardn_become: true

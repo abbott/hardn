@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 2,
+  "hardnVersion": "0.0.0-hand",
+  "mode": "check",
+  "result": {
+    "outcome": "nothing-to-do",
+    "exitCode": 0,
+    "id": "",
+    "risk": ""
+  },
+  "errors": [],
+  "details": {
+    "kernel": "6.12.113+deb13-cloud-amd64"
+  }
+}

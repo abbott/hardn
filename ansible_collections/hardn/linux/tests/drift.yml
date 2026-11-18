@@ -1,0 +1,179 @@
+---
+# The check role against tests/fake-hardn: one case per part of the
+# "check" row of docs/engine/design-ansible.md §4.3, and --accept. run.sh
+# runs it twice, plainly and with --check; a case runs in the modes it
+# names (default: plain only).
+- name: Check role
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    _argv_file: "{{ lookup('ansible.builtin.env', 'HARDN_TEST_TMP') }}/argv"
+    cases:
+      # 0 -> ok
+      - name: no difference
+        modes: [plain, check]
+        scenario: output-drift-same
+        state: ok
+        msg: no difference
+        argv: [[check, --output, json]]
+        fact: {rc: 0, outcome: nothing-to-do, differences: [], codes: []}
+      - name: no difference, a fact not compared
+        scenario: output-drift-older-baseline
+        state: ok
+        msg: "no difference; not compared: time.servers"
+        argv: [[check, --output, json]]
+        fact: {rc: 0, outcome: nothing-to-do, differences: [], codes: [], notCompared: [time.servers]}
+      # 3 -> changed, the differences listed
+      - name: one difference
+        modes: [plain, check]
+        scenario: output-drift-one-difference
+        state: changed
+        msg: "1 difference: ssh.passwordLogin: was no, is yes"
+        argv: [[check, --output, json]]
+        fact: {rc: 3, outcome: changes-needed, differences: [ssh.passwordLogin], codes: []}
+      - name: differences
+        scenario: output-drift-differences
+        state: changed
+        msg: >-
+          6 differences: users.admins added: carol;
+          users.keys removed: george ssh-ed25519 SHA256:RXm/ruZ0eTzRXKwi1AQEDynB0VgHQ2ac9KPSFdf/YnA;
+          ssh.rootLogin: was prohibit-password, is not established; ssh.passwordLogin: was no, is yes;
+          ssh.allowUsers: was george, is none; firewall.rules added: allow in 8080/tcp
+        argv: [[check, --output, json]]
+        fact:
+          rc: 3
+          outcome: changes-needed
+          differences: [users.admins, users.keys, ssh.rootLogin, ssh.passwordLogin, ssh.allowUsers, firewall.rules]
+          codes: []
+          notCompared: [firewall.ports]
+      # 1 -> failed; no baseline, with the hint
+      - name: no baseline
+        modes: [plain, check]
+        scenario: output-drift-no-baseline
+        state: failed
+        msg: "no baseline: save one with hardn_check_accept: true (BASELINE_MISSING)"
+        argv: [[check, --output, json]]
+        fact: {rc: 1, outcome: failed, differences: [], codes: [BASELINE_MISSING]}
+      # 2, 130 -> failed with errors[].code
+      - name: a usage error
+        scenario: hand-check-usage
+        state: failed
+        msg: "hardn check failed (exit 2): USAGE"
+        argv: [[check, --output, json]]
+        fact: {rc: 2, outcome: usage-error, differences: [], codes: [USAGE]}
+      - name: interrupted
+        scenario: hand-check-cancelled
+        state: failed
+        msg: "hardn check failed (exit 130): CANCELLED"
+        argv: [[check, --output, json]]
+        fact: {rc: 130, outcome: cancelled, differences: [], codes: [CANCELLED]}
+      # empty stdout -> failed, stderr shown
+      - name: no report
+        scenario: hand-check-empty-stdout
+        state: failed
+        msg: "no report from hardn (exit 1): hardn: hardn check needs root: run it with sudo"
+        argv: [[check, --output, json]]
+        fact: {rc: 1, outcome: "", differences: [], codes: []}
+      # a schemaVersion other than 1 -> failed, never read
+      - name: schemaVersion 2
+        scenario: hand-check-schema-2
+        state: failed
+        msg: hardn's report is schemaVersion 2; this role reads 1
+        argv: [[check, --output, json]]
+        fact: {rc: 0, outcome: "", differences: [], codes: []}
+      - name: not JSON
+        scenario: hand-not-json
+        state: failed
+        msg: hardn's report isn't JSON (exit 0)
+        argv: [[check, --output, json]]
+        fact: {rc: 0, outcome: "", differences: [], codes: []}
+      - name: exit and report disagree
+        scenario: output-drift-same
+        exit: 3
+        state: failed
+        msg: hardn exited 3; its report says 0
+        argv: [[check, --output, json]]
+        fact: {rc: 3, outcome: nothing-to-do, differences: [], codes: []}
+      - name: a report with no check field
+        scenario: output-check
+        state: failed
+        msg: hardn check's report has no check field
+        argv: [[check, --output, json]]
+        fact: {rc: 3, outcome: changes-needed, differences: [], codes: []}
+      - name: a saved baseline from a plain check
+        scenario: output-drift-accepted
+        state: failed
+        msg: "unexpected report: outcome applied, exit 0"
+        argv: [[check, --output, json]]
+        fact: {rc: 0, outcome: applied, differences: [], codes: []}
+      # --accept: applied -> changed
+      - name: accept
+        scenario: output-drift-accepted
+        accept: true
+        state: changed
+        msg: baseline saved
+        argv: [[check, --accept, --output, json]]
+        fact: {rc: 0, outcome: applied, differences: [], codes: []}
+      # hardn_check_accept as a string, as -e and INI vars give it
+      - name: accept the string "false"
+        modes: [plain, check]
+        scenario: output-drift-same
+        accept: "false"
+        state: ok
+        msg: no difference
+        argv: [[check, --output, json]]
+        fact: {rc: 0, outcome: nothing-to-do, differences: [], codes: []}
+      - name: accept the string "true"
+        scenario: output-drift-accepted
+        accept: "true"
+        state: changed
+        msg: baseline saved
+        argv: [[check, --accept, --output, json]]
+        fact: {rc: 0, outcome: applied, differences: [], codes: []}
+      - name: accept the string "true" under --check
+        modes: [check]
+        scenario: output-drift-accepted
+        accept: "true"
+        state: skipped
+        msg: ""
+        argv: []
+      - name: accept, nothing saved
+        scenario: output-drift-same
+        accept: true
+        state: failed
+        msg: "unexpected report: outcome nothing-to-do, exit 0"
+        argv: [[check, --accept, --output, json]]
+        fact: {rc: 0, outcome: nothing-to-do, differences: [], codes: []}
+      - name: accept, interrupted
+        scenario: hand-check-cancelled
+        accept: true
+        state: failed
+        msg: "hardn check failed (exit 130): CANCELLED"
+        argv: [[check, --accept, --output, json]]
+        fact: {rc: 130, outcome: cancelled, differences: [], codes: [CANCELLED]}
+      # --accept writes the baseline: skipped under --check, hardn not run
+      - name: accept under --check
+        modes: [check]
+        scenario: output-drift-accepted
+        accept: true
+        state: skipped
+        msg: ""
+        argv: []
+  tasks:
+    - name: Check that run.sh started this play, without --diff
+      ansible.builtin.assert:
+        that:
+          - lookup('ansible.builtin.env', 'HARDN_TEST_TMP') | length > 0
+          - not ansible_diff_mode
+        quiet: true
+
+    - name: Run each case of this mode
+      ansible.builtin.include_tasks: drift-case.yml
+      loop: "{{ cases | selectattr('modes', 'defined') | selectattr('modes', 'contains', _mode) | list
+                + (cases | rejectattr('modes', 'defined') | list if _mode == 'plain' else []) }}"
+      loop_control:
+        loop_var: case
+        label: "{{ case.name }}"
+      vars:
+        _mode: "{{ 'check' if ansible_check_mode else 'plain' }}"

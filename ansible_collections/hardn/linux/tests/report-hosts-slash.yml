@@ -1,0 +1,12 @@
+---
+# report-hosts.yml's web-01, and a host whose name holds '/': its report
+# would land outside hardn_report_dir.
+all:
+  hosts:
+    web-01:
+    ../web-03:
+  vars:
+    ansible_connection: local
+    ansible_python_interpreter: "{{ ansible_playbook_python }}"
+    hardn_bin: "{{ inventory_dir }}/fake-hardn"
+    hardn_become: false
