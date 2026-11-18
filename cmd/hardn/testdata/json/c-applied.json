@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "hardnVersion": "0.0.0-json-test",
+  "host": {
+    "hostname": "",
+    "os": {
+      "id": "",
+      "versionId": "",
+      "codename": "",
+      "prettyName": ""
+    },
+    "platform": {
+      "distro": "debian",
+      "version": "13",
+      "support": "supported",
+      "supportEnds": "",
+      "variant": ""
+    },
+    "init": "systemd",
+    "ssh": "ssh.service",
+    "proxmox": {
+      "installed": "no",
+      "version": ""
+    },
+    "container": {
+      "detected": "no",
+      "manager": ""
+    },
+    "elevation": {
+      "sudo": "yes",
+      "sudoFlavor": "sudo",
+      "doas": "no"
+    }
+  },
+  "mode": "apply",
+  "result": {
+    "outcome": "applied",
+    "exitCode": 0,
+    "id": "<id>",
+    "risk": "plain"
+  },
+  "changes": [
+    {
+      "id": "users.admin/create",
+      "control": "users.admin",
+      "summary": "Create user carol",
+      "target": "/etc/passwd",
+      "risk": "plain",
+      "stage": "accounts",
+      "after": [],
+      "diff": "",
+      "stateBefore": "absent",
+      "stateAfter": "no password, key login",
+      "commands": [
+        "useradd --home-dir /home/carol --create-home --shell /bin/bash carol"
+      ],
+      "backups": [],
+      "status": "applied",
+      "detail": "useradd --home-dir /home/carol --create-home --shell /bin/bash carol"
+    },
+    {
+      "id": "users.admin/grant",
+      "control": "users.admin",
+      "summary": "Let carol use sudo",
+      "target": "/etc/sudoers.d/hardn-grant-carol",
+      "risk": "plain",
+      "stage": "accounts",
+      "after": [
+        "users.admin/create"
+      ],
+      "diff": "--- /dev/null\n+++ /etc/sudoers.d/hardn-grant-carol\n@@ -0,0 +1,2 @@\n+# Managed by hardn\n+carol ALL=(ALL) ALL\n",
+      "stateBefore": "",
+      "stateAfter": "",
+      "commands": [],
+      "backups": [],
+      "status": "applied",
+      "detail": "sudoers: installed [/etc/sudoers.d/hardn-grant-carol]"
+    }
+  ],
+  "status": [],
+  "findings": [
+    {
+      "code": "USERS_NO_KEY",
+      "detail": "Without a key, carol can't log in: there's no password",
+      "source": "",
+      "control": "users.admin",
+      "change": "users.admin/create"
+    },
+    {
+      "code": "USERS_PASSWORD_NOT_SET",
+      "detail": "carol can't use sudo until a password is set: run passwd carol",
+      "source": "",
+      "control": "users.admin",
+      "change": "users.admin/grant"
+    }
+  ],
+  "errors": []
+}

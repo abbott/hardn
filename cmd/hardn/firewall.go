@@ -50,7 +50,7 @@ func configureFirewall(c *config.Config) int {
 	ctx := context.Background()
 	sys := engineHost()
 	if facts, err := engineDetect(ctx, sys); err == nil && facts.Platform.Distro.EL() {
-		return refuseControls(sys, c, firewallELOn(facts.Platform))
+		return refuseControls(sys, c, &facts, firewallELOn(facts.Platform))
 	}
 	return runControls(c, []engine.Control{firewallctl.Incoming{Action: firewallctl.ActionEnable}}, nil, &enableFirewall)
 }
@@ -71,18 +71,16 @@ func firewallELOn(p detect.Platform) *steps.Refusal {
 	return r
 }
 
-// refuseControls is a flag's refusal before its plan, err, reported and
-// audited as runControls reports and audits the engine's refusal, nothing
-// planned or applied; it returns the exit status, 1.
-func refuseControls(sys host.System, c *config.Config, err error) int {
-	run := output.Run{Mode: output.ModeApply, Err: err}
+// refuseControls is a flag's refusal before its plan, err, on the host
+// whose facts were detected, reported and audited as runControls reports
+// and audits the engine's refusal (reportControls: the document under
+// --output json), nothing planned or applied; it returns the exit status, 1.
+func refuseControls(sys host.System, c *config.Config, facts *detect.Facts, err error) int {
+	run := output.Run{Mode: output.ModeApply, Facts: facts, Err: err}
 	if c.DryRun {
 		run.Mode = output.ModePlan
 	}
-	if err := output.Emit(output.Streams{Stdout: engineStdout, Out: stdoutEnv()}, output.FormatHuman, run, revertNow()); err != nil {
-		sayError("%v", err)
-	}
-	audit(sys, c, run)
+	reportControls(sys, c, run)
 	return endControls(run, func() bool { return false })
 }
 

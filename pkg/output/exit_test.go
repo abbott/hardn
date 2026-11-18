@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
 	"testing"
 
 	"github.com/abbott/hardn/pkg/engine"
@@ -134,6 +135,10 @@ func TestConfirmation(t *testing.T) {
 		}
 		if err != nil && (!errors.Is(err, output.ErrConfirmationRequired) || output.CodeOf(err) != "CONFIRMATION_REQUIRED") {
 			t.Errorf("%+v: error %v, code %s", tc.in, err, output.CodeOf(err))
+		}
+		// a JSON run's error says JSON output, a terminal on stdin or not
+		if err != nil && strings.Contains(err.Error(), "with JSON output") != tc.in.JSON {
+			t.Errorf("%+v: error %q", tc.in, err)
 		}
 	}
 }

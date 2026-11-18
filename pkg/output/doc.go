@@ -32,8 +32,9 @@
 // cmd/hardn renders hardn confirm's clean-up and -g (slice 2, unit (d):
 // Human, ExitCode) through it, the DNS screen's changes through FlowEngine,
 // and hardn system-details --output json (slice 1, unit (d): Build,
-// WriteJSON); nothing else: the rest of refactor plan §3.11 (--output json
-// on any other command) is not approved. hardn system-details --output
+// WriteJSON), hardn check --output json, and the operation flags with
+// --output json (Emit's FormatJSON; approved 2026-11-18,
+// docs/engine/design-ansible.md D1); nothing else. hardn system-details --output
 // markdown is the report to hand over (WriteMarkdown): the same run, with
 // the status checks and the risk level, as one Markdown document for a
 // person. Since next/p3-startup it appends

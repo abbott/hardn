@@ -51,7 +51,9 @@ type Interaction struct {
 // Without a terminal on stdin, or for a JSON run (whose stdout is the
 // document, read by a script, so a prompt there would be answered by no
 // one and would break the one document), a run without Yes is PlanOnly,
-// with ErrConfirmationRequired, naming --yes. Yes is Apply, with or
+// with ErrConfirmationRequired, naming --yes; a JSON run's error says JSON
+// output, a terminal on stdin or not, since a caller may not know whether
+// stdin is one (cmd/hardn's -r off a terminal). Yes is Apply, with or
 // without a terminal. Otherwise Ask. cmd/hardn's operation flags consult
 // it for a plan with changes and no lockout risk (runControls' gatePlan):
 // a lockout-risk plan is confirmed by the hostname typed on a terminal and
@@ -66,10 +68,10 @@ func Confirmation(in Interaction) (Decision, error) {
 	switch {
 	case in.Yes:
 		return Apply, nil
-	case !in.InputTTY:
-		return PlanOnly, fmt.Errorf("%w: stdin is not a terminal, so hardn does not ask: the plan is shown and nothing is applied; run it again with --yes to apply it", ErrConfirmationRequired)
 	case in.JSON:
 		return PlanOnly, fmt.Errorf("%w: with JSON output hardn does not ask: the plan is shown and nothing is applied; run it again with --yes to apply it", ErrConfirmationRequired)
+	case !in.InputTTY:
+		return PlanOnly, fmt.Errorf("%w: stdin is not a terminal, so hardn does not ask: the plan is shown and nothing is applied; run it again with --yes to apply it", ErrConfirmationRequired)
 	}
 	return Ask, nil
 }

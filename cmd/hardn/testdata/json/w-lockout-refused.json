@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "hardnVersion": "0.0.0-json-test",
+  "host": {
+    "hostname": "web-01",
+    "os": {
+      "id": "debian",
+      "versionId": "13",
+      "codename": "trixie",
+      "prettyName": ""
+    },
+    "platform": {
+      "distro": "debian",
+      "version": "13",
+      "support": "supported",
+      "supportEnds": "",
+      "variant": ""
+    },
+    "init": "systemd",
+    "ssh": "ssh.service",
+    "proxmox": {
+      "installed": "no",
+      "version": ""
+    },
+    "container": {
+      "detected": "no",
+      "manager": ""
+    },
+    "elevation": {
+      "sudo": "unknown",
+      "sudoFlavor": "unknown",
+      "doas": "unknown"
+    }
+  },
+  "mode": "apply",
+  "result": {
+    "outcome": "refused",
+    "exitCode": 1,
+    "id": "<id>",
+    "risk": "lockout"
+  },
+  "changes": [
+    {
+      "id": "hardn.boot-unit",
+      "control": "",
+      "summary": "Install hardn's boot unit, /etc/systemd/system/hardn-boot.service: after a reboot inside the confirm window it re-arms the revert timer or rolls the change back",
+      "target": "/etc/systemd/system/hardn-boot.service",
+      "risk": "plain",
+      "stage": "boot",
+      "after": [],
+      "diff": "--- /dev/null\n+++ /etc/systemd/system/hardn-boot.service\n@@ -0,0 +1,23 @@\n+# hardn's boot unit (P-34 (c); docs/safety/revert-boot.md). hardn installs\n+# it before it arms the revert timer of a change that could lock you out, and\n+# removes it at a boot that finds no change journalled.\n+#\n+# At boot, before sshd reads its files: re-arm the revert timer of a change\n+# waiting for \"hardn confirm\", for what remains of its window, or roll the\n+# change back when its deadline has passed. Ordering only: sshd starts\n+# whatever this unit does.\n+[Unit]\n+Description=hardn: re-arm or run the revert timer of an unconfirmed change\n+DefaultDependencies=no\n+After=local-fs.target sysinit.target ufw.service\n+Before=ssh.service ssh.socket sshd.service sshd.socket shutdown.target\n+Conflicts=shutdown.target\n+\n+[Service]\n+Type=oneshot\n+RemainAfterExit=yes\n+ExecStart=/usr/local/bin/hardn rollback --boot\n+TimeoutStartSec=7min\n+\n+[Install]\n+WantedBy=multi-user.target\n",
+      "stateBefore": "not installed",
+      "stateAfter": "installed and enabled",
+      "commands": [
+        "systemd-analyze verify --recursive-errors=no /run/hardn/<id>/hardn-boot.service",
+        "systemctl --no-reload enable hardn-boot.service"
+      ],
+      "backups": [],
+      "status": "planned",
+      "detail": ""
+    },
+    {
+      "id": "firewall.incoming/firewall",
+      "control": "firewall.incoming",
+      "summary": "Firewall: ufw allow 22/tcp; ufw --force enable",
+      "target": "ufw",
+      "risk": "lockout",
+      "stage": "firewall",
+      "after": [],
+      "diff": "",
+      "stateBefore": "inactive",
+      "stateAfter": "active",
+      "commands": [
+        "ufw allow 22/tcp",
+        "ufw --force enable"
+      ],
+      "backups": [],
+      "status": "planned",
+      "detail": ""
+    }
+  ],
+  "status": [],
+  "findings": [],
+  "errors": [
+    {
+      "code": "PLAN_REFUSED",
+      "message": "Enabling the firewall here risks a lockout. To go on: run hardn -w from a terminal, which asks you to confirm (PLAN_REFUSED): refused at plan time: a lockout-risk plan, which -w confirms on a terminal alone",
+      "control": "",
+      "change": "",
+      "step": "",
+      "why": "Enabling the firewall here risks a lockout",
+      "fix": "run hardn -w from a terminal, which asks you to confirm"
+    }
+  ]
+}
