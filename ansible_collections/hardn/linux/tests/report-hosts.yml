@@ -1,0 +1,12 @@
+---
+# report.yml's hosts: two names for this machine, each run with
+# tests/fake-hardn and no become.
+all:
+  hosts:
+    web-01:
+    web-02:
+  vars:
+    ansible_connection: local
+    ansible_python_interpreter: "{{ ansible_playbook_python }}"
+    hardn_bin: "{{ inventory_dir }}/fake-hardn"
+    hardn_become: false

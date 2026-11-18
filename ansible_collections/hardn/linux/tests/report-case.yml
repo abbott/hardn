@@ -1,0 +1,100 @@
+---
+# One case of report.yml: ansible-playbook on report-hosts.yml, then its
+# exit status, what it printed, the argv of each call and the reports.
+
+- name: "{{ case.name }}: make its directory"
+  ansible.builtin.file:
+    path: "{{ _case_dir }}"
+    state: directory
+    mode: "0700"
+
+- name: "{{ case.name }}: make its report directory first"
+  ansible.builtin.file:
+    path: "{{ _case_out }}"
+    state: directory
+    mode: "{{ case.existing_mode }}"
+  when: case.existing_mode is defined
+
+- name: "{{ case.name }}: run ansible-playbook"
+  ansible.builtin.command:
+    argv: >-
+      {{ [lookup('ansible.builtin.env', 'HARDN_TEST_PLAYBOOK'), '-i', playbook_dir ~ '/' ~ case.inventory | default('report-hosts.yml'), '-f', '1']
+         + (['--check'] if case.check | default(false) else [])
+         + case.extra | default([])
+         + (['-e', 'hardn_report_dir=' ~ _case_out] if case.report_dir | default(true) else [])
+         + [playbook_dir ~ '/' ~ case.playbook if case.playbook is defined else 'hardn.linux.report'] }}
+  environment:
+    HARDN_FAKE_SCENARIO: "{{ case.scenario | default('none') }}"
+    HARDN_FAKE_SCENARIO_CHECK: "{{ case.check_scenario | default('') }}"
+    HARDN_FAKE_SCENARIO_ACCEPT: ""
+    HARDN_FAKE_SCENARIO_DETAILS: "{{ case.details }}"
+    HARDN_FAKE_ARGV: "{{ _case_dir }}/argv"
+    HARDN_FAKE_EXIT: ""
+  changed_when: false
+  failed_when: false
+  register: _case_run
+
+- name: "{{ case.name }}: look at the report directory"
+  ansible.builtin.stat:
+    path: "{{ _case_out }}"
+  register: _case_out_stat
+
+- name: "{{ case.name }}: find any report outside it"
+  ansible.builtin.find:
+    paths: "{{ _case_dir }}"
+    patterns: "*.json"
+  register: _case_outside
+
+- name: "{{ case.name }}: find the reports"
+  ansible.builtin.find:
+    paths: "{{ _case_out }}"
+  when: _case_out is directory
+  register: _case_found
+
+- name: "{{ case.name }}: read them"
+  ansible.builtin.set_fact:
+    _case_reports: >-
+      {{ dict(_case_paths | map('basename') | map('regex_replace', '[.]json$', '')
+              | zip(query('ansible.builtin.file', *_case_paths) | map('from_json'))) }}
+  vars:
+    _case_paths: "{{ _case_found.files | default([]) | map(attribute='path') | sort }}"
+
+- name: "{{ case.name }}: check its exit, output, argv and reports"
+  ansible.builtin.assert:
+    that:
+      - _case_run.rc == case.rc
+      - case.printed | default([]) | reject('in', _case_run.stdout) | list == []
+      - _case_argv == case.argv
+      - _case_reports.keys() | sort == (case.files | default({})).keys() | sort
+      - _case_found.files | default([]) | map(attribute='mode') | reject('==', '0600') | list == []
+      # no report directory unless a report was written
+      - (_case_out is directory) == (case.files | default({}) | length > 0)
+      # a new one is 0700; an existing one keeps its mode
+      - _case_out is not directory or _case_out_stat.stat.mode == case.existing_mode | default('0700')
+      - _case_outside.files == []
+    fail_msg: >-
+      exit {{ _case_run.rc }}, argv {{ _case_argv | to_json }},
+      reports {{ _case_reports.keys() | list | to_json }}, output {{ _case_run.stdout | to_json }}
+    quiet: true
+  vars:
+    _case_argv: "{{ (lookup('ansible.builtin.file', _case_dir ~ '/argv', errors='ignore') or '').splitlines()
+      | map('split', '\t') | list }}"
+
+- name: "{{ case.name }}: check each report"
+  ansible.builtin.assert:
+    that:
+      - _got.keys() | reject('==', 'hardn_reported_at') | sort == item.value
+      - _got.hardn_reported_at is match('^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$')
+      - _got.hardn_details == lookup('ansible.builtin.file', playbook_dir ~ '/documents/' ~ case.details ~ '.json') | from_json
+      # web-01's hardn_results and hardn_check, from report-run.yml
+      - "'hardn_results' not in item.value or _got.hardn_results.dns.outcome == 'applied'"
+      - "'hardn_check' not in item.value or
+         (_got.hardn_check.outcome == 'changes-needed'
+          and _got.hardn_check.differences | map(attribute='fact') | list == ['ssh.passwordLogin'])"
+    fail_msg: "{{ item.key }}: {{ _got | to_json }}"
+    quiet: true
+  loop: "{{ (case.files | default({})) | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+  vars:
+    _got: "{{ _case_reports[item.key] }}"

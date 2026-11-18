@@ -1,0 +1,19 @@
+---
+# report.yml's run with facts from earlier in it: on web-01 alone, the
+# apply role then the check role, then hardn.linux.report on both hosts.
+- name: Apply and check web-01
+  hosts: web-01
+  gather_facts: false
+  tasks:
+    - name: Run the apply role
+      ansible.builtin.include_role:
+        name: hardn.linux.apply
+      vars:
+        hardn_controls: [dns]
+
+    - name: Run the check role
+      ansible.builtin.include_role:
+        name: hardn.linux.check
+
+- name: Report
+  ansible.builtin.import_playbook: hardn.linux.report

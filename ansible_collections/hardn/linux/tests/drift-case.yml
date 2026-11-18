@@ -1,0 +1,71 @@
+---
+# One case: the check role against tests/fake-hardn, then its state (ok,
+# changed, failed or skipped), its message, hardn_check and the argv of
+# each call. Included by drift.yml.
+
+- name: "{{ case.name }}: reset"
+  ansible.builtin.set_fact:
+    hardn_check: {}
+    _hardn_check_verdict: {}
+    _hardn_check_plain: {}
+    _hardn_check_accepted: {}
+    _case_failed: false
+    _case_msg: ""
+
+- name: "{{ case.name }}: clear the argv file"
+  ansible.builtin.copy:
+    content: ""
+    dest: "{{ _argv_file }}"
+    mode: "0600"
+  check_mode: false
+  diff: false
+
+- name: "{{ case.name }}"
+  environment:
+    HARDN_FAKE_SCENARIO: "{{ case.scenario | default('none') }}"
+    HARDN_FAKE_ARGV: "{{ _argv_file }}"
+    HARDN_FAKE_EXIT: "{{ case.exit | default('') }}"
+  block:
+    - name: "{{ case.name }}: run the role"
+      ansible.builtin.include_role:
+        name: hardn.linux.check
+      vars:
+        hardn_bin: "{{ playbook_dir }}/fake-hardn"
+        hardn_become: false
+        hardn_check_accept: "{{ case.accept | default(false) }}"
+
+    - name: "{{ case.name }}: keep the message"
+      ansible.builtin.set_fact:
+        _case_msg: "{{ _hardn_check_verdict.msg | default('') }}"
+  rescue:
+    - name: "{{ case.name }}: keep the failure"
+      ansible.builtin.set_fact:
+        _case_failed: true
+        _case_msg: "{{ ansible_failed_result.msg }}"
+
+- name: "{{ case.name }}: check state, message, argv and hardn_check"
+  ansible.builtin.assert:
+    that:
+      - _case_state == case.state
+      - _case_msg == case.msg
+      - _case_argv == case.argv
+      # hardn's own calls are never changed: the verdict alone is.
+      - _hardn_check_plain is not changed
+      - _hardn_check_accepted is not changed
+      - (hardn_check == {}) if case.fact is not defined else
+        (hardn_check.rc == case.fact.rc
+         and hardn_check.outcome == case.fact.outcome
+         and hardn_check.differences | map(attribute='fact') | list == case.fact.differences
+         and hardn_check.errors | map(attribute='code') | list == case.fact.codes
+         and hardn_check.notCompared == case.fact.notCompared | default([]))
+    fail_msg: >-
+      state {{ _case_state }}, message {{ _case_msg | to_json }}, argv {{ _case_argv | to_json }},
+      hardn_check {{ hardn_check | to_json }}
+    quiet: true
+  vars:
+    _case_state: >-
+      {{ 'failed' if _case_failed
+         else 'skipped' if _hardn_check_verdict is skipped or _hardn_check_verdict == {}
+         else 'changed' if _hardn_check_verdict.changed
+         else 'ok' }}
+    _case_argv: "{{ lookup('ansible.builtin.file', _argv_file).splitlines() | map('split', '\t') | list }}"

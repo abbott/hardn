@@ -48,6 +48,45 @@ Each control is one call: `hardn <flag> --dry-run=false --yes --output json`. No
 
 There is no switch to turn these into ok. Ansible's own `ignore_errors` is there to go on.
 
+## The `check` role
+
+`hardn check --output json` compares each host with its saved baseline. It only reads, so it runs under `--check` too.
+
+| Option | Default | What it does |
+|---|---|---|
+| `hardn_check_accept` | `false` | Save the host as it is now as the baseline (`--accept`). Skipped under `--check` |
+| `hardn_bin` | `/usr/local/bin/hardn` | Where hardn is |
+| `hardn_become` | `true` | Run hardn as root with `become` |
+
+```yaml
+- hosts: web
+  tasks:
+    - name: Compare each host with its baseline
+      ansible.builtin.include_role:
+        name: hardn.linux.check
+```
+
+No difference is ok; a difference is changed, each one listed. A saved baseline is changed. No baseline fails: save one with `hardn_check_accept: true`. An error, an interrupted run or another `schemaVersion` fails too. `hardn_check` holds `rc`, `outcome`, `differences`, `errors` and `notCompared`, the facts the baseline doesn't hold yet; ok names them.
+
+## The `report` playbook
+
+`hardn.linux.report` runs `hardn system-details --output json` on each host and writes `<hardn_report_dir>/<host>.json` on the controller: the report, the run's time as `hardn_reported_at` (UTC), plus the host's `hardn_results` and `hardn_check` when the same run set them.
+
+| Option | Default | What it does |
+|---|---|---|
+| `hardn_report_dir` | (required) | The directory on the controller. Made `0700` if missing; an existing one keeps its mode. Files are `0600` |
+| `hardn_report_hosts` | `all` | The hosts to report on, given with `-e` |
+| `hardn_bin` | `/usr/local/bin/hardn` | Where hardn is |
+| `hardn_become` | `true` | Run hardn as root with `become`: without root some facts read Unknown |
+
+Set `hardn_bin` and `hardn_become` in inventory or with `-e`: vars given to `include_role` in an earlier play don't carry over. Daily, from the controller's crontab:
+
+```cron
+0 6 * * * ansible-playbook -i /etc/ansible/hosts hardn.linux.report -e hardn_report_dir=/var/lib/hardn-reports
+```
+
+To include `hardn_results` and `hardn_check`, import it after the roles, in the same playbook: `ansible.builtin.import_playbook: hardn.linux.report`. A failed hardn run, another `schemaVersion` or a host name with `/` fails the host and writes nothing for it. A host that fails keeps its last report, with that report's time. Under `--check` hardn still reads and nothing is written.
+
 ## Notes
 
 - Never wrap hardn in a pty, `script`, `-tt` or `expect`: hardn would take it for a terminal.
@@ -57,4 +96,4 @@ There is no switch to turn these into ok. Ansible's own `ignore_errors` is there
 
 ## Tests
 
-`sh tests/run.sh` runs the role against `tests/fake-hardn`, never hardn. It needs `ansible-playbook` on PATH.
+`sh tests/run.sh` runs the roles and the playbook against `tests/fake-hardn`, never hardn. It needs `ansible-playbook` on PATH.

@@ -13,17 +13,21 @@ if ! command -v ansible-playbook >/dev/null 2>&1; then
 fi
 
 # Each Document but the hand-* ones is a copy of a golden and must match
-# cmd/hardn/testdata/json/<same name>, which must exist.
+# it: output-<name> pkg/output/testdata/json/<name>, any other
+# cmd/hardn/testdata/json/<same name>. The golden must exist.
 status=0
 for doc in "$tests"/documents/*.json; do
 	name=$(basename -- "$doc")
-	case $name in hand-*) continue ;; esac
-	golden=$root/cmd/hardn/testdata/json/$name
-	if [ ! -f "$golden" ]; then
-		echo "run.sh: tests/documents/$name has no golden cmd/hardn/testdata/json/$name: remove it, or name it hand-*" >&2
+	case $name in
+	hand-*) continue ;;
+	output-*) golden=pkg/output/testdata/json/${name#output-} ;;
+	*) golden=cmd/hardn/testdata/json/$name ;;
+	esac
+	if [ ! -f "$root/$golden" ]; then
+		echo "run.sh: tests/documents/$name has no golden $golden: remove it, or name it hand-*" >&2
 		status=1
-	elif ! cmp -s "$doc" "$golden"; then
-		echo "run.sh: tests/documents/$name differs from cmd/hardn/testdata/json/$name: copy it again" >&2
+	elif ! cmp -s "$doc" "$root/$golden"; then
+		echo "run.sh: tests/documents/$name differs from $golden: copy it again" >&2
 		status=1
 	fi
 done
@@ -44,7 +48,9 @@ ANSIBLE_CONFIG=$tests/ansible.cfg
 ANSIBLE_COLLECTIONS_PATH=$root
 ANSIBLE_HOME=$tmp/ansible
 HARDN_TEST_TMP=$tmp
-export ANSIBLE_CONFIG ANSIBLE_COLLECTIONS_PATH ANSIBLE_HOME HARDN_TEST_TMP
+# report.yml runs ansible-playbook itself, once per case.
+HARDN_TEST_PLAYBOOK=$(command -v ansible-playbook)
+export ANSIBLE_CONFIG ANSIBLE_COLLECTIONS_PATH ANSIBLE_HOME HARDN_TEST_TMP HARDN_TEST_PLAYBOOK
 
 play() {
 	echo "run.sh: ansible-playbook $*"
@@ -56,6 +62,9 @@ play() {
 play "$tests/apply.yml"
 play --check --diff "$tests/check.yml"
 play --diff "$tests/diff.yml"
+play "$tests/drift.yml"
+play --check "$tests/drift.yml"
+play "$tests/report.yml"
 
 if [ "$status" -ne 0 ]; then
 	echo "run.sh: FAILED" >&2

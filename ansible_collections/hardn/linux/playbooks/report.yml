@@ -1,0 +1,116 @@
+---
+# hardn.linux.report: on each host, hardn system-details --output json; on
+# the controller, <hardn_report_dir>/<inventory_hostname>.json with that
+# report and the host's hardn_results and hardn_check from earlier in the
+# run, when there (docs/engine/design-ansible.md §4.2, "Playbook report").
+# hardn_report_hosts picks the hosts; all by default.
+- name: hardn report
+  hosts: "{{ hardn_report_hosts | default('all') }}"
+  gather_facts: false
+  tasks:
+    - name: Check that hardn_report_dir is set
+      ansible.builtin.assert:
+        that: hardn_report_dir | default('') | string | length > 0
+        fail_msg: "set hardn_report_dir: the directory on the controller for the reports"
+        quiet: true
+
+    # The host's name is its report's file name, so it must stay in
+    # hardn_report_dir.
+    - name: Check that the host's name can name its report
+      ansible.builtin.assert:
+        that: "'/' not in inventory_hostname"
+        fail_msg: "{{ inventory_hostname }}: a host name with '/' can't name a report file"
+        quiet: true
+
+    # It only reads, so it runs under --check too. Without root some facts
+    # read Unknown, hence become by default.
+    - name: hardn system-details
+      ansible.builtin.command:
+        argv: [ "{{ hardn_bin | default('/usr/local/bin/hardn') }}", system-details, --output, json ]
+      become: "{{ hardn_become | default(true) }}"
+      check_mode: false
+      changed_when: false
+      failed_when: false
+      register: _hardn_report_call
+
+    - name: "hardn system-details: parse the report"
+      block:
+        - name: "hardn system-details: parse it"
+          ansible.builtin.set_fact:
+            _hardn_report_doc: >-
+              {{ (_hardn_report_call.stdout | from_json) if _hardn_report_call.stdout | trim | length > 0 else none }}
+      rescue:
+        - name: "hardn system-details: the report isn't JSON"
+          ansible.builtin.set_fact:
+            _hardn_report_doc: "{{ none }}"
+
+    # A report of a schemaVersion other than 1 is refused, never read.
+    - name: hardn system-details
+      ansible.builtin.debug:
+        msg: "{{ _hardn_report_msg }}"
+      failed_when: _hardn_report_kind != 'ok'
+      vars:
+        _hardn_report_rc: "{{ _hardn_report_call.rc }}"
+        _hardn_report_codes: >-
+          {{ (_hardn_report_doc.errors | default([]) | map(attribute='code') | unique | join(', '))
+             if _hardn_report_doc is mapping and _hardn_report_doc.schemaVersion | default(none) == 1 else '' }}
+        _hardn_report_kind: >-
+          {%- if _hardn_report_call.stdout | trim | length == 0 -%}no-report
+          {%- elif _hardn_report_doc is not mapping -%}not-json
+          {%- elif _hardn_report_doc.schemaVersion | default(none) != 1 -%}schema
+          {%- elif _hardn_report_rc != 0 or (_hardn_report_doc.result | default({})).exitCode | default(none) != 0 -%}error
+          {%- elif _hardn_report_doc.details | default(none) is not mapping -%}no-details
+          {%- else -%}ok
+          {%- endif -%}
+        _hardn_report_msg: >-
+          {%- if _hardn_report_kind == 'no-report' -%}
+          no report from hardn (exit {{ _hardn_report_rc }}): {{ _hardn_report_call.stderr | trim or 'nothing on stderr' }}
+          {%- elif _hardn_report_kind == 'not-json' -%}
+          hardn's report isn't JSON (exit {{ _hardn_report_rc }})
+          {%- elif _hardn_report_kind == 'schema' -%}
+          hardn's report is schemaVersion {{ _hardn_report_doc.schemaVersion | default('missing') }}; this playbook reads 1
+          {%- elif _hardn_report_kind == 'error' -%}
+          hardn system-details failed (exit {{ _hardn_report_rc }}){{ (': ' ~ _hardn_report_codes) if _hardn_report_codes else '' }}
+          {%- elif _hardn_report_kind == 'no-details' -%}
+          hardn system-details' report has no details field
+          {%- else -%}
+          read
+          {%- endif -%}
+
+    # One time for the whole run, from the controller's clock.
+    - name: Take the time of the run
+      ansible.builtin.set_fact:
+        _hardn_reported_at: "{{ now(utc=true).strftime('%Y-%m-%dT%H:%M:%SZ') }}"
+      run_once: true
+
+    # A new directory is 0700; an existing one keeps its mode.
+    - name: Look for the report directory on the controller
+      ansible.builtin.stat:
+        path: "{{ hardn_report_dir }}"
+      delegate_to: localhost
+      become: false
+      run_once: true
+      register: _hardn_report_dir_stat
+
+    - name: Make the report directory on the controller
+      ansible.builtin.file:
+        path: "{{ hardn_report_dir }}"
+        state: directory
+        mode: "0700"
+      delegate_to: localhost
+      become: false
+      run_once: true
+      when: not _hardn_report_dir_stat.stat.exists
+
+    - name: Write the host's report on the controller
+      ansible.builtin.copy:
+        content: "{{ _hardn_report | to_nice_json }}\n"
+        dest: "{{ hardn_report_dir }}/{{ inventory_hostname }}.json"
+        mode: "0600"
+      delegate_to: localhost
+      become: false
+      vars:
+        _hardn_report: >-
+          {{ {'hardn_reported_at': _hardn_reported_at, 'hardn_details': _hardn_report_doc}
+             | combine({'hardn_results': hardn_results} if hardn_results is defined else {})
+             | combine({'hardn_check': hardn_check} if hardn_check is defined else {}) }}
