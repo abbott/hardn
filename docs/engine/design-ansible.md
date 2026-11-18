@@ -53,6 +53,8 @@ Why lockout-risk stays manual: confirm-or-revert over Ansible needs a fresh, non
 
 ### 4.1 hardn: `--output json` on the operation flags (U1)
 
+Built as below, with two additions: `-v` is refused too, since it prints on stdout; and `-w`'s EL refusal carries the host's facts, so its `host` names the distribution.
+
 - `hardn <one of -c -d -w -g -r> [-n] [--yes] --output json` prints one Document on stdout. Exit statuses are unchanged.
 - A local flag on `rootCmd` (`Flags()`), not a persistent one like the root's others (`cmd/hardn/main.go:141-153`), so `check`'s and `system-details`' own `--output` stay theirs (`cmd/hardn/check.go:96`; `cmd/hardn/systemdetails.go:112`).
 - Refused, exit 2: a format other than `json`; no operation flag (the main menu); `-p`; more than one operation flag, since several give several reports (`cmd/hardn/rootcheck.go:20-34`).

@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "hardnVersion": "0.0.0-json-test",
+  "host": {
+    "hostname": "",
+    "os": {
+      "id": "",
+      "versionId": "",
+      "codename": "",
+      "prettyName": ""
+    },
+    "platform": {
+      "distro": "debian",
+      "version": "13",
+      "support": "supported",
+      "supportEnds": "",
+      "variant": ""
+    },
+    "init": "systemd",
+    "ssh": "ssh.service",
+    "proxmox": {
+      "installed": "no",
+      "version": ""
+    },
+    "container": {
+      "detected": "no",
+      "manager": ""
+    },
+    "elevation": {
+      "sudo": "yes",
+      "sudoFlavor": "sudo",
+      "doas": "no"
+    }
+  },
+  "mode": "apply",
+  "result": {
+    "outcome": "refused",
+    "exitCode": 1,
+    "id": "<id>",
+    "risk": "plain"
+  },
+  "changes": [
+    {
+      "id": "users.admin/create",
+      "control": "users.admin",
+      "summary": "Create user carol",
+      "target": "/etc/passwd",
+      "risk": "plain",
+      "stage": "accounts",
+      "after": [],
+      "diff": "",
+      "stateBefore": "absent",
+      "stateAfter": "no password, key login",
+      "commands": [
+        "useradd --home-dir /home/carol --create-home --shell /bin/bash carol"
+      ],
+      "backups": [],
+      "status": "planned",
+      "detail": ""
+    },
+    {
+      "id": "users.admin/grant",
+      "control": "users.admin",
+      "summary": "Let carol use sudo",
+      "target": "/etc/sudoers.d/hardn-grant-carol",
+      "risk": "plain",
+      "stage": "accounts",
+      "after": [
+        "users.admin/create"
+      ],
+      "diff": "--- /dev/null\n+++ /etc/sudoers.d/hardn-grant-carol\n@@ -0,0 +1,2 @@\n+# Managed by hardn\n+carol ALL=(ALL) ALL\n",
+      "stateBefore": "",
+      "stateAfter": "",
+      "commands": [],
+      "backups": [],
+      "status": "planned",
+      "detail": ""
+    }
+  ],
+  "status": [],
+  "findings": [
+    {
+      "code": "USERS_NO_KEY",
+      "detail": "Without a key, carol can't log in: there's no password",
+      "source": "",
+      "control": "users.admin",
+      "change": "users.admin/create"
+    },
+    {
+      "code": "USERS_PASSWORD_NOT_SET",
+      "detail": "carol can't use sudo until a password is set: run passwd carol",
+      "source": "",
+      "control": "users.admin",
+      "change": "users.admin/grant"
+    }
+  ],
+  "errors": [
+    {
+      "code": "PLAN_REFUSED",
+      "message": "Creating this user here risks a lockout. To go on: create it from main menu 1, User Management, which asks you to confirm (PLAN_REFUSED): refused at plan time: a lockout-risk plan, which -c does not confirm",
+      "control": "",
+      "change": "",
+      "step": "",
+      "why": "Creating this user here risks a lockout",
+      "fix": "create it from main menu 1, User Management, which asks you to confirm"
+    }
+  ]
+}

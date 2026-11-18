@@ -250,7 +250,9 @@ const runAllDNSYML = "configureDns: true\nnameservers:\n  - 192.0.2.53\n  - 192.
 // plain plan's too (decision 6 (a)). -n the
 // plan alone, no question, nothing written, 3, on a terminal or off; nothing asked (no username either), nothing to
 // change, 0, under -n too. -u names Run All's user (Create carol). Nothing
-// goes through the legacy provider; hardn.yml is never saved.
+// goes through the legacy provider; hardn.yml is never saved. A run's one
+// audit record names the firewall skipped in errors[], the hostname
+// typed's too.
 func TestRunAllFlag(t *testing.T) {
 	for _, tc := range []struct {
 		name, yml   string
@@ -313,6 +315,11 @@ func TestRunAllFlag(t *testing.T) {
 			if tc.tty {
 				env = onTTY
 			}
+			log := hostfake.New(host.Options{}) // the audit log's host
+			log.AddDir("/var/log", 0o755, 0, 0)
+			auditWas := auditHost
+			t.Cleanup(func() { auditHost = auditWas })
+			auditHost = func(host.System) host.System { return log }
 			r, s := runD(t, h, cfg, env, tc.lines, nil, args...)
 			out := stripANSI(s.out.String())
 			if got := map[bool]int{true: r.code}[r.ended]; got != tc.code {
@@ -328,6 +335,19 @@ func TestRunAllFlag(t *testing.T) {
 			}
 			if strings.Contains(r.stderr, rSkipped+"ufw isn't installed") != tc.skipped {
 				t.Errorf("the firewall said skipped %t, want %t; stderr:\n%s", !tc.skipped, tc.skipped, r.stderr)
+			}
+			// the row skipped is in the audit record's errors[], the hostname
+			// typed's run (runTyped) too
+			if recs := auditRecords(t, log); tc.skipped {
+				named := false
+				for _, rec := range recs {
+					for _, e := range rec.Errors {
+						named = named || e.Control == "firewall.incoming"
+					}
+				}
+				if len(recs) != 1 || !named {
+					t.Errorf("%d audit records, the last's errors[] naming firewall.incoming %t; want one that does", len(recs), named)
+				}
 			}
 			if got := h.rootLogin(); tc.applied != (got == "no") || !tc.applied && (got != was || len(h.sshdWrites()) > 0) {
 				t.Errorf("PermitRootLogin %s (was %s), wrote %q; want applied %t", got, was, h.sshdWrites(), tc.applied)

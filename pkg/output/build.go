@@ -69,6 +69,18 @@ type Run struct {
 	// (docs/engine/design-check.md, decision 2). It changes nothing in the
 	// document.
 	Baseline bool
+	// Skipped are the controls the run left out, each refused alone before
+	// the plan (hardn -r's rows skipped): each is one of the document's
+	// errors, after the run's own, and changes nothing else, neither the
+	// outcome nor the exit status, which are the plan's, nor the report for
+	// a person (Human, AfterFlow), as cmd/hardn says each on stderr.
+	Skipped []Skipped
+}
+
+// Skipped is a control a run left out: its id, and the refusal.
+type Skipped struct {
+	Control string
+	Err     error
 }
 
 // facts are r's host facts.
@@ -128,6 +140,11 @@ func Build(r Run) Document {
 		Status:        []Status{},
 		Findings:      []Finding{},
 		Errors:        errorsOf(r),
+	}
+	for _, sk := range r.Skipped {
+		if sk.Err != nil {
+			d.Errors = append(d.Errors, errorOf(sk.Err, sk.Control, ""))
+		}
 	}
 	o := outcomeOf(r)
 	d.Result = Result{Outcome: o, ExitCode: o.Exit()}

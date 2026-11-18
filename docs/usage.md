@@ -131,6 +131,7 @@ User Management's `3) Account Review` lists accounts to look at. hardn changes n
 | `-p, --print-logs` | Print `/var/log/hardn.log`. On its own, it doesn't need root |
 | `-v, --version` | Print the version, commit, build date and repository; as root with `checkReleases` on, a newer release too |
 | `--yes` | Off a terminal, apply a change that can't lock you out (see below) |
+| `--output json` | With one of `-c`, `-d`, `-w`, `-g` or `-r`: print the result as one JSON document. Nothing is asked (see [JSON](#json)) |
 | `--confirm-timeout <time>` | How long a lockout-risk change waits for `hardn confirm`: seconds (`300`) or a duration (`5m`). Default 3m, at least 1m |
 | `--color auto\|always\|never` | When to use colour. `auto` (the default) colours a terminal unless `NO_COLOR` is set or `TERM` is `dumb` |
 | `--ascii` | ASCII symbols only |
@@ -247,7 +248,7 @@ MAILTO=root
 | `130` | Interrupted: Ctrl-C, SIGTERM or a hangup. An apply that was running is rolled back first |
 
 ### JSON
-`hardn system-details --output json` and `hardn check --output json` each print one JSON document on stdout. [reference/output.md](reference/output.md) describes its fields and the stable error and finding codes.
+`hardn system-details --output json` and `hardn check --output json` each print one JSON document on stdout. So does each operation flag with `--output json`, one flag per call: `sudo hardn -g --yes --output json`. Its exit status is the flag's. With `--output json` nothing is asked, even on a terminal: a change that could lock you out is refused (exit 1), and any other needs `--yes`. `-r` lists each row it skipped in `errors`. A refusal before the plan (not root, a hardn.yml that doesn't load, `-c` with no username, a change waiting for `hardn confirm` under `-r`) prints no document: stdout is empty and the reason is on stderr. [reference/output.md](reference/output.md) describes its fields and the stable error and finding codes.
 
 ### Markdown report
 `sudo hardn system-details --output markdown > web-01.md` writes a report to hand to an auditor or a manager, as one Markdown document:

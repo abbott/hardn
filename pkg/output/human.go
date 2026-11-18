@@ -34,6 +34,7 @@ const nothingToChange = "Nothing needs changing."
 // drawn the plan, the steps and the result, write AfterFlow instead: what
 // the flow does not draw.
 func Human(env term.Env, r Run, now time.Time) string {
+	r.Skipped = nil // said by the caller (Run.Skipped)
 	c, d := component.NewCtx(env), Build(r)
 	var blocks []string
 	switch r.Mode {
@@ -276,6 +277,7 @@ func rollbackNext(rb Rollback, ae *engine.ApplyError) string {
 // the flow's gap between blocks and ends with a line break, ready to write
 // as it is; "" when there is nothing to add.
 func AfterFlow(env term.Env, r Run, now time.Time) string {
+	r.Skipped = nil // said by the caller (Run.Skipped)
 	c, d := component.NewCtx(env), Build(r)
 	var blocks []string
 	if cf := d.Result.Confirm; cf != nil && r.Mode == ModeApply {

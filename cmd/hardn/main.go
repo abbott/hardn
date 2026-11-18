@@ -34,6 +34,8 @@ var (
 	printLogs      bool
 	showVersion    bool
 	assumeYes      bool
+	outputFormat   string // --output, the operation flags' (outputForm)
+	outputJSON     bool   // --output json given and not refused: stdout holds one Document
 	cfg            *config.Config
 )
 
@@ -151,6 +153,47 @@ func init() {
 	rootCmd.PersistentFlags().BoolVar(&assumeYes, "yes", false, "Apply a plan without a terminal to confirm it on; a lockout-risk plan still needs one")
 	addSurfaceFlags(rootCmd.PersistentFlags())
 	addTimeoutFlag(rootCmd.PersistentFlags())
+	// A local flag, so that check's and system-details' own --output stay theirs
+	// (docs/engine/design-ansible.md §4.1, adopted 2026-11-18).
+	rootCmd.Flags().StringVar(&outputFormat, "output", "", "Print the result in this format (json), with one of -c, -d, -w, -g or -r")
+}
+
+// The refusals of --output on the root command, in check's form (sdRefused).
+const (
+	outputNoOperation  = "it needs one of -c, -d, -w, -g or -r"
+	outputOneOperation = "it takes one of -c, -d, -w, -g or -r, not several"
+	outputNoPrint      = "run it without --output"
+)
+
+// outputForm is whether the root command's --output asks for the JSON
+// document: false without it. With it, refused, for exit status 2
+// (output.ExitUsage): a format other than json, -p and -v, which print on
+// stdout, no operation flag (the main menu) and more than one, which would
+// give several reports.
+// given says which flags were on the command line.
+func outputForm(given func(name string) bool) (bool, error) {
+	if !given("output") {
+		return false, nil
+	}
+	ops := 0
+	for _, on := range []bool{createUser, disableRootSSH, configureUfw, configureDns, runAll} {
+		if on {
+			ops++
+		}
+	}
+	switch {
+	case outputFormat != "json":
+		return false, fmt.Errorf(sdRefused, "--output "+outputFormat, checkUseJSON)
+	case printLogs:
+		return false, fmt.Errorf(sdRefused, "-p", outputNoPrint)
+	case showVersion:
+		return false, fmt.Errorf(sdRefused, "-v", outputNoPrint)
+	case ops == 0:
+		return false, fmt.Errorf(sdRefused, "--output json", outputNoOperation)
+	case ops > 1:
+		return false, fmt.Errorf(sdRefused, "--output json", outputOneOperation)
+	}
+	return true, nil
 }
 
 // startMenu runs the main menu (runMenu), a seam for the tests, which
@@ -183,6 +226,15 @@ var rootCmd = &cobra.Command{
 		// anything runs (runall.go; slice 9's defect 10).
 		if refuse(runAllAlone()) {
 			return
+		}
+		// --output json: one operation flag, its Document alone on stdout
+		// (outputForm); anything else a usage error before anything runs.
+		asJSON, err := outputForm(cmd.Flags().Changed)
+		if refuse(err) {
+			return
+		}
+		if outputJSON = asJSON; outputJSON {
+			outFrame.disarm() // stdout holds one document (frame.go)
 		}
 		// A bad --confirm-timeout: a usage error before anything runs
 		// (hardn.yml's confirmTimeout once it loads, below).
@@ -241,7 +293,9 @@ var rootCmd = &cobra.Command{
 		// nothing before the main menu (decision 4 (a) of
 		// docs/engine/legacy-left.md, adopted 2026-11-04). With -n, plan
 		// only, none found is the defaults, with no offer to create one
-		// (loadExisting), so that -n writes nothing.
+		// (loadExisting), so that -n writes nothing; and so under --output
+		// json, whose stdout is the document alone and whose reader is a
+		// script, never asked.
 		// A yes to the offer on a live run writes hardn.yml, asked for,
 		// whatever refusal follows it. None found is not said here: the
 		// offer, NoneLoaded below, or both say it (a third line said it
@@ -251,7 +305,7 @@ var rootCmd = &cobra.Command{
 			sayFound(found)
 		}
 		load := loadConfig
-		if dryRun {
+		if dryRun || outputJSON {
 			load = loadExisting
 		}
 		cfg, err = load(configFile)

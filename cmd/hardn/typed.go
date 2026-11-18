@@ -103,7 +103,7 @@ var typedReraise = endByInterrupt
 // hardn by SIGINT, as at every prompt; the end of the input exits 130.
 // The run, declined, interrupted or quit included, is one record of the
 // audit log (audit), written before hardn ends either way.
-func runTyped(c *config.Config, controls []engine.Control, q typedConfirm) int {
+func runTyped(c *config.Config, controls []engine.Control, q typedConfirm, skipped []output.Skipped) int {
 	ctx := context.Background()
 	sys := engineHost()
 	env := stdoutEnv()
@@ -135,6 +135,7 @@ func runTyped(c *config.Config, controls []engine.Control, q typedConfirm) int {
 	}
 	out, err := f.Run(ctx, p)
 	run := withBaseline(ctx, sys, fe.Run(out, err))
+	run.Skipped = skipped // the audit record's (runFlag)
 	if errors.Is(err, prompt.ErrInterrupted) {
 		audit(sys, c, run)
 		typedReraise()

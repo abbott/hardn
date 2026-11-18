@@ -56,17 +56,25 @@ var (
 // fails the run nor changes its exit status. output.Append runs without
 // the run's cancellation, so an interrupted run is recorded too.
 func audit(sys host.System, c *config.Config, run output.Run) {
-	ctx, sys := context.Background(), auditHost(sys)
+	sys = auditHost(sys)
+	auditAppend(context.Background(), sys, output.NewRecord(documentRun(sys, c, run), revertNow()))
+}
+
+// documentRun is run with what its document holds filled in where the run
+// has none: hardn's version, sys's hostname (auditHostname) and c's
+// deprecations, from the file they were read from. The audit record's
+// (audit), and --output json's document (reportControls).
+func documentRun(sys host.System, c *config.Config, run output.Run) output.Run {
 	if run.HardnVersion == "" {
 		run.HardnVersion = Version
 	}
 	if run.Hostname == "" {
-		run.Hostname = auditHostname(ctx, sys)
+		run.Hostname = auditHostname(context.Background(), sys)
 	}
 	if c != nil && run.Deprecations == nil {
 		run.Deprecations, run.ConfigPath = c.Deprecations(), c.Path()
 	}
-	auditAppend(ctx, sys, output.NewRecord(run, revertNow()))
+	return run
 }
 
 // withBaseline is run with whether the host has a baseline of hardn

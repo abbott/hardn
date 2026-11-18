@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "hardnVersion": "0.0.0-json-test",
+  "host": {
+    "hostname": "",
+    "os": {
+      "id": "",
+      "versionId": "",
+      "codename": "",
+      "prettyName": ""
+    },
+    "platform": {
+      "distro": "debian",
+      "version": "13",
+      "support": "supported",
+      "supportEnds": "",
+      "variant": ""
+    },
+    "init": "systemd",
+    "ssh": "unknown",
+    "proxmox": {
+      "installed": "unknown",
+      "version": ""
+    },
+    "container": {
+      "detected": "no",
+      "manager": ""
+    },
+    "elevation": {
+      "sudo": "unknown",
+      "sudoFlavor": "unknown",
+      "doas": "unknown"
+    }
+  },
+  "mode": "plan",
+  "result": {
+    "outcome": "nothing-to-do",
+    "exitCode": 0,
+    "id": "<id>",
+    "risk": "plain"
+  },
+  "changes": [],
+  "status": [],
+  "findings": [],
+  "errors": []
+}

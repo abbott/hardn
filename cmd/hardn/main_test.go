@@ -58,7 +58,8 @@ const (
 func resetFlags() {
 	noColor, configFile, username, dryRun = false, "", "", false
 	createUser, disableRootSSH, configureUfw, configureDns, runAll, printLogs = false, false, false, false, false, false
-	showVersion, assumeYes = false, false
+	showVersion, assumeYes, outputFormat, outputJSON = false, false, "", false
+	rootCmd.Flags().Lookup("output").Changed = false
 	colorMode, asciiOutput, plainOutput, themeMode = term.ColorUnset, false, false, term.ThemeUnset
 	confirmTimeoutFlag, confirmTimeoutGiven, themeAnswered = "", false, term.ThemeUnset
 	cfg = nil

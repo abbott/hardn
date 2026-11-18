@@ -87,7 +87,9 @@ func runRunAllScreen(ctx context.Context, c *config.Config, version string) erro
 // builds, as the Run All screen reads it, with engineOptions' session and
 // engines, hardn's environment (os.Getenv) and hardn's version, writing
 // nothing; each row it skips, refused, said on stderr, "<Row> skipped:
-// <the control's refusal>" (gallery-runall.md §6); then, where nothing
+// <the control's refusal>" (gallery-runall.md §6), and each in the
+// document's errors[] (runFlag), so that a run whose rows were skipped
+// never reads as nothing to do; then, where nothing
 // refuses Apply all, the planned rows' controls in one plan through
 // runControls, its report output.Human's on stdout: on a terminal (stdin
 // and stdout) the plan, "Apply this plan?" above the hostname typed
@@ -118,15 +120,27 @@ func runAllFlag(c *config.Config, version string) int {
 		sayError("%v", err)
 		return 1
 	}
+	var skipped []output.Skipped
 	for _, rw := range r.Refused() {
 		fmt.Fprintln(stderr, rw.Title+runAllSkipped+rw.Refusal)
+		skipped = append(skipped, runAllSkip(rw))
 	}
 	if r.Refusal != "" {
 		fmt.Fprintln(stderr, r.Refusal)
 		audit(sys, c, runAllRefused(c, r))
 		return 1
 	}
-	return runControls(c, r.Controls(), nil, &runAllConfirm)
+	return runFlag(c, r.Controls(), nil, &runAllConfirm, skipped)
+}
+
+// runAllSkip is the row rw, skipped, as the document's error: its control,
+// and the control's refusal (rw.Err), or the row's words where it has none.
+func runAllSkip(rw planner.Row) output.Skipped {
+	err := rw.Err
+	if err == nil {
+		err = errors.New(rw.Refusal)
+	}
+	return output.Skipped{Control: rw.ID, Err: err}
 }
 
 // runAllRefused is the run of -r refused by its planner before any plan

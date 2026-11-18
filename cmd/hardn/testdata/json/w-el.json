@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "hardnVersion": "0.0.0-json-test",
+  "host": {
+    "hostname": "web-01",
+    "os": {
+      "id": "rocky",
+      "versionId": "10.2",
+      "codename": "",
+      "prettyName": ""
+    },
+    "platform": {
+      "distro": "rocky",
+      "version": "10",
+      "support": "supported",
+      "supportEnds": "",
+      "variant": ""
+    },
+    "init": "systemd",
+    "ssh": "ssh.service",
+    "proxmox": {
+      "installed": "no",
+      "version": ""
+    },
+    "container": {
+      "detected": "no",
+      "manager": ""
+    },
+    "elevation": {
+      "sudo": "unknown",
+      "sudoFlavor": "unknown",
+      "doas": "unknown"
+    }
+  },
+  "mode": "apply",
+  "result": {
+    "outcome": "failed",
+    "exitCode": 1,
+    "id": "",
+    "risk": ""
+  },
+  "changes": [],
+  "status": [],
+  "findings": [],
+  "errors": [
+    {
+      "code": "FIREWALL_EL_READ_ONLY",
+      "message": "hardn doesn't configure the firewall from -w on Rocky Linux. To go on: use the Firewall screen (FIREWALL_EL_READ_ONLY): hardn doesn't drive ufw on Rocky Linux, which uses firewalld",
+      "control": "",
+      "change": "",
+      "step": "",
+      "why": "hardn doesn't configure the firewall from -w on Rocky Linux",
+      "fix": "use the Firewall screen"
+    }
+  ]
+}

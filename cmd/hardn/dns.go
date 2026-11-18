@@ -14,6 +14,7 @@ import (
 	"github.com/abbott/hardn/pkg/config"
 	"github.com/abbott/hardn/pkg/engine"
 	dnsctl "github.com/abbott/hardn/pkg/engine/controls/dns"
+	"github.com/abbott/hardn/pkg/host"
 	"github.com/abbott/hardn/pkg/output"
 	dnsscreen "github.com/abbott/hardn/pkg/screens/dns"
 	"github.com/abbott/hardn/pkg/ui/component"
@@ -74,13 +75,26 @@ func configureDNS(c *config.Config) int {
 // It returns the exit status (output.ExitCode, Phase 3's): 0 for applied
 // or nothing to change, 3 for a dry run with changes to make (or, with
 // confirm, a plan declined), 1 for a refusal or a failure.
+// Under --output json (outputJSON) the report is the one document on stdout
+// (reportControls), and nothing asks: a plan confirm asks for never goes to
+// runTyped, which draws on stdout and reads the hostname, so a lockout-risk
+// one is refused as off a terminal, and a plain one needs --yes as off a
+// terminal (output.Confirmation's JSON), a terminal on stdin or not.
 func runControls(c *config.Config, controls []engine.Control, refuse func(*engine.Plan) error, confirm *typedConfirm) int {
+	return runFlag(c, controls, refuse, confirm, nil)
+}
+
+// runFlag is runControls with skipped, the controls the flag left out,
+// each refused alone before its plan (-r's rows skipped, runAllFlag): each
+// in the document's errors[] and the audit record's, the exit status and
+// the report for a person as without them.
+func runFlag(c *config.Config, controls []engine.Control, refuse func(*engine.Plan) error, confirm *typedConfirm, skipped []output.Skipped) int {
 	live := confirm != nil && !c.DryRun
-	typed := live && onTerminal()
+	typed := live && onTerminal() && !outputJSON
 	ctx := context.Background()
 	sys := engineHost()
 	e := engine.New(sys, engineOptions(ctx, sys, c))
-	run := output.Run{Mode: output.ModeApply}
+	run := output.Run{Mode: output.ModeApply, Skipped: skipped}
 	if c.DryRun {
 		run.Mode = output.ModePlan
 	}
@@ -89,7 +103,7 @@ func runControls(c *config.Config, controls []engine.Control, refuse func(*engin
 		run.Err = gatePlan(c, run.Plan, refuse, confirm, typed)
 	}
 	if typed && run.Err == nil && run.Plan != nil && run.Plan.Err() == nil && confirm.asks(run.Plan) {
-		return runTyped(c, controls, *confirm)
+		return runTyped(c, controls, *confirm, skipped)
 	}
 	signalled := func() bool { return false } // around the apply and its report alone
 	if run.Mode == output.ModeApply && run.Err == nil && run.Plan.Err() == nil {
@@ -100,11 +114,25 @@ func runControls(c *config.Config, controls []engine.Control, refuse func(*engin
 		run.Result, run.Err = &res, err
 	}
 	run = withBaseline(ctx, sys, run)
-	if err := output.Emit(output.Streams{Stdout: engineStdout, Out: stdoutEnv()}, output.FormatHuman, run, revertNow()); err != nil {
+	reportControls(sys, c, run)
+	return endControls(run, signalled)
+}
+
+// reportControls reports a flag's run, on sys with the configuration c: on
+// stdout output.Human's report or, under --output json, the one document,
+// its version, hostname and deprecations those of the audit record
+// (documentRun), the output frame disarmed first; then the run's record in
+// the audit log (audit). A report not written is said on stderr.
+func reportControls(sys host.System, c *config.Config, run output.Run) {
+	format := output.FormatHuman
+	if outputJSON {
+		outFrame.disarm() // stdout holds one document (frame.go)
+		format, run = output.FormatJSON, documentRun(sys, c, run)
+	}
+	if err := output.Emit(output.Streams{Stdout: engineStdout, Out: stdoutEnv()}, format, run, revertNow()); err != nil {
 		sayError("%v", err)
 	}
 	audit(sys, c, run)
-	return endControls(run, signalled)
 }
 
 // gatePlan is what refuses a flag's plan p before its apply, in order:
@@ -125,8 +153,10 @@ func runControls(c *config.Config, controls []engine.Control, refuse func(*engin
 // maintainer, 2026-11-04: "Adopt, sign off"): off a terminal --yes
 // applies them, as any flag's.
 //
-// One change would land here, were the maintainer to make it.
-// To let --yes apply a lockout-risk plan off a terminal, held by the
+// --yes never applies a lockout-risk plan off a terminal: the maintainer's
+// answer, 2026-11-18 (design-ansible.md D6 (a)), a separate flag if ever.
+// Such a flag would land here.
+// To let it apply a lockout-risk plan off a terminal, held by the
 // revert timer as on one: the asks branch would return nil for it when
 // assumeYes, and runControls would then apply it as any plan (the engine
 // arms the timer for a lockout-risk plan whatever confirmed it), with the
@@ -149,13 +179,13 @@ func gatePlan(c *config.Config, p *engine.Plan, refuse func(*engine.Plan) error,
 			return confirm.offTerminal // --yes never stands for the hostname typed
 		}
 		// -r's plain plan off a terminal: --yes, or CONFIRMATION_REQUIRED
-		_, err := output.Confirmation(output.Interaction{Yes: assumeYes})
+		_, err := output.Confirmation(output.Interaction{JSON: outputJSON, Yes: assumeYes})
 		return err
 	}
 	if p.Err() != nil {
 		return nil
 	}
-	_, err := output.Confirmation(output.Interaction{InputTTY: stdoutEnv().InputTTY, Yes: assumeYes})
+	_, err := output.Confirmation(output.Interaction{InputTTY: stdoutEnv().InputTTY, JSON: outputJSON, Yes: assumeYes})
 	return err
 }
 
