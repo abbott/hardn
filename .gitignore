@@ -39,6 +39,8 @@
 
 !docs/**/*.md
 !.github/**/*.yml
+# ci.yml's check job installs ansible-core from it
+!/.github/ansible-requirements.txt
 !.golangci.yml
 
 # Test fixtures and golden files (Phase 0.7, 1D, 6)
@@ -48,11 +50,21 @@
 # Design-system review screenshots (freeze PNGs) and README images
 !docs/**/*.png
 
+# The Ansible collection, every file (docs/engine/design-ansible.md §4.2)
+!/ansible_collections/**
+
 # Allow directories (to enable more granular allow rules)
 !*/
 
 # vendor/ is not committed (go mod vendor regenerates it); keep below !*/ so this wins
 /vendor/
+
+# The collection's build junk: what galaxy.yml's build_ignore leaves out, and
+# Python caches. Below !*/ so the directory rules win.
+/ansible_collections/**/*.tar.gz
+/ansible_collections/**/*.retry
+/ansible_collections/**/tests/output/
+/ansible_collections/**/__pycache__/
 
 # Allow .scratch directory itself
 #!.scratch/

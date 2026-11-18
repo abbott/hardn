@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "hardnVersion": "0.0.0-hand",
+  "mode": "apply",
+  "result": {
+    "outcome": "awaiting-confirmation",
+    "exitCode": 0,
+    "id": "<id>",
+    "risk": "lockout",
+    "confirm": {
+      "deadline": "2026-11-18T12:03:00Z",
+      "approximate": false,
+      "via": ["192.0.2.10:2020"],
+      "command": "sudo hardn confirm",
+      "undo": "sudo hardn rollback <id>"
+    }
+  },
+  "changes": [],
+  "errors": []
+}

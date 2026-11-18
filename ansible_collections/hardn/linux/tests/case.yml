@@ -1,0 +1,89 @@
+---
+# One case: the apply role against tests/fake-hardn, then its state (ok,
+# changed or failed), its message, hardn_results, the diffs shown and the
+# argv of each call. Included by apply.yml, check.yml and diff.yml.
+
+- name: "{{ case.name }}: reset"
+  ansible.builtin.set_fact:
+    hardn_results: {}
+    _hardn_verdict: {}
+    _hardn_plan: {}
+    _hardn_apply: {}
+    _hardn_diff: {}
+    _hardn_rollback_shown: {}
+    _case_failed: false
+    _case_msg: ""
+
+- name: "{{ case.name }}: clear the argv file"
+  ansible.builtin.copy:
+    content: ""
+    dest: "{{ _argv_file }}"
+    mode: "0600"
+  check_mode: false
+  diff: false
+
+- name: "{{ case.name }}"
+  environment:
+    HARDN_FAKE_SCENARIO: "{{ case.scenario | default('none') }}"
+    HARDN_FAKE_ARGV: "{{ _argv_file }}"
+    HARDN_FAKE_EXIT: "{{ case.exit | default('') }}"
+  block:
+    - name: "{{ case.name }}: run the role"
+      ansible.builtin.include_role:
+        name: hardn.linux.apply
+      vars:
+        hardn_controls: "{{ case.controls }}"
+        hardn_bin: "{{ playbook_dir }}/fake-hardn"
+        hardn_become: false
+        hardn_username: "{{ case.username | default('') }}"
+        hardn_config_path: "{{ case.config_path | default('') }}"
+
+    - name: "{{ case.name }}: keep the message"
+      ansible.builtin.set_fact:
+        _case_msg: "{{ _hardn_verdict.msg }}"
+  rescue:
+    - name: "{{ case.name }}: keep the failure"
+      ansible.builtin.set_fact:
+        _case_failed: true
+        _case_msg: "{{ ansible_failed_result.msg }}"
+
+- name: "{{ case.name }}: check state, message, argv and diffs"
+  ansible.builtin.assert:
+    that:
+      - _case_state == case.state
+      - (case.msg_part is defined and case.msg_part in _case_msg) or _case_msg == case.msg
+      - _case_argv == case.argv
+      # hardn's own calls are never changed: the verdict alone is.
+      - _hardn_plan is not changed
+      - _hardn_apply is not changed
+      - _case_diffs == case.diffs | default([])
+      - (_hardn_rollback_shown != {} and _hardn_rollback_shown is not skipped) == case.rollback | default(false)
+      - hardn_results.keys() | sort == (case.results | default({})).keys() | sort
+    fail_msg: >-
+      state {{ _case_state }}, message {{ _case_msg | to_json }}, argv {{ _case_argv | to_json }},
+      diffs {{ _case_diffs | to_json }}, results {{ hardn_results.keys() | list | to_json }},
+      plan changed {{ _hardn_plan is changed }}, apply changed {{ _hardn_apply is changed }}
+    quiet: true
+  vars:
+    _case_state: "{{ 'failed' if _case_failed else ('changed' if _hardn_verdict.changed else 'ok') }}"
+    _case_argv: "{{ lookup('ansible.builtin.file', _argv_file).splitlines() | map('split', '\t') | list }}"
+    _case_diffs: >-
+      {{ (_hardn_diff.results | default([])) | selectattr('msg', 'defined')
+         | map(attribute='_hardn_change.id') | list }}
+
+- name: "{{ case.name }}: check hardn_results"
+  ansible.builtin.assert:
+    that:
+      - _got.rc == item.value.rc
+      - _got.outcome == item.value.outcome
+      - _got.id == item.value.id
+      - _got.risk == item.value.risk
+      - _got.errors | map(attribute='code') | list == item.value.codes
+      - _got.changes | map(attribute='id') | list == item.value.changes
+    fail_msg: "hardn_results[{{ item.key }}] is {{ _got | to_json }}"
+    quiet: true
+  loop: "{{ (case.results | default({})) | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+  vars:
+    _got: "{{ hardn_results[item.key] }}"

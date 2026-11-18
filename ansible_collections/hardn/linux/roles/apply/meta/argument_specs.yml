@@ -1,0 +1,33 @@
+---
+argument_specs:
+  main:
+    short_description: Run hardn's operation flags, one flag per call
+    description:
+      - Runs C(hardn <flag> --dry-run=false --yes --output json) for each control, in the order given.
+      - Under C(--check) it runs C(hardn -n <flag> --output json) instead and applies nothing.
+      - A refusal, a rollback or a skipped row fails the task. Lockout-risk changes stay manual.
+    options:
+      hardn_controls:
+        description:
+          - The controls to run, in order. C(dns) is C(-g), C(user) C(-c), C(firewall) C(-w),
+            C(root_login) C(-d), C(run_all) C(-r).
+        type: list
+        elements: str
+        required: true
+        choices: [dns, user, firewall, root_login, run_all]
+      hardn_username:
+        description: The user C(-c) creates (C(-u)). Needed for C(user).
+        type: str
+        default: ""
+      hardn_config_path:
+        description: The hardn.yml to read (C(-f)). Empty for hardn's own search path.
+        type: str
+        default: ""
+      hardn_bin:
+        description: Where hardn is on the host.
+        type: str
+        default: /usr/local/bin/hardn
+      hardn_become:
+        description: Run hardn with C(become). hardn needs root.
+        type: bool
+        default: true

@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "hardnVersion": "0.0.0-hand",
+  "mode": "plan",
+  "result": {
+    "outcome": "changes-needed",
+    "exitCode": 3,
+    "id": "<id>",
+    "risk": "lockout"
+  },
+  "changes": [
+    {
+      "id": "firewall.incoming/firewall",
+      "control": "firewall.incoming",
+      "risk": "lockout",
+      "diff": "",
+      "status": "planned"
+    }
+  ],
+  "errors": []
+}

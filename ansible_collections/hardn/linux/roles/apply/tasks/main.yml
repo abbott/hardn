@@ -1,0 +1,24 @@
+---
+- name: Check that a control is named
+  ansible.builtin.assert:
+    that: hardn_controls | length > 0
+    fail_msg: name a control in hardn_controls
+    quiet: true
+
+- name: Check that user has a username
+  ansible.builtin.assert:
+    that: "'user' not in hardn_controls or hardn_username | length > 0"
+    fail_msg: user needs hardn_username
+    quiet: true
+
+- name: Run hardn, one control at a time
+  ansible.builtin.include_tasks: control.yml
+  loop: "{{ hardn_controls }}"
+  loop_control:
+    loop_var: hardn_control
+  vars:
+    _hardn_flag: "{{ _hardn_flags[hardn_control] }}"
+    _hardn_argv: >-
+      {{ [hardn_bin]
+         + (['-f', hardn_config_path] if hardn_config_path | length > 0 else [])
+         + (['-u', hardn_username] if hardn_control == 'user' else []) }}

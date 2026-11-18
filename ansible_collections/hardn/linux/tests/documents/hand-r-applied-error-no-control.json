@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "hardnVersion": "0.0.0-hand",
+  "mode": "apply",
+  "result": {
+    "outcome": "applied",
+    "exitCode": 0,
+    "id": "<id>",
+    "risk": "plain"
+  },
+  "changes": [],
+  "errors": [
+    {
+      "code": "DNS_NOT_EFFECTIVE",
+      "message": "hand-made: an error that names no control",
+      "control": "",
+      "change": "",
+      "step": "",
+      "why": "",
+      "fix": ""
+    }
+  ]
+}

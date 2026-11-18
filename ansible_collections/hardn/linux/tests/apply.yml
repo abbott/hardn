@@ -1,0 +1,316 @@
+---
+# The apply role's normal runs against tests/fake-hardn: one case per row
+# of docs/engine/design-ansible.md §4.3 that the role owns. run.sh runs it
+# with neither --check nor --diff.
+- name: Apply, normal runs
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    _argv_file: "{{ lookup('ansible.builtin.env', 'HARDN_TEST_TMP') }}/argv"
+    cases:
+      # apply: 0 nothing-to-do -> ok
+      - name: dns, nothing to do
+        scenario: g-nothing-to-do
+        controls: [dns]
+        state: ok
+        msg: nothing to do
+        argv: [[-g, --dry-run=false, --yes, --output, json]]
+        results:
+          dns: {rc: 0, outcome: nothing-to-do, id: <id>, risk: plain, codes: [], changes: []}
+      # apply: 0 applied -> changed
+      - name: dns, applied
+        scenario: g-applied
+        controls: [dns]
+        state: changed
+        msg: applied
+        argv: [[-g, --dry-run=false, --yes, --output, json]]
+        results:
+          dns: {rc: 0, outcome: applied, id: <id>, risk: plain, codes: [], changes: [dns.nameservers/set]}
+      - name: user, applied, with -f and -u
+        scenario: c-applied
+        controls: [user]
+        username: carol
+        config_path: /etc/hardn/fleet.yml
+        state: changed
+        msg: applied
+        argv: [[-f, /etc/hardn/fleet.yml, -u, carol, -c, --dry-run=false, --yes, --output, json]]
+        results:
+          user: {rc: 0, outcome: applied, id: <id>, risk: plain, codes: [], changes: [users.admin/create, users.admin/grant]}
+      # argv is a list, run with no shell: each value stays one argument
+      - name: dns, a config path with a space and a semicolon
+        scenario: g-applied
+        controls: [dns]
+        config_path: /etc/hardn/my fleet;id.yml
+        state: changed
+        msg: applied
+        argv: [[-f, "/etc/hardn/my fleet;id.yml", -g, --dry-run=false, --yes, --output, json]]
+        results:
+          dns: {rc: 0, outcome: applied, id: <id>, risk: plain, codes: [], changes: [dns.nameservers/set]}
+      - name: user, a username with a space
+        scenario: c-applied
+        controls: [user]
+        username: carol smith
+        state: changed
+        msg: applied
+        argv: [[-u, carol smith, -c, --dry-run=false, --yes, --output, json]]
+        results:
+          user: {rc: 0, outcome: applied, id: <id>, risk: plain, codes: [], changes: [users.admin/create, users.admin/grant]}
+      - name: user without hardn_username
+        scenario: c-applied
+        controls: [user]
+        state: failed
+        msg: user needs hardn_username
+        argv: []
+      - name: an unknown control
+        scenario: g-applied
+        controls: [ssh]
+        state: failed
+        msg_part: hardn_controls
+        argv: []
+      - name: no control
+        scenario: g-applied
+        controls: []
+        state: failed
+        msg: name a control in hardn_controls
+        argv: []
+      # lockout-risk plan: 1, PLAN_REFUSED -> failed
+      - name: user, refused
+        scenario: c-refused
+        controls: [user]
+        username: carol
+        state: failed
+        msg: "lockout risk: run it on a terminal (PLAN_REFUSED)"
+        argv: [[-u, carol, -c, --dry-run=false, --yes, --output, json]]
+        results:
+          user: {rc: 1, outcome: refused, id: <id>, risk: plain, codes: [PLAN_REFUSED],
+                 changes: [users.admin/create, users.admin/grant]}
+      - name: root_login, lockout risk
+        scenario: d-lockout-refused
+        controls: [root_login]
+        state: failed
+        msg: "lockout risk: run it on a terminal (PLAN_REFUSED)"
+        argv: [[-d, --dry-run=false, --yes, --output, json]]
+        results:
+          root_login: {rc: 1, outcome: refused, id: <id>, risk: lockout, codes: [PLAN_REFUSED],
+                       changes: [hardn.boot-unit, ssh.login/files, ssh.login/reload, ssh.login/verify]}
+      - name: firewall, lockout risk
+        scenario: w-lockout-refused
+        controls: [firewall]
+        state: failed
+        msg: "lockout risk: run it on a terminal (PLAN_REFUSED)"
+        argv: [[-w, --dry-run=false, --yes, --output, json]]
+        results:
+          firewall: {rc: 1, outcome: refused, id: <id>, risk: lockout, codes: [PLAN_REFUSED],
+                     changes: [hardn.boot-unit, firewall.incoming/firewall]}
+      # firewall on EL: 1, FIREWALL_EL_READ_ONLY -> failed
+      - name: firewall on EL
+        scenario: w-el
+        controls: [firewall]
+        state: failed
+        msg: -w is read-only on this distribution (FIREWALL_EL_READ_ONLY)
+        argv: [[-w, --dry-run=false, --yes, --output, json]]
+        results:
+          firewall: {rc: 1, outcome: failed, id: "", risk: "", codes: [FIREWALL_EL_READ_ONLY], changes: []}
+      # a change waits: 1, CHANGE_PENDING -> failed
+      - name: dns, a change waits
+        scenario: g-change-pending
+        controls: [dns]
+        state: failed
+        msg: a change waits for hardn confirm (CHANGE_PENDING)
+        argv: [[-g, --dry-run=false, --yes, --output, json]]
+        results:
+          dns: {rc: 1, outcome: refused, id: <id>, risk: plain, codes: [CHANGE_PENDING], changes: [dns.nameservers/set]}
+      # run_all, a change waits: empty stdout -> failed, stderr shown
+      - name: run_all, refused before the engine
+        scenario: hand-empty-stdout
+        controls: [run_all]
+        state: failed
+        msg: "no report from hardn (exit 1): fake-hardn: refused before the plan"
+        argv: [[-r, --dry-run=false, --yes, --output, json]]
+        results:
+          run_all: {rc: 1, outcome: "", id: "", risk: "", codes: [], changes: []}
+      # plan moved: 1, PLAN_CHANGED -> failed
+      - name: dns, the plan moved
+        scenario: g-plan-changed
+        controls: [dns]
+        state: failed
+        msg: "the host changed since the plan: run again (PLAN_CHANGED)"
+        argv: [[-g, --dry-run=false, --yes, --output, json]]
+        results:
+          dns: {rc: 1, outcome: refused, id: <id>, risk: plain, codes: [PLAN_CHANGED], changes: [dns.nameservers/set]}
+      # the apply failed: 1 rolled-back or rollback-incomplete -> failed, rollback shown
+      - name: dns, rolled back
+        scenario: g-rolled-back
+        controls: [dns]
+        state: failed
+        msg: the apply failed and was rolled back (DNS_NOT_EFFECTIVE)
+        rollback: true
+        argv: [[-g, --dry-run=false, --yes, --output, json]]
+        results:
+          dns: {rc: 1, outcome: rolled-back, id: <id>, risk: plain, codes: [DNS_NOT_EFFECTIVE], changes: [dns.nameservers/set]}
+      - name: dns, rollback incomplete
+        scenario: hand-rollback-incomplete
+        controls: [dns]
+        state: failed
+        msg: "the apply failed; its rollback did not finish: run sudo hardn rollback <id> (DNS_NOT_EFFECTIVE)"
+        rollback: true
+        argv: [[-g, --dry-run=false, --yes, --output, json]]
+        results:
+          dns: {rc: 1, outcome: rollback-incomplete, id: <id>, risk: plain, codes: [DNS_NOT_EFFECTIVE], changes: []}
+      # apply: 3 or mode plan -> failed, hardn.yml's dryRun
+      - name: dns, a plan with changes
+        scenario: g-plan
+        controls: [dns]
+        state: failed
+        msg: "hardn only planned: check hardn.yml's dryRun"
+        argv: [[-g, --dry-run=false, --yes, --output, json]]
+        results:
+          dns: {rc: 3, outcome: changes-needed, id: <id>, risk: plain, codes: [], changes: [dns.nameservers/set]}
+      - name: dns, a plan with nothing to do
+        scenario: g-plan-nothing-to-do
+        controls: [dns]
+        state: failed
+        msg: "hardn only planned: check hardn.yml's dryRun"
+        argv: [[-g, --dry-run=false, --yes, --output, json]]
+        results:
+          dns: {rc: 0, outcome: nothing-to-do, id: <id>, risk: plain, codes: [], changes: []}
+      - name: dns, exit 3 from an apply
+        scenario: hand-apply-exit-3
+        controls: [dns]
+        state: failed
+        msg: "hardn only planned: check hardn.yml's dryRun"
+        argv: [[-g, --dry-run=false, --yes, --output, json]]
+        results:
+          dns: {rc: 3, outcome: changes-needed, id: <id>, risk: plain, codes: [], changes: []}
+      # apply: 0 awaiting-confirmation -> failed, run hardn confirm
+      - name: dns, awaiting confirmation
+        scenario: hand-awaiting-confirmation
+        controls: [dns]
+        state: failed
+        msg: "a change waits: run hardn confirm"
+        argv: [[-g, --dry-run=false, --yes, --output, json]]
+        results:
+          dns: {rc: 0, outcome: awaiting-confirmation, id: <id>, risk: lockout, codes: [], changes: []}
+      # any, refused before the engine: empty stdout -> failed, stderr shown
+      - name: dns, refused before the engine
+        scenario: hand-empty-stdout
+        controls: [dns]
+        state: failed
+        msg: "no report from hardn (exit 1): fake-hardn: refused before the plan"
+        argv: [[-g, --dry-run=false, --yes, --output, json]]
+        results:
+          dns: {rc: 1, outcome: "", id: "", risk: "", codes: [], changes: []}
+      # a schemaVersion other than 1 -> failed, never guessed: its
+      # result.rollback is not shown (diff.yml checks its diffs)
+      - name: dns, schemaVersion 2
+        scenario: hand-schema-2
+        controls: [dns]
+        state: failed
+        msg: hardn's report is schemaVersion 2; this role reads 1
+        rollback: false
+        argv: [[-g, --dry-run=false, --yes, --output, json]]
+        results:
+          dns: {rc: 0, outcome: "", id: "", risk: "", codes: [], changes: []}
+      - name: dns, not JSON
+        scenario: hand-not-json
+        controls: [dns]
+        state: failed
+        msg: hardn's report isn't JSON (exit 0)
+        argv: [[-g, --dry-run=false, --yes, --output, json]]
+        results:
+          dns: {rc: 0, outcome: "", id: "", risk: "", codes: [], changes: []}
+      - name: dns, exit and report disagree
+        scenario: g-applied
+        exit: 130
+        controls: [dns]
+        state: failed
+        msg: hardn exited 130; its report says 0
+        argv: [[-g, --dry-run=false, --yes, --output, json]]
+        results:
+          dns: {rc: 130, outcome: applied, id: <id>, risk: plain, codes: [], changes: [dns.nameservers/set]}
+      - name: dns, another error
+        scenario: g-no-yes
+        controls: [dns]
+        state: failed
+        msg: "hardn failed (exit 2): CONFIRMATION_REQUIRED"
+        argv: [[-g, --dry-run=false, --yes, --output, json]]
+        results:
+          dns: {rc: 2, outcome: usage-error, id: <id>, risk: plain, codes: [CONFIRMATION_REQUIRED], changes: [dns.nameservers/set]}
+      # run_all, rows skipped: 0 or 1 with errors[] naming them -> failed, the rows named
+      - name: run_all, a row skipped, the rest applied
+        scenario: r-skipped-applied
+        controls: [run_all]
+        state: failed
+        msg: "rows skipped: firewall.incoming; the rest: applied"
+        argv: [[-r, --dry-run=false, --yes, --output, json]]
+        results:
+          run_all: {rc: 0, outcome: applied, id: <id>, risk: plain, codes: [UFW_NOT_INSTALLED], changes: [dns.nameservers/set]}
+      - name: run_all, a row skipped, lockout risk
+        scenario: r-skipped-lockout-refused
+        controls: [run_all]
+        state: failed
+        msg: "lockout risk: run it on a terminal (PLAN_REFUSED); rows skipped: firewall.incoming"
+        argv: [[-r, --dry-run=false, --yes, --output, json]]
+        results:
+          run_all: {rc: 1, outcome: refused, id: <id>, risk: lockout, codes: [PLAN_REFUSED, UFW_NOT_INSTALLED],
+                    changes: [hardn.boot-unit, ssh.login/files, dns.nameservers/set, ssh.login/reload, ssh.login/verify]}
+      - name: run_all, applied
+        scenario: r-plain-applied-terminal
+        controls: [run_all]
+        state: changed
+        msg: applied
+        argv: [[-r, --dry-run=false, --yes, --output, json]]
+        results:
+          run_all: {rc: 0, outcome: applied, id: <id>, risk: plain, codes: [], changes: [dns.nameservers/set]}
+      - name: run_all, applied, an error naming no control
+        scenario: hand-r-applied-error-no-control
+        controls: [run_all]
+        state: failed
+        msg: "rows skipped: DNS_NOT_EFFECTIVE; the rest: applied"
+        argv: [[-r, --dry-run=false, --yes, --output, json]]
+        results:
+          run_all: {rc: 0, outcome: applied, id: <id>, risk: plain, codes: [DNS_NOT_EFFECTIVE], changes: []}
+      # -u goes with user alone
+      - name: run_all with hardn_username
+        scenario: r-plain-applied-terminal
+        controls: [run_all]
+        username: carol
+        state: changed
+        msg: applied
+        argv: [[-r, --dry-run=false, --yes, --output, json]]
+        results:
+          run_all: {rc: 0, outcome: applied, id: <id>, risk: plain, codes: [], changes: [dns.nameservers/set]}
+      # one flag per call, in order
+      - name: dns and firewall, nothing to do
+        scenario: g-nothing-to-do
+        controls: [dns, firewall]
+        state: ok
+        msg: nothing to do
+        argv: [[-g, --dry-run=false, --yes, --output, json], [-w, --dry-run=false, --yes, --output, json]]
+        results:
+          dns: {rc: 0, outcome: nothing-to-do, id: <id>, risk: plain, codes: [], changes: []}
+          firewall: {rc: 0, outcome: nothing-to-do, id: <id>, risk: plain, codes: [], changes: []}
+      - name: firewall fails, dns is not run
+        scenario: w-el
+        controls: [firewall, dns]
+        state: failed
+        msg: -w is read-only on this distribution (FIREWALL_EL_READ_ONLY)
+        argv: [[-w, --dry-run=false, --yes, --output, json]]
+        results:
+          firewall: {rc: 1, outcome: failed, id: "", risk: "", codes: [FIREWALL_EL_READ_ONLY], changes: []}
+  tasks:
+    - name: Check that run.sh started this play, with neither --check nor --diff
+      ansible.builtin.assert:
+        that:
+          - lookup('ansible.builtin.env', 'HARDN_TEST_TMP') | length > 0
+          - not ansible_check_mode
+          - not ansible_diff_mode
+        quiet: true
+
+    - name: Run each case
+      ansible.builtin.include_tasks: case.yml
+      loop: "{{ cases }}"
+      loop_control:
+        loop_var: case
+        label: "{{ case.name }}"
