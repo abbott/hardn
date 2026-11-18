@@ -188,6 +188,99 @@ What differs on Alpine, on Rocky, Alma, RHEL, CentOS Stream and Oracle, on Proxm
 | [output.md](docs/reference/output.md) | the JSON document and its codes |
 | [roadmap.md](docs/roadmap.md) | planned features |
 
+## FAQ
+
+<details>
+<summary>Ansible and scripts exist, why use hardn?</summary>
+
+hardn reads the host first, shows each change with diffs before it happens, refuses an SSH or firewall change it can't show to be safe, and rolls back a lockout-risk change that nobody confirms. It works on one host at a time, from a menu. Use Ansible to apply global settings to many hosts at once. [GOVERNANCE.md](.github/GOVERNANCE.md#what-hardn-is-not)
+
+</details>
+
+<details>
+<summary>Is VPS supported?</summary>
+
+Yes, with a supported distribution: a VPS is a virtual machine. hardn secures the host directly on your VPS provider. [usage.md](docs/usage.md#the-menu)
+
+</details>
+
+<details>
+<summary>Which Linux distributions are supported?</summary>
+
+Those in [Supported Distributions](#supported-distributions), at the releases listed there. What differs on each: [platforms.md](docs/platforms.md)
+
+</details>
+
+<details>
+<summary>What about a distribution or release that isn't listed?</summary>
+
+On an unlisted release of a listed distribution, hardn shows its screens and refuses every change. On any other distribution, it doesn't start. Arch Linux and Fedora Server are on the roadmap, with no date; to ask for another, use the [feature request form](https://github.com/abbott/hardn/issues/new?template=feature_request.yml). [roadmap.md](docs/roadmap.md#platforms)
+
+</details>
+
+<details>
+<summary>Does it work on Proxmox VE or TrueNAS?</summary>
+
+Proxmox VE 9 is supported, with a warning on every plan. On a node, hardn makes root's SSH login key-only rather than off, leaves SSH on port 22, and only reads the firewall (pve-firewall). TrueNAS writes its own files back, so hardn shows its screens and refuses every change: use TrueNAS's web UI. [platforms.md](docs/platforms.md#proxmox)
+
+</details>
+
+<details>
+<summary>Does it run on ARM, such as a Raspberry Pi?</summary>
+
+On 64-bit ARM, yes: each release has a linux-arm64 build, and 64-bit Raspberry Pi OS is treated as Debian, with warnings. There is no 32-bit ARM build, so 32-bit Raspberry Pi OS and armv7 aren't supported. [platforms.md](docs/platforms.md#raspberry-pi-os)
+
+</details>
+
+<details>
+<summary>Can it lock me out, and what if it does?</summary>
+
+hardn refuses an SSH or firewall change it can't show to be safe, such as turning password login off while an admin has a password and no key. If a change still cuts you off, wait: unless `sudo hardn confirm` comes from a new SSH connection within 3 minutes (by default), the change is rolled back, across a reboot too. [safeguards.md](docs/safeguards.md)
+
+</details>
+
+<details>
+<summary>Can I undo a change?</summary>
+
+Until a lockout-risk change is confirmed, `sudo hardn rollback <id>` undoes it. Otherwise, most screens undo their own change, such as Kernel's Remove settings or NTP's Remove servers. [safeguards.md](docs/safeguards.md)
+
+</details>
+
+<details>
+<summary>Can it run unattended, from a script or cron?</summary>
+
+Yes. Off a terminal hardn never asks: `--yes` applies a change that can't lock you out, and one that could is refused even with it. Exit statuses say what happened, `system-details` and `check` print JSON, and `hardn check` from cron tells you when a host is no longer as you left it. [usage.md](docs/usage.md#flags-and-commands)
+
+</details>
+
+<details>
+<summary>Does it send data anywhere?</summary>
+
+No: hardn makes no network request. With an optional (default: off) release check, once a day, hardn compares the host's hardn version with GitHub.com.  [configuration.md](docs/configuration.md#checkreleases-new-releases)
+
+</details>
+
+<details>
+<summary>Is it a compliance tool?</summary>
+
+No: hardn certifies nothing, and it isn't a vulnerability scanner or a substitute for monitoring and audits. `hardn system-details --output markdown` writes a report of each control and its evidence, to hand to an auditor. [GOVERNANCE.md](.github/GOVERNANCE.md#what-hardn-is-not)
+
+</details>
+
+<details>
+<summary>How do I check a release is genuine?</summary>
+
+Check its attestation, which shows hardn's workflow built the binary from its tag. `verify.sh` checks it with gh; the page also shows how for a binary already installed, and offline. [verify.md](docs/verify.md#verify-a-release)
+
+</details>
+
+<details>
+<summary>What does it cost?</summary>
+
+hardn is free software under the GNU AGPL v3 [LICENSE](LICENSE), with no warranty. 
+
+</details>
+
 ## How to Help
 
 I provide `hardn`, and my commitment to it, as a public service. Code isn't expected from anyone. In order of what helps most:
