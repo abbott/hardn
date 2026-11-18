@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "hardnVersion": "0.0.0-hand",
+  "mode": "apply",
+  "result": {
+    "outcome": "changes-needed",
+    "exitCode": 3,
+    "id": "<id>",
+    "risk": "plain"
+  },
+  "changes": [],
+  "errors": []
+}

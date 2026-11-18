@@ -1,0 +1,172 @@
+---
+# One control, one flag, one call to hardn: a plan under --check, an apply
+# otherwise. The last task, "hardn <flag>", is ok, changed or failed as
+# docs/engine/design-ansible.md §4.3 maps hardn's exit and report.
+
+- name: "hardn -n {{ _hardn_flag }}"
+  ansible.builtin.command:
+    argv: "{{ _hardn_argv + ['-n', _hardn_flag, '--output', 'json'] }}"
+  become: "{{ hardn_become }}"
+  check_mode: false
+  changed_when: false
+  failed_when: false
+  when: ansible_check_mode
+  register: _hardn_plan
+
+- name: "hardn {{ _hardn_flag }} --yes"
+  ansible.builtin.command:
+    argv: "{{ _hardn_argv + [_hardn_flag, '--dry-run=false', '--yes', '--output', 'json'] }}"
+  become: "{{ hardn_become }}"
+  changed_when: false
+  failed_when: false
+  when: not ansible_check_mode
+  register: _hardn_apply
+
+- name: "hardn {{ _hardn_flag }}: keep its output"
+  ansible.builtin.set_fact:
+    _hardn_out:
+      rc: "{{ _hardn_call.rc }}"
+      stdout: "{{ _hardn_call.stdout }}"
+      stderr: "{{ _hardn_call.stderr }}"
+  vars:
+    _hardn_call: "{{ _hardn_plan if ansible_check_mode else _hardn_apply }}"
+
+- name: "hardn {{ _hardn_flag }}: read its report"
+  block:
+    - name: "hardn {{ _hardn_flag }}: parse the report"
+      ansible.builtin.set_fact:
+        _hardn_doc: "{{ (_hardn_out.stdout | from_json) if _hardn_out.stdout | trim | length > 0 else none }}"
+  rescue:
+    - name: "hardn {{ _hardn_flag }}: the report isn't JSON"
+      ansible.builtin.set_fact:
+        _hardn_doc: "{{ none }}"
+
+# A report of a schemaVersion other than 1 is not read, never guessed: the
+# tasks below read it only when _hardn_v1 is true, or through _hardn_d; the
+# verdict reads its schemaVersion alone.
+- name: "hardn {{ _hardn_flag }}: check its schemaVersion"
+  ansible.builtin.set_fact:
+    _hardn_v1: "{{ _hardn_doc is mapping and _hardn_doc.schemaVersion | default(none) == 1 }}"
+
+# _hardn_d is the report when it is schemaVersion 1, else empty.
+- name: "hardn {{ _hardn_flag }}: record the result"
+  ansible.builtin.set_fact:
+    _hardn_d: "{{ _hardn_read }}"
+    hardn_results: "{{ hardn_results | default({}) | combine({hardn_control: _hardn_result}) }}"
+  vars:
+    _hardn_read: "{{ _hardn_doc if _hardn_v1 else {} }}"
+    _hardn_result:
+      rc: "{{ _hardn_out.rc }}"
+      outcome: "{{ _hardn_read.result.outcome | default('') }}"
+      id: "{{ _hardn_read.result.id | default('') }}"
+      risk: "{{ _hardn_read.result.risk | default('') }}"
+      changes: "{{ _hardn_read.changes | default([]) }}"
+      errors: "{{ _hardn_read.errors | default([]) }}"
+
+- name: "hardn {{ _hardn_flag }}: diff"
+  ansible.builtin.debug:
+    msg: "{{ _hardn_change.diff.splitlines() }}"
+  loop: "{{ (_hardn_doc.changes | default([]) if _hardn_v1 else []) | selectattr('diff') | list }}"
+  loop_control:
+    loop_var: _hardn_change
+    label: "{{ _hardn_change.id }}"
+  when: ansible_diff_mode
+  register: _hardn_diff
+
+- name: "hardn {{ _hardn_flag }}: rollback"
+  ansible.builtin.debug:
+    var: _hardn_doc.result.rollback
+  when: _hardn_v1 and _hardn_doc.result.rollback is defined
+  register: _hardn_rollback_shown
+
+- name: "hardn {{ _hardn_flag }}"
+  ansible.builtin.debug:
+    msg: "{{ _hardn_msg }}"
+  changed_when: _hardn_state == 'changed'
+  failed_when: _hardn_state == 'failed'
+  register: _hardn_verdict
+  vars:
+    _hardn_r: "{{ _hardn_d.result | default({}) }}"
+    _hardn_rc: "{{ _hardn_out.rc }}"
+    _hardn_errors: "{{ _hardn_d.errors | default([]) }}"
+    _hardn_codes: "{{ _hardn_errors | map(attribute='code') | unique | join(', ') }}"
+    # -r's rows left out: each error that names a control and no change.
+    _hardn_rows: >-
+      {{ (_hardn_errors | selectattr('control') | rejectattr('change')
+          | map(attribute='control') | unique | list)
+         if hardn_control == 'run_all' else [] }}
+    _hardn_kind: >-
+      {%- if _hardn_out.stdout | trim | length == 0 -%}no-report
+      {%- elif _hardn_doc is not mapping -%}not-json
+      {%- elif _hardn_doc.schemaVersion | default(none) != 1 -%}schema
+      {%- elif _hardn_r.exitCode | default(none) != _hardn_rc -%}exit-mismatch
+      {%- elif 'PLAN_REFUSED' in _hardn_errors | map(attribute='code') -%}lockout
+      {%- elif 'FIREWALL_EL_READ_ONLY' in _hardn_errors | map(attribute='code') -%}el
+      {%- elif 'CHANGE_PENDING' in _hardn_errors | map(attribute='code') -%}pending
+      {%- elif 'PLAN_CHANGED' in _hardn_errors | map(attribute='code') -%}plan-changed
+      {%- elif _hardn_r.outcome in ['rolled-back', 'rollback-incomplete'] -%}{{ _hardn_r.outcome }}
+      {%- elif ansible_check_mode and _hardn_d.mode != 'plan' -%}not-plan
+      {%- elif not ansible_check_mode and (_hardn_d.mode == 'plan' or _hardn_rc == 3) -%}dry-run
+      {%- elif _hardn_r.outcome == 'awaiting-confirmation' -%}awaiting
+      {%- elif _hardn_rc == 0 and _hardn_r.outcome == 'nothing-to-do' -%}nothing-to-do
+      {%- elif _hardn_rc == 0 and _hardn_r.outcome == 'applied' -%}applied
+      {%- elif _hardn_rc == 3 and _hardn_r.outcome == 'changes-needed' -%}changes-needed
+      {%- elif _hardn_rc != 0 -%}error
+      {%- else -%}unexpected
+      {%- endif -%}
+    _hardn_done: "{{ _hardn_kind in ['nothing-to-do', 'applied', 'changes-needed'] }}"
+    # A -r run that left anything out is never ok or changed.
+    _hardn_left_out: >-
+      {{ _hardn_rows | length > 0
+         or (hardn_control == 'run_all' and _hardn_done and _hardn_errors | length > 0) }}
+    _hardn_state: >-
+      {%- if _hardn_left_out or not _hardn_done -%}failed
+      {%- elif _hardn_kind == 'nothing-to-do' -%}ok
+      {%- else -%}changed
+      {%- endif -%}
+    _hardn_base: >-
+      {%- if _hardn_kind == 'no-report' -%}
+      no report from hardn (exit {{ _hardn_rc }}): {{ _hardn_out.stderr | trim or 'nothing on stderr' }}
+      {%- elif _hardn_kind == 'not-json' -%}
+      hardn's report isn't JSON (exit {{ _hardn_rc }})
+      {%- elif _hardn_kind == 'schema' -%}
+      hardn's report is schemaVersion {{ _hardn_doc.schemaVersion | default('missing') }}; this role reads 1
+      {%- elif _hardn_kind == 'exit-mismatch' -%}
+      hardn exited {{ _hardn_rc }}; its report says {{ _hardn_r.exitCode | default('nothing') }}
+      {%- elif _hardn_kind == 'lockout' -%}
+      lockout risk: run it on a terminal (PLAN_REFUSED)
+      {%- elif _hardn_kind == 'el' -%}
+      -w is read-only on this distribution (FIREWALL_EL_READ_ONLY)
+      {%- elif _hardn_kind == 'pending' -%}
+      a change waits for hardn confirm (CHANGE_PENDING)
+      {%- elif _hardn_kind == 'plan-changed' -%}
+      the host changed since the plan: run again (PLAN_CHANGED)
+      {%- elif _hardn_kind == 'rolled-back' -%}
+      the apply failed and was rolled back ({{ _hardn_codes }})
+      {%- elif _hardn_kind == 'rollback-incomplete' -%}
+      the apply failed; its rollback did not finish:
+      {{ ('run ' ~ _hardn_r.rollback.command) if _hardn_r.rollback.command | default('') else 'see result.rollback' }}
+      ({{ _hardn_codes }})
+      {%- elif _hardn_kind == 'not-plan' -%}
+      hardn -n reported mode {{ _hardn_d.mode | default('none') }}, not a plan
+      {%- elif _hardn_kind == 'dry-run' -%}
+      hardn only planned: check hardn.yml's dryRun
+      {%- elif _hardn_kind == 'awaiting' -%}
+      a change waits: run hardn confirm
+      {%- elif _hardn_kind == 'nothing-to-do' -%}
+      nothing to do
+      {%- elif _hardn_kind == 'applied' -%}
+      applied
+      {%- elif _hardn_kind == 'changes-needed' -%}
+      changes needed{{ ' (lockout risk: run it on a terminal)' if _hardn_r.risk == 'lockout' else '' }}
+      {%- elif _hardn_kind == 'error' -%}
+      hardn failed (exit {{ _hardn_rc }}): {{ _hardn_codes or _hardn_r.outcome }}
+      {%- else -%}
+      unexpected report: outcome {{ _hardn_r.outcome | default('none') }}, exit {{ _hardn_rc }}
+      {%- endif -%}
+    _hardn_left: "{{ _hardn_rows | join(', ') if _hardn_rows else _hardn_codes }}"
+    _hardn_msg: >-
+      {%- if not _hardn_left_out -%}{{ _hardn_base }}
+      {%- elif _hardn_done -%}rows skipped: {{ _hardn_left }}; the rest: {{ _hardn_base }}
+      {%- else -%}{{ _hardn_base }}; rows skipped: {{ _hardn_left }}
+      {%- endif -%}

@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "hardnVersion": "0.0.0-hand",
+  "mode": "plan",
+  "result": {
+    "outcome": "changes-needed",
+    "exitCode": 3,
+    "id": "<id>",
+    "risk": "plain"
+  },
+  "changes": [
+    {
+      "id": "dns.nameservers/set",
+      "control": "dns.nameservers",
+      "risk": "plain",
+      "diff": "--- /etc/resolv.conf\n+++ /etc/resolv.conf\n@@ -1 +1,2 @@\n-nameserver 198.51.100.1\n+nameserver 192.0.2.53\n+nameserver 192.0.2.54\n",
+      "status": "planned"
+    }
+  ],
+  "errors": [
+    {
+      "code": "UFW_NOT_INSTALLED",
+      "message": "written by hand",
+      "control": "firewall.incoming",
+      "change": "",
+      "step": "",
+      "why": "ufw isn't installed",
+      "fix": "install it, then try again"
+    }
+  ]
+}

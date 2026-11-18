@@ -1,0 +1,8 @@
+---
+# Each control's hardn flag.
+_hardn_flags:
+  dns: -g
+  user: -c
+  firewall: -w
+  root_login: -d
+  run_all: -r

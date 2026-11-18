@@ -1,0 +1,6 @@
+---
+# hardn_controls has no default: name the controls to run.
+hardn_username: ""
+hardn_config_path: ""
+hardn_bin: /usr/local/bin/hardn
+hardn_become: true

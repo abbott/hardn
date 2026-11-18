@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "hardnVersion": "0.0.0-hand",
+  "mode": "apply",
+  "result": {
+    "outcome": "rollback-incomplete",
+    "exitCode": 1,
+    "id": "<id>",
+    "risk": "plain",
+    "rollback": {
+      "finished": false,
+      "byAnotherProcess": false,
+      "step": "apply",
+      "change": "dns.nameservers/set",
+      "changeUndone": false,
+      "restored": [],
+      "undone": [],
+      "command": "sudo hardn rollback <id>"
+    }
+  },
+  "changes": [],
+  "errors": [
+    {
+      "code": "DNS_NOT_EFFECTIVE",
+      "message": "written by hand",
+      "control": "dns.nameservers",
+      "change": "dns.nameservers/set",
+      "step": "apply",
+      "why": "",
+      "fix": ""
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+#!/bin/sh
+# fake-hardn stands in for hardn in the collection's tests; it never runs
+# hardn. For the scenario $HARDN_FAKE_SCENARIO it prints
+# documents/<scenario>.json on stdout and documents/<scenario>.stderr on
+# stderr, each when there, and exits with $HARDN_FAKE_EXIT, else
+# documents/<scenario>.exit, else the Document's result.exitCode. Each call
+# appends its arguments to $HARDN_FAKE_ARGV, one line per call, a tab
+# between arguments.
+set -eu
+
+docs=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)/documents
+scenario=${HARDN_FAKE_SCENARIO:-}
+case $scenario in
+'' | */* | .*)
+	echo "fake-hardn: HARDN_FAKE_SCENARIO names no scenario: '$scenario'" >&2
+	exit 99
+	;;
+esac
+
+if [ -n "${HARDN_FAKE_ARGV:-}" ]; then
+	tab=$(printf '\t')
+	line=
+	sep=
+	for arg in "$@"; do
+		line=$line$sep$arg
+		sep=$tab
+	done
+	printf '%s\n' "$line" >>"$HARDN_FAKE_ARGV"
+fi
+
+doc=$docs/$scenario.json
+if [ ! -f "$doc" ] && [ ! -f "$docs/$scenario.exit" ]; then
+	echo "fake-hardn: no scenario $scenario in $docs" >&2
+	exit 99
+fi
+if [ -f "$doc" ]; then
+	cat "$doc"
+fi
+if [ -f "$docs/$scenario.stderr" ]; then
+	cat "$docs/$scenario.stderr" >&2
+fi
+
+if [ -n "${HARDN_FAKE_EXIT:-}" ]; then
+	exit "$HARDN_FAKE_EXIT"
+fi
+if [ -f "$docs/$scenario.exit" ]; then
+	exit "$(cat "$docs/$scenario.exit")"
+fi
+code=$(sed -n 's/^ *"exitCode": *\([0-9][0-9]*\),\{0,1\}$/\1/p' "$doc" | head -n 1)
+exit "${code:-1}"

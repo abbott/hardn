@@ -1,0 +1,106 @@
+---
+# The apply role under --check against tests/fake-hardn: hardn -n alone,
+# never the apply (docs/engine/design-ansible.md §4.3, its first row).
+# run.sh runs it with --check --diff, so the plan's diffs are shown too.
+- name: Apply, check mode
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    _argv_file: "{{ lookup('ansible.builtin.env', 'HARDN_TEST_TMP') }}/argv"
+    cases:
+      # --check: 3 changes-needed -> changed
+      - name: dns, changes needed
+        scenario: g-plan
+        controls: [dns]
+        state: changed
+        msg: changes needed
+        argv: [[-n, -g, --output, json]]
+        diffs: [dns.nameservers/set]
+        results:
+          dns: {rc: 3, outcome: changes-needed, id: <id>, risk: plain, codes: [], changes: [dns.nameservers/set]}
+      # --check: 0 nothing-to-do -> ok
+      - name: dns, nothing to do
+        scenario: g-plan-nothing-to-do
+        controls: [dns]
+        state: ok
+        msg: nothing to do
+        argv: [[-n, -g, --output, json]]
+        results:
+          dns: {rc: 0, outcome: nothing-to-do, id: <id>, risk: plain, codes: [], changes: []}
+      - name: user, with -u
+        scenario: g-plan
+        controls: [user]
+        username: carol
+        state: changed
+        msg: changes needed
+        argv: [[-u, carol, -n, -c, --output, json]]
+        diffs: [dns.nameservers/set]
+        results:
+          user: {rc: 3, outcome: changes-needed, id: <id>, risk: plain, codes: [], changes: [dns.nameservers/set]}
+      - name: firewall, a lockout-risk plan
+        scenario: hand-w-plan-lockout
+        controls: [firewall]
+        state: changed
+        msg: "changes needed (lockout risk: run it on a terminal)"
+        argv: [[-n, -w, --output, json]]
+        results:
+          firewall: {rc: 3, outcome: changes-needed, id: <id>, risk: lockout, codes: [], changes: [firewall.incoming/firewall]}
+      # --check: 1, 2 -> failed with errors[].code
+      - name: firewall on EL
+        scenario: w-el
+        controls: [firewall]
+        state: failed
+        msg: -w is read-only on this distribution (FIREWALL_EL_READ_ONLY)
+        argv: [[-n, -w, --output, json]]
+        results:
+          firewall: {rc: 1, outcome: failed, id: "", risk: "", codes: [FIREWALL_EL_READ_ONLY], changes: []}
+      - name: dns, a usage error
+        scenario: hand-plan-usage
+        controls: [dns]
+        state: failed
+        msg: "hardn failed (exit 2): USAGE"
+        argv: [[-n, -g, --output, json]]
+        results:
+          dns: {rc: 2, outcome: usage-error, id: "", risk: "", codes: [USAGE], changes: []}
+      - name: run_all, a row skipped
+        scenario: hand-r-plan-skipped
+        controls: [run_all]
+        state: failed
+        msg: "rows skipped: firewall.incoming; the rest: changes needed"
+        argv: [[-n, -r, --output, json]]
+        diffs: [dns.nameservers/set]
+        results:
+          run_all: {rc: 3, outcome: changes-needed, id: <id>, risk: plain, codes: [UFW_NOT_INSTALLED], changes: [dns.nameservers/set]}
+      - name: dns, an apply's report under -n
+        scenario: g-applied
+        controls: [dns]
+        state: failed
+        msg: hardn -n reported mode apply, not a plan
+        argv: [[-n, -g, --output, json]]
+        diffs: [dns.nameservers/set]
+        results:
+          dns: {rc: 0, outcome: applied, id: <id>, risk: plain, codes: [], changes: [dns.nameservers/set]}
+      - name: dns, refused before the engine
+        scenario: hand-empty-stdout
+        controls: [dns]
+        state: failed
+        msg: "no report from hardn (exit 1): fake-hardn: refused before the plan"
+        argv: [[-n, -g, --output, json]]
+        results:
+          dns: {rc: 1, outcome: "", id: "", risk: "", codes: [], changes: []}
+  tasks:
+    - name: Check that run.sh started this play with --check --diff
+      ansible.builtin.assert:
+        that:
+          - lookup('ansible.builtin.env', 'HARDN_TEST_TMP') | length > 0
+          - ansible_check_mode
+          - ansible_diff_mode
+        quiet: true
+
+    - name: Run each case
+      ansible.builtin.include_tasks: case.yml
+      loop: "{{ cases }}"
+      loop_control:
+        loop_var: case
+        label: "{{ case.name }}"

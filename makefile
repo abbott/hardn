@@ -310,9 +310,11 @@ dev-run:
 #                           so it needs no change when vendor/ stops being
 #                           committed. Override: make check CHECK_GOFLAGS=...
 #
-# Tools come from PATH: go, golangci-lint, govulncheck, zizmor, actionlint and
+# Tools come from PATH: go, golangci-lint, govulncheck, zizmor, actionlint,
 # shellcheck (actionlint runs it on every run: script; check-install runs it
-# on install.sh, verify.sh and scripts/install_test.sh).
+# on install.sh, verify.sh, scripts/install_test.sh and the collection's test
+# scripts) and ansible-core's ansible-playbook (check-collection; for example
+# mise exec -- uv tool install ansible-core==<version>).
 # check-tools fails if one is missing and warns when a version differs from
 # the CHECK_*_VERSION values below. CI's check job (.github/workflows/ci.yml)
 # installs the same versions and fails if these values differ from its own.
@@ -324,6 +326,7 @@ CHECK_GOVULNCHECK_VERSION ?= v1.9.0
 CHECK_ZIZMOR_VERSION ?= 1.32.0
 CHECK_ACTIONLINT_VERSION ?= 1.7.12
 CHECK_SHELLCHECK_VERSION ?= 0.11.0
+CHECK_ANSIBLE_CORE_VERSION ?= 2.21.6
 # The release targets: .github/workflows/release.yml's build matrix, built
 # with its env and flags.
 CHECK_CROSS_TARGETS ?= linux/amd64 linux/arm64 darwin/amd64
@@ -340,7 +343,8 @@ CHECK_CROSS_TARGETS ?= linux/amd64 linux/arm64 darwin/amd64
 # (pkg/ui/prompt's *_other.go) are compiled by no target here.
 CHECK_CROSS_VET_TARGETS ?= linux/amd64 linux/arm64
 CHECK_STEPS = check-mod-verify check-tidy check-build check-vet check-test \
-	check-lint check-vuln check-cross check-actions check-install
+	check-lint check-vuln check-cross check-actions check-install \
+	check-collection
 
 check check-%: export GOTOOLCHAIN = local
 check check-%: export GOWORK = off
@@ -348,7 +352,7 @@ check check-%: export GOFLAGS = $(CHECK_GOFLAGS)
 
 # $(call check_need,<tool>,<step>): fail with a clear message if <tool> is not on PATH.
 check_need = command -v $(1) >/dev/null 2>&1 || { \
-	echo "$(2): '$(1)' not found on PATH. Install go, golangci-lint $(CHECK_GOLANGCI_LINT_VERSION), govulncheck $(CHECK_GOVULNCHECK_VERSION), zizmor $(CHECK_ZIZMOR_VERSION), actionlint $(CHECK_ACTIONLINT_VERSION) and shellcheck $(CHECK_SHELLCHECK_VERSION) (for example with mise) and retry." >&2; \
+	echo "$(2): '$(1)' not found on PATH. Install go, golangci-lint $(CHECK_GOLANGCI_LINT_VERSION), govulncheck $(CHECK_GOVULNCHECK_VERSION), zizmor $(CHECK_ZIZMOR_VERSION), actionlint $(CHECK_ACTIONLINT_VERSION), shellcheck $(CHECK_SHELLCHECK_VERSION) and ansible-core $(CHECK_ANSIBLE_CORE_VERSION) (for example with mise) and retry." >&2; \
 	exit 1; }
 
 .PHONY: check check-tools $(CHECK_STEPS)
@@ -372,6 +376,7 @@ check-tools:
 	@$(call check_need,zizmor,$@)
 	@$(call check_need,actionlint,$@)
 	@$(call check_need,shellcheck,$@)
+	@$(call check_need,ansible-playbook,$@)
 	@go version
 	@v=$$(golangci-lint version --short 2>/dev/null); echo "golangci-lint $$v"; \
 	[ "$$v" = "$(CHECK_GOLANGCI_LINT_VERSION)" ] || \
@@ -389,6 +394,10 @@ check-tools:
 	@v=$$(shellcheck --version 2>/dev/null | sed -n 's/^version: //p'); echo "shellcheck $$v"; \
 	[ "$$v" = "$(CHECK_SHELLCHECK_VERSION)" ] || \
 		echo "$@: warning: expected shellcheck $(CHECK_SHELLCHECK_VERSION)" >&2
+	@v=$$(ansible-playbook --version 2>/dev/null | sed -n '1s/^ansible-playbook \[core \(.*\)\]$$/\1/p'); \
+	echo "ansible-core $$v"; \
+	[ "$$v" = "$(CHECK_ANSIBLE_CORE_VERSION)" ] || \
+		echo "$@: warning: expected ansible-core $(CHECK_ANSIBLE_CORE_VERSION)" >&2
 	@echo "GOTOOLCHAIN=$$GOTOOLCHAIN GOWORK=$$GOWORK GOFLAGS=$$GOFLAGS"
 
 check-mod-verify:
@@ -453,13 +462,16 @@ check-actions:
 	actionlint
 
 # check-install (p7-install) runs shellcheck and sh -n (dash -n too, where
-# dash is on PATH) over install.sh, verify.sh and scripts/install_test.sh,
-# then scripts/install_test.sh: install.sh against stubs and fake releases in
-# a temporary directory, under sh and dash (and busybox sh where it is on
+# dash is on PATH) over install.sh, verify.sh, scripts/install_test.sh and the
+# collection's tests/run.sh and tests/fake-hardn, then scripts/install_test.sh:
+# install.sh against stubs and fake releases in a temporary directory, under
+# sh and dash (and busybox sh where it is on
 # PATH, unless it runs its own applets ahead of PATH, as Ubuntu's
 # busybox-static does). It uses no network, writes nothing outside that
 # directory and never runs a hardn binary; it takes about 20 seconds on a Mac.
-INSTALL_SCRIPTS = install.sh verify.sh scripts/install_test.sh
+COLLECTION_TESTS = ansible_collections/hardn/linux/tests
+INSTALL_SCRIPTS = install.sh verify.sh scripts/install_test.sh \
+	$(COLLECTION_TESTS)/run.sh $(COLLECTION_TESTS)/fake-hardn
 
 check-install:
 	@echo "==> $@"
@@ -470,6 +482,15 @@ check-install:
 		if command -v dash >/dev/null 2>&1; then echo "dash -n $$f"; dash -n "$$f" || exit 1; fi; \
 	done
 	sh scripts/install_test.sh
+
+# check-collection (design-ansible U2) runs the hardn.linux collection's test
+# playbooks with tests/fake-hardn, never a real hardn. tests/run.sh sets
+# ANSIBLE_COLLECTIONS_PATH and ANSIBLE_CONFIG itself and needs only
+# ansible-playbook on PATH.
+check-collection:
+	@echo "==> $@"
+	@$(call check_need,ansible-playbook,$@)
+	sh $(COLLECTION_TESTS)/run.sh
 
 # golden-update (refactor plan P1A, next/p1a-golden) rewrites testdata/golden
 # from the current render in every package of the module whose tests use the

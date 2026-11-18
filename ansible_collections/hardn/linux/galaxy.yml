@@ -1,0 +1,29 @@
+---
+# The hardn.linux collection: Ansible runs hardn on each host
+# (docs/engine/design-ansible.md §4.2). Its version is hardn's (makefile
+# VERSION).
+namespace: hardn
+name: linux
+version: 0.11.1
+readme: README.md
+authors:
+  - Bruce Abbott
+description: Run hardn on each host, one host and one flag at a time.
+license:
+  - AGPL-3.0-only
+tags:
+  - hardn
+  - security
+  - hardening
+  - linux
+  - ssh
+  - firewall
+dependencies: {}
+repository: https://github.com/abbott/hardn
+documentation: https://github.com/abbott/hardn/blob/main/ansible_collections/hardn/linux/README.md
+homepage: https://github.com/abbott/hardn
+issues: https://github.com/abbott/hardn/issues
+build_ignore:
+  - "*.tar.gz"
+  - "*.retry"
+  - tests/output

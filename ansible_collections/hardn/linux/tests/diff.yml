@@ -1,0 +1,73 @@
+---
+# The apply role under --diff against tests/fake-hardn: each changes[].diff
+# shown, whether the apply succeeded or not. run.sh runs it with --diff.
+- name: Apply, diff mode
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    _argv_file: "{{ lookup('ansible.builtin.env', 'HARDN_TEST_TMP') }}/argv"
+    cases:
+      - name: dns, applied
+        scenario: g-applied
+        controls: [dns]
+        state: changed
+        msg: applied
+        argv: [[-g, --dry-run=false, --yes, --output, json]]
+        diffs: [dns.nameservers/set]
+        results:
+          dns: {rc: 0, outcome: applied, id: <id>, risk: plain, codes: [], changes: [dns.nameservers/set]}
+      - name: user, applied, one change with a diff
+        scenario: c-applied
+        controls: [user]
+        username: carol
+        state: changed
+        msg: applied
+        argv: [[-u, carol, -c, --dry-run=false, --yes, --output, json]]
+        diffs: [users.admin/grant]
+        results:
+          user: {rc: 0, outcome: applied, id: <id>, risk: plain, codes: [], changes: [users.admin/create, users.admin/grant]}
+      - name: dns, nothing to do
+        scenario: g-nothing-to-do
+        controls: [dns]
+        state: ok
+        msg: nothing to do
+        argv: [[-g, --dry-run=false, --yes, --output, json]]
+        results:
+          dns: {rc: 0, outcome: nothing-to-do, id: <id>, risk: plain, codes: [], changes: []}
+      - name: dns, rolled back
+        scenario: g-rolled-back
+        controls: [dns]
+        state: failed
+        msg: the apply failed and was rolled back (DNS_NOT_EFFECTIVE)
+        rollback: true
+        argv: [[-g, --dry-run=false, --yes, --output, json]]
+        diffs: [dns.nameservers/set]
+        results:
+          dns: {rc: 1, outcome: rolled-back, id: <id>, risk: plain, codes: [DNS_NOT_EFFECTIVE], changes: [dns.nameservers/set]}
+      # a schemaVersion other than 1: neither its diffs nor its rollback shown
+      - name: dns, schemaVersion 2
+        scenario: hand-schema-2
+        controls: [dns]
+        state: failed
+        msg: hardn's report is schemaVersion 2; this role reads 1
+        diffs: []
+        rollback: false
+        argv: [[-g, --dry-run=false, --yes, --output, json]]
+        results:
+          dns: {rc: 0, outcome: "", id: "", risk: "", codes: [], changes: []}
+  tasks:
+    - name: Check that run.sh started this play with --diff alone
+      ansible.builtin.assert:
+        that:
+          - lookup('ansible.builtin.env', 'HARDN_TEST_TMP') | length > 0
+          - not ansible_check_mode
+          - ansible_diff_mode
+        quiet: true
+
+    - name: Run each case
+      ansible.builtin.include_tasks: case.yml
+      loop: "{{ cases }}"
+      loop_control:
+        loop_var: case
+        label: "{{ case.name }}"

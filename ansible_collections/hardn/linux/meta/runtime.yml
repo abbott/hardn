@@ -1,0 +1,5 @@
+---
+# The oldest ansible-core line still maintained on 2026-11-18: 2.20, in
+# its security-fix phase until May 2027 (ansible-core's release and
+# maintenance page). 2.19 ended with 2.22's release on 2026-11-02.
+requires_ansible: ">=2.20.0"

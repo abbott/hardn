@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "hardnVersion": "0.0.0-hand",
+  "mode": "plan",
+  "result": {
+    "outcome": "usage-error",
+    "exitCode": 2,
+    "id": "",
+    "risk": ""
+  },
+  "changes": [],
+  "errors": [
+    {
+      "code": "USAGE",
+      "message": "written by hand",
+      "control": "",
+      "change": "",
+      "step": "",
+      "why": "",
+      "fix": ""
+    }
+  ]
+}

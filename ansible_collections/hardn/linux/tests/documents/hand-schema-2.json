@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 2,
+  "hardnVersion": "0.0.0-hand",
+  "mode": "apply",
+  "result": {
+    "outcome": "rolled-back",
+    "exitCode": 0,
+    "id": "<id>",
+    "risk": "plain",
+    "rollback": {
+      "command": "sudo hardn rollback <id>"
+    }
+  },
+  "changes": [
+    {
+      "id": "dns.nameservers/set",
+      "control": "dns.nameservers",
+      "diff": "--- /etc/resolv.conf\n+++ /etc/resolv.conf\n@@ -1 +1 @@\n-nameserver 192.0.2.1\n+nameserver 192.0.2.53\n"
+    }
+  ],
+  "errors": []
+}

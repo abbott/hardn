@@ -52,7 +52,7 @@ It is for anyone who administers Linux servers without a security team: homelab 
 ### What hardn is not
 
 - **Not a compliance scanner**: it certifies nothing.
-- **Not a fleet manager**: it works on one host at a time.
+- **Not a fleet manager**: it works on one host at a time. The Ansible collection runs hardn one host and one flag at a time; inventory and scheduling are Ansible's.
 - **Not a vulnerability scanner**: it checks only for a CVE that makes one of its own changes unsafe ([docs/cve.md](../docs/cve.md)).
 - **Not a substitute** for monitoring, updates and audits.
 
