@@ -106,29 +106,32 @@ func TestUpdatesRowAsScreen(t *testing.T) {
 	}
 }
 
-// urAsScreen draws mock plain and the screen it is held to: the play
-// host's, or with no host, pkg/screens/updates' own by-hardn-rocky golden.
+// urAsScreen draws mock plain and the screen it is held to (urReal).
 func urAsScreen(t *testing.T, mock, host string) (got, want []string, name string) {
 	t.Helper()
 	var out, errs bytes.Buffer
 	if code := run(append(append([]string{urPrefix}, urPlain...), mock), nil, offTerminal, &out, &errs); code != exitOK || errs.Len() > 0 {
 		t.Fatalf("%s: exit %d, stderr %q", mock, code, errs.String())
 	}
-	real := ""
-	name = host
+	want, name = urReal(t, host)
+	return urBlock(t, out.String()), want, name
+}
+
+// urReal is the real Auto Updates screen, plain, and its name: the play
+// host's, or with no host, pkg/screens/updates' own by-hardn-rocky golden.
+func urReal(t *testing.T, host string) ([]string, string) {
+	t.Helper()
 	if host == "" {
-		name = "pkg/screens/updates' by-hardn-rocky"
 		data, err := os.ReadFile("../../../pkg/screens/updates/testdata/golden/screen/by-hardn-rocky.golden")
 		if err != nil {
 			t.Fatal(err)
 		}
-		_, real, _ = strings.Cut(string(data), "=== plain-80:")
-	} else {
-		code, transcript, stderr, _ := playGallery([]string{"0"}, append(append([]string{}, urPlain...), updPrefix+"/"+host)...)
-		if code != exitOK || stderr != "" {
-			t.Fatalf("%s: exit %d, stderr %q", host, code, stderr)
-		}
-		real = transcript
+		_, real, _ := strings.Cut(string(data), "=== plain-80:")
+		return urBlock(t, real), "pkg/screens/updates' by-hardn-rocky"
 	}
-	return urBlock(t, out.String()), urBlock(t, real), name
+	code, transcript, stderr, _ := playGallery([]string{"0"}, append(append([]string{}, urPlain...), updPrefix+"/"+host)...)
+	if code != exitOK || stderr != "" {
+		t.Fatalf("%s: exit %d, stderr %q", host, code, stderr)
+	}
+	return urBlock(t, transcript), host
 }

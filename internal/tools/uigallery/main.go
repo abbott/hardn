@@ -25,6 +25,7 @@
 //	go run ./internal/tools/uigallery menu-layout [flags] [mock | all]...
 //	go run ./internal/tools/uigallery keys [flags] [mock | all]...
 //	go run ./internal/tools/uigallery updates-row [flags] [mock | all]...
+//	go run ./internal/tools/uigallery last-run [flags] [mock | all]...
 //
 // With no argument, or "all", it renders every state; "menu" renders every
 // state of Menu and "menu/compact" one. States come out in the catalogue's
@@ -203,6 +204,9 @@
 // "updates-row" lists the mocks of the Auto Updates screen's Updates row on
 // every family (updatesrow.go, docs/engine/gallery-updates-row.md), with the
 // same flags, each drawn through the real screen from rows written there.
+// "last-run" lists the mocks of that screen's Last Run row and of the main
+// menu's line under Auto Updates (lastrun.go, docs/engine/gallery-last-run.md),
+// with the same flags: the screens updates-row's, the menu menu-layout's.
 // "menu-layout" lists the mocks of the main menu's layout, adopted 2026-11-14
 // (menulayout.go, docs/engine/gallery-menu-layout.md): "+" for "Configured",
 // SSH Auth in the SSH Login row, a Kernel row, a DNS, NTP or Syslog row only
@@ -675,6 +679,9 @@ func run(args []string, stdin func() *prompt.Reader, size sizer, stdout, stderr 
 	}
 	if len(args) > 0 && args[0] == urPrefix {
 		return urListing.run(args[1:], size, stdout, stderr)
+	}
+	if len(args) > 0 && args[0] == lrPrefix {
+		return lrListing.run(args[1:], size, stdout, stderr)
 	}
 	if len(args) > 0 && args[0] == mlPrefix {
 		return mlListing.run(args[1:], size, stdout, stderr)
