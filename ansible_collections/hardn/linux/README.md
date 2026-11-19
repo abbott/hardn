@@ -96,7 +96,8 @@ To include `hardn_results` and `hardn_check`, import it after the roles, in the 
 ## Notes
 
 - Never wrap hardn in a pty, `script`, `-tt` or `expect`: hardn would take it for a terminal.
-- Targets need python3. On Alpine, install it first.
+- Targets need python3 (3.9 to 3.14 were run). On Alpine, install it first.
+- Where root is by `doas`, as on Alpine, set `ansible_become_method: community.general.doas`: ansible-core's own methods are sudo, su and runas, so the controller needs the `community.general` collection.
 - `--check` writes one line to hardn's audit log for each plan.
 - ufw's limit rule may refuse a busy play. Keep ControlPersist on and forks low.
 
