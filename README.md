@@ -119,6 +119,8 @@ Flags:
                                    applying)
   -h, --help                       help for hardn
       --no-color                   Deprecated: use --color=never
+      --output string              Print the result in this format (json), with
+                                   one of -c, -d, -w, -g or -r
       --plain                      Plain output: ASCII glyphs, no colour, no
                                    animation (or set HARDN_PLAIN=1)
   -p, --print-logs                 Print logs
@@ -186,6 +188,7 @@ What differs on Alpine, on Rocky, Alma, RHEL, CentOS Stream and Oracle, on Proxm
 | [platforms.md](docs/platforms.md) | Alpine, Rocky, Alma, RHEL, CentOS Stream, Oracle and Proxmox |
 | [cve.md](docs/cve.md) | the CVEs hardn checks for |
 | [output.md](docs/reference/output.md) | the JSON document and its codes |
+| [hardn.linux](ansible_collections/hardn/linux/README.md) | the Ansible collection: roles, report, refusals |
 | [roadmap.md](docs/roadmap.md) | planned features |
 
 ## FAQ
@@ -193,7 +196,7 @@ What differs on Alpine, on Rocky, Alma, RHEL, CentOS Stream and Oracle, on Proxm
 <details>
 <summary>Ansible and scripts exist, why use hardn?</summary>
 
-hardn reads the host first, shows each change with diffs before it happens, refuses an SSH or firewall change it can't show to be safe, and rolls back a lockout-risk change that nobody confirms. It works on one host at a time, from a menu. Use Ansible to apply global settings to many hosts at once. [GOVERNANCE.md](.github/GOVERNANCE.md#what-hardn-is-not)
+hardn reads the host first, shows each change with diffs before it happens, refuses an SSH or firewall change it can't show to be safe, and rolls back a lockout-risk change that nobody confirms. It works on one host at a time, from a menu. Use Ansible to apply global settings to many hosts at once: the `hardn.linux` collection runs hardn on each of them. [install.md](docs/install.md#ansible-collection), [GOVERNANCE.md](.github/GOVERNANCE.md#what-hardn-is-not)
 
 </details>
 
@@ -249,7 +252,7 @@ Until a lockout-risk change is confirmed, `sudo hardn rollback <id>` undoes it. 
 <details>
 <summary>Can it run unattended, from a script or cron?</summary>
 
-Yes. Off a terminal hardn never asks: `--yes` applies a change that can't lock you out, and one that could is refused even with it. Exit statuses say what happened, `system-details` and `check` print JSON, and `hardn check` from cron tells you when a host is no longer as you left it. [usage.md](docs/usage.md#flags-and-commands)
+Yes. Off a terminal hardn never asks: `--yes` applies a change that can't lock you out, and one that could is refused even with it. Exit statuses say what happened, the flags, `check` and `system-details` print JSON with `--output json`, and `hardn check` from cron tells you when a host is no longer as you left it. [usage.md](docs/usage.md#flags-and-commands)
 
 </details>
 
