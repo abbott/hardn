@@ -334,6 +334,10 @@ func (h *simHost) answer(argv []string, _ []byte) hostfake.Response {
 			return hostfake.Response{Stdout: "inactive\n", ExitCode: 3}
 		}
 		return hostfake.Response{Stdout: "disabled\n", ExitCode: 1}
+	case strings.HasPrefix(cmd, "systemctl show -p ActiveState -p ExecMainStartTimestamp "): // the last run's: none since boot
+		return hostfake.Response{Stdout: "ActiveState=inactive\nExecMainStartTimestamp=\n"}
+	case name == "journalctl": // nor in the journal
+		return hostfake.Response{}
 	case strings.HasPrefix(cmd, "apt-config dump"):
 		on := map[bool]string{true: "1", false: "0"}[h.updates]
 		return hostfake.Response{Stdout: "APT::Periodic \"\";\nAPT::Periodic::Update-Package-Lists \"" + on + "\";\nAPT::Periodic::Unattended-Upgrade \"" + on + "\";\n" +

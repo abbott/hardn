@@ -713,8 +713,11 @@ func (h *sshHost) answer(argv []string, _ []byte) hostfake.Response {
 	switch path.Base(argv[0]) {
 	case "sshd":
 		return h.sshd(argv)
-	case "journalctl": // journalctl -u ssh -u sshd: sshd's lines, as the Debian and Ubuntu VMs showed them
-		return hostfake.Response{Stdout: h.log}
+	case "journalctl":
+		if slices.Contains(argv, "UNIT=apt-daily-upgrade.service") { // Auto Updates' last run: none in the journal
+			return hostfake.Response{}
+		}
+		return hostfake.Response{Stdout: h.log} // journalctl -u ssh -u sshd: sshd's lines, as the Debian and Ubuntu VMs showed them
 	case "ss":
 		return hostfake.Response{Stdout: ssOutput(h.bound)}
 	case "visudo":
@@ -771,6 +774,8 @@ func (h *sshHost) systemctl(argv []string) (hostfake.Response, bool) {
 		return hostfake.Response{Stdout: no + "\n", ExitCode: code}
 	}
 	switch cmd := strings.Join(argv, " "); {
+	case strings.HasPrefix(cmd, "systemctl show -p ActiveState -p ExecMainStartTimestamp "): // Auto Updates' last run: none since boot
+		return hostfake.Response{Stdout: "ActiveState=inactive\nExecMainStartTimestamp=\n"}, true
 	case cmd == "systemctl is-active ssh.service": // running on every systemd host, by itself or socket-activated
 		return hostfake.Response{Stdout: "active\n"}, true
 	case cmd == "systemctl is-enabled ssh.service":

@@ -245,6 +245,39 @@
 		},
 		{
 			"argv": [
+				"apt-config",
+				"dump",
+				"Dir"
+			],
+			"stdout": "Dir \"/\";\nDir::Etc \"etc/apt\";\nDir::Etc::main \"apt.conf\";\nDir::Etc::parts \"apt.conf.d\";\n"
+		},
+		{
+			"argv": [
+				"systemctl",
+				"show",
+				"-p",
+				"ActiveState",
+				"-p",
+				"ExecMainStartTimestamp",
+				"apt-daily-upgrade.service"
+			],
+			"stdout": "ActiveState=inactive\nExecMainStartTimestamp=\n"
+		},
+		{
+			"argv": [
+				"journalctl",
+				"-o",
+				"short-iso",
+				"--no-pager",
+				"-q",
+				"-n",
+				"50",
+				"_PID=1",
+				"UNIT=apt-daily-upgrade.service"
+			]
+		},
+		{
+			"argv": [
 				"systemctl",
 				"is-enabled",
 				"apparmor.service"

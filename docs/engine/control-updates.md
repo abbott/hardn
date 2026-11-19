@@ -37,7 +37,12 @@ type Reading struct {
 	Allowed, Patterns []string; OriginsErr; Origins, Own bool; Present []string; StayOn string
 	Updates alpine.Updates; UpdatesErr; Jobs []alpine.Job; JobsErr
 	Record *revert.ControlRecord; RecordErr; Changed string; PackageGone bool
+	LastRun LastRun; Run RunAge // the Last Run row, where the tool is installed (gallery-last-run.md)
 }
+type LastRun struct{ Worked, Failed time.Time; Source string; Err error } // Err: Can't read
+type RunAge struct{ Kind RunKind; Days int; Overdue, On bool }          // RunNone, RunUnread, RunNever, RunWorked, RunFailed
+func (lr LastRun) Age(now time.Time, every int, on, active bool, record time.Time) RunAge // active: the timer that starts the run
+func (a RunAge) Finding(source string) (engine.Finding, bool) // the main menu's line
 func (r Reading) On() bool; ByHardn() bool; Unread() bool; Class() Class // Class: Classify of the origins
 func (r Reading) Blocked(off bool) string // the item's R1 description, "" for none
 func IsHardnFile(data []byte) bool
@@ -46,6 +51,8 @@ func Classify(allowed, patterns []string, p detect.Platform, codename, version s
 const HardnFile, AutoUpgrades, UnattendedConfig, Package, Setting
 const ChangeInstall, ChangeFile, ChangeApk, ChangeRecord, ChangePackage, ChangeCrondStop, ChangeCrondBoot, ChangeSave
 const CodeChangedSince = "UPDATES_CHANGED_SINCE_HARDN"; DetailByHand, DetailChangedSince
+const CodeLastRunFailed = "UPDATES_LAST_RUN_FAILED"; CodeLastRunOverdue = "UPDATES_LAST_RUN_OVERDUE"
+const UpgradeStamp, UpdateStamp, UpdateSuccessStamp, ApkLog, LocalTime
 var ErrNotRead, ErrPeriodicOff, ErrTimerOff, ErrJobMasked, ErrJobMissing, ErrNoOrigins, ErrProxmox,
 	ErrOtherPackages, ErrNotInRepos, ErrNotInEffect, ErrRecordUnreadable, ErrChangedSince, ErrNothingToUndo, ErrStaysOn
 ```
@@ -54,7 +61,7 @@ var ErrNotRead, ErrPeriodicOff, ErrTimerOff, ErrJobMasked, ErrJobMissing, ErrNoO
 
 ## 3. Codes
 
-Errors: `UPDATES_NOT_READ`, `UPDATES_PERIODIC_OFF`, `UPDATES_TIMER_OFF`, `UPDATES_JOB_MASKED`, `UPDATES_JOB_MISSING`, `UPDATES_NO_ORIGINS`, `UPDATES_PROXMOX`, `UPDATES_OTHER_PACKAGES`, `UPDATES_NOT_IN_REPOS`, `UPDATES_NOT_IN_EFFECT`, `UPDATES_RECORD_UNREADABLE`, `UPDATES_CHANGED_SINCE`, `UPDATES_NOTHING_TO_UNDO`, `UPDATES_STAY_ON`. Each is a `*steps.Refusal` wrapping its sentinel, in the mock's Why and Fix, and is registered before the readers' errors (`pkg/output/codes.go`, `codes.golden`, `sentinels.golden`, [output.md](../reference/output.md)). Finding: `UPDATES_CHANGED_SINCE_HARDN`.
+Errors: `UPDATES_NOT_READ`, `UPDATES_PERIODIC_OFF`, `UPDATES_TIMER_OFF`, `UPDATES_JOB_MASKED`, `UPDATES_JOB_MISSING`, `UPDATES_NO_ORIGINS`, `UPDATES_PROXMOX`, `UPDATES_OTHER_PACKAGES`, `UPDATES_NOT_IN_REPOS`, `UPDATES_NOT_IN_EFFECT`, `UPDATES_RECORD_UNREADABLE`, `UPDATES_CHANGED_SINCE`, `UPDATES_NOTHING_TO_UNDO`, `UPDATES_STAY_ON`. Each is a `*steps.Refusal` wrapping its sentinel, in the mock's Why and Fix, and is registered before the readers' errors (`pkg/output/codes.go`, `codes.golden`, `sentinels.golden`, [output.md](../reference/output.md)). Findings: `UPDATES_CHANGED_SINCE_HARDN`; the last run's `UPDATES_LAST_RUN_FAILED` and `UPDATES_LAST_RUN_OVERDUE`, which Check adds with updates on and `output.StatusViewOf` draws under the main menu's row, never a risk factor.
 
 ## 4. Made here
 

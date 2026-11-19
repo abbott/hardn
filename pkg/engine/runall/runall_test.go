@@ -379,7 +379,7 @@ func TestPortRow(t *testing.T) {
 		}
 		c := 0
 		for _, call := range h.Calls()[n:] {
-			if call.Op == "run" && call.Argv[0] == "journalctl" {
+			if call.Op == "run" && call.Argv[0] == "journalctl" && !slices.Contains(call.Argv, "UNIT=apt-daily-upgrade.service") { // not Auto Updates' last run
 				c++
 			}
 		}

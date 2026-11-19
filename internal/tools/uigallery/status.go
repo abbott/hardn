@@ -17,6 +17,7 @@ import (
 	"github.com/abbott/hardn/pkg/engine/risk"
 	"github.com/abbott/hardn/pkg/host"
 	"github.com/abbott/hardn/pkg/host/detect"
+	"github.com/abbott/hardn/pkg/host/revert"
 	"github.com/abbott/hardn/pkg/output"
 	"github.com/abbott/hardn/pkg/ui/component"
 	"github.com/abbott/hardn/pkg/ui/nav"
@@ -277,7 +278,8 @@ func (s *session) readStatus(ctx context.Context, h *fakeHost) (hostStatus, erro
 			facts, err = detect.Detect(ctx, sys)
 			return facts, err
 		},
-		Hold: s.hold,
+		Hold:   s.hold,
+		Revert: revert.Options{Now: clock},
 	})
 	reports, err := e.Check(ctx, controls.Menu(cfg))
 	if err != nil {

@@ -696,7 +696,7 @@ func TestRowAndRead(t *testing.T) {
 		t.Error("Applies on Debian: false")
 	}
 	stale := func(m *model) []engine.Finding {
-		st, err := (updates.Auto{}).Check(ctx, m.f, m.facts)
+		st, err := control(updates.AutoNone).Check(ctx, m.f, m.facts)
 		if err != nil {
 			t.Fatal(err)
 		}

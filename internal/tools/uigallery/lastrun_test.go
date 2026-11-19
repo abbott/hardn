@@ -9,6 +9,9 @@ import (
 
 	"github.com/charmbracelet/colorprofile"
 
+	"github.com/abbott/hardn/pkg/engine"
+	"github.com/abbott/hardn/pkg/engine/controls/updates"
+	"github.com/abbott/hardn/pkg/host/detect"
 	"github.com/abbott/hardn/pkg/ui/component"
 	"github.com/abbott/hardn/pkg/ui/screen"
 	"github.com/abbott/hardn/pkg/ui/term"
@@ -115,22 +118,22 @@ func TestLastRunAfterRestarts(t *testing.T) {
 	}
 }
 
-// TestLastRunAsScreen: each screen, but for its Last Run row, is hardn's
-// Auto Updates screen itself on the play host of the same shape, but for
-// the record's date; rocky10 is the screen's own golden.
+// TestLastRunAsScreen: each screen is hardn's Auto Updates screen itself,
+// Last Run row and all, on the play host of the same shape, but for the
+// record's date; rocky10 is the screen's own golden.
 func TestLastRunAsScreen(t *testing.T) {
 	deb := "by-hardn-debian"
 	for _, tc := range []struct{ mock, host string }{
-		{"debian13", deb}, {"failed", deb}, {"overdue", deb}, {"never", deb}, {"not-read", deb},
+		{"debian13", deb}, {"failed", "last-failed"}, {"overdue", "last-overdue"}, {"never", "last-never"}, {"not-read", "last-not-read"},
 		{"ubuntu2604", "ubuntu2604"},
-		{"alpine323", "by-hardn-alpine"},
+		{"alpine323", "last-alpine"},
 		{"rocky10", ""},
 	} {
 		var out, errs bytes.Buffer
 		if code := run(append(append([]string{lrPrefix}, urPlain...), tc.mock), nil, offTerminal, &out, &errs); code != exitOK || errs.Len() > 0 {
 			t.Fatalf("%s: exit %d, stderr %q", tc.mock, code, errs.String())
 		}
-		got := slices.DeleteFunc(urBlock(t, out.String()), func(line string) bool { return strings.Contains(line, " "+lrKey+"  ") })
+		got := urBlock(t, out.String())
 		want, name := urReal(t, tc.host)
 		if strings.Join(got, "\n") != strings.Join(want, "\n") {
 			t.Errorf("%s is not %s's screen:\n%s\nwant\n%s", tc.mock, name, strings.Join(got, "\n"), strings.Join(want, "\n"))
@@ -138,36 +141,53 @@ func TestLastRunAsScreen(t *testing.T) {
 	}
 }
 
-// TestLastRunMainMenu: main-ok is menu-layout's menu; main-failed and
-// main-overdue are it with one warning line, right under Auto Updates.
+// TestLastRunMainMenu: each main menu mock is held whole to hardn's own
+// main menu: menu-layout's menu (mlMenu, hardn's mapping and items) with
+// the Auto Updates report the real check gives on the play host of the
+// same run: by-hardn-debian's run that worked for main-ok (menu-layout's
+// menu itself), last-failed's and last-overdue's for main-failed and
+// main-overdue, each one warning line right under Auto Updates.
 func TestLastRunMainMenu(t *testing.T) {
 	c := component.NewCtx(term.Fixed(80, colorprofile.NoTTY, false, true))
-	draw := func(l listing, name string) []string {
+	draw := func(l listing, name string) string {
 		for _, m := range l.mocks() {
 			if m.name == name {
 				s, err := m.draw(context.Background(), c)
 				if err != nil {
 					t.Fatal(err)
 				}
-				return strings.Split(s, "\n")
+				return s
 			}
 		}
 		t.Fatalf("no mock %s", name)
-		return nil
+		return ""
 	}
-	ok := draw(lrListing, "main-ok")
-	if menu := draw(mlListing, "menu"); strings.Join(ok, "\n") != strings.Join(menu, "\n") {
-		t.Errorf("main-ok is not menu-layout's menu:\n%s", strings.Join(ok, "\n"))
+	real := func(host string) string {
+		h, ok := findUpdHost(host)
+		if !ok {
+			t.Fatalf("no host %s", host)
+		}
+		var s session
+		st, err := s.readStatus(context.Background(), h.host())
+		if err != nil {
+			t.Fatal(err)
+		}
+		i := slices.IndexFunc(st.reports, func(r engine.Report) bool { return r.Control == updates.ID })
+		if i < 0 {
+			t.Fatalf("%s: no Auto Updates report", host)
+		}
+		return mlMenu(detect.Facts{}, mlWith(mlConfigured(), st.reports[i])).Render(c)
 	}
-	row := slices.IndexFunc(ok, func(line string) bool { return strings.Contains(line, "] Auto Updates ") })
-	if row < 0 {
-		t.Fatalf("no Auto Updates row:\n%s", strings.Join(ok, "\n"))
+	if ok, menu := draw(lrListing, "main-ok"), draw(mlListing, "menu"); ok != menu {
+		t.Errorf("main-ok is not menu-layout's menu:\n%s", ok)
 	}
-	for _, tc := range []struct{ mock, line string }{{"main-failed", lrFailedLine}, {"main-overdue", lrOverdueLine}} {
-		got := draw(lrListing, tc.mock)
-		want := slices.Insert(slices.Clone(ok), row+1, strings.Repeat(" ", 29)+"~ "+tc.line)
-		if strings.Join(got, "\n") != strings.Join(want, "\n") {
-			t.Errorf("%s:\n%s", tc.mock, strings.Join(got, "\n"))
+	for _, tc := range []struct{ mock, host, line string }{{"main-ok", "by-hardn-debian", ""}, {"main-failed", "last-failed", lrFailedLine}, {"main-overdue", "last-overdue", lrOverdueLine}} {
+		got, want := draw(lrListing, tc.mock), real(tc.host)
+		if got != want {
+			t.Errorf("%s is not hardn's main menu on %s:\n%s\nwant\n%s", tc.mock, tc.host, got, want)
+		}
+		if under := strings.Repeat(" ", 29) + "~ " + tc.line + "\n"; tc.line != "" && !strings.Contains(got, "] Auto Updates         + unattended-upgrades\n"+under) {
+			t.Errorf("%s: no line %q right under Auto Updates:\n%s", tc.mock, tc.line, got)
 		}
 	}
 }

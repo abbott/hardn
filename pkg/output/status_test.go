@@ -671,3 +671,50 @@ func TestStatusBlocks(t *testing.T) {
 		return strings.Join(out, "\n\n") + "\n"
 	})
 }
+
+// TestLastRunLine: the Auto Updates report's last-run finding is one
+// status.warn line under its row (gallery-last-run.md, decision 3 (a)):
+// "last run failed", "no run in N days"; none for a run that worked or a
+// check that failed. The row keeps its state, and the risk level and its
+// factors are the same as without the finding.
+func TestLastRunLine(t *testing.T) {
+	on := row(updates.ID, "Auto Updates", engine.Configured, updates.DetailUnattended)
+	for _, c := range []struct {
+		name string
+		f    *engine.Finding
+		err  error
+		want []component.StatusLine
+	}{
+		{"worked", nil, nil, nil},
+		{"failed", &engine.Finding{Code: updates.CodeLastRunFailed, Detail: updates.DetailLastRunFailed, Source: updates.UpgradeStamp}, nil,
+			[]component.StatusLine{{Text: "last run failed", Warn: true}}},
+		{"overdue", &engine.Finding{Code: updates.CodeLastRunOverdue, Detail: "no run in 4 days", Source: updates.UpgradeStamp}, nil,
+			[]component.StatusLine{{Text: "no run in 4 days", Warn: true}}},
+		{"a check that failed", &engine.Finding{Code: updates.CodeLastRunFailed, Detail: updates.DetailLastRunFailed}, errors.New("read"),
+			[]component.StatusLine{{Text: "Counted as not configured"}}}, // the risk level's line alone
+	} {
+		r := on
+		r.Err = c.err
+		if c.f != nil {
+			r.Status.Findings = []engine.Finding{*c.f}
+		}
+		rs := replaced(figmaReports(), r)
+		without := replaced(figmaReports(), on)
+		l, l0 := risk.Assess(rs, upFor(time.Hour)), risk.Assess(without, upFor(time.Hour))
+		if c.err == nil && !reflect.DeepEqual(l, l0) {
+			t.Errorf("%s: the risk level %+v, without the finding %+v", c.name, l, l0)
+		}
+		var got component.StatusRow
+		for _, rw := range output.StatusViewOf(rs, l).Status.Rows {
+			if rw.Label == "Auto Updates" {
+				got = rw
+			}
+		}
+		if !reflect.DeepEqual(got.Lines, c.want) {
+			t.Errorf("%s: lines %+v, want %+v", c.name, got.Lines, c.want)
+		}
+		if c.err == nil && got.State != component.StatusConfigured {
+			t.Errorf("%s: %v, want the row Configured", c.name, got.State)
+		}
+	}
+}

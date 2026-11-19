@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"os"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 
@@ -86,8 +87,8 @@ var urPlain = []string{"-profile", "plain", "-ascii", "-width", "80"}
 
 // TestUpdatesRowAsScreen: each mock, the Updates row with it, is hardn's
 // Auto Updates screen itself (pkg/screens/updates) on the play host of the
-// same shape, but for the record's date. rocky10 is the screen's own
-// golden, unchanged.
+// same shape, but for the record's date and the Last Run row, which the
+// mocks predate (lastrun.go draws it). rocky10 is the screen's own golden.
 func TestUpdatesRowAsScreen(t *testing.T) {
 	for _, tc := range []struct{ mock, host string }{
 		{"debian13", "by-hardn-debian"},
@@ -114,6 +115,7 @@ func urAsScreen(t *testing.T, mock, host string) (got, want []string, name strin
 		t.Fatalf("%s: exit %d, stderr %q", mock, code, errs.String())
 	}
 	want, name = urReal(t, host)
+	want = slices.DeleteFunc(want, func(line string) bool { return strings.Contains(line, " "+screen.UpdatesLastRunKey+"  ") })
 	return urBlock(t, out.String()), want, name
 }
 

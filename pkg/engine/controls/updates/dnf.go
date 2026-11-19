@@ -79,27 +79,29 @@ func RebootValue(reboot string) string {
 // timer that installs updates (the install timer, or the plain one with
 // apply_updates true), and upgrade_type. download and notifyonly install
 // nothing, and don't count.
-func checkDnf(ctx context.Context, sys host.System) (engine.Status, error) {
+func checkDnf(ctx context.Context, sys host.System) (engine.Status, checked, error) {
 	u := dnfauto.Read(ctx, sys)
+	ch := checked{dnf: u}
 	ev := dnfEvidence(u)
 	if err := u.Err(); err != nil {
-		return unread(ev, err)
+		st, err := unread(ev, err)
+		return st, ch, err
 	}
 	if u.Package == detect.No {
-		return status(engine.NotConfigured, DetailNoDnfAuto, ev), nil
+		return status(engine.NotConfigured, DetailNoDnfAuto, ev), ch, nil
 	}
 	t, ok := u.Applies()
 	switch {
 	case !ok:
-		return status(engine.NotConfigured, DetailInstallTimerOff, ev), nil
+		return status(engine.NotConfigured, DetailInstallTimerOff, ev), ch, nil
 	case t.On() && u.UpgradeType == dnfauto.Security:
-		return status(engine.Configured, DetailDnfSecurity, ev), nil
+		return status(engine.Configured, DetailDnfSecurity, ev), ch, nil
 	case t.On():
-		return status(engine.Configured, DetailDnfAll, ev), nil
+		return status(engine.Configured, DetailDnfAll, ev), ch, nil
 	case t.Active == "active":
-		return status(engine.Partial, DetailOffAfterRestart, ev), nil
+		return status(engine.Partial, DetailOffAfterRestart, ev), ch, nil
 	}
-	return status(engine.Partial, DetailStartsAfterRestart, ev), nil
+	return status(engine.Partial, DetailStartsAfterRestart, ev), ch, nil
 }
 
 // dnfEvidence is what checkDnf read.

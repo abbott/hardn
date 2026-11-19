@@ -779,6 +779,7 @@ func TestFindingCodes(t *testing.T) {
 	want = append(want, engine.CodeSupportEnds, engine.CodeSupportEnded)                                                         // the end-of-support notice
 	want = append(want, users.CodeEmptyPassword)                                                                                 // account hygiene
 	want = append(want, engine.CodeCustom, updates.CodeRaspiOSNotUpgraded)                                                       // custom distributions
+	want = append(want, updates.CodeLastRunFailed, updates.CodeLastRunOverdue)                                                   // the Last Run row
 	for prefix, words := range map[string][]string{
 		"SSHD":    kinds(func(k int) string { return sshd.FindingKind(k).String() }),
 		"PVE":     kinds(func(k int) string { return pve.FindingKind(k).String() }),

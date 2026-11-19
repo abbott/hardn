@@ -47,6 +47,13 @@ const (
 	allUpdates    = "All updates"
 	pointReleases = "Security, point releases"
 	custom        = "Custom"
+	// The Last Run row (gallery-last-run.md, adopted 2026-11-19): by the
+	// host's calendar day.
+	today    = "Today"
+	ydayRun  = "Yesterday"
+	daysAgo  = "%d days ago"
+	failedAt = "Failed %s"
+	never    = "Never"
 
 	noteBy        = "by "
 	noteUnset     = "unset"
@@ -69,10 +76,15 @@ const (
 // not configured", the uptime's line under a host that does not upgrade
 // itself); then decision 9 (a)'s line, the control's finding, which
 // output.StatusViewOf does not draw (it draws the risk factors), and
-// Raspberry Pi OS's (design-custom-distros.md, decision 4 (a)). A reading
-// cut short is Unknown.
+// Raspberry Pi OS's (design-custom-distros.md, decision 4 (a)). The last
+// run's line, which the main menu draws, is not drawn: the Last Run row
+// says it (gallery-last-run.md, decision 3 (a)). A reading cut short is
+// Unknown.
 func statusRow(h reading, hd header.Header) component.StatusList {
 	rp := engine.Report{Control: updatesctl.ID, Title: updatesctl.Auto{}.Title(), Status: h.Status, Err: h.StatusErr}
+	rp.Status.Findings = slices.DeleteFunc(slices.Clone(rp.Status.Findings), func(f engine.Finding) bool {
+		return f.Code == updatesctl.CodeLastRunFailed || f.Code == updatesctl.CodeLastRunOverdue
+	})
 	if h.err != nil && rp.Err == nil {
 		rp.Err = h.err
 	}
@@ -195,6 +207,9 @@ func aptRows(h reading) []component.KeyValue {
 		if kv, ok := aptUpdates(h); ok {
 			rows = append(rows, kv)
 		}
+		if kv, ok := lastRunRow(h.Run); ok {
+			rows = append(rows, kv)
+		}
 		return rows
 	}
 	pkg := component.KeyValue{Key: screen.UpdatesPackageKey, Value: installed}
@@ -222,6 +237,9 @@ func aptRows(h reading) []component.KeyValue {
 	}
 	rows = append(rows, timerRow(screen.UpdatesUpTimerKey, h.Upgrade), timerRow(screen.UpdatesLsTimerKey, h.Lists))
 	if kv, ok := aptUpdates(h); ok {
+		rows = append(rows, kv)
+	}
+	if kv, ok := lastRunRow(h.Run); ok {
 		rows = append(rows, kv)
 	}
 	if h.PVE {
@@ -304,6 +322,9 @@ func apkRows(h reading) []component.KeyValue {
 	if u.Package == detect.Yes { // apk-cron's script runs apk -U upgrade
 		rows = append(rows, component.KeyValue{Key: screen.UpdatesTypeKey, Value: allUpdates})
 	}
+	if kv, ok := lastRunRow(h.Run); ok {
+		rows = append(rows, kv)
+	}
 	if u.Legacy == alpine.LegacyHardn {
 		rows = append(rows, component.KeyValue{Key: screen.UpdatesLegacyKey, Value: originMain, State: component.ValueWarn, Note: path.Base(alpine.LegacyScript)})
 	}
@@ -368,7 +389,45 @@ func dnfRows(h reading) []component.KeyValue {
 	if v := updatesctl.RebootValue(u.Reboot); v != "" {
 		rows = append(rows, component.KeyValue{Key: screen.UpdatesRebootKey, Value: v, State: component.ValueWarn, Note: updatesctl.NoteByConf})
 	}
+	if kv, ok := lastRunRow(h.Run); ok {
+		rows = append(rows, kv)
+	}
 	return rows
+}
+
+// lastRunRow is the Last Run row (gallery-last-run.md): the last run's
+// age by the host's calendar day, "Failed" before it in the warning
+// colour where that run failed, an overdue age or Never in the warning
+// colour; none where it was not read (the tool not installed). No note.
+func lastRunRow(a updatesctl.RunAge) (component.KeyValue, bool) {
+	kv := component.KeyValue{Key: screen.UpdatesLastRunKey}
+	switch a.Kind {
+	case updatesctl.RunNone:
+		return kv, false
+	case updatesctl.RunUnread:
+		kv.Value, kv.State = cantRead, component.ValueUnknown
+	case updatesctl.RunNever:
+		kv.Value = never
+	case updatesctl.RunFailed:
+		kv.Value, kv.State = fmt.Sprintf(failedAt, strings.ToLower(ago(a.Days))), component.ValueWarn
+	default:
+		kv.Value = ago(a.Days)
+	}
+	if a.Overdue {
+		kv.State = component.ValueWarn
+	}
+	return kv, true
+}
+
+// ago says days: Today, Yesterday, or "3 days ago".
+func ago(days int) string {
+	switch days {
+	case 0:
+		return today
+	case 1:
+		return ydayRun
+	}
+	return fmt.Sprintf(daysAgo, days)
 }
 
 // notes are the review's lines beyond the change, the control's (Notes),

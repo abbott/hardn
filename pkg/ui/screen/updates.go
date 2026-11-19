@@ -56,6 +56,7 @@ const (
 	UpdatesInTimerKey  = "Install Timer"
 	UpdatesTypeKey     = "Updates"
 	UpdatesRebootKey   = "Restarts"
+	UpdatesLastRunKey  = "Last Run" // gallery-last-run.md
 	UpdatesByKey       = "Turned on by"
 )
 

@@ -626,6 +626,9 @@ var findingCodes = []Entry{
 	finding(updates.CodeRaspiOSNotUpgraded, "Raspberry Pi OS: upgrades run, and the Pi's own packages (kernel, firmware) are not among them: Raspberry Pi has them upgraded with apt full-upgrade"),
 	finding(updates.CodeOriginsUnknown, "a distribution hardn does not list, built from Debian or Ubuntu: whether unattended-upgrades' origins match its own archives is not established"),
 	finding(updates.CodeChangedSince, "hardn's record of turning updates on names a file the host no longer holds as hardn left it, or a package hardn installed that is gone"),
+	// The Last Run row's (next/last-run-real): the main menu's line.
+	finding(updates.CodeLastRunFailed, "updates are on, and the last automatic upgrade run ended in an error (on Ubuntu, or the last list refresh did)"),
+	finding(updates.CodeLastRunOverdue, "updates are on, and no automatic upgrade run has worked for longer than its interval plus one day (with none, since hardn's record)"),
 	// The header probe's own (next/p4-header): why a reboot is pending.
 	finding(header.CodeRebootRequired, "/var/run/reboot-required exists, or on Rocky Linux, AlmaLinux, RHEL, CentOS Stream and Oracle Linux dnf needs-restarting -r exits 1: a package asks for a reboot"),
 	finding(header.CodeNewerKernel, "a kernel newer than the one running is installed in /boot"),

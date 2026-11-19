@@ -87,11 +87,15 @@ type model struct {
 	apkCron, crond bool
 	crashed        bool // rc-service crond status: crashed (exit 32)
 	apkKept        bool // apk del leaves apk-cron installed
+	// The last run: systemctl show's answer by service (none: inactive,
+	// no start since boot; "fail" exits 1) and journalctl UNIT='s by service
+	// (none: no entries; "fail" exits 1).
+	shows, journals map[string]string
 }
 
 func newModel(t *testing.T, p platform) *model {
 	t.Helper()
-	m := &model{t: t, f: hostfake.New(host.Options{}), facts: p.facts, units: map[string]string{}}
+	m := &model{t: t, f: hostfake.New(host.Options{}), facts: p.facts, units: map[string]string{}, shows: map[string]string{}, journals: map[string]string{}}
 	for _, d := range []string{"/etc", "/etc/apt", confDir, "/etc/hardn", "/etc/logrotate.d", "/var", "/var/lib", "/var/backups", "/var/log", "/run"} {
 		m.f.AddDir(d, 0o755, 0, 0)
 	}
@@ -105,8 +109,27 @@ func newModel(t *testing.T, p platform) *model {
 		m.f.AddFile(alpine.InitScript, []byte("#!/sbin/openrc-run\n"), 0o755, 0, 0)
 		m.f.AddDir("/etc/runlevels/default", 0o755, 0, 0)
 	}
+	m.ran(clock.Add(-2 * time.Hour))
 	m.f.Handler = m.answer
 	return m
+}
+
+// ran gives m a run that worked at at, as its family leaves it (the last
+// run's reading, gallery-last-run.md §4): upgrade-stamp touched after
+// apt-daily-upgrade.service's start, which systemctl show reports; an
+// apk.log entry; dnf-automatic-install.service's journal.
+func (m *model) ran(at time.Time) {
+	switch {
+	case m.facts.Platform.Distro == detect.DistroAlpine:
+		m.f.AddFile(updates.ApkLog, []byte("Running `apk -U upgrade` at "+at.Format(time.DateTime)+"\nOK: 138.6 MiB in 214 packages\n"), 0o644, 0, 0)
+	case m.facts.Platform.Distro.EL():
+		m.journals["dnf-automatic-install.service"] = at.Format("2006-01-02T15:04:05-07:00") + " rocky10 systemd[1]: Starting dnf-automatic-install.service - dnf-automatic-install...\n" +
+			at.Format("2006-01-02T15:04:05-07:00") + " rocky10 systemd[1]: Finished dnf-automatic-install.service - dnf-automatic-install.\n"
+	default:
+		m.shows["apt-daily-upgrade.service"] = "ActiveState=inactive\nExecMainStartTimestamp=" + at.Format("Mon 2006-01-02 15:04:05 MST") + "\n"
+		m.f.AddFile(updates.UpgradeStamp, nil, 0o644, 0, 0)
+		m.f.SetModTime(updates.UpgradeStamp, at.Add(2*time.Second))
+	}
 }
 
 // aptHost is a Debian-family host: unattended-upgrades installed with
@@ -300,8 +323,32 @@ func (m *model) answer(argv []string, _ []byte) hostfake.Response {
 		_ = m.f.Remove(ctx, alpine.RunlevelLink)
 		return hostfake.Response{}
 	}
+	if r, ok := m.runs(argv); ok {
+		return r
+	}
 	m.t.Errorf("unexpected command %q", cmd)
 	return hostfake.Response{Err: hostfake.ErrUnscripted}
+}
+
+// runs answers the last run's reads: systemctl show of a service, its
+// journal.
+func (m *model) runs(argv []string) (hostfake.Response, bool) {
+	answer := func(out string, none string) hostfake.Response {
+		switch out {
+		case "":
+			return hostfake.Response{Stdout: none}
+		case "fail":
+			return hostfake.Response{Stderr: "Failed to connect to bus\n", ExitCode: 1}
+		}
+		return hostfake.Response{Stdout: out}
+	}
+	switch {
+	case len(argv) == 7 && strings.HasPrefix(strings.Join(argv, " "), "systemctl show -p ActiveState -p ExecMainStartTimestamp "):
+		return answer(m.shows[argv[6]], "ActiveState=inactive\nExecMainStartTimestamp=\n"), true
+	case len(argv) == 9 && argv[0] == "journalctl" && strings.HasPrefix(argv[8], "UNIT="):
+		return answer(m.journals[strings.TrimPrefix(argv[8], "UNIT=")], ""), true
+	}
+	return hostfake.Response{}, false
 }
 
 // install is apt-get install's effect: 50unattended-upgrades, and the

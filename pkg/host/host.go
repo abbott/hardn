@@ -111,6 +111,13 @@ type System interface {
 	// the read goes on at the next line. ctx is asked between reads, not only
 	// on entry. It adds nothing to the run log. The log's reader.
 	ScanLines(ctx context.Context, name string, yield func(Line) bool) (fs.FileInfo, error)
+	// ScanTail is ScanLines over the last n bytes of name as opened (all of
+	// it when it holds no more), less the line the window starts inside:
+	// the first line given to yield is the first to start in the window. It
+	// opens and refuses what ScanLines does, and reads nothing before the
+	// window but the byte before it. An n of 0 or less reads no line. A
+	// log's tail.
+	ScanTail(ctx context.Context, name string, n int64, yield func(Line) bool) (fs.FileInfo, error)
 	// Stat describes name, following a symlink at name.
 	Stat(ctx context.Context, name string) (fs.FileInfo, error)
 	// Lstat describes name itself: a symlink at name is not followed.

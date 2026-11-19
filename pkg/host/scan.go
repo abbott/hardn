@@ -45,6 +45,41 @@ func (r *Real) ScanLines(ctx context.Context, name string, yield func(Line) bool
 	return fi, ScanReader(ctx, io.LimitReader(f, fi.Size()), yield)
 }
 
+// ScanTail opens name as ScanLines does, and scans its last n bytes
+// (ScanTailReader, see System).
+func (r *Real) ScanTail(ctx context.Context, name string, n int64, yield func(Line) bool) (fs.FileInfo, error) {
+	if err := ctxErr(ctx, "read", name); err != nil {
+		return nil, err
+	}
+	f, fi, err := r.openRegular(name)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = f.Close() }()
+	return fi, ScanTailReader(ctx, f, fi.Size(), n, yield)
+}
+
+// ScanTailReader is ScanReader over the last n bytes of in's first size,
+// the line the window starts inside left out: it reads from the byte
+// before the window, and drops the first line, which is that byte's (empty
+// where it ends a line). ScanTail and the fake's share it.
+func ScanTailReader(ctx context.Context, in io.ReaderAt, size, n int64, yield func(Line) bool) error {
+	switch {
+	case n <= 0:
+		return ctx.Err()
+	case n >= size:
+		return ScanReader(ctx, io.NewSectionReader(in, 0, size), yield)
+	}
+	first := true
+	return ScanReader(ctx, io.NewSectionReader(in, size-n-1, n+1), func(l Line) bool {
+		if first {
+			first = false
+			return true
+		}
+		return yield(l)
+	})
+}
+
 // ScanReader calls yield with each line of in, in order, until in ends or
 // yield returns false, holding at most scanChunk and MaxLine bytes and a
 // little more whatever in holds. An error from in is returned; so is ctx's,

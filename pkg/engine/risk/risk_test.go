@@ -394,6 +394,12 @@ func aptRow(t *testing.T, units map[string]string) engine.Report {
 				"Unattended-Upgrade::Origins-Pattern \"\";\nUnattended-Upgrade::Origins-Pattern:: \"origin=Debian,codename=${distro_codename},label=Debian-Security\";\n"}
 		case cmd == "dpkg-query --show --showformat=${Status}\\t${Version}\\n unattended-upgrades":
 			return hostfake.Response{Stdout: "install ok installed\t2.12\n"}
+		case cmd == "apt-config dump Dir": // the last run's aptconf.Read: apt's own directories
+			return hostfake.Response{Stdout: "Dir \"/\";\nDir::Etc \"etc/apt\";\nDir::Etc::main \"apt.conf\";\nDir::Etc::parts \"apt.conf.d\";\n"}
+		case strings.HasPrefix(cmd, "systemctl show -p ActiveState -p ExecMainStartTimestamp "): // the last run's: none since boot
+			return hostfake.Response{Stdout: "ActiveState=inactive\nExecMainStartTimestamp=\n"}
+		case argv[0] == "journalctl": // nor in the journal
+			return hostfake.Response{}
 		case strings.HasPrefix(cmd, "systemctl is-"):
 			st, ok := units[cmd]
 			switch {

@@ -180,7 +180,7 @@ func (c Auto) Plan(ctx context.Context, sys host.System, in engine.Input) ([]eng
 	default:
 		return nil, fmt.Errorf("updates: action %d: %w", c.Action, fs.ErrInvalid)
 	}
-	r, err := c.Read(ctx, sys, in.Facts, in.Config)
+	r, err := c.read(ctx, sys, in.Facts, in.Config, false)
 	if err != nil {
 		return nil, err
 	}
@@ -208,7 +208,7 @@ type Note struct {
 // (decision 5). None at AutoNone, and none of off's where it refuses: the
 // refusal says why.
 func (c Auto) Notes(ctx context.Context, sys host.System, in engine.Input) ([]Note, error) {
-	r, err := c.Read(ctx, sys, in.Facts, in.Config)
+	r, err := c.read(ctx, sys, in.Facts, in.Config, false)
 	if err != nil {
 		return nil, err
 	}
