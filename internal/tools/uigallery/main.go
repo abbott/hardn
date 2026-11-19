@@ -24,6 +24,7 @@
 //	go run ./internal/tools/uigallery release-notice [flags] [mock | all]...
 //	go run ./internal/tools/uigallery menu-layout [flags] [mock | all]...
 //	go run ./internal/tools/uigallery keys [flags] [mock | all]...
+//	go run ./internal/tools/uigallery updates-row [flags] [mock | all]...
 //
 // With no argument, or "all", it renders every state; "menu" renders every
 // state of Menu and "menu/compact" one. States come out in the catalogue's
@@ -199,6 +200,9 @@
 // "release-notice" lists the mocks of that notice where else it is said
 // (releasenotice.go, docs/engine/gallery-release-notice.md): under the
 // repository link, on --version, and ending verify.sh and install.sh.
+// "updates-row" lists the mocks of the Auto Updates screen's Updates row on
+// every family (updatesrow.go, docs/engine/gallery-updates-row.md), with the
+// same flags, each drawn through the real screen from rows written there.
 // "menu-layout" lists the mocks of the main menu's layout, adopted 2026-11-14
 // (menulayout.go, docs/engine/gallery-menu-layout.md): "+" for "Configured",
 // SSH Auth in the SSH Login row, a Kernel row, a DNS, NTP or Syslog row only
@@ -668,6 +672,9 @@ func run(args []string, stdin func() *prompt.Reader, size sizer, stdout, stderr 
 	}
 	if len(args) > 0 && args[0] == noticePrefix {
 		return noticeListing.run(args[1:], size, stdout, stderr)
+	}
+	if len(args) > 0 && args[0] == urPrefix {
+		return urListing.run(args[1:], size, stdout, stderr)
 	}
 	if len(args) > 0 && args[0] == mlPrefix {
 		return mlListing.run(args[1:], size, stdout, stderr)
