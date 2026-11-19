@@ -45,7 +45,7 @@ The row is the main menu's own: `Engine.Check` over `controls.Status`, `risk.Ass
 | `pve9` | No package. The row is decision 7's, Not Applicable, a stand-in; the item is unavailable |
 | `not-read` | A syntax error in `apt.conf.d`: the row is Unknown; the item, "Can't read apt's settings", refuses |
 
-The listing adds `refusals`: twelve, then three plans with nothing to change (pve9's since `Applies` is false there). Variants the menu does not list: `edited-alpine`, `enable-off`, `own-file` (hardn's file, no record: on by hardn), `masked`, `missing`, `no-origin`, `extra-packages` (the install also upgrades libc6), `no-record` (`by-hardn-debian` without its record), and `later-file`, whose read-back fails and rolls back (a transcript). 19 transcripts play the flows (`play/updates-*`). Here is `by-hardn-debian`, drawn:
+The listing adds `refusals`: twelve, then three plans with nothing to change (pve9's since `Applies` is false there). Variants the menu does not list: `edited-alpine`, `enable-off`, `own-file` (hardn's file, no record: on by hardn), `masked`, `missing`, `no-origin`, `extra-packages` (the install also upgrades libc6), `no-record` (`by-hardn-debian` without its record), `backports`, `ubuntu-updates` and `pve9-unattended` (the Updates row's hosts, [gallery-updates-row.md](gallery-updates-row.md)), and `later-file`, whose read-back fails and rolls back (a transcript). 19 transcripts play the flows (`play/updates-*`). Here is `by-hardn-debian`, drawn:
 
 ```
 # Auto Updates #################################################
@@ -79,9 +79,11 @@ Every screen has as many lines at 80x24 as at 80x40, in Unicode and ASCII, and n
 
 | Lines | Hosts |
 |---|---|
-| 17, 18 | alpine323, dormant-jobs, legacy-alpine, not-read |
-| 19 to 21 | by-hardn-alpine, debian-installer, debian-off, timer-off, crond-shared, config-files, lists-stale, by-hardn-debian |
-| 22 | debian13, ubuntu2604, edited, pve9 |
+| 17, 18 | alpine323, dormant-jobs, legacy-alpine |
+| 19 to 21 | not-read, by-hardn-alpine, debian-installer, debian-off, timer-off, crond-shared, config-files |
+| 22, 23 | lists-stale, by-hardn-debian, debian13, ubuntu2604, edited, pve9 |
+
+The Updates row (gallery-updates-row.md) included.
 
 ## 4. Decisions for the maintainer
 
@@ -120,7 +122,7 @@ Drawn: every recommendation below except 2 and 8, which change no screen. Not mo
 Decided (2026-11-03, decision 10):
 - Title "Auto Updates"; section "Update Configuration".
 - The row: Not Applicable, "updated by hand" (Proxmox VE); the line "changed since hardn".
-- Rows: "unattended-upgrades" (Installed, Not installed); "Upgrades" and "Package Lists" (Daily, Off, "Every 7 days", "Each run"; notes "by <file>", "unset", "changed since hardn"); "Periodic Jobs" (Off); "Upgrade Timer" and "Lists Timer" (On, Off, "Off after restart", Masked, Missing; the unit as the note); "apk-cron"; "Daily Script" (In place, Not run); "crond" (Running, Stopped; notes "starts at boot", "not at boot"); "Old Script" (origin/main's); "Other Jobs" (note "use crond"); "Proxmox VE" (Updates by hand, note "apt full-upgrade"); "Turned on by" (hardn with "record of <date>" or the file; Not hardn).
+- Rows: "unattended-upgrades" (Installed, Not installed); "Upgrades" and "Package Lists" (Daily, Off, "Every 7 days", "Each run"; notes "by <file>", "unset", "changed since hardn"); "Periodic Jobs" (Off); "Upgrade Timer" and "Lists Timer" (On, Off, "Off after restart", Masked, Missing; the unit as the note); "apk-cron"; "Daily Script" (In place, Not run); "crond" (Running, Stopped; notes "starts at boot", "not at boot"); "Old Script" (origin/main's); "Other Jobs" (note "use crond"); "Updates" (gallery-updates-row.md); "Proxmox VE" (Updates by hand, note "apt full-upgrade"); "Turned on by" (hardn with "record of <date>" or the file; Not hardn).
 - Items: "Enable automatic updates" ("Install unattended-upgrades", "Daily, by unattended-upgrades", "Daily, by apk-cron"); "Disable automatic updates" ("Undo hardn's changes", "Turned on outside hardn"); "Not on Proxmox VE"; R1's: "Can't read", "Can't read apt's settings", "Can't read hardn's record", "Periodic jobs are off", "Upgrade timer is off", "Upgrade job is masked", "Upgrade job is missing", "No origin allowed", "<file> changed", "apk-cron's script changed", "20auto-upgrades keeps updates on".
 - Questions: "Turn automatic updates on?", "Turn automatic updates off?".
 - Steps: "Install unattended-upgrades", "Turn on daily upgrades", "Turn off daily upgrades", "Remove unattended-upgrades" (purged, with 20auto-upgrades; removed, its files kept), "Stop crond", "Stop crond at boot", "Remove apk-cron", "Record hardn's changes", "Delete hardn's record"; review lines "Also starts: <jobs>", "<file> Kept" ("there before hardn", "changed since hardn", "apt-get remove keeps it"), "<package> Kept, apt autoremove removes it", "crond Kept, <job> added since", "crond Kept, running before hardn", "Rollback: Reinstalls from the repositories", "Rollback: Turns updates on by 20auto-upgrades", "Old Script Stays removed".

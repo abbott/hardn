@@ -18,9 +18,9 @@ import (
 // 2026-11-18. Rocky Linux, AlmaLinux and RHEL have the row already
 // (pkg/screens/updates' dnfRows). Each mock is drawn through the real
 // screen (screen.Updates) and its status row through the main menu's
-// mapping (output.StatusViewOf); the section's rows are written here, as
-// pkg/screens/updates would read them from the host, with the new row
-// added. Nothing in pkg/screens/updates changes.
+// mapping (output.StatusViewOf). The section's rows, the Updates row with
+// them, are written here as pkg/screens/updates reads them from the host;
+// TestUpdatesRowAsScreen holds each mock to the real screen.
 
 // urPrefix names the listing and its goldens.
 const urPrefix = "updates-row"

@@ -41,9 +41,12 @@ const (
 	byHand       = "Updates by hand"
 	hardn        = "hardn"
 	notHardn     = "Not hardn"
-	// Rocky Linux and AlmaLinux (proposed, el-updates.md §1.4)
-	securityOnly = "Security only"
-	allUpdates   = "All updates"
+	// The Updates row: Rocky Linux's and AlmaLinux's (el-updates.md §1.4),
+	// then every family's (gallery-updates-row.md, adopted 2026-11-18)
+	securityOnly  = "Security only"
+	allUpdates    = "All updates"
+	pointReleases = "Security, point releases"
+	custom        = "Custom"
 
 	noteBy        = "by "
 	noteUnset     = "unset"
@@ -183,11 +186,16 @@ func timerRow(key string, t updatesctl.Timer) component.KeyValue {
 }
 
 // aptRows are Debian's, Ubuntu's and Proxmox VE's rows: the package, each
-// APT::Periodic value and the file that sets it (aptconf), the timers.
+// APT::Periodic value and the file that sets it (aptconf), the timers,
+// what the origins allow (aptUpdates).
 func aptRows(h reading) []component.KeyValue {
 	if h.AptErr != nil {
-		return []component.KeyValue{{Key: screen.UpdatesUpgradesKey, Value: cantRead, State: component.ValueUnknown},
+		rows := []component.KeyValue{{Key: screen.UpdatesUpgradesKey, Value: cantRead, State: component.ValueUnknown},
 			{Key: screen.UpdatesListsKey, Value: cantRead, State: component.ValueUnknown}}
+		if kv, ok := aptUpdates(h); ok {
+			rows = append(rows, kv)
+		}
+		return rows
 	}
 	pkg := component.KeyValue{Key: screen.UpdatesPackageKey, Value: installed}
 	switch h.Package {
@@ -213,10 +221,40 @@ func aptRows(h reading) []component.KeyValue {
 		rows = append(rows, row)
 	}
 	rows = append(rows, timerRow(screen.UpdatesUpTimerKey, h.Upgrade), timerRow(screen.UpdatesLsTimerKey, h.Lists))
+	if kv, ok := aptUpdates(h); ok {
+		rows = append(rows, kv)
+	}
 	if h.PVE {
 		rows = append(rows, component.KeyValue{Key: screen.UpdatesPVEKey, Value: byHand, Note: noteFullUp})
 	}
 	return rows
+}
+
+// aptUpdates is the Updates row: what the origins allow (Reading.Class),
+// Can't read where the origins are not read; none where the package is
+// not installed or no origin is allowed (the status row says so).
+func aptUpdates(h reading) (component.KeyValue, bool) {
+	kv := component.KeyValue{Key: screen.UpdatesTypeKey}
+	switch {
+	case h.Package == detect.No:
+		return kv, false
+	case h.OriginsErr != nil:
+		kv.Value, kv.State = cantRead, component.ValueUnknown
+		return kv, true
+	}
+	switch h.Class() {
+	case updatesctl.ClassSecurity:
+		kv.Value = securityOnly
+	case updatesctl.ClassPoint:
+		kv.Value = pointReleases
+	case updatesctl.ClassAll:
+		kv.Value = allUpdates
+	case updatesctl.ClassCustom:
+		kv.Value = custom
+	default:
+		return kv, false
+	}
+	return kv, true
 }
 
 // tri says t: yes, no, or Can't read.
@@ -230,7 +268,8 @@ func tri(t detect.Tri, yes, no string) (string, component.ValueState) {
 	return cantRead, component.ValueUnknown
 }
 
-// apkRows are Alpine's rows, from alpine.ReadUpdates and alpine.OtherJobs.
+// apkRows are Alpine's rows, from alpine.ReadUpdates and alpine.OtherJobs;
+// the Updates row after crond, which runs apk-cron's script.
 func apkRows(h reading) []component.KeyValue {
 	if h.UpdatesErr != nil {
 		return []component.KeyValue{{Key: screen.UpdatesApkCronKey, Value: cantRead, State: component.ValueUnknown}}
@@ -262,6 +301,9 @@ func apkRows(h reading) []component.KeyValue {
 		crond.Note = noteNoBoot
 	}
 	rows = append(rows, crond)
+	if u.Package == detect.Yes { // apk-cron's script runs apk -U upgrade
+		rows = append(rows, component.KeyValue{Key: screen.UpdatesTypeKey, Value: allUpdates})
+	}
 	if u.Legacy == alpine.LegacyHardn {
 		rows = append(rows, component.KeyValue{Key: screen.UpdatesLegacyKey, Value: originMain, State: component.ValueWarn, Note: path.Base(alpine.LegacyScript)})
 	}

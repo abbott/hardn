@@ -34,13 +34,15 @@ type Timer struct{ Timer, Service, Active, Enabled, ServiceEnabled string; Err e
 type Reading struct {
 	Facts; Config; Status engine.Status; StatusErr; PVE, Apk bool
 	Apt aptconf.Config; AptErr; Package detect.Tri; PackageErr; Upgrade, Lists Timer
-	Origins, Own bool; Present []string; StayOn string
+	Allowed, Patterns []string; OriginsErr; Origins, Own bool; Present []string; StayOn string
 	Updates alpine.Updates; UpdatesErr; Jobs []alpine.Job; JobsErr
 	Record *revert.ControlRecord; RecordErr; Changed string; PackageGone bool
 }
-func (r Reading) On() bool; ByHardn() bool; Unread() bool
+func (r Reading) On() bool; ByHardn() bool; Unread() bool; Class() Class // Class: Classify of the origins
 func (r Reading) Blocked(off bool) string // the item's R1 description, "" for none
 func IsHardnFile(data []byte) bool
+type Class int // ClassNone, ClassSecurity, ClassPoint, ClassAll, ClassCustom
+func Classify(allowed, patterns []string, p detect.Platform, codename, version string) Class // version: VERSION_ID
 const HardnFile, AutoUpgrades, UnattendedConfig, Package, Setting
 const ChangeInstall, ChangeFile, ChangeApk, ChangeRecord, ChangePackage, ChangeCrondStop, ChangeCrondBoot, ChangeSave
 const CodeChangedSince = "UPDATES_CHANGED_SINCE_HARDN"; DetailByHand, DetailChangedSince

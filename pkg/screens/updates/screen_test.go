@@ -433,12 +433,13 @@ func (c cutAt) ReadFileNoFollow(ctx context.Context, name string) ([]byte, fs.Fi
 
 // TestHeights (the gallery's, gallery-updates.md §3): every host's screen
 // is as many lines at 80x24 as at 80x40, Unicode and ASCII, no line over 80
-// cells: every section in full at every height. The lines are §3's.
+// cells: every section in full at every height. The lines are §3's, and
+// the Updates row (gallery-updates-row.md) where the package is installed.
 func TestHeights(t *testing.T) {
 	want := map[string]int{
-		"alpine323": 17, "dormant-jobs": 18, "legacy-alpine": 18, "not-read": 18,
-		"by-hardn-alpine": 19, "debian-installer": 20, "debian-off": 20, "timer-off": 20, "crond-shared": 20, "config-files": 20, "lists-stale": 21,
-		"by-hardn-debian": 21, "debian13": 22, "ubuntu2604": 22, "edited": 22, "pve9": 22,
+		"alpine323": 17, "dormant-jobs": 18, "legacy-alpine": 18, "not-read": 19,
+		"by-hardn-alpine": 20, "debian-installer": 20, "debian-off": 21, "timer-off": 21, "crond-shared": 21, "config-files": 20, "lists-stale": 22,
+		"by-hardn-debian": 22, "debian13": 23, "ubuntu2604": 23, "edited": 23, "pve9": 22,
 		"rocky102": 16, "rocky-timers-off": 18, "rocky-masked": 18, "by-hardn-rocky": 19, "rocky-all-updates": 20, "rocky-plain-timer": 20,
 		"rocky-reboot": 19,
 	}

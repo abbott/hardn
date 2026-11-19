@@ -65,6 +65,10 @@ What Kernel Settings (main menu 4) writes to `/etc/sysctl.d/90-hardn.conf` diffe
 - A setting the kernel doesn't have (IPv6 off) reads "Not Applicable", and is not written.
 - Read on hosts on 2026-11-14: each interface's values, `sysctl -p` with a `*` line and with an unknown key, and a boot with such a file, on Debian 13, Ubuntu 26.04, CentOS Stream 10, Oracle Linux 9 and Alpine 3.23 and 3.24. Not verified on a host yet: hardn's own Apply settings and Remove settings; `sysctl -w`; a Proxmox node; RHEL, Alma and Rocky beyond their values.
 
+## Debian and Ubuntu
+
+Auto Updates keeps the distribution's own origins: on Debian, security updates and point releases, which carry Debian's minor security fixes; on Ubuntu, security updates only.
+
 ## Alpine
 
 - On Alpine, `ufw` and `sudo` come from the community repository. On Alpine 3.22 and 3.23, the vendor supports only the main repository.
