@@ -18,8 +18,9 @@ packages' own files and are not captured from a host:
   so no origin names Proxmox (a stock Proxmox VE 9 has no
   unattended-upgrades, which the tests model with an empty dump).
 
-The exact text of each release's files is **[unverified]**; what the tests
-rely on is the format and the items. The tests answer `dpkg-query`,
+The origin lists of `debian13` and `ubuntu2604` match those read on the lab
+VMs (2026-11-18, vm-runs/updates-row). The rest of each release's files
+is **[unverified]**; what the tests rely on is the format and the items. The tests answer `dpkg-query`,
 `systemctl is-active` and `is-enabled` for apt's two timers, `apk info -e`
 and `rc-service crond status` as each case says, with Alpine's files in
 `hostfake`. Synthetic values only.

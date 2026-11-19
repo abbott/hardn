@@ -63,6 +63,7 @@ $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mPackage Lists␛[m        ␛[38;2;129;134;156mDaily␛[m ␛[38;2;129;134;156mby 20auto-upgrades␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mUpgrade Timer␛[m        ␛[38;2;129;134;156mOn␛[m ␛[38;2;129;134;156mapt-daily-upgrade.timer␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mLists Timer␛[m          ␛[38;2;129;134;156mOn␛[m ␛[38;2;129;134;156mapt-daily.timer␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mUpdates␛[m              ␛[38;2;129;134;156mSecurity, point releases␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mTurned on by␛[m         ␛[38;2;129;134;156mNot hardn␛[m$
 $
   ␛[4;38;2;129;134;156;4mS␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4ml␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4mc␛[m␛[4;38;2;129;134;156;4mt␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4ma␛[m␛[4;38;2;129;134;156;4mn␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mp␛[m␛[4;38;2;129;134;156;4mt␛[m␛[4;38;2;129;134;156;4mi␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mn␛[m$
@@ -177,6 +178,7 @@ $
    -  Package Lists        Daily by 20auto-upgrades$
    -  Upgrade Timer        On apt-daily-upgrade.timer$
    -  Lists Timer          On apt-daily.timer$
+   -  Updates              Security, point releases$
    -  Turned on by         Not hardn$
 $
   Select an option$
@@ -318,6 +320,8 @@ $
       ␛[38;2;129;134;156mOn␛[m ␛[38;2;129;134;156mapt-daily-upgrade.timer␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mLists Timer␛[m$
       ␛[38;2;129;134;156mOn␛[m ␛[38;2;129;134;156mapt-daily.timer␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mUpdates␛[m$
+      ␛[38;2;129;134;156mSecurity, point releases␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mTurned on by␛[m$
       ␛[38;2;129;134;156mNot hardn␛[m$
 $

@@ -44,20 +44,23 @@ type Reading struct {
 	Apk       bool // Alpine: apk-cron, not apt
 	Dnf       bool // Rocky Linux, AlmaLinux: dnf-automatic, not apt
 	// apt: each value and the file that sets it (aptconf.Read over the
-	// check's roots), or AptErr; the package; the timers; whether an origin
-	// is allowed (the check's own reading); hardn's own file holding bytes
-	// hardn writes (Own); the package's files there while it is not
-	// installed (Present); and, with no record, the file that keeps
+	// check's roots), or AptErr; the package; the timers; the origins'
+	// entries, Allowed-Origins' and Origins-Pattern's, and whether one is
+	// allowed (the check's own reading), or OriginsErr; hardn's own file
+	// holding bytes hardn writes (Own); the package's files there while it
+	// is not installed (Present); and, with no record, the file that keeps
 	// updates on without hardn's (StayOn).
-	Apt            aptconf.Config
-	AptErr         error
-	Package        detect.Tri
-	PackageErr     error
-	Upgrade, Lists Timer
-	Origins        bool
-	Own            bool
-	Present        []string
-	StayOn         string
+	Apt               aptconf.Config
+	AptErr            error
+	Package           detect.Tri
+	PackageErr        error
+	Upgrade, Lists    Timer
+	Allowed, Patterns []string
+	OriginsErr        error
+	Origins           bool
+	Own               bool
+	Present           []string
+	StayOn            string
 	// Rocky Linux and AlmaLinux: dnfauto.Read's; Package and PackageErr
 	// mirror its package, for the screen.
 	DnfUpdates dnfauto.Updates
@@ -108,7 +111,10 @@ func (c Auto) Read(ctx context.Context, sys host.System, f detect.Facts, cfg *co
 		r.Upgrade = readTimer(ctx, sys, upgradeTimer, upgradeSvc)
 		r.Lists = readTimer(ctx, sys, listsTimer, listsSvc)
 		if d, err := dump(ctx, sys); err == nil {
-			r.Origins = len(d.children(keyAllowed))+len(d.children(keyPattern)) > 0
+			r.Allowed, r.Patterns = d.children(keyAllowed), d.children(keyPattern)
+			r.Origins = len(r.Allowed)+len(r.Patterns) > 0
+		} else {
+			r.OriginsErr = err
 		}
 		if data, _, err := sys.ReadFileNoFollow(ctx, HardnFile); err == nil {
 			r.Own = IsHardnFile(data)
@@ -140,6 +146,12 @@ func readTimer(ctx context.Context, sys host.System, timer, svc string) Timer {
 	t.ServiceEnabled, errs[2] = detect.SystemctlIsEnabled(ctx, sys, svc)
 	t.Err = wrap(errors.Join(errs[:]...))
 	return t
+}
+
+// Class is what the origins allow (Classify), on the host's distribution,
+// codename and version.
+func (r Reading) Class() Class {
+	return Classify(r.Allowed, r.Patterns, r.Facts.Platform, r.Facts.OS.VersionCodename, r.Facts.OS.VersionID)
 }
 
 // On is whether the check reads updates as running (Configured or

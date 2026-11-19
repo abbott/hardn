@@ -169,6 +169,20 @@ func updVariants() []updHost {
 			_ = h.f.Remove(context.Background(), updRecordPath)
 			return h
 		}},
+		// The Updates row's mocks' hosts (updatesrow.go).
+		{name: "backports", note: "by-hardn-debian with trixie-backports allowed in 60backports: Updates Custom.", host: func() *fakeHost {
+			h := updByHardnDebian()
+			h.f.AddFile(aptConfDir+"/60backports", []byte("Unattended-Upgrade::Origins-Pattern {\n\t\"origin=Debian Backports,codename=${distro_codename}-backports\";\n};\n"), 0o644, 0, 0)
+			return h
+		}},
+		{name: "ubuntu-updates", note: "ubuntu2604 with the -updates pocket allowed in 60updates: Updates All updates.", host: func() *fakeHost {
+			h := updUbuntu()
+			h.f.AddFile(aptConfDir+"/60updates", []byte("Unattended-Upgrade::Allowed-Origins {\n\t\"${distro_id}:${distro_codename}-updates\";\n};\n"), 0o644, 0, 0)
+			return h
+		}},
+		{name: "pve9-unattended", note: "pve9 with unattended-upgrades installed by its administrator, Debian's origins.", host: func() *fakeHost {
+			return updApt(pve9Platform, autoOn)
+		}},
 	}
 }
 

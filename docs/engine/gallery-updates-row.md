@@ -3,7 +3,8 @@
 `next/updates-row`: the Auto Updates screen (main menu 5) gets an "Updates" row on every family, saying what the host's automatic updates install. Rocky, Alma and RHEL have it already (`dnfRows`, `pkg/screens/updates/rows.go`). The words are the maintainer's (2026-11-18): short, a comma list as on the main menu, no note.
 
 Adopted 2026-11-18, in the maintainer's words: "Adopt all". Every recommended answer of §3 is adopted: 1 (a), 2 (a), 3 (a), 4 (a) and 5 (c).
-Status: mock. `pkg/screens/updates`, `pkg/engine` and `pkg/ui` are unchanged.
+Status: built; `make check` passes.
+Built 2026-11-19: `Classify` (`pkg/engine/controls/updates/classes.go`) sorts the origins; `aptRows` and `apkRows` draw the row.
 
 ## 1. What to run
 
@@ -12,7 +13,7 @@ go run ./internal/tools/uigallery updates-row [-ascii] [-width 60] [mock | all]
 go run ./internal/tools/uigallery updates-row -list
 ```
 
-The mocks are `internal/tools/uigallery/updatesrow.go`; the goldens `internal/tools/uigallery/testdata/golden/updates-row/`. Each is the real screen (`screen.Updates`), its status row through the main menu's mapping; the section's rows are written in the gallery. `TestUpdatesRowAsScreen` holds each mock, without the new row and with the record's date ignored, to hardn's screen on the play host of the same shape; rocky10 and pve9 to the screen's own goldens (pve9 in part: its status row and Proxmox VE row, as the golden's node has no unattended-upgrades).
+The mocks are `internal/tools/uigallery/updatesrow.go`; the goldens `internal/tools/uigallery/testdata/golden/updates-row/`. Each is the real screen (`screen.Updates`), its status row through the main menu's mapping; the section's rows are written in the gallery. `TestUpdatesRowAsScreen` holds each mock whole, the record's date ignored, to hardn's screen on the play host of the same shape (`custom` on `backports`, `pve9` on `pve9-unattended`); rocky10 to the screen's own golden.
 
 ## 2. The mocks
 
@@ -65,12 +66,10 @@ At 60 columns the section stacks, each value under its key, as it does today. "S
 - **Alpine:** "All updates" while apk-cron is installed; no row without it.
 - **The rest:** the package not installed, no row, even when the dump fails; the dump failing is Can't read (`ValueUnknown`), after Package Lists, only when the package is installed or its state is unknown. The whole reading cut short (`h.err`, drawn as one Can't read row, `pkg/screens/updates/rows.go:116-122`) adds no Updates row. Proxmox VE, the row before its own. No note on any.
 - **docs/platforms.md**, a section "Debian and Ubuntu": "Auto Updates keeps the distribution's own origins: on Debian, security updates and point releases, which carry Debian's minor security fixes; on Ubuntu, security updates only."
-- **Tests owed:** the sorter on the fixtures (`pkg/engine/controls/updates/testdata`: debian13, ubuntu2604, pve9), then each with `-updates`, `-backports`, `-proposed`, a third-party origin, a wildcard, an empty entry, `${distro_codename}` written and expanded, both Allowed-Origins forms, a `c=main` entry, a `site=` entry; `aptRows` and `apkRows` for each value, a failed dump, no package, a failed dump with no package; the screen's and play's `updates-*` goldens, which change; this listing retired.
+- **Tests owed:** the sorter on the fixtures (`pkg/engine/controls/updates/testdata`: debian13, ubuntu2604, pve9), then each with `-updates`, `-backports`, `-proposed`, a third-party origin, a wildcard, an empty entry, `${distro_codename}` written and expanded, both Allowed-Origins forms, a `c=main` entry, a `site=` entry; `aptRows` and `apkRows` for each value, a failed dump, no package, a failed dump with no package; the screen's and play's `updates-*` goldens, which change; this listing kept, held to the real screen (`TestUpdatesRowAsScreen`).
 
 ## 5. Not verified
 
-- Ubuntu's stock origin list: from knowledge and the synthetic fixture `testdata/ubuntu2604`, not a hardn record of a host. Debian's fixture is synthetic too.
-- Debian's `-updates` suite: what it carries is from Debian's documentation as known, not read here.
+- Debian's `-updates` suite: what it carries is from Debian's documentation, not read here (its Release was, 2026-11-18).
 - The row below 80 columns on a terminal: drawn by the gallery alone.
-- pve9 against hardn: only its status row and Proxmox VE row, held to the screen's pve9 golden; the unattended-upgrades, APT::Periodic and Updates rows are not, as play has no node with the package installed.
 - Raspberry Pi OS, for the real unit: its origins are not recorded from a host; until they are, its entries count as Custom.
