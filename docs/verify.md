@@ -16,7 +16,7 @@ The workflows that build and sign a release are audited by 🌈 [zizmor](https:/
 
 ## Verify a Release
 
-Verification is a separate step, and recommended. From v0.4.0, each release has `SHA256SUMS`, an SPDX SBOM (`hardn-sbom.spdx.json`), and the attestation for each binary. From v0.7.0, each attestation's bundle is a file of the release too, such as `hardn-linux-amd64.sigstore.json`.
+Verification is a separate step, and recommended. From v0.4.0, each release has `SHA256SUMS`, an SPDX SBOM (`hardn-sbom.spdx.json`), and the attestation for each binary and, from the first release after v0.11.1, the collection's tarball. From v0.7.0, each attestation's bundle is a file of the release too, such as `hardn-linux-amd64.sigstore.json`.
 
 [verify.sh](../verify.sh) downloads a binary and `SHA256SUMS`, checks the SHA-256, and then checks the attestation. It needs curl, sha256sum or shasum, and [gh](https://cli.github.com) 2.68.0 or later, signed in (`gh auth login`):
 
@@ -49,4 +49,17 @@ It prints the ID of the repository that signed the bundle, which must be `941701
 
 > [!NOTE]
 > To check the SHA-256 alone, download `SHA256SUMS` from the same release, then run `grep ' hardn-linux-amd64$' SHA256SUMS | sha256sum -c -`.
+
+## The Ansible Collection
+
+From the first release after v0.11.1, the collection's tarball, `hardn-ansible.tar.gz`, is in `SHA256SUMS` and has an attestation signed by `build.yml` as the binaries' are, with its bundle in `hardn-ansible.tar.gz.sigstore.json`. verify.sh checks binaries only; with the tarball and `SHA256SUMS` from the same release, where `<x.y.z>` is that release's version:
+
+```sh
+grep ' hardn-ansible.tar.gz$' SHA256SUMS | sha256sum -c -
+gh attestation verify hardn-ansible.tar.gz --repo abbott/hardn \
+  --cert-identity https://github.com/abbott/hardn/.github/workflows/build.yml@refs/tags/v<x.y.z> \
+  --source-ref refs/tags/v<x.y.z> --deny-self-hosted-runners
+```
+
+Offline, add `--bundle hardn-ansible.tar.gz.sigstore.json` and the rest of the offline check above.
 

@@ -56,6 +56,26 @@ sudo cp build/hardn /usr/local/bin/hardn
 
 `make build` runs `go build ./cmd/hardn` with the release's flags. A bare `make` runs the project's checks, not a build ([contributing.md](contributing.md)).
 
+## Ansible Collection
+
+The `hardn.linux` collection runs hardn on each host from Ansible ([its README](../ansible_collections/hardn/linux/README.md)). hardn must already be installed on each host. Releases ship it from the first release after v0.11.1. Download `hardn-ansible.tar.gz` and `SHA256SUMS` from a release, where `<x.y.z>` is its version, check both the SHA-256 and the attestation ([verify.md](verify.md#the-ansible-collection)), and only then install it:
+
+```sh
+curl -fLO https://github.com/abbott/hardn/releases/download/v<x.y.z>/hardn-ansible.tar.gz
+curl -fLO https://github.com/abbott/hardn/releases/download/v<x.y.z>/SHA256SUMS
+grep ' hardn-ansible.tar.gz$' SHA256SUMS | sha256sum -c -
+gh attestation verify hardn-ansible.tar.gz --repo abbott/hardn \
+  --cert-identity https://github.com/abbott/hardn/.github/workflows/build.yml@refs/tags/v<x.y.z> \
+  --source-ref refs/tags/v<x.y.z> --deny-self-hosted-runners
+ansible-galaxy collection install hardn-ansible.tar.gz
+```
+
+Or from git, at a release's tag, which neither `SHA256SUMS` nor the attestation covers:
+
+```sh
+ansible-galaxy collection install git+https://github.com/abbott/hardn.git#/ansible_collections/hardn/linux/,v<x.y.z>
+```
+
 ## Troubleshooting
 
 - **Permission issues:** Not run as root, the script stops before downloading anything and prints the command to use, piped to `sudo sh` (or `doas sh`).

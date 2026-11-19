@@ -1,6 +1,7 @@
 #!/bin/sh
-# Runs the hardn.linux collection's tests from any directory. Needs only
-# ansible-playbook on PATH. tests/fake-hardn stands in for hardn: nothing
+# Runs the hardn.linux collection's tests from any directory. Needs
+# ansible-core (ansible-playbook, ansible-galaxy), git and python3 on PATH,
+# and a git checkout. tests/fake-hardn stands in for hardn: nothing
 # here needs root or changes the host. Exits non-zero if anything fails.
 set -eu
 
@@ -65,6 +66,30 @@ play --diff "$tests/diff.yml"
 play "$tests/drift.yml"
 play --check "$tests/drift.yml"
 play "$tests/report.yml"
+
+# The release tarball, built twice from HEAD by scripts/collection-tarball.sh
+# as build.yml builds it: the same bytes, the same tar once decompressed (the
+# comparison that doesn't depend on zlib), and it installs, under its release
+# name, with every checksum ansible-galaxy keeps.
+echo "run.sh: the release tarball, built twice from HEAD"
+mkdir "$tmp/a" "$tmp/b"
+tarball=$tmp/a/hardn-ansible.tar.gz
+if ! sh "$root/scripts/collection-tarball.sh" "$tarball" ||
+	! sh "$root/scripts/collection-tarball.sh" "$tmp/b/hardn-ansible.tar.gz"; then
+	status=1
+elif ! cmp "$tarball" "$tmp/b/hardn-ansible.tar.gz"; then
+	echo "run.sh: two builds of the release tarball differ" >&2
+	status=1
+elif ! gzip -dc "$tarball" >"$tmp/a/hardn-ansible.tar" ||
+	! gzip -dc "$tmp/b/hardn-ansible.tar.gz" >"$tmp/b/hardn-ansible.tar" ||
+	! cmp "$tmp/a/hardn-ansible.tar" "$tmp/b/hardn-ansible.tar"; then
+	echo "run.sh: two builds of the release tarball hold different tars" >&2
+	status=1
+elif ! ANSIBLE_COLLECTIONS_PATH=$tmp/installed ansible-galaxy collection install "$tarball" -p "$tmp/installed" ||
+	! ANSIBLE_COLLECTIONS_PATH=$tmp/installed ansible-galaxy collection verify --offline hardn.linux; then
+	echo "run.sh: the release tarball doesn't install" >&2
+	status=1
+fi
 
 if [ "$status" -ne 0 ]; then
 	echo "run.sh: FAILED" >&2

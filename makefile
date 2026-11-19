@@ -54,15 +54,20 @@ release: test release-artifacts tag
 .PHONY: bump-major bump-minor bump-patch
 
 # The bump targets rewrite this makefile's version lines, under the name make
-# read it by: plain sed into a temporary file, then mv, as sed -i takes a
-# different argument on GNU and BSD sed and this doesn't.
+# read it by, and the Ansible collection's galaxy.yml version, which is
+# hardn's (check-version): plain sed into a temporary file, then mv, as sed -i
+# takes a different argument on GNU and BSD sed and this doesn't.
 SELF := $(firstword $(MAKEFILE_LIST))
+GALAXY_YML = ansible_collections/hardn/linux/galaxy.yml
 
-# set_version writes major $(1), minor $(2) and patch $(3) into $(SELF).
+# set_version writes major $(1), minor $(2) and patch $(3) into $(SELF) and
+# $(GALAXY_YML).
 define set_version
 	sed -e 's/^VERSION_MAJOR=.*/VERSION_MAJOR=$(1)/' -e 's/^VERSION_MINOR=.*/VERSION_MINOR=$(2)/' \
 		-e 's/^VERSION_PATCH=.*/VERSION_PATCH=$(3)/' -e 's/^VERSION=.*/VERSION=$(1).$(2).$(3)/' $(SELF) >$(SELF).tmp
 	mv $(SELF).tmp $(SELF)
+	sed -e 's/^version: .*/version: $(1).$(2).$(3)/' $(GALAXY_YML) >$(GALAXY_YML).tmp
+	mv $(GALAXY_YML).tmp $(GALAXY_YML)
 	@echo "Version bumped to $(1).$(2).$(3)"
 endef
 
@@ -100,6 +105,14 @@ arm:
 	GOOS=linux GOARCH=arm64 $(GO_BUILD) $(GO_BUILD_FLAGS) $(LDFLAGS) -o $(BUILD_DIR)/$(BINARY_NAME)-linux-arm64 ./cmd/hardn
 
 cross-compile: linux darwin arm
+
+# The Ansible collection's release asset, as build.yml builds it: HEAD's
+# commit, re-packed with its time stamps the commit's date
+# (scripts/collection-tarball.sh). Needs ansible-galaxy and python3 on PATH.
+.PHONY: collection
+collection:
+	mkdir -p $(BUILD_DIR)
+	sh scripts/collection-tarball.sh $(BUILD_DIR)/hardn-ansible.tar.gz
 
 clean:
 	rm -rf $(BUILD_DIR)
@@ -344,7 +357,7 @@ CHECK_CROSS_TARGETS ?= linux/amd64 linux/arm64 darwin/amd64
 CHECK_CROSS_VET_TARGETS ?= linux/amd64 linux/arm64
 CHECK_STEPS = check-mod-verify check-tidy check-build check-vet check-test \
 	check-lint check-vuln check-cross check-actions check-install \
-	check-collection
+	check-collection check-version
 
 check check-%: export GOTOOLCHAIN = local
 check check-%: export GOWORK = off
@@ -462,8 +475,9 @@ check-actions:
 	actionlint
 
 # check-install (p7-install) runs shellcheck and sh -n (dash -n too, where
-# dash is on PATH) over install.sh, verify.sh, scripts/install_test.sh and the
-# collection's tests/run.sh and tests/fake-hardn, then scripts/install_test.sh:
+# dash is on PATH) over install.sh, verify.sh, scripts/install_test.sh,
+# scripts/collection-tarball.sh and the collection's tests/run.sh and
+# tests/fake-hardn, then scripts/install_test.sh:
 # install.sh against stubs and fake releases in a temporary directory, under
 # sh and dash (and busybox sh where it is on
 # PATH, unless it runs its own applets ahead of PATH, as Ubuntu's
@@ -471,6 +485,7 @@ check-actions:
 # directory and never runs a hardn binary; it takes about 20 seconds on a Mac.
 COLLECTION_TESTS = ansible_collections/hardn/linux/tests
 INSTALL_SCRIPTS = install.sh verify.sh scripts/install_test.sh \
+	scripts/collection-tarball.sh \
 	$(COLLECTION_TESTS)/run.sh $(COLLECTION_TESTS)/fake-hardn
 
 check-install:
@@ -483,14 +498,26 @@ check-install:
 	done
 	sh scripts/install_test.sh
 
-# check-collection (design-ansible U2) runs the hardn.linux collection's test
-# playbooks with tests/fake-hardn, never a real hardn. tests/run.sh sets
-# ANSIBLE_COLLECTIONS_PATH and ANSIBLE_CONFIG itself and needs only
-# ansible-playbook on PATH.
+# check-collection (design-ansible U2, U4) runs the hardn.linux collection's
+# test playbooks with tests/fake-hardn, never a real hardn, then builds the
+# release tarball twice from HEAD (scripts/collection-tarball.sh), compares
+# the bytes, and installs it. tests/run.sh sets ANSIBLE_COLLECTIONS_PATH and
+# ANSIBLE_CONFIG itself and needs ansible-core, git and python3 on PATH.
 check-collection:
 	@echo "==> $@"
 	@$(call check_need,ansible-playbook,$@)
 	sh $(COLLECTION_TESTS)/run.sh
+
+# check-version (design-ansible U4) fails when the collection's galaxy.yml
+# version is not this makefile's VERSION: the bump targets set both, and
+# release.yml's prepare refuses a tag that galaxy.yml's version is not.
+check-version:
+	@echo "==> $@"
+	@v=$$(sed -n 's/^version: *//p' $(GALAXY_YML)); \
+	[ "$$v" = "$(VERSION)" ] || { \
+		echo "$@: $(GALAXY_YML)'s version is '$$v', not the makefile's VERSION $(VERSION)" >&2; \
+		exit 1; }; \
+	echo "$(GALAXY_YML): version $$v, the makefile's VERSION"
 
 # golden-update (refactor plan P1A, next/p1a-golden) rewrites testdata/golden
 # from the current render in every package of the module whose tests use the

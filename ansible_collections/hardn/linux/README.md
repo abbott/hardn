@@ -4,13 +4,19 @@ Ansible runs [hardn](https://github.com/abbott/hardn) on each host, one host and
 
 ## Install
 
-From git, where `<ref>` is a tag or a commit:
+Releases ship it from the first release after v0.11.1. From a release, after downloading `hardn-ansible.tar.gz` from it and [verifying it](https://github.com/abbott/hardn/blob/main/docs/verify.md#the-ansible-collection):
+
+```sh
+ansible-galaxy collection install hardn-ansible.tar.gz
+```
+
+Or from git, where `<ref>` is a tag or a commit:
 
 ```sh
 ansible-galaxy collection install git+https://github.com/abbott/hardn.git#/ansible_collections/hardn/linux/,<ref>
 ```
 
-Release tarballs come later. hardn must already be installed on each host.
+hardn must already be installed on each host.
 
 ## Example
 

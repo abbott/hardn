@@ -36,6 +36,7 @@
 !bin-postinstall.sh
 !bin-verify-release.sh
 !install_test.sh
+!collection-tarball.sh
 
 !docs/**/*.md
 !.github/**/*.yml
