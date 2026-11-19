@@ -1,6 +1,6 @@
 # Ansible: design
 
-Status: **adopted 2026-11-18**, not built. The maintainer adopted every recommended answer of §7, in these words: "Adopt all", after choosing D2's `hardn.linux`. So the first release is §4 with D1 (a), D2 (a), D3 (a), D4 (b) (no `config` role), D5 (a), D6 (a) and D7 (a), and §7 is kept as the record. Two drafts were compared: "thin" (the smallest release, lockout-risk changes stay manual) and "full" (Python modules, more roles, and an opt-in for lockout-risk changes under confirm-or-revert). §3 says what this page takes from each. Facts about hardn cite file:line; claims about Ansible that its docs did not confirm say [unverified].
+Status: **adopted 2026-11-18**; U1 to U4 built and on main, U5 run 2026-11-18 (§4.4). The maintainer adopted every recommended answer of §7, in these words: "Adopt all", after choosing D2's `hardn.linux`. So the first release is §4 with D1 (a), D2 (a), D3 (a), D4 (b) (no `config` role), D5 (a), D6 (a) and D7 (a), and §7 is kept as the record. Two drafts were compared: "thin" (the smallest release, lockout-risk changes stay manual) and "full" (Python modules, more roles, and an opt-in for lockout-risk changes under confirm-or-revert). §3 says what this page takes from each. Facts about hardn cite file:line; claims about Ansible that its docs did not confirm say [unverified].
 
 ## 1. What is there
 
@@ -117,7 +117,13 @@ At `ansible_collections/hardn/linux/`, the path `ansible-test` and the loader ne
 - **`.gitignore`** gains allow lines for the collection's YAML, README and `tests/fake-hardn`; without them `git add` skips them silently.
 - **Tests, no container:** `tests/fake-hardn` prints Documents recorded from U1's goldens and exits per scenario, `-r` with a skipped row among them; a `connection: local` playbook asserts every row of §4.3. It sets `hardn_become: false` and `hardn_config_file` to a temporary directory, so nothing asks for sudo or writes `/etc/hardn`. It never runs the real hardn.
 - **`check-collection`** joins `CHECK_STEPS` (`makefile:342`) and calls `ansible-playbook` from PATH, as every check tool is (`makefile:313-318`): `check_need` and `check-tools` gain it, pinned as `CHECK_ANSIBLE_CORE_VERSION` beside the others (`makefile:322-326`, `:350-352`). `ci.yml` gets the same pin, its version-compare entry and an install step: uv pinned by SHA-256, then `uv tool install ansible-core==<pin>` (`.github/workflows/ci.yml:38-51`). The makefile never calls mise or uv; a developer puts `ansible-playbook` on PATH themselves, for example with `mise exec -- uv tool install ansible-core==<pin>`.
-- **Live (U5):** the lab VMs, linux-amd64 and linux-arm64 (Debian 13 aarch64 among them): `-g` checked and applied; `-w` refused with the firewall off; `-w` on Rocky, which `-w` refuses (`docs/usage.md:127`); drift through `check`; Alpine with python3 installed by hand.
+- **Live (U5), run 2026-11-18** on the lab VMs at `365760a5` (`_support/hardn-audit-2026-10-16/vm-runs/u5/`, PLAN.md and README.md there; every host put back and compared as found). All x86_64: there is no arm64 lab host, so arm64 rests on the release's build and attestation (the run plan's ask 3, answered: amd64 only). As planned and found:
+  - `ubuntu26-vm` (Ubuntu 26.04, Python 3.14, resolved): dns under `--check` changed, live applied, again nothing to do, names still resolving; `root_login` `--check` changes-needed with risk lockout, live `PLAN_REFUSED`.
+  - `deb13-vm` (Debian 13, 3.13): dns `DNS_MANAGED` (a regular resolv.conf beside a running resolved); `root_login` as Ubuntu's. Neither standing VM has its firewall off, so `-w`'s lockout refusal was proven through `-d`, the same gate.
+  - `alpine323-vm` (Alpine 3.23, 3.12, doas through `community.general.doas` 14.0.1): dns `--check` changed.
+  - `rocky10-test-110` (Rocky 10, 3.12): dns `DNS_EL_READ_ONLY`; `-w` `FIREWALL_EL_READ_ONLY`. `rocky9-test-113` (Rocky 9, 3.9): `root_login` `--check` as Ubuntu's.
+  - On all five: `check` no baseline `BASELINE_MISSING`, `--accept` saved, again no difference; with no firewall running (both Rocky hosts) a listener on 2020 was `firewall.ports added: 2020/tcp`, with ufw active (Debian, Ubuntu) no difference; `report` one 0600 file per host.
+  - Learned: Alpine's `doas` needs `community.general` (now in the README); hardn rotates its own log mid-run where it is large (`cmd/hardn/console.go:79`), so a compare must allow `hardn.log` moved whole to `hardn.log.1`.
 
 ## 5. Later units
 
