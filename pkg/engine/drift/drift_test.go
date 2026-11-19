@@ -82,7 +82,7 @@ func TestReadOnlyReads(t *testing.T) {
 			ok := false
 			for _, q := range []string{"sshd -T", "visudo -c", "ss -H", "ufw status verbose", "systemctl is-", "firewall-cmd --state", "firewall-cmd --get-",
 				"firewall-cmd --list-all-zones", "firewall-cmd --permanent --service=ssh --get-ports", "apt-config dump", "dpkg-query --show", "rpm -q ",
-				"chronyc -N tracking", "timedatectl show"} {
+				"chronyc -N tracking", "timedatectl show", "systemctl show -p ActiveState -p ExecMainStartTimestamp ", "journalctl -o short-iso "} {
 				ok = ok || strings.Contains(cmd, q)
 			}
 			if !ok {

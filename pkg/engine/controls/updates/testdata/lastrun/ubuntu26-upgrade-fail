@@ -1,0 +1,10 @@
+=== stamps
+-rw-r--r-- 1 root root    0 2026-11-19 20:49:15.147230070 +0000 update-stamp
+-rw-r--r-- 1 root root    0 2026-11-19 20:48:56.992064579 +0000 update-success-stamp
+-rw-r--r-- 1 root root    0 2026-11-17 20:49:16.100523044 +0000 upgrade-stamp
+=== apt-daily-upgrade.service
+ActiveState=inactive
+ExecMainStartTimestamp=Thu 2026-11-19 20:49:18 UTC
+=== apt-daily.service
+ActiveState=inactive
+ExecMainStartTimestamp=Thu 2026-11-19 20:49:05 UTC

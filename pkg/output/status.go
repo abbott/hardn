@@ -9,6 +9,7 @@ import (
 	"github.com/abbott/hardn/pkg/engine/controls/firewall"
 	"github.com/abbott/hardn/pkg/engine/controls/kernelsettings"
 	"github.com/abbott/hardn/pkg/engine/controls/ssh"
+	"github.com/abbott/hardn/pkg/engine/controls/updates"
 	"github.com/abbott/hardn/pkg/engine/controls/users"
 	"github.com/abbott/hardn/pkg/engine/risk"
 	"github.com/abbott/hardn/pkg/ui/component"
@@ -77,7 +78,10 @@ var (
 // share said once, in l's order (risk.Kind's), status.warn for a cost
 // established (the maintainer, 2026-10-21); the pending reboot, with no row, is the host block's
 // (HeaderViewOf). The main menu and the SSH screen draw the CVE's established
-// ones as their alert instead (AlertOf).
+// ones as their alert instead (AlertOf). Then the Auto Updates report's
+// last-run finding (updates.CodeLastRunFailed or CodeLastRunOverdue), a
+// status.warn line under its row: the run, not the configuration, so no
+// factor of l (gallery-last-run.md, decision 3 (a)).
 //
 // A report for a control that is no row of the score (DNS, NTP, Syslog) is
 // an Info row, in the reports' order, where it has a problem
@@ -126,6 +130,13 @@ func StatusViewOf(reports []engine.Report, l risk.Level) StatusView {
 			}
 			if line := (component.StatusLine{Text: text, Warn: f.Established}); !slices.Contains(v.Status.Rows[i].Lines, line) {
 				v.Status.Rows[i].Lines = append(v.Status.Rows[i].Lines, line)
+			}
+		}
+	}
+	if i, ok := at[updates.ID]; ok && first[updates.ID].Err == nil {
+		for _, f := range first[updates.ID].Status.Findings {
+			if f.Code == updates.CodeLastRunFailed || f.Code == updates.CodeLastRunOverdue {
+				v.Status.Rows[i].Lines = append(v.Status.Rows[i].Lines, component.StatusLine{Text: f.Detail, Warn: true})
 			}
 		}
 	}

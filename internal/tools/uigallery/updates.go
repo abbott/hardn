@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/abbott/hardn/pkg/engine"
 	"github.com/abbott/hardn/pkg/engine/controls/updates"
@@ -183,6 +184,30 @@ func updVariants() []updHost {
 		{name: "pve9-unattended", note: "pve9 with unattended-upgrades installed by its administrator, Debian's origins.", host: func() *fakeHost {
 			return updApt(pve9Platform, autoOn)
 		}},
+		// The Last Run row's mocks' hosts (lastrun.go): by-hardn-debian
+		// with another last run.
+		{name: "last-failed", note: "by-hardn-debian whose run yesterday failed: upgrade-stamp from the day before, left as it was.", host: func() *fakeHost {
+			h := updAppliedAt(updInstaller(), lrWeekAgo)
+			h.aptRan(lrMorning.AddDate(0, 0, -2), true)
+			h.aptRan(lrMorning.AddDate(0, 0, -1), false)
+			return h
+		}},
+		{name: "last-overdue", note: "by-hardn-debian whose timer has not started the job for 4 days; the run then worked.", host: func() *fakeHost {
+			h := updAppliedAt(updInstaller(), lrWeekAgo)
+			h.aptRan(lrMorning.AddDate(0, 0, -4), true)
+			return h
+		}},
+		{name: "last-never", note: "by-hardn-debian before the timer first fires: no upgrade-stamp, no start.", host: func() *fakeHost {
+			return updApplied(updInstaller())
+		}},
+		{name: "last-alpine", note: "by-hardn-alpine turned on a week ago: yesterday's daily job worked.", host: func() *fakeHost {
+			return updAlpineRan(updAppliedAt(updAlpine(), lrWeekAgo))
+		}},
+		{name: "last-not-read", note: "by-hardn-debian with no upgrade-stamp, and systemctl show and journalctl failing.", host: func() *fakeHost {
+			h := updApplied(updInstaller())
+			h.status.runsUnread = true
+			return h
+		}},
 	}
 }
 
@@ -221,8 +246,24 @@ func updTimerOff() *fakeHost {
 	return h
 }
 
-func updByHardnDebian() *fakeHost { return updApplied(updInstaller()) }
-func updByHardnAlpine() *fakeHost { return updApplied(updAlpine()) }
+// updByHardnDebian has run once since hardn's Enable: this morning's run
+// worked.
+func updByHardnDebian() *fakeHost {
+	h := updApplied(updInstaller())
+	h.aptRan(lrMorning, true)
+	return h
+}
+
+// updByHardnAlpine was turned on by hardn today (updApplied); its daily
+// job last ran yesterday, before: no run since.
+func updByHardnAlpine() *fakeHost { return updAlpineRan(updApplied(updAlpine())) }
+
+// updAlpineRan is h with yesterday's daily job in apk.log, which worked.
+func updAlpineRan(h *fakeHost) *fakeHost {
+	data, _ := h.f.ReadFile(context.Background(), updates.ApkLog)
+	h.f.AddFile(updates.ApkLog, append(data, apkEntry("apk -U upgrade", lrMorning.AddDate(0, 0, -1), "OK: 138.6 MiB in 214 packages")...), 0o644, 0, 0)
+	return h
+}
 
 func updEdited() *fakeHost {
 	h := updByHardnDebian()
@@ -267,14 +308,20 @@ func updNotRead() *fakeHost {
 
 // updApplied is h after hardn's Enable, planned and applied on the real
 // engine as the screen applies it.
-func updApplied(h *fakeHost) *fakeHost {
+func updApplied(h *fakeHost) *fakeHost { return updAppliedAt(h, lrDawn) }
+
+// updAppliedAt is updApplied, the record at at.
+func updAppliedAt(h *fakeHost, at time.Time) *fakeHost {
 	ctx := context.Background()
 	cfg, err := statusConfig(ctx, h.sys())
 	if err != nil {
 		return h
 	}
-	e := updEngine(h, nil, &updQuiet)
-	p, err := e.Plan(ctx, []engine.Control{updAuto(updates.AutoOn)}, cfg)
+	now := func() time.Time { return at }
+	e := updEngineAt(h, nil, &updQuiet, now)
+	c := updAuto(updates.AutoOn)
+	c.Records.Now = now
+	p, err := e.Plan(ctx, []engine.Control{c}, cfg)
 	if err == nil && len(p.Refused) == 0 {
 		_, _ = e.Apply(ctx, p)
 	}
@@ -287,8 +334,13 @@ var updQuiet session
 
 // updEngine is the engine over h: the gallery's clock and s's hold.
 func updEngine(h *fakeHost, progress func(engine.Event), s *session) *engine.Engine {
+	return updEngineAt(h, progress, s, clock)
+}
+
+// updEngineAt is updEngine on the clock now.
+func updEngineAt(h *fakeHost, progress func(engine.Event), s *session, now func() time.Time) *engine.Engine {
 	return engine.New(h.system(), engine.Options{
-		Revert:   revert.Options{Now: clock, Hardn: galleryHardn},
+		Revert:   revert.Options{Now: now, Hardn: galleryHardn},
 		Session:  applySession,
 		Backups:  backup.Settings{Path: backup.DefaultPath, Enabled: true},
 		Hold:     s.hold,

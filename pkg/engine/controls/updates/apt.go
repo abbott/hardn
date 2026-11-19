@@ -73,8 +73,9 @@ var (
 // not compared), and a derivative hardn does not list is Unknown with
 // CodeOriginsUnknown: whether its origins match its own archives is not
 // read.
-func checkApt(ctx context.Context, sys host.System, f detect.Facts) (engine.Status, error) {
+func checkApt(ctx context.Context, sys host.System, f detect.Facts) (engine.Status, checked, error) {
 	var ev []string
+	var ch checked
 	d, err := dump(ctx, sys)
 	enable, upgrade, lists, origins := fact{err: err}, fact{err: err}, fact{err: err}, fact{err: err}
 	var allowed, patterns []string
@@ -84,6 +85,8 @@ func checkApt(ctx context.Context, sys host.System, f detect.Facts) (engine.Stat
 		allowed, patterns = d.children(keyAllowed), d.children(keyPattern)
 		ev = append(ev, fmt.Sprintf("%s: Allowed-Origins %d, Origins-Pattern %d", dumpSource, len(allowed), len(patterns)))
 		origins = known(len(allowed)+len(patterns) > 0)
+		ch.upgrade, ch.set = d.values[strings.ToLower(keyUpgrade)]
+		ch.aptOK = true
 	}
 	t, err := detect.DpkgInstalled(ctx, sys, unattended)
 	pkg := fact{t: t, err: wrap(err)}
@@ -91,12 +94,13 @@ func checkApt(ctx context.Context, sys host.System, f detect.Facts) (engine.Stat
 		ev = append(ev, "dpkg-query --show "+unattended+": "+map[detect.Tri]string{detect.Yes: "installed", detect.No: "not installed"}[t])
 	}
 	up, refresh := timers(ctx, sys, f.Init, &ev)
+	ch.active = up.now.err == nil && up.now.t == detect.Yes
 	st, err := decide(ev,
 		[]cond{{pkg, DetailNoUnattended}, {enable, DetailUpgradesOff}, {upgrade, DetailUpgradesOff}, {origins, DetailNoOrigins}, {up.now, DetailTimerOff}, {up.job, DetailJobMasked}},
 		[]cond{{lists, DetailListsStale}, {refresh.now, DetailListsStale}, {refresh.job, DetailListsStale}, {up.boot, DetailOffAfterRestart}, {refresh.boot, DetailOffAfterRestart}},
 		DetailUnattended)
 	if err != nil || (st.State != engine.Configured && st.State != engine.Partial) {
-		return st, err
+		return st, ch, err
 	}
 	switch f.Platform.Distro {
 	case detect.DistroProxmox:
@@ -124,11 +128,11 @@ func checkApt(ctx context.Context, sys host.System, f detect.Facts) (engine.Stat
 		// archives' Origin against the origins, which hardn does not know
 		// for a distribution it does not list (Raspbian's is not Debian's).
 		why := engine.Finding{Code: CodeOriginsUnknown, Detail: fmt.Sprintf("%s, like %s", f.OS.ID, f.Platform.Like), Source: osReleaseSource(f.OS.Path)}
-		return engine.Status{State: engine.Unknown, Detail: DetailCantRead, Evidence: st.Evidence, Findings: append(st.Findings, why)}, nil
+		return engine.Status{State: engine.Unknown, Detail: DetailCantRead, Evidence: st.Evidence, Findings: append(st.Findings, why)}, ch, nil
 	case detect.DistroUnknown:
 		st.Evidence = append(st.Evidence, "Proxmox VE: not established, origins not compared")
 	}
-	return st, nil
+	return st, ch, nil
 }
 
 // osReleaseSource is the os-release file read, or its name when none was.

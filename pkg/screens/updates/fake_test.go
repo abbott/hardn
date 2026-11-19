@@ -130,11 +130,37 @@ type model struct {
 	dnfAuto, noRepos bool
 	// Alpine
 	apkCron, crond bool
+	// The last runs (gallery-last-run.md §4): systemctl show's
+	// ExecMainStartTimestamp by service (none: empty) and journalctl -u's
+	// lines by service (none: no entries).
+	starts  map[string]time.Time
+	journal map[string]string
+}
+
+// morning is the clock's day at 06:47:14, this morning's run.
+var morning = time.Date(2026, 11, 3, 6, 47, 14, 0, time.UTC)
+
+// ran gives m a run that worked at at, as its family leaves it: apt's
+// upgrade-stamp touched 2 s after the service's start; an apk.log entry;
+// dnf-automatic-install.service's journal.
+func (m *model) ran(at time.Time) *model {
+	switch {
+	case m.facts.Platform.Distro == detect.DistroAlpine:
+		m.file(updatesctl.ApkLog, "Running `apk -U upgrade` at "+at.Format(time.DateTime)+"\napk-tools 3.0.9-r0, compiled for x86_64.\nOK: 138.6 MiB in 214 packages\n\n")
+	case m.facts.Platform.Distro.EL():
+		m.journal["dnf-automatic-install.service"] = at.Format("2006-01-02T15:04:05-07:00") + " rocky10-test-110 systemd[1]: Starting dnf-automatic-install.service - dnf-automatic-install...\n" +
+			at.Add(time.Minute).Format("2006-01-02T15:04:05-07:00") + " rocky10-test-110 systemd[1]: Finished dnf-automatic-install.service - dnf-automatic-install.\n"
+	default:
+		m.starts["apt-daily-upgrade.service"] = at
+		m.file(updatesctl.UpgradeStamp, "")
+		m.f.SetModTime(updatesctl.UpgradeStamp, at.Add(2*time.Second))
+	}
+	return m
 }
 
 func newModel(t *testing.T, f detect.Facts) *model {
 	t.Helper()
-	m := &model{t: t, f: hostfake.New(host.Options{}), facts: f, units: map[string]string{}}
+	m := &model{t: t, f: hostfake.New(host.Options{}), facts: f, units: map[string]string{}, starts: map[string]time.Time{}, journal: map[string]string{}}
 	for _, d := range []string{"/etc", "/etc/apt", confDir, "/etc/hardn", "/etc/logrotate.d", "/var", "/var/lib", "/var/backups", "/var/log", "/run"} {
 		m.f.AddDir(d, 0o755, 0, 0)
 	}
@@ -176,8 +202,13 @@ func aptHost(t *testing.T, f detect.Facts, auto string) *model {
 // engine is the engine over m, as cmd/hardn builds it, progress its
 // Options.Progress.
 func (m *model) engine(progress func(engine.Event)) *engine.Engine {
+	return m.engineAt(progress, clock)
+}
+
+// engineAt is engine on the clock now.
+func (m *model) engineAt(progress func(engine.Event), now func() time.Time) *engine.Engine {
 	return engine.New(m.f, engine.Options{
-		Revert:   revert.Options{Now: clock, Hardn: "/usr/local/bin/hardn"},
+		Revert:   revert.Options{Now: now, Hardn: "/usr/local/bin/hardn"},
 		Detect:   func(context.Context, host.System) (detect.Facts, error) { return m.facts, nil },
 		Hold:     func() func() { return func() {} },
 		PID:      5000,
@@ -191,12 +222,26 @@ func control(a updatesctl.AutoAction) updatesctl.Auto {
 	return updatesctl.Auto{Action: a, Records: revert.Options{Now: clock}, Version: version}
 }
 
-// applied is m after hardn's Enable, planned and applied on the engine.
+// dawn is 01:00 on the clock's day: hardn's Enable before this
+// morning's run (morning).
+var dawn = time.Date(2026, 11, 3, 1, 0, 0, 0, time.UTC)
+
+// applied is m after hardn's Enable, planned and applied on the engine,
+// its record at dawn.
 func (m *model) applied() *model {
 	m.t.Helper()
+	return m.appliedAt(dawn)
+}
+
+// appliedAt is applied, the record at at.
+func (m *model) appliedAt(at time.Time) *model {
+	m.t.Helper()
 	ctx := context.Background()
-	e := m.engine(nil)
-	p, err := e.Plan(ctx, []engine.Control{control(updatesctl.AutoOn)}, &config.Config{})
+	now := func() time.Time { return at }
+	e := m.engineAt(nil, now)
+	c := control(updatesctl.AutoOn)
+	c.Records.Now = now
+	p, err := e.Plan(ctx, []engine.Control{c}, &config.Config{})
 	if err != nil || len(p.Refused) > 0 {
 		m.t.Fatalf("Enable: %v, refused %v", err, p.Refused)
 	}
@@ -249,6 +294,14 @@ func (m *model) answer(argv []string, _ []byte) hostfake.Response {
 			st = "enabled"
 		}
 		return hostfake.Response{Stdout: st + "\n", ExitCode: exitOf(st)}
+	case len(argv) == 7 && strings.HasPrefix(cmd, "systemctl show -p ActiveState -p ExecMainStartTimestamp "):
+		var at string
+		if t, ok := m.starts[argv[6]]; ok {
+			at = t.Format("Mon 2006-01-02 15:04:05 MST")
+		}
+		return hostfake.Response{Stdout: "ActiveState=inactive\nExecMainStartTimestamp=" + at + "\n"}
+	case len(argv) == 9 && argv[0] == "journalctl" && strings.HasPrefix(argv[8], "UNIT="):
+		return hostfake.Response{Stdout: m.journal[strings.TrimPrefix(argv[8], "UNIT=")]}
 	case cmd == "dnf --setopt=exit_on_lock=True needs-restarting -r": // no core package updated since boot (header's reboot on Rocky Linux)
 		return hostfake.Response{Stdout: "No core libraries or services have been updated since boot-up.\nReboot should not be necessary.\n"}
 	case argv[0] == "rpm" || argv[0] == "dnf" || argv[0] == "systemctl" && len(argv) == 3:
@@ -476,10 +529,11 @@ func writes(m *model, n int) []string {
 	var out []string
 	for _, c := range m.f.Calls()[n:] {
 		switch c.Op {
-		case "read", "read-nofollow", "stat", "lstat", "readdir", "readlink", "resolve-symlink", "lookup-user", "lookup-group":
+		case "read", "read-nofollow", "scan-lines", "scan-tail", "stat", "lstat", "readdir", "readlink", "resolve-symlink", "lookup-user", "lookup-group":
 		case "run":
 			cmd := strings.Join(c.Argv, " ")
 			if strings.HasPrefix(cmd, "apt-config dump ") || strings.HasPrefix(cmd, "dpkg-query ") || strings.HasPrefix(cmd, "systemctl is-") ||
+				strings.HasPrefix(cmd, "systemctl show -p ActiveState ") || strings.HasPrefix(cmd, "journalctl -o short-iso ") ||
 				strings.Contains(cmd, " -s -y ") || strings.Contains(cmd, "--simulate") || cmd == "apk info -e apk-cron" || cmd == "rc-service crond status" ||
 				strings.HasPrefix(cmd, "rpm -q ") || strings.Contains(cmd, " --assumeno ") || cmd == "dnf --setopt=exit_on_lock=True needs-restarting -r" {
 				continue
@@ -509,9 +563,9 @@ func newHost(t *testing.T, name string) *model {
 	t.Helper()
 	switch name {
 	case "debian13":
-		return aptHost(t, debian13(), autoOn)
+		return aptHost(t, debian13(), autoOn).ran(morning)
 	case "ubuntu2604":
-		return aptHost(t, ubuntu2604(), autoOn)
+		return aptHost(t, ubuntu2604(), autoOn).ran(morning)
 	case "alpine323":
 		return newModel(t, alpine323())
 	case "debian-installer":
@@ -529,9 +583,9 @@ func newHost(t *testing.T, name string) *model {
 		m.units["is-active apt-daily-upgrade.timer"], m.units["is-enabled apt-daily-upgrade.timer"] = "inactive", "disabled"
 		return m
 	case "by-hardn-debian":
-		return newHost(t, "debian-installer").applied()
+		return newHost(t, "debian-installer").applied().ran(morning)
 	case "by-hardn-alpine":
-		return newHost(t, "alpine323").applied()
+		return newHost(t, "alpine323").applied().ran(morning.AddDate(0, 0, -1))
 	case "edited":
 		m := newHost(t, "by-hardn-debian")
 		m.file(hardnFile, bothLines+"APT::Periodic::Enable \"1\";\n")
@@ -564,7 +618,7 @@ func newHost(t *testing.T, name string) *model {
 	case "rocky-timers-off":
 		return dnfHost(t, true)
 	case "by-hardn-rocky":
-		return newHost(t, "rocky102").applied()
+		return newHost(t, "rocky102").applied().ran(morning)
 	case "rocky-all-updates": // on outside hardn: the install timer on, upgrade_type default
 		m := dnfHost(t, true)
 		m.units["is-active "+dnfauto.InstallTimer], m.units["is-enabled "+dnfauto.InstallTimer] = "active", "enabled"

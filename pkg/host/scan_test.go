@@ -191,3 +191,49 @@ func TestScanReaderError(t *testing.T) {
 		t.Errorf("lines %q, err %v", got, err)
 	}
 }
+
+// TestScanTail: the last n bytes' lines, the line the window starts inside
+// left out (one that starts at the window is kept), the whole file where n
+// covers it, none for n 0; on a real file, a symlink refused as ScanLines
+// refuses it.
+func TestScanTail(t *testing.T) {
+	ctx := context.Background()
+	data := "one\ntwo\nthree\n" // 14 bytes; "three" starts at 8
+	tail := func(n int64) string {
+		var got []string
+		if err := ScanTailReader(ctx, strings.NewReader(data), int64(len(data)), n, func(l Line) bool {
+			got = append(got, string(l.Text))
+			return true
+		}); err != nil {
+			t.Fatal(err)
+		}
+		return strings.Join(got, ",")
+	}
+	for _, c := range []struct {
+		n    int64
+		want string
+	}{{0, ""}, {3, ""}, {6, "three"}, {7, "three"}, {8, "three"}, {9, "three"}, {10, "two,three"}, {14, "one,two,three"}, {99, "one,two,three"}} {
+		if got := tail(c.n); got != c.want {
+			t.Errorf("last %d bytes: %q, want %q", c.n, got, c.want)
+		}
+	}
+
+	dir := t.TempDir()
+	name := filepath.Join(dir, "log")
+	if err := os.WriteFile(name, []byte(data), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	r := NewReal(Options{})
+	var got []string
+	fi, err := r.ScanTail(ctx, name, 7, func(l Line) bool { got = append(got, string(l.Text)); return true })
+	if err != nil || fi.Size() != 14 || strings.Join(got, ",") != "three" {
+		t.Errorf("ScanTail: %v, %v, %q", fi, err, got)
+	}
+	link := filepath.Join(dir, "link")
+	if err := os.Symlink(name, link); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := r.ScanTail(ctx, link, 7, func(Line) bool { t.Error("a line"); return true }); !errors.Is(err, ErrSymlink) {
+		t.Errorf("symlink: %v, want ErrSymlink", err)
+	}
+}

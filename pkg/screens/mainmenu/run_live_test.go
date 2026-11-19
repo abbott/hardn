@@ -216,14 +216,17 @@ const (
 // statusRuns are the commands each host's status runs, per pass of the
 // main menu: detect's (on Debian, raspberrypi-sys-mods too), the eight
 // rows' checks', Syslog Settings' (dpkg's word on rsyslog; none on Alpine,
-// whose syslogd's options are a file) and the header probe's.
-var statusRuns = map[string]int{"debian13": 36, "ubuntu2604": 36, "alpine324": 15, "pve9": 19, "hardened": 36}
+// whose syslogd's options are a file) and the header probe's; with
+// updates on, the last run's (apt-config dump Dir and the check's dump
+// again, aptconf.Read's, for the file that turns updates on; systemctl
+// show, then the journal: no start since boot).
+var statusRuns = map[string]int{"debian13": 36, "ubuntu2604": 40, "alpine324": 15, "pve9": 19, "hardened": 40}
 
 // queries are the commands a status may run, by their first words: each
 // only reads (docs/engine/vmcheck.md §2.5 has each one's arguments).
 var queries = []string{"sshd -T", "/usr/sbin/sshd -T", "systemctl is-active", "systemctl is-enabled", "systemctl show",
 	"ss -Htln", "ufw status", "apt-config dump", "dpkg-query --show", "sudo --version", "visudo -c", "doas -C",
-	"ip -4", "apk info", "rc-service crond", "resolvectl --no-pager",
+	"ip -4", "apk info", "rc-service crond", "resolvectl --no-pager", "journalctl -o short-iso",
 	// The NTP row's (pkg/host/timesync).
 	"chronyc -N tracking", "timedatectl show", "rc-service ntpd status", "busybox adjtimex"}
 

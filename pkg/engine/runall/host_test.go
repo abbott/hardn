@@ -859,6 +859,8 @@ func (h *sshHost) systemctl(argv []string) (hostfake.Response, bool) {
 		return hostfake.Response{Stdout: no + "\n", ExitCode: code}
 	}
 	switch cmd := strings.Join(argv, " "); {
+	case strings.HasPrefix(cmd, "systemctl show -p ActiveState -p ExecMainStartTimestamp "): // the last run's: none since boot
+		return hostfake.Response{Stdout: "ActiveState=inactive\nExecMainStartTimestamp=\n"}, true
 	case cmd == "systemctl is-active ssh.service": // running on every systemd host, by itself or socket-activated
 		return hostfake.Response{Stdout: "active\n"}, true
 	case cmd == "systemctl is-enabled ssh.service":
@@ -945,11 +947,15 @@ func (h *sshHost) updates(argv []string) (hostfake.Response, bool) {
 	switch {
 	case argv[0] == "apt-config" && h.aptBroken:
 		return hostfake.Response{Stderr: "E: Syntax error /etc/apt/apt.conf.d/99local:1: Extra junk at end of file\n", ExitCode: 100}, true
+	case cmd == "apt-config dump Dir": // the last run's aptconf.Read: apt's own directories
+		return hostfake.Response{Stdout: "Dir \"/\";\nDir::Etc \"etc/apt\";\nDir::Etc::main \"apt.conf\";\nDir::Etc::parts \"apt.conf.d\";\n"}, true
 	case strings.HasPrefix(cmd, "apt-config dump APT::Periodic"):
 		return hostfake.Response{Stdout: "APT::Periodic \"\";\nAPT::Periodic::Update-Package-Lists \"1\";\nAPT::Periodic::Unattended-Upgrade \"1\";\n" +
 			"Unattended-Upgrade::Origins-Pattern \"\";\nUnattended-Upgrade::Origins-Pattern:: \"origin=Debian,codename=${distro_codename},label=Debian-Security\";\n"}, true
 	case argv[0] == "dpkg-query" && argv[len(argv)-1] == "unattended-upgrades":
 		return hostfake.Response{Stdout: "install ok installed\t2.12\n"}, true
+	case argv[0] == "journalctl": // the last run's: none in the journal
+		return hostfake.Response{}, true
 	case cmd == "apk info -e apk-cron":
 		return hostfake.Response{ExitCode: 1}, true
 	case cmd == "apk add --simulate apk-cron": // the Alpine VM's (updateshost.go)

@@ -135,16 +135,37 @@ func (Auto) Applies(f detect.Facts) (bool, string) {
 // else could not be read. Where hardn's record names a file the host no
 // longer holds as recorded, or a package it installed that is gone, the
 // line carries CodeChangedSince, "changed since hardn" (decision 9 (a)).
+//
+// With updates on (Configured or Partial), the last automatic upgrade run
+// is read too (gallery-last-run.md §4): where it failed the line carries
+// CodeLastRunFailed, "last run failed", and where none has worked for the
+// run's interval plus one day CodeLastRunOverdue, "no run in N days": the
+// main menu's line under the row, which the risk level does not count.
 func (c Auto) Check(ctx context.Context, sys host.System, f detect.Facts) (engine.Status, error) {
-	st, err := check(ctx, sys, f)
-	if why, ok := c.stale(ctx, sys, f); ok {
+	st, ch, err := checkAll(ctx, sys, f)
+	rec, recErr := c.readRecord(ctx, sys)
+	if recErr != nil {
+		rec = nil
+	}
+	if why, ok := c.stale(ctx, sys, f, rec); ok {
 		st.Findings = append(st.Findings, why)
+	}
+	if err == nil {
+		if why, ok := c.lastRunFinding(ctx, sys, f, st, ch, rec); ok {
+			st.Findings = append(st.Findings, why)
+		}
 	}
 	return st, err
 }
 
-// check is the line, without the record's finding.
+// check is the line, without the record's finding or the last run's.
 func check(ctx context.Context, sys host.System, f detect.Facts) (engine.Status, error) {
+	st, _, err := checkAll(ctx, sys, f)
+	return st, err
+}
+
+// checkAll is check, with what the Last Run reading takes from it.
+func checkAll(ctx context.Context, sys host.System, f detect.Facts) (engine.Status, checked, error) {
 	switch d := f.Platform.Distro; {
 	case d == detect.DistroAlpine:
 		return checkApk(ctx, sys, f)
@@ -155,9 +176,11 @@ func check(ctx context.Context, sys host.System, f detect.Facts) (engine.Status,
 	case d.EL():
 		return checkDnf(ctx, sys)
 	case d == detect.DistroOther:
-		return unread(nil, fmt.Errorf("updates: %q, like %q: no update tool hardn reads: %w", f.OS.ID, f.Platform.Like, detect.ErrUnrecognised))
+		st, err := unread(nil, fmt.Errorf("updates: %q, like %q: no update tool hardn reads: %w", f.OS.ID, f.Platform.Like, detect.ErrUnrecognised))
+		return st, checked{}, err
 	}
-	return unread(nil, fmt.Errorf("updates: distribution: %w", errOr(f.Platform.Err, detect.ErrNoSignal)))
+	st, err := unread(nil, fmt.Errorf("updates: distribution: %w", errOr(f.Platform.Err, detect.ErrNoSignal)))
+	return st, checked{}, err
 }
 
 // fact is one thing a line depends on: Yes, No, or Unknown with why: a

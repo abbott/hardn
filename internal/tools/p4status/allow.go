@@ -34,6 +34,9 @@ var rules = []rule{
 	{"ufw", exactly("status", "verbose")}, // ufw.Read
 	// The Auto Updates check (updates.dump).
 	{"apt-config", exactly("dump", "APT::Periodic", "Unattended-Upgrade::Origins-Pattern", "Unattended-Upgrade::Allowed-Origins")},
+	// The Auto Updates check's last run: which file turns updates on
+	// (aptconf.Read, as the screen reads it).
+	{"apt-config", exactly("dump", "Dir")},
 	{"dpkg-query", dpkgQuery},
 	{"sudo", exactly("--version")},             // detect.DetectElevation
 	{"visudo", exactly("-c")},                  // sudoers.CheckInstalled, sudo
@@ -47,6 +50,9 @@ var rules = []rule{
 	{"dnf", exactly("--setopt=exit_on_lock=True", "needs-restarting", "-r")},
 	// The Auto Updates check there (dnfauto.Read).
 	{"rpm", exactly("-q", "dnf-automatic")},
+	// The Auto Updates check's last run (updates.readJournal): systemd's
+	// lines about apt's two services or dnf-automatic's.
+	{"journalctl", journal},
 	// The Firewall check on Rocky Linux and AlmaLinux (firewalld.Read, and
 	// the default zone's target).
 	{"firewall-cmd", firewallCmd},
@@ -108,13 +114,29 @@ var units = map[string][]string{
 		"dnf-automatic-install.timer", "dnf-automatic.timer"},
 }
 
-// systemctl is is-enabled or is-active of one of units, or ssh.socket's
-// listeners (sshd.ReadEffective): queries, which change no unit.
+// lastRunUnits are the services whose last run the Auto Updates check
+// reads (gallery-last-run.md §4): apt's two, by systemctl show or the
+// journal, dnf-automatic's two by the journal.
+var lastRunUnits = []string{"apt-daily-upgrade.service", "apt-daily.service", "dnf-automatic-install.service", "dnf-automatic.service"}
+
+// systemctl is is-enabled or is-active of one of units, ssh.socket's
+// listeners (sshd.ReadEffective), or the state and last start of apt's
+// services (updates.showService): queries, which change no unit.
 func systemctl(args []string) bool {
 	if slices.Equal(args, []string{"show", "-p", "Listen", "ssh.socket"}) {
 		return true
 	}
+	if len(args) == 6 && slices.Equal(args[:5], []string{"show", "-p", "ActiveState", "-p", "ExecMainStartTimestamp"}) {
+		return slices.Contains(lastRunUnits[:2], args[5])
+	}
 	return len(args) == 2 && slices.Contains(units[args[0]], args[1])
+}
+
+// journal is systemd's own last 50 lines about one of lastRunUnits
+// (_PID=1 UNIT=), short-iso, no pager, quiet: a read of the journal.
+func journal(args []string) bool {
+	return len(args) == 8 && slices.Equal(args[:7], []string{"-o", "short-iso", "--no-pager", "-q", "-n", "50", "_PID=1"}) &&
+		slices.Contains(lastRunUnits, strings.TrimPrefix(args[7], "UNIT=")) && strings.HasPrefix(args[7], "UNIT=")
 }
 
 // kernelPackage is the package of a kernel release, as the header probe

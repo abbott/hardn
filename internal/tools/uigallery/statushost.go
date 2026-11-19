@@ -6,6 +6,7 @@ import (
 	"io/fs"
 	"slices"
 	"strings"
+	"time"
 
 	probe "github.com/abbott/hardn/pkg/engine/header"
 	"github.com/abbott/hardn/pkg/host/accounts"
@@ -38,6 +39,13 @@ type readings struct {
 	aptDump  string            // apt-config dump's output: "" sets none of its roots
 	addrs    map[string]string // ip -4 addr show dev <interface>'s output, by interface
 	crond    bool              // rc-service crond status: started
+	// The services' last runs (gallery-last-run.md §4): systemctl show's
+	// ExecMainStartTimestamp by service, its last start since boot (none:
+	// empty), journalctl -u's lines by service (none: no entries), and
+	// both failing (runsUnread).
+	starts     map[string]time.Time
+	journal    map[string]string
+	runsUnread bool
 }
 
 // unit is a systemd unit's states, as systemctl is-active and is-enabled
@@ -87,6 +95,20 @@ func (r *readings) answer(argv []string) (hostfake.Response, bool) {
 		return hostfake.Response{Stdout: " * status: stopped\n", ExitCode: 3}, true
 	case len(argv) == 3 && argv[0] == "doas" && argv[1] == "-C": // doas.conf's check: every file passes
 		return hostfake.Response{}, true
+	case len(argv) == 7 && strings.HasPrefix(cmd, "systemctl show -p ActiveState -p ExecMainStartTimestamp "):
+		if r.runsUnread {
+			return hostfake.Response{Stderr: "Failed to connect to bus: No such file or directory\n", ExitCode: 1}, true
+		}
+		var at string
+		if t, ok := r.starts[last]; ok {
+			at = t.Format("Mon 2006-01-02 15:04:05 MST")
+		}
+		return hostfake.Response{Stdout: "ActiveState=inactive\nExecMainStartTimestamp=" + at + "\n"}, true
+	case len(argv) == 9 && argv[0] == "journalctl" && strings.Join(argv[1:8], " ") == "-o short-iso --no-pager -q -n 50 _PID=1" && strings.HasPrefix(argv[8], "UNIT="):
+		if r.runsUnread {
+			return hostfake.Response{Stderr: "No journal files were found.\n", ExitCode: 1}, true
+		}
+		return hostfake.Response{Stdout: r.journal[strings.TrimPrefix(argv[8], "UNIT=")]}, true
 	}
 	return hostfake.Response{}, false
 }
@@ -279,7 +301,8 @@ func statusWith(p platform, aa apparmorState) *fakeHost {
 func statusBase(p platform, aa apparmorState) *fakeHost {
 	h := simulate(p)
 	f := h.f
-	r := &readings{units: map[string]unit{}, packages: map[string]string{}, addrs: map[string]string{}}
+	r := &readings{units: map[string]unit{}, packages: map[string]string{}, addrs: map[string]string{},
+		starts: map[string]time.Time{}, journal: map[string]string{}}
 	h.status = r
 	h.stockTime(p)
 	iface, k := "eth0", debianKernel

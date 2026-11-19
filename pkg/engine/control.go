@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"time"
 
 	"github.com/abbott/hardn/pkg/config"
 	"github.com/abbott/hardn/pkg/host"
@@ -157,8 +158,18 @@ type Report struct {
 	Err error
 }
 
+// Clocked is a control whose check reads the clock (Auto Updates' last
+// run): where the engine has one (Options.Revert.Now), Engine.Check checks
+// WithClock's control in its place, so that its checks count from the
+// clock the rest of the engine keeps.
+type Clocked interface {
+	Control
+	WithClock(now func() time.Time) Control
+}
+
 // Check runs every control's Check on the host's facts, in order; a
-// control that does not apply is NotApplicable with its reason. The error
+// control that does not apply is NotApplicable with its reason. A Clocked
+// control is checked on the engine's clock where it has one. The error
 // is ctx's or detection's alone: a control's error is in its Report.
 func (e *Engine) Check(ctx context.Context, controls []Control) ([]Report, error) {
 	facts, err := e.opts.Detect(ctx, e.sys)
@@ -167,6 +178,9 @@ func (e *Engine) Check(ctx context.Context, controls []Control) ([]Report, error
 	}
 	out := make([]Report, 0, len(controls))
 	for _, c := range controls {
+		if cc, ok := c.(Clocked); ok && e.opts.Revert.Now != nil {
+			c = cc.WithClock(e.opts.Revert.Now)
+		}
 		r := Report{Control: c.ID(), Title: c.Title()}
 		if ok, why := c.Applies(facts); !ok {
 			r.Status = Status{State: NotApplicable, Detail: notApplicable(why)}

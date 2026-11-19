@@ -673,8 +673,8 @@ func reads(argv []string) bool {
 		return len(argv) == 2 && argv[1] == "--version"
 	case "doas":
 		return len(argv) == 3 && argv[1] == "-C"
-	case "journalctl":
-		return slices.Contains(argv, "-u")
+	case "journalctl": // a unit's lines: -u, or systemd's own about it (UNIT=, the Auto Updates' last run)
+		return slices.Contains(argv, "-u") || slices.ContainsFunc(argv, func(a string) bool { return strings.HasPrefix(a, "UNIT=") })
 	case "systemctl":
 		return slices.Contains([]string{"is-active", "is-enabled", "show", "list-timers"}, argv[1])
 	case "sh":

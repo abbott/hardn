@@ -76,15 +76,27 @@ type Reading struct {
 	RecordErr   error
 	Changed     string
 	PackageGone bool
+	// The Last Run row (gallery-last-run.md), read where the tool is
+	// installed: what the family's reader read, and the row as of the
+	// control's clock (RunNone where not read).
+	LastRun LastRun
+	Run     RunAge
 }
 
 // Read reads the host as the screen draws it, writing nothing: the check,
 // apt's configuration (aptconf.Read), dpkg-query, systemctl, or
 // alpine.ReadUpdates and alpine.OtherJobs, the record and hardn's file; on
-// Rocky Linux and AlmaLinux the check and the record alone. A
-// read that fails is kept beside what it would have given; Read itself
-// returns no error but ctx's.
+// Rocky Linux and AlmaLinux the check and the record alone; and where the
+// tool is installed, its last run (LastRun, Run). A read that fails is
+// kept beside what it would have given; Read itself returns no error but
+// ctx's.
 func (c Auto) Read(ctx context.Context, sys host.System, f detect.Facts, cfg *config.Config) (Reading, error) {
+	return c.read(ctx, sys, f, cfg, true)
+}
+
+// read is Read; with run false, as Plan and Notes read the host, without
+// the last run, which neither takes.
+func (c Auto) read(ctx context.Context, sys host.System, f detect.Facts, cfg *config.Config, run bool) (Reading, error) {
 	r := Reading{Facts: f, Config: cfg, PVE: f.Platform.Distro == detect.DistroProxmox, Apk: f.Platform.Distro == detect.DistroAlpine, Dnf: f.Platform.Distro.EL()}
 	if err := ctx.Err(); err != nil {
 		return r, err
@@ -133,7 +145,34 @@ func (c Auto) Read(ctx context.Context, sys host.System, f detect.Facts, cfg *co
 	if why, ok := staleFinding(r.Changed, r.PackageGone, packageQuery(f)); ok && r.Status.State != engine.NotApplicable {
 		r.Status.Findings = append(r.Status.Findings, why)
 	}
+	if run {
+		c.readRun(ctx, sys, &r)
+	}
 	return r, ctx.Err()
+}
+
+// readRun reads the Last Run row where the tool is installed, and adds
+// its finding to the line as Check does (the screen's own row draws no
+// line for it: the row says it).
+func (c Auto) readRun(ctx context.Context, sys host.System, r *Reading) {
+	var ch checked
+	switch {
+	case r.Apk && r.Updates.Package == detect.Yes:
+		ch.active = r.Updates.Crond == alpine.CrondStarted
+	case r.Dnf && r.DnfUpdates.Package == detect.Yes:
+		ch.dnf, ch.active = r.DnfUpdates, dnfActive(r.DnfUpdates)
+	case !r.Apk && !r.Dnf && r.Package == detect.Yes:
+		if r.AptErr == nil {
+			ch.upgrade, ch.upgradeFile, ch.set = r.Apt.Value(keyUpgrade)
+		}
+		ch.aptOK, ch.active = r.AptErr == nil, r.Upgrade.Active == "active"
+	default:
+		return
+	}
+	r.LastRun, r.Run = c.lastRun(ctx, sys, r.Facts, ch, r.Record, r.On())
+	if why, ok := r.Run.Finding(r.LastRun.Source); ok {
+		r.Status.Findings = append(r.Status.Findings, why)
+	}
 }
 
 // readTimer reads a timer's is-active and is-enabled, and its service's
@@ -297,14 +336,15 @@ func (c Auto) readRecord(ctx context.Context, sys host.System) (*revert.ControlR
 	return revert.ReadRecord(ctx, sys, c.Records, ID)
 }
 
-// stale is the record's finding on the line, read for Check.
-func (c Auto) stale(ctx context.Context, sys host.System, f detect.Facts) (engine.Finding, bool) {
-	rec, err := c.readRecord(ctx, sys)
-	if err != nil || rec == nil {
+// stale is the record's finding on the line (rec, nil for none or not
+// read), read for Check.
+func (c Auto) stale(ctx context.Context, sys host.System, f detect.Facts, rec *revert.ControlRecord) (engine.Finding, bool) {
+	if rec == nil {
 		return engine.Finding{}, false
 	}
 	name, gone := HardnFile, false
 	var t detect.Tri
+	var err error
 	switch {
 	case f.Platform.Distro == detect.DistroAlpine:
 		name = alpine.Script

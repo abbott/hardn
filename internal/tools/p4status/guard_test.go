@@ -25,7 +25,7 @@ import (
 // passOps are the fake's records of each method the guard passes through:
 // ReadFile asks what the file is first.
 var passOps = map[string][]string{
-	"ReadFile": {"stat", "read"}, "ReadFileNoFollow": {"read-nofollow"}, "ScanLines": {"scan-lines"}, "Stat": {"stat"}, "Lstat": {"lstat"},
+	"ReadFile": {"stat", "read"}, "ReadFileNoFollow": {"read-nofollow"}, "ScanLines": {"scan-lines"}, "ScanTail": {"scan-tail"}, "Stat": {"stat"}, "Lstat": {"lstat"},
 	"ReadDir": {"stat", "readdir"}, "Readlink": {"readlink"}, "ResolveSymlink": {"resolve-symlink"},
 	"LookupUser": {"lookup-user"}, "LookupGroup": {"lookup-group"},
 }

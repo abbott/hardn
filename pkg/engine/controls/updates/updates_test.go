@@ -10,6 +10,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/abbott/hardn/pkg/engine"
 	"github.com/abbott/hardn/pkg/engine/controls/updates"
@@ -36,6 +37,8 @@ const (
 	listJob     = "systemctl is-enabled apt-daily.service"
 	apkInfo     = "apk info -e apk-cron"
 	crondStatus = "rc-service crond status"
+	showCmd     = "systemctl show -p ActiveState -p ExecMainStartTimestamp apt-daily-upgrade.service"
+	dirCmd      = "apt-config dump Dir"
 
 	apkScript    = "/etc/periodic/daily/apk"
 	crondInit    = "/etc/init.d/crond"
@@ -160,14 +163,29 @@ func (s site) build(t *testing.T) (host.System, *hostfake.System, detect.Facts) 
 	case empty:
 		dump = ""
 	}
+	// This morning's run, which worked (the last run's reading,
+	// gallery-last-run.md §4), as each family leaves it, on the check's
+	// clock (time.Now), in the host's zone (UTC: no /etc/localtime): the
+	// run's line carries no finding.
+	ran := time.Now().UTC().Add(-time.Hour)
+	if s.plat.facts.Platform.Distro == detect.DistroAlpine {
+		f.AddFile(updates.ApkLog, []byte("Running `apk -U upgrade` at "+ran.Format(time.DateTime)+"\nOK: 138.6 MiB in 214 packages\n"), 0o644, 0, 0)
+	} else {
+		f.AddFile(updates.UpgradeStamp, nil, 0o644, 0, 0)
+		f.SetModTime(updates.UpgradeStamp, ran)
+	}
 	f.Handler = func(argv []string, _ []byte) hostfake.Response {
 		cmd := strings.Join(argv, " ")
 		if r := s.runs[cmd]; r != nil {
 			return *r
 		}
 		switch cmd {
+		case showCmd:
+			return hostfake.Response{Stdout: "ActiveState=inactive\nExecMainStartTimestamp=" + ran.Add(-2*time.Second).Format("Mon 2006-01-02 15:04:05 MST") + "\n"}
 		case dumpCmd:
 			return hostfake.Response{Stdout: dump}
+		case dirCmd: // the last run's aptconf.Read, for the file that turns updates on
+			return hostfake.Response{Stdout: dirDump}
 		case dpkgCmd:
 			switch s.pkg {
 			case "":
@@ -319,10 +337,10 @@ func readOnly(t *testing.T, f *hostfake.System) {
 	t.Helper()
 	for _, c := range f.Calls() {
 		switch c.Op {
-		case "read", "read-nofollow", "stat", "lstat", "readdir":
+		case "read", "read-nofollow", "scan-lines", "scan-tail", "stat", "lstat", "readdir":
 		case "run":
 			switch cmd := strings.Join(c.Argv, " "); cmd {
-			case dumpCmd, dpkgCmd, upActive, upEnabled, upJob, listActive, listEnabled, listJob, apkInfo, crondStatus:
+			case dumpCmd, dpkgCmd, upActive, upEnabled, upJob, listActive, listEnabled, listJob, apkInfo, crondStatus, showCmd, dirCmd:
 			default:
 				t.Errorf("ran %q", cmd)
 			}

@@ -23,15 +23,22 @@ import (
 // alpine.ErrNoOpenRC, is Unknown as alpine.md §2.1 decided, with
 // CodeScheduleUnknown and no error, as apt's job on a host systemd did
 // not boot: nothing failed, and nothing read says whether a crond runs.
-func checkApk(ctx context.Context, sys host.System, f detect.Facts) (engine.Status, error) {
+func checkApk(ctx context.Context, sys host.System, f detect.Facts) (engine.Status, checked, error) {
+	st, u, err := checkApkRead(ctx, sys, f)
+	return st, checked{active: u.Crond == alpine.CrondStarted}, err
+}
+
+// checkApkRead is checkApk's line, with what alpine.ReadUpdates read.
+func checkApkRead(ctx context.Context, sys host.System, f detect.Facts) (engine.Status, alpine.Updates, error) {
 	u, err := alpine.ReadUpdates(ctx, sys, f)
 	if errors.Is(err, alpine.ErrNoOpenRC) {
 		ev := []string{fmt.Sprintf("init: %s, running %s: OpenRC did not boot the host", f.Init.Kind, f.Init.Running)}
 		why := engine.Finding{Code: CodeScheduleUnknown, Detail: "openrc not running", Source: f.Init.Source}
-		return engine.Status{State: engine.Unknown, Detail: DetailCantRead, Evidence: ev, Findings: []engine.Finding{why}}, nil
+		return engine.Status{State: engine.Unknown, Detail: DetailCantRead, Evidence: ev, Findings: []engine.Finding{why}}, u, nil
 	}
 	if err != nil {
-		return unread(u.Evidence, wrap(err))
+		st, err := unread(u.Evidence, wrap(err))
+		return st, u, err
 	}
 	why := fmt.Errorf("updates: %w", errOr(u.Err, detect.ErrNoSignal)) // every field not established, joined
 	tri := func(t detect.Tri) fact {
@@ -55,7 +62,7 @@ func checkApk(ctx context.Context, sys host.System, f detect.Facts) (engine.Stat
 	for _, a := range u.Status().Findings {
 		st.Findings = append(st.Findings, engine.Finding{Code: steps.FindingCode("ALPINE", a.Kind.String()), Detail: legacyDetail(a), Source: steps.SourceAt(a.Path, 0)})
 	}
-	return st, err
+	return st, u, err
 }
 
 // legacyDetail is a finding of alpine.ReadUpdates' about

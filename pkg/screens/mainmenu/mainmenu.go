@@ -29,6 +29,7 @@ import (
 	"github.com/abbott/hardn/pkg/engine/risk"
 	"github.com/abbott/hardn/pkg/host"
 	"github.com/abbott/hardn/pkg/host/detect"
+	"github.com/abbott/hardn/pkg/host/revert"
 	"github.com/abbott/hardn/pkg/output"
 	"github.com/abbott/hardn/pkg/ui/component"
 	"github.com/abbott/hardn/pkg/ui/screen"
@@ -48,7 +49,8 @@ type StatusOptions struct {
 	// Version is hardn's, as the header shows it ("v0.4.0").
 	Version string
 	// Now is the host's clock, which the end-of-support notice counts
-	// from (output.NoticeOf); nil is time.Now.
+	// from (output.NoticeOf), and Auto Updates' last run (the engine's
+	// clock: engine.Clocked); nil is time.Now.
 	Now func() time.Time
 }
 
@@ -77,6 +79,7 @@ func Status(ctx context.Context, o StatusOptions) (screen.MainMenu, error) {
 			facts, err = o.Detect(ctx, sys)
 			return facts, err
 		},
+		Revert: revert.Options{Now: o.Now},
 	})
 	reports, err := e.Check(ctx, controls.Menu(o.Config))
 	if err != nil {

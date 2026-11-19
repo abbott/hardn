@@ -73,6 +73,7 @@ $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mDaily Script␛[m         ␛[38;2;129;134;156mIn place␛[m ␛[38;2;129;134;156m/etc/periodic/daily/apk␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mcrond␛[m                ␛[38;2;129;134;156mRunning␛[m ␛[38;2;129;134;156mstarts at boot␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mUpdates␛[m              ␛[38;2;129;134;156mAll updates␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mLast Run␛[m             ␛[38;2;129;134;156mNever␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mOther Jobs␛[m           ␛[38;2;129;134;156mlogrotate␛[m ␛[38;2;129;134;156muse crond␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mTurned on by␛[m         ␛[38;2;129;134;156mhardn␛[m ␛[38;2;129;134;156mrecord of 2026-10-20␛[m$
 $
@@ -260,6 +261,7 @@ $
    -  Daily Script         In place /etc/periodic/daily/apk$
    -  crond                Running starts at boot$
    -  Updates              All updates$
+   -  Last Run             Never$
    -  Other Jobs           logrotate use crond$
    -  Turned on by         hardn record of 2026-10-20$
 $
@@ -462,6 +464,8 @@ $
       ␛[38;2;129;134;156mRunning␛[m ␛[38;2;129;134;156mstarts at boot␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mUpdates␛[m$
       ␛[38;2;129;134;156mAll updates␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mLast Run␛[m$
+      ␛[38;2;129;134;156mNever␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mOther Jobs␛[m$
       ␛[38;2;129;134;156mlogrotate␛[m ␛[38;2;129;134;156muse crond␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mTurned on by␛[m$

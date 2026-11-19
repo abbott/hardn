@@ -24,6 +24,7 @@ type node struct {
 	data     []byte
 	target   string // symlinks
 	uid, gid int
+	mtime    time.Time // the zero time unless seeded (SetModTime)
 }
 
 // Entry is a file system entry as the fake holds it, for assertions.
@@ -58,6 +59,19 @@ func (s *System) AddDir(name string, perm fs.FileMode, uid, gid int) {
 // AddFile adds a regular file and any missing parents (0755, root), unrecorded.
 func (s *System) AddFile(name string, data []byte, perm fs.FileMode, uid, gid int) {
 	s.add(name, &node{mode: perm.Perm(), data: bytes.Clone(data), uid: uid, gid: gid})
+}
+
+// SetModTime sets the modification time Stat, Lstat and ReadDir report
+// for the entry at name, unrecorded; an entry written later has the zero
+// time again. Seeding: a missing name is a broken test, so it panics.
+func (s *System) SetModTime(name string, t time.Time) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	p, err := s.resolve(name, false)
+	if err != nil || s.nodes[p] == nil {
+		panic("hostfake: SetModTime: no entry " + name)
+	}
+	s.nodes[p].mtime = t
 }
 
 // AddSymlink adds a symlink to target and any missing parents, unrecorded.
@@ -261,6 +275,32 @@ func (s *System) ScanLines(ctx context.Context, name string, yield func(host.Lin
 		return nil, err
 	}
 	return fi, host.ScanReader(ctx, bytes.NewReader(data), yield)
+}
+
+// ScanTail scans a regular file's last n bytes with host.ScanTailReader,
+// as host.Real does, as the file is at the call; otherwise as ScanLines.
+func (s *System) ScanTail(ctx context.Context, name string, n int64, yield func(host.Line) bool) (fs.FileInfo, error) {
+	var data []byte
+	var fi fs.FileInfo
+	err := s.do(ctx, Call{Op: "scan-tail", Path: name}, func() error {
+		_, nd, err := s.guardedLookup(name)
+		switch {
+		case err != nil:
+			return perr("open", name, err)
+		case nd.mode&fs.ModeSymlink != 0:
+			return perr("open", name, host.ErrSymlink)
+		case nd.mode.IsDir():
+			return perr("read", name, syscall.EISDIR)
+		case !nd.mode.IsRegular():
+			return perr("open", name, fs.ErrInvalid)
+		}
+		data, fi = bytes.Clone(nd.data), info(path.Base(name), nd)
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	return fi, host.ScanTailReader(ctx, bytes.NewReader(data), int64(len(data)), n, yield)
 }
 
 // Stat follows a symlink at name.
@@ -574,6 +614,6 @@ func info(name string, n *node) fs.FileInfo { return fileInfo{name: name, n: *n}
 func (f fileInfo) Name() string       { return f.name }
 func (f fileInfo) Size() int64        { return int64(len(f.n.data) + len(f.n.target)) }
 func (f fileInfo) Mode() fs.FileMode  { return f.n.mode }
-func (f fileInfo) ModTime() time.Time { return time.Time{} }
+func (f fileInfo) ModTime() time.Time { return f.n.mtime }
 func (f fileInfo) IsDir() bool        { return f.n.mode.IsDir() }
 func (f fileInfo) Sys() any           { return &host.Ownership{UID: f.n.uid, GID: f.n.gid} }

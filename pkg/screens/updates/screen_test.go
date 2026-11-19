@@ -433,15 +433,17 @@ func (c cutAt) ReadFileNoFollow(ctx context.Context, name string) ([]byte, fs.Fi
 
 // TestHeights (the gallery's, gallery-updates.md §3): every host's screen
 // is as many lines at 80x24 as at 80x40, Unicode and ASCII, no line over 80
-// cells: every section in full at every height. The lines are §3's, and
-// the Updates row (gallery-updates-row.md) where the package is installed.
+// cells: every section in full at every height. The lines are §3's, the
+// Updates row (gallery-updates-row.md) and the Last Run row
+// (gallery-last-run.md) where the package is installed: debian13, ubuntu2604
+// and edited fill the 24.
 func TestHeights(t *testing.T) {
 	want := map[string]int{
-		"alpine323": 17, "dormant-jobs": 18, "legacy-alpine": 18, "not-read": 19,
-		"by-hardn-alpine": 20, "debian-installer": 20, "debian-off": 21, "timer-off": 21, "crond-shared": 21, "config-files": 20, "lists-stale": 22,
-		"by-hardn-debian": 22, "debian13": 23, "ubuntu2604": 23, "edited": 23, "pve9": 22,
-		"rocky102": 16, "rocky-timers-off": 18, "rocky-masked": 18, "by-hardn-rocky": 19, "rocky-all-updates": 20, "rocky-plain-timer": 20,
-		"rocky-reboot": 19,
+		"alpine323": 17, "dormant-jobs": 18, "legacy-alpine": 18, "not-read": 20,
+		"by-hardn-alpine": 21, "debian-installer": 20, "debian-off": 22, "timer-off": 22, "crond-shared": 22, "config-files": 20, "lists-stale": 23,
+		"by-hardn-debian": 23, "debian13": 24, "ubuntu2604": 24, "edited": 24, "pve9": 22,
+		"rocky102": 16, "rocky-timers-off": 19, "rocky-masked": 19, "by-hardn-rocky": 20, "rocky-all-updates": 21, "rocky-plain-timer": 21,
+		"rocky-reboot": 20,
 	}
 	for _, rows := range []int{24, 40} {
 		for _, unicode := range []bool{true, false} {

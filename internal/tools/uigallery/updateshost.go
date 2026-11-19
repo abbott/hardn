@@ -9,7 +9,9 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"time"
 
+	"github.com/abbott/hardn/pkg/engine/controls/updates"
 	"github.com/abbott/hardn/pkg/host"
 	"github.com/abbott/hardn/pkg/host/alpine"
 	"github.com/abbott/hardn/pkg/host/hostfake"
@@ -363,7 +365,42 @@ func withApt(h *fakeHost, auto string) *fakeHost {
 		h.f.AddFile(uuConfig, []byte(uuOrigins(p.socket)), 0o644, 0, 0)
 		h.f.AddFile(autoUpgrades, []byte(auto), 0o644, 0, 0)
 	}
+	if strings.Contains(auto, keyUpgrade+" \"1\"") {
+		h.aptRan(lrMorning, true)
+	}
 	return h
+}
+
+// The Last Run row's model (gallery-last-run.md §4): apt's upgrade job
+// leaves upgrade-stamp's mtime where its run worked and its start in
+// systemd's state; apk-cron's job its entry in apk.log. lrMorning is this
+// morning's run, as deb13 ran on 2026-11-19, on the gallery's clock.
+var lrMorning = time.Date(galleryNow.Year(), galleryNow.Month(), galleryNow.Day(), 6, 47, 14, 0, time.UTC)
+
+// lrDawn is when the hosts turned on by hardn were (updApplied): 01:00
+// that day, before this morning's run; lrWeekAgo a week before, for the
+// Last Run row's hosts whose runs are days old.
+var (
+	lrDawn    = time.Date(galleryNow.Year(), galleryNow.Month(), galleryNow.Day(), 1, 0, 0, 0, time.UTC)
+	lrWeekAgo = lrDawn.AddDate(0, 0, -7)
+)
+
+// aptRan gives h a run of apt-daily-upgrade.service started at start,
+// which systemctl show reports: where it worked, upgrade-stamp touched 2 s
+// later; where not, the stamp left as it was.
+func (h *fakeHost) aptRan(start time.Time, worked bool) {
+	h.status.starts[upgradeJob] = start
+	if worked {
+		h.f.AddFile(updates.UpgradeStamp, nil, 0o644, 0, 0)
+		h.f.SetModTime(updates.UpgradeStamp, start.Add(2*time.Second))
+	}
+}
+
+// apkEntry is one entry of apk.log, as apk-tools 3.0.9 writes it
+// (vm-runs/last-run, alpine323): the command at its time, then its
+// result line.
+func apkEntry(cmd string, at time.Time, result string) string {
+	return "Running `" + cmd + "` at " + at.Format(time.DateTime) + "\napk-tools 3.0.9-r0, compiled for x86_64.\n" + result + "\n\n"
 }
 
 // updAlpine returns Alpine 3.23 as the VM: apk-cron not installed,
@@ -381,6 +418,8 @@ func withApk(h *fakeHost) *fakeHost {
 	h.f.AddDir("/etc/crontabs", 0o755, 0, 0)
 	h.f.AddFile(alpine.RootCrontab, []byte(alpine.StockCrontab), 0o600, 0, 0) // the VM's 283 bytes (alpine.StockCrontab)
 	_ = h.f.Remove(context.Background(), alpine.RunlevelLink)
+	// apk.log as the VM's: commands typed, no upgrade run.
+	h.f.AddFile(updates.ApkLog, []byte(apkEntry("apk add curl", galleryNow.AddDate(0, 0, -5), "OK: 138.3 MiB in 212 packages")), 0o644, 0, 0)
 	return h
 }
 

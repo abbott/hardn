@@ -1,0 +1,6 @@
+2026-11-19T21:01:08+00:00 rocky10-test-110 systemd[1]: dnf-automatic.service: Deactivated successfully.
+2026-11-19T21:01:08+00:00 rocky10-test-110 systemd[1]: Finished dnf-automatic.service - dnf automatic.
+2026-11-19T21:09:06+00:00 rocky10-test-110 systemd[1]: Starting dnf-automatic.service - dnf automatic...
+2026-11-19T21:10:06+00:00 rocky10-test-110 systemd[1]: dnf-automatic.service: Main process exited, code=exited, status=1/FAILURE
+2026-11-19T21:10:06+00:00 rocky10-test-110 systemd[1]: dnf-automatic.service: Failed with result 'exit-code'.
+2026-11-19T21:10:06+00:00 rocky10-test-110 systemd[1]: Failed to start dnf-automatic.service - dnf automatic.
