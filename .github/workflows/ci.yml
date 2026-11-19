@@ -94,6 +94,13 @@ jobs:
             echo "::error file=.github/ansible-requirements.txt::does not pin ansible-core $ANSIBLE_CORE_VERSION, the version ci.yml installs"
             exit 1
           }
+          # build.yml's collection job installs ansible-core with the same uv.
+          for line in "UV_VERSION: $UV_VERSION" "UV_SHA256: $UV_SHA256"; do
+            grep -qx "      $line" .github/workflows/build.yml || {
+              echo "::error file=.github/workflows/build.yml::its collection job's ${line%%:*} is not ci.yml's"
+              exit 1
+            }
+          done
 
       - name: Install golangci-lint, govulncheck, zizmor, actionlint, shellcheck and ansible-core
         run: |

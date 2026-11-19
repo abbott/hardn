@@ -2,7 +2,8 @@ name: Build
 
 # p7-provenance. The release build, as a reusable workflow that release.yml
 # calls on a tag push: the three binaries and their SLSA build provenance,
-# with each attestation's Sigstore bundle as hardn-<os>-<arch>.sigstore.json.
+# with each attestation's Sigstore bundle as hardn-<os>-<arch>.sigstore.json,
+# and the same for the Ansible collection's hardn-ansible.tar.gz.
 #
 # SLSA Build Level 3 (GitHub's "Using artifact attestations and reusable
 # workflows to achieve SLSA v1 Build Level 3"): the build and actions/attest
@@ -11,7 +12,7 @@ name: Build
 #   gh attestation verify <binary> --repo abbott/hardn \
 #     --cert-identity https://github.com/abbott/hardn/.github/workflows/build.yml@refs/tags/v<x.y.z> \
 #     --source-ref refs/tags/v<x.y.z> --deny-self-hosted-runners
-# release.yml does that to every binary before it publishes.
+# release.yml does that to every binary and the tarball before it publishes.
 #
 # Inputs are what release.yml's prepare job computed. Every run attests:
 # release.yml runs only on a tag push (no workflow_dispatch), and ci.yml's
@@ -141,5 +142,108 @@ jobs:
           path: |
             dist/hardn-${{ matrix.goos }}-${{ matrix.goarch }}
             dist/hardn-${{ matrix.goos }}-${{ matrix.goarch }}.sigstore.json
+          if-no-files-found: error
+          retention-days: 7
+
+  # The hardn.linux Ansible collection (docs/engine/design-ansible.md §4.4):
+  # its tarball as hardn-ansible.tar.gz, a fixed name that ASSETS can list
+  # and no one takes for a binary, attested here like the binaries, so its
+  # signer is build.yml too.
+  collection:
+    name: Build (Ansible collection)
+    runs-on: ubuntu-latest
+    # The build job's three, for the same attestation.
+    permissions:
+      attestations: write
+      contents: read
+      id-token: write
+    env:
+      # ci.yml's uv; its version-compare step fails if these differ from its own.
+      UV_VERSION: 0.13.9
+      UV_SHA256: a7fbaff2b9a271d85c1bdb540941090fd1ce011797b4abeb48e4dcd39c2471d5
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # As ci.yml's check job: the runner's python3, ansible-core and its
+      # dependencies from .github/ansible-requirements.txt, every file
+      # checked against its hash, no build script run.
+      - name: Install ansible-core
+        run: |
+          set -euo pipefail
+          dl="$RUNNER_TEMP/dl"
+          mkdir -p "$dl"
+          py=$(command -v python3) || {
+            echo "::error::python3 isn't on the runner's PATH; ansible-core needs Python 3.12 or later"
+            exit 1
+          }
+          "$py" -c 'import sys; sys.exit(sys.version_info < (3, 12))' || {
+            echo "::error::ansible-core needs Python 3.12 or later; the runner's python3 is $("$py" -V 2>&1)"
+            exit 1
+          }
+          f="$dl/uv-x86_64-unknown-linux-gnu.tar.gz"
+          curl -fsSL --retry 8 -o "$f" "https://github.com/astral-sh/uv/releases/download/${UV_VERSION}/uv-x86_64-unknown-linux-gnu.tar.gz"
+          echo "$UV_SHA256  $f" | sha256sum -c -
+          tar -xzf "$f" -C "$dl" --strip-components=1 uv-x86_64-unknown-linux-gnu/uv
+          venv="$RUNNER_TEMP/ansible"
+          "$dl/uv" venv --no-python-downloads --python "$py" "$venv"
+          "$dl/uv" pip install --no-python-downloads --python "$venv/bin/python" \
+            --require-hashes --only-binary :all: -r .github/ansible-requirements.txt
+          echo "$venv/bin" >> "$GITHUB_PATH"
+
+      # scripts/collection-tarball.sh: ansible-galaxy collection build, then
+      # re-packed sorted, with every time stamp HEAD's commit time, so a
+      # rebuild of a tag gives the same bytes (its header says why). The
+      # gzip stream is python3's zlib's, so its version is logged with
+      # ansible-core's. build-date is release.yml's prepare job's HEAD commit
+      # time; this checks the tarball's is the binaries' date.
+      - name: Build
+        env:
+          BUILD_DATE: ${{ inputs.build-date }}
+        run: |
+          set -euo pipefail
+          ansible-galaxy --version
+          python3 -c 'import sys, zlib; print(sys.version, zlib.ZLIB_RUNTIME_VERSION)'
+          want=$(date -u -d "$BUILD_DATE" +%s)
+          got=$(git log -1 --format=%ct HEAD)
+          [ "$got" = "$want" ] || {
+            echo "::error::HEAD's commit time $got is not build-date $BUILD_DATE ($want)"
+            exit 1
+          }
+          mkdir -p dist
+          sh scripts/collection-tarball.sh dist/hardn-ansible.tar.gz
+          sha256sum dist/hardn-ansible.tar.gz
+
+      - name: Attest build provenance
+        id: attest
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: dist/hardn-ansible.tar.gz
+
+      # As the binaries' bundle step above.
+      - name: Keep the attestation bundle
+        env:
+          BUNDLE: ${{ steps.attest.outputs.bundle-path }}
+          OUT: dist/hardn-ansible.tar.gz.sigstore.json
+        run: |
+          set -euo pipefail
+          [ -s "$BUNDLE" ] || { echo "::error::actions/attest wrote no bundle at '$BUNDLE'"; exit 1; }
+          [ "$(wc -l < "$BUNDLE")" -eq 1 ] || { echo "::error::$BUNDLE is not one bundle"; exit 1; }
+          jq -e '.mediaType | startswith("application/vnd.dev.sigstore.bundle")' "$BUNDLE" > /dev/null || {
+            echo "::error::$BUNDLE is not a Sigstore bundle"
+            exit 1
+          }
+          cp "$BUNDLE" "$OUT"
+          sha256sum "$OUT"
+
+      - name: Upload the tarball and its bundle
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ansible-collection
+          path: |
+            dist/hardn-ansible.tar.gz
+            dist/hardn-ansible.tar.gz.sigstore.json
           if-no-files-found: error
           retention-days: 7

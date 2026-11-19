@@ -14,6 +14,7 @@ How to build hardn, run its checks, update its goldens and cut a release. For a 
   | zizmor | 1.32.0 |
   | actionlint | 1.7.12 |
   | shellcheck | 0.11.0 |
+  | ansible-core | 2.21.6 |
 
   [mise](https://mise.jdx.dev) is one way to install them. `make check` warns when a version differs and stops when a tool is missing.
 - **No `replace` directive and no `vendor/`.** go.mod has no `replace`, and the repository commits no `vendor/`; the checks build with `-mod=readonly`. The makefile's older targets that add one or the other (`restore-dev`, `setup-dev`, `dev`, `dev-build`, `dev-test`, `dev-run`, `run`, `vendor`, `fix-vendor`) are not part of the workflow: don't use them.
@@ -27,13 +28,13 @@ cd hardn
 make build          # build/hardn, from ./cmd/hardn
 ```
 
-`make build`, `make linux`, `make arm` and `make darwin` build with the release's flags (`CGO_ENABLED=0`, `-trimpath`, `-tags=netgo`, the version, commit and commit date in the ldflags), so with go.mod's toolchain a rebuild of a commit is byte-identical to the release's binary.
+`make build`, `make linux`, `make arm` and `make darwin` build with the release's flags (`CGO_ENABLED=0`, `-trimpath`, `-tags=netgo`, the version, commit and commit date in the ldflags), so with go.mod's toolchain a rebuild of a commit is byte-identical to the release's binary. `make collection` builds the Ansible collection's tarball from HEAD as the release does, `build/hardn-ansible.tar.gz`: the release's bytes given the same ansible-core and python3 zlib. `gzip -dc hardn-ansible.tar.gz | sha256sum` compares the tar inside, whatever the zlib.
 
 **Don't run hardn on your development machine.** Run live, it writes under `/etc` and `/var/log`, and it is made for Debian, Ubuntu, Alpine, Rocky Linux, AlmaLinux, RHEL, CentOS Stream and Oracle Linux hosts. Try it on a disposable VM or container. Nothing in `make check` runs the binary.
 
 ## make check
 
-`make` with no target is `make check`. It runs eleven steps in order. `check-tools` comes first and stops everything if a tool is missing; each of the other ten runs even when one before it failed, and a summary at the end lists each step as `ok` or `FAIL`. Any one step runs alone as `make <step>`.
+`make` with no target is `make check`. It runs thirteen steps in order. `check-tools` comes first and stops everything if a tool is missing; each of the other twelve runs even when one before it failed, and a summary at the end lists each step as `ok` or `FAIL`. Any one step runs alone as `make <step>`.
 
 | Step | What it does |
 |---|---|
@@ -47,7 +48,9 @@ make build          # build/hardn, from ./cmd/hardn
 | `check-vuln` | `govulncheck ./...`: known vulnerabilities in code hardn calls |
 | `check-cross` | builds the three release targets (linux/amd64, linux/arm64, darwin/amd64) with the release's flags into a temporary directory, then vets the whole module, tests included, for linux/amd64 and linux/arm64, whose files a macOS host's steps don't compile |
 | `check-actions` | zizmor's offline audits and actionlint (which runs shellcheck on each `run:` script) over `.github` |
-| `check-install` | shellcheck and `sh -n` (`dash -n` too where dash is installed) over install.sh, verify.sh and `scripts/install_test.sh`, then that test: install.sh against stubs and fake releases in a temporary directory, with no network |
+| `check-install` | shellcheck and `sh -n` (`dash -n` too where dash is installed) over install.sh, verify.sh, the scripts under `scripts/` it names and the collection's test scripts, then `scripts/install_test.sh`: install.sh against stubs and fake releases in a temporary directory, with no network |
+| `check-collection` | the Ansible collection's tests, with a fake hardn; then the release tarball, built twice from HEAD: the same bytes, and it installs |
+| `check-version` | the collection's `galaxy.yml` version is the makefile's `VERSION` |
 
 Every check target runs with `GOTOOLCHAIN=local`, `GOWORK=off` and `GOFLAGS=-mod=readonly`.
 
@@ -89,20 +92,20 @@ The agreement's text is not published yet. Until it is, a pull request can be op
 hardn uses semantic versioning. A release is cut from a tag `v<major>.<minor>.<patch>`; a tag with a suffix (`v1.2.3-rc1`) is not released.
 
 1. **Release notes.** `docs/releases/unreleased.md` becomes `docs/releases/v<x.y.z>.md`. The release's body is that file at the tagged commit; the release fails before building anything when it is missing or empty.
-2. **The version.** Set `VERSION` (and `VERSION_MAJOR`, `VERSION_MINOR`, `VERSION_PATCH`) in the makefile, point the `verify.sh` commands in [verify.md](verify.md) and the README's release-notes link at the new tag, and commit.
+2. **The version.** Set `VERSION` (and `VERSION_MAJOR`, `VERSION_MINOR`, `VERSION_PATCH`) in the makefile and `version` in `ansible_collections/hardn/linux/galaxy.yml` (`make bump-patch`, `bump-minor` or `bump-major` sets both; `make check` fails when they differ, and the release when `galaxy.yml`'s is not the tag's), point the `verify.sh` commands in [verify.md](verify.md) and the README's release-notes link at the new tag, and commit.
 3. **The tag.** `make tag` makes the annotated tag `v$(VERSION)` locally and prints the command that pushes it, `git push origin refs/tags/v<x.y.z>`. `make release` runs `go test`, builds the three binaries with archives and `.sha256` files under `build/` for a local look, then makes the tag the same way. **Neither pushes anything.**
 4. **Pushing the tag** is the maintainer's step, and it starts `.github/workflows/release.yml`:
-   - checks the tag's form and the release notes;
+   - checks the tag's form, `galaxy.yml`'s version and the release notes;
    - runs CI's checks at the tagged commit, `make check` and `go test` on each supported distribution's image, and builds nothing if one fails;
-   - builds the three binaries in `.github/workflows/build.yml`, and attests each one's build provenance (SLSA Build Level 3, a GitHub artifact attestation), keeping the attestation's bundle;
+   - builds the three binaries and the Ansible collection's tarball in `.github/workflows/build.yml`, and attests each one's build provenance (SLSA Build Level 3, a GitHub artifact attestation), keeping the attestation's bundle;
    - writes an SPDX SBOM and `SHA256SUMS`;
    - creates the release as a draft, with the notes as its body, and uploads every file;
-   - downloads them back from the draft, checks them against `SHA256SUMS`, and verifies each binary's attestation, from GitHub's API and then from its bundle as [verify.md](verify.md)'s offline check does;
+   - downloads them back from the draft, checks them against `SHA256SUMS`, and verifies each binary's and the tarball's attestation, from GitHub's API and then from its bundle as [verify.md](verify.md)'s offline check does;
    - only then publishes it, as the latest release unless a newer version is already out.
 
    A failure anywhere leaves at most a draft. A draft left by a failed run is deleted by hand before the run is retried.
 
-The release files are `hardn-linux-amd64`, `hardn-linux-arm64`, `hardn-darwin-amd64`, each one's attestation bundle (`hardn-linux-amd64.sigstore.json` and so on), `hardn-sbom.spdx.json` and `SHA256SUMS`. `verify.sh` (or `make verify-release PLATFORM=linux-amd64`) checks a binary against them; [SECURITY.md](../.github/SECURITY.md) says how.
+The release files are `hardn-linux-amd64`, `hardn-linux-arm64`, `hardn-darwin-amd64`, `hardn-ansible.tar.gz` (the collection), each one's attestation bundle (`hardn-linux-amd64.sigstore.json` and so on), `hardn-sbom.spdx.json` and `SHA256SUMS`. `verify.sh` (or `make verify-release PLATFORM=linux-amd64`) checks a binary against them; [SECURITY.md](../.github/SECURITY.md) says how.
 
 ## Issues
 

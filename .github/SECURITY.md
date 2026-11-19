@@ -35,6 +35,7 @@ Each release from v0.4.0 has these files:
 - `SHA256SUMS`: the SHA-256 of each file.
 - `hardn-sbom.spdx.json`: an SBOM, in SPDX JSON.
 - `hardn-linux-amd64.sigstore.json` and the other two, from v0.7.0: each binary's attestation, as a Sigstore bundle.
+- `hardn-ansible.tar.gz` and `hardn-ansible.tar.gz.sigstore.json`, from the first release after v0.11.1: the Ansible collection and its attestation, the same provenance as the binaries ([docs/verify.md](../docs/verify.md#the-ansible-collection)).
 
 Each binary also has **SLSA Build Level 3 build provenance**: a GitHub artifact attestation, signed for the repository's build workflow (`.github/workflows/build.yml`) at the release's tag, built on a GitHub-hosted runner. It shows the binary was built by that workflow from that tag. The binaries are not signed with cosign, and there are no `.sig`, `.crt` or `.intoto.jsonl` files.
 
