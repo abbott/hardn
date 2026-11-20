@@ -112,7 +112,9 @@ type aptFacts struct {
 // aptLastRun is the last run of f, counting only what ran after f.Since:
 // the stamp's time worked; failed at the last start when it was due and
 // the stamp is older than it; failed at the refresh's start when
-// update-success-stamp is older than it. The later failure counts.
+// update-success-stamp is older than it. The later failure counts, and the
+// source is the stamp it was read from: update-success-stamp for a failed
+// refresh (seen on ubuntu26, 2026-11-20), upgrade-stamp otherwise.
 func aptLastRun(f aptFacts) LastRun {
 	lr := LastRun{Source: UpgradeStamp}
 	if f.Upgrade.After(f.Since) {
@@ -122,7 +124,7 @@ func aptLastRun(f aptFacts) LastRun {
 		lr.Failed = f.Start
 	}
 	if f.Success && f.List.After(f.Since) && f.SuccessAt.Before(f.List) && f.List.After(lr.Failed) {
-		lr.Failed = f.List
+		lr.Failed, lr.Source = f.List, UpdateSuccessStamp
 	}
 	return lr
 }

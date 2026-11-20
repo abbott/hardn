@@ -133,6 +133,7 @@ func TestLastRunApt(t *testing.T) {
 		worked        string // RFC 3339, "" none
 		failed        string
 		want          []string // the line's findings
+		refresh       bool     // the failure is the refresh's: its source update-success-stamp
 	}{
 		{name: "deb13 worked", fixture: "deb13-before", plat: debian13(), auto: daily, now: at(t, "2026-11-19T20:46:20Z"),
 			worked: "2026-11-19T06:47:16.116263639Z"},
@@ -150,14 +151,14 @@ func TestLastRunApt(t *testing.T) {
 		{name: "ubuntu26 refresh worked", fixture: "ubuntu26-refresh-ok", plat: ubuntu2604(), auto: daily, now: at(t, "2026-11-19T20:49:05Z"),
 			worked: "2026-11-19T06:32:12.388064889Z"},
 		{name: "ubuntu26 refresh failed", fixture: "ubuntu26-refresh-fail", plat: ubuntu2604(), auto: daily, now: at(t, "2026-11-19T20:49:15Z"),
-			worked: "2026-11-19T06:32:12.388064889Z", failed: "2026-11-19T20:49:05Z", want: []string{"UPDATES_LAST_RUN_FAILED: last run failed"}},
+			worked: "2026-11-19T06:32:12.388064889Z", failed: "2026-11-19T20:49:05Z", want: []string{"UPDATES_LAST_RUN_FAILED: last run failed"}, refresh: true},
 		{name: "ubuntu26 lock-blocked, the later failure", fixture: "ubuntu26-upgrade-fail", plat: ubuntu2604(), auto: daily, now: at(t, "2026-11-19T20:49:18Z"),
 			worked: "2026-11-17T20:49:16.100523044Z", failed: "2026-11-19T20:49:18Z", want: []string{"UPDATES_LAST_RUN_FAILED: last run failed"}},
 		{name: "ubuntu26 refresh failed, then a start not due: still failed", fixture: "ubuntu26-refresh-later", plat: ubuntu2604(), auto: daily, now: at(t, "2026-11-19T21:31:00Z"),
 			tune:   func(m *model) { m.journals["apt-daily.service"] = fixture(t, "ubuntu26-refresh-later.journal") },
-			worked: "2026-11-19T06:32:12.388064889Z", failed: "2026-11-19T20:49:05Z", want: []string{"UPDATES_LAST_RUN_FAILED: last run failed"}},
+			worked: "2026-11-19T06:32:12.388064889Z", failed: "2026-11-19T20:49:05Z", want: []string{"UPDATES_LAST_RUN_FAILED: last run failed"}, refresh: true},
 		{name: "ubuntu26 upgrade worked, the refresh still failed", fixture: "ubuntu26-upgrade-ok", plat: ubuntu2604(), auto: daily, now: at(t, "2026-11-19T20:49:23Z"),
-			worked: "2026-11-19T20:49:23.480306029Z", failed: "2026-11-19T20:49:05Z", want: []string{"UPDATES_LAST_RUN_FAILED: last run failed"}},
+			worked: "2026-11-19T20:49:23.480306029Z", failed: "2026-11-19T20:49:05Z", want: []string{"UPDATES_LAST_RUN_FAILED: last run failed"}, refresh: true},
 		{name: "no start since boot: the journal's", fixture: "deb13-upgrade-fail", plat: debian13(), auto: daily, now: at(t, "2026-11-19T20:46:41Z"),
 			tune: func(m *model) {
 				m.shows["apt-daily-upgrade.service"] = "ActiveState=inactive\nExecMainStartTimestamp=\n"
@@ -180,6 +181,9 @@ func TestLastRunApt(t *testing.T) {
 			lr := r.LastRun
 			if lr.Err != nil || !same(lr.Worked, c.worked) || !same(lr.Failed, c.failed) {
 				t.Errorf("worked %v, failed %v, err %v; want %s, %s", lr.Worked, lr.Failed, lr.Err, c.worked, c.failed)
+			}
+			if src := map[bool]string{false: updates.UpgradeStamp, true: updates.UpdateSuccessStamp}[c.refresh]; lr.Source != src {
+				t.Errorf("source %q, want %q", lr.Source, src)
 			}
 			if got := lastRunCodes(st); strings.Join(got, "|") != strings.Join(c.want, "|") {
 				t.Errorf("Check's line %q, want %q", got, c.want)
