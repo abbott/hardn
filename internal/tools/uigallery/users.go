@@ -11,6 +11,7 @@ import (
 	"github.com/abbott/hardn/pkg/host/backup"
 	"github.com/abbott/hardn/pkg/host/detect"
 	"github.com/abbott/hardn/pkg/host/revert"
+	"github.com/abbott/hardn/pkg/host/sshd"
 	"github.com/abbott/hardn/pkg/output"
 	usrscreen "github.com/abbott/hardn/pkg/screens/users"
 	"github.com/abbott/hardn/pkg/ui/component"
@@ -96,9 +97,26 @@ func usrHosts() []usrHost {
 	}
 }
 
-// findUsrHost returns the host named name, after usrPrefix.
+// usrVariants are hosts play opens by name ("users/<host>") that the menu
+// does not list: Create where a list of allowed users is in force
+// (design-allowed-users.md, B5).
+func usrVariants() []usrHost {
+	viaSudo := map[string]string{"SUDO_USER": "george"}
+	return []usrHost{
+		{name: "allowed", env: viaSudo, host: func() *fakeHost {
+			h := usrDebian13().sshFile(sshd.HardnDropIn, sshAllowedHead+"AllowUsers george alice\n", 0o644)
+			return h.withHardnYML("sshAllowedUsers: [george, alice]\n")
+		}, note: hostFQDN + " runs Debian 13. debian13, with 00-hardn.conf's AllowUsers george alice and hardn.yml's sshAllowedUsers the same: Create adds the new user to both."},
+		{name: "allowed-elsewhere", env: viaSudo, host: func() *fakeHost {
+			return usrDebian13().sshFile(sshd.DropInDir+"/10-allow.conf", "AllowUsers george alice\n", 0o644)
+		}, note: hostFQDN + " runs Debian 13. debian13, with 10-allow.conf's AllowUsers george alice, a list hardn doesn't change: Create says the new user isn't in it."},
+	}
+}
+
+// findUsrHost returns the host named name, after usrPrefix: the menu's,
+// then the variants.
 func findUsrHost(name string) (usrHost, bool) {
-	all := usrHosts()
+	all := slices.Concat(usrHosts(), usrVariants())
 	i := slices.IndexFunc(all, func(h usrHost) bool { return h.name == name })
 	if i < 0 {
 		return usrHost{}, false

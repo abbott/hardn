@@ -112,6 +112,11 @@ type Reading struct {
 	// (alpine.OpenSSHFix), Unknown where which sshd runs is not read; the
 	// zero Fix elsewhere.
 	Fix alpine.Fix
+	// allow, where allowSet, is the AllowUsers list the login-path proof
+	// reads in place of sshd's (withAllow): the list as a change of the
+	// allowed users would leave it. Read sets neither.
+	allow    []string
+	allowSet bool
 }
 
 // Read reads the host as the screen draws it, writing nothing: sshd -T
@@ -127,25 +132,11 @@ func Read(ctx context.Context, sys host.System, f detect.Facts, cfg *config.Conf
 	if err := ctx.Err(); err != nil {
 		return r, err
 	}
-	if f.Init.Kind == detect.OpenRC {
-		r.Binary, _ = reload.OpenRCFlavour(ctx, sys) // its error is sshd -T's below, run with the default binary
-	}
-	r.Effective, _, r.EffErr = sshd.ReadEffective(ctx, sys, sshd.EffectiveRequest{SSH: f.SSH, Binary: r.Binary})
-	if f.SSH.SSHDUnits && r.EffErr == nil {
-		r.EffErr = reload.CheckSysconfig(ctx, sys) // sshd's command line, which sshd -T does not see
-	}
-	r.ServerWorld = steps.ServerWorld(ctx, sys, f, r.EffErr)
-	var file string
-	if cfg != nil {
-		file = cfg.SshConfigFile
-	}
-	r.Found, r.FoundErr = migrate.Find(ctx, sys, migrate.FindRequest{ConfigFile: file})
+	r.readSettings(ctx, sys, cfg)
 	r.Users, r.UsersErr = users.Read(ctx, sys, f, getenv)
 	if sess.Remote {
 		r.Login, r.LoginErr = sshd.ReadAccepted(ctx, sys, f.Init.Kind == detect.OpenRC, sess.Conn, sess.LogPIDs(ctx, sys))
 	}
-	r.PVE, _ = pve.Applies(f.Proxmox)
-	r.readRoot(ctx, sys)
 	if f.Platform.Distro == detect.DistroAlpine {
 		r.Fix = fixUnread(f)
 		if f.Init.Kind != detect.OpenRC || r.Binary != "" {
@@ -177,6 +168,30 @@ func Read(ctx context.Context, sys host.System, f detect.Facts, cfg *config.Conf
 		}
 	}
 	return r, ctx.Err()
+}
+
+// readSettings reads sshd's settings and files into r, whose Facts are
+// set: sshd -T (OpenRC's binary on OpenRC), the files (migrate.Find with
+// cfg's sshConfigFile), Proxmox VE's rules and root's account. It is the
+// part of Read a change that closes no way in needs (Create's added name):
+// no session, no admins, no firewall.
+func (r *Reading) readSettings(ctx context.Context, sys host.System, cfg *config.Config) {
+	f := r.Facts
+	if f.Init.Kind == detect.OpenRC {
+		r.Binary, _ = reload.OpenRCFlavour(ctx, sys) // its error is sshd -T's below, run with the default binary
+	}
+	r.Effective, _, r.EffErr = sshd.ReadEffective(ctx, sys, sshd.EffectiveRequest{SSH: f.SSH, Binary: r.Binary})
+	if f.SSH.SSHDUnits && r.EffErr == nil {
+		r.EffErr = reload.CheckSysconfig(ctx, sys) // sshd's command line, which sshd -T does not see
+	}
+	r.ServerWorld = steps.ServerWorld(ctx, sys, f, r.EffErr)
+	var file string
+	if cfg != nil {
+		file = cfg.SshConfigFile
+	}
+	r.Found, r.FoundErr = migrate.Find(ctx, sys, migrate.FindRequest{ConfigFile: file})
+	r.PVE, _ = pve.Applies(f.Proxmox)
+	r.readRoot(ctx, sys)
 }
 
 // readRoot reads root's account, its password state, and whether every

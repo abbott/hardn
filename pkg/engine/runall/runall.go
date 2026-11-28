@@ -57,6 +57,10 @@ const (
 	WordsAfterFirewall = "After the firewall: run Run All again"
 	// WordsAfterUpgrade is a row the openssh upgrade defers (afterUpgrade).
 	WordsAfterUpgrade = "After the openssh upgrade: run Run All again"
+	// WordsAfterUser is the allowed users where the list would start and
+	// only the user this run creates could prove it: no admin there yet
+	// can log in by key and become root (design-allowed-users.md, B4).
+	WordsAfterUser = "After the user: run Run All again"
 	// PendingWords are a change waiting for hardn confirm's, in full: the
 	// SSH Login screen's (pkg/screens/ssh), where the journal holds an
 	// applied lockout-risk change (revert.State.Waiting). An unfinished
@@ -69,6 +73,13 @@ const (
 	wordsSetServers = "Set servers"
 	// wordsApplySettings is Kernel Settings' change, the screen's item.
 	wordsApplySettings = "Apply settings"
+
+	// The Allowed Users row's words (design-allowed-users.md, R4): the
+	// list started, names added, and the names sshd's list has that
+	// hardn.yml's lacks, which Run All never removes.
+	wordsAllow     = "Allow "
+	wordsAdd       = "Add "
+	wordsAlsoAllow = "sshd also allows "
 
 	userMgmt = "User Management's: "
 	sshLogin = "SSH's: "
@@ -170,7 +181,9 @@ func IDs() []string {
 	return append(ids, backupctl.ID)
 }
 
-// IDsFor are the rows' controls with cfg as hardn.yml: IDs, and, before
+// IDsFor are the rows' controls with cfg as hardn.yml: IDs, and, after
+// SSH Port, Allowed Users where sshAllowedUsers names anyone
+// (design-allowed-users.md, decision 4); and, before
 // Backup, Syslog Settings where syslogServers names a server, NTP Settings
 // where ntpServers names any, and Kernel Settings where kernel is
 // true. With none its row is not listed (gallery-logforward.md, decision 9
@@ -180,6 +193,9 @@ func IDsFor(cfg *config.Config) []string {
 	ids := IDs()
 	if cfg == nil {
 		return ids
+	}
+	if len(cfg.SshAllowedUsers) > 0 {
+		ids = slices.Insert(ids, slices.Index(ids, ssh.Port{}.ID())+1, sshchange.UsersID)
 	}
 	var more []string
 	if len(cfg.SyslogServers) > 0 {
@@ -200,6 +216,9 @@ func IDsFor(cfg *config.Config) []string {
 // then Backup's.
 func Checked(cfg *config.Config) []engine.Control {
 	out := rows(cfg)
+	if cfg != nil && len(cfg.SshAllowedUsers) > 0 {
+		out = append(out, sshchange.Users{})
+	}
 	if cfg != nil && len(cfg.SyslogServers) > 0 {
 		out = append(out, logforward.Controls(cfg)...)
 	}
@@ -235,7 +254,9 @@ func (a Ask) Asked() bool { return a.Control != nil || a.Port != 0 }
 // keys, its grant asking the user's password, or none with
 // adminNoPassword true, as -c's; disableRootSSH true, root
 // login off, key-only on Proxmox VE, never loosened (sshchange.Disallow,
-// as -d's); sshPort, compared only;
+// as -d's); sshPort, compared only; sshAllowedUsers, its names and
+// username added to sshd's allowed users, none removed
+// (sshchange.UsersInclude; design-allowed-users.md, R4 and B3);
 // enableUfwSshPolicy true, Enable; configureDns true with nameservers, the
 // nameservers; enableAutoUpdates true, on (never off);
 // syslogServers, Set servers (never Stop forwarding); ntpServers,
@@ -272,6 +293,15 @@ func Asked(in Input, id string) Ask {
 			return Ask{}
 		}
 		return Ask{Port: uint16(cfg.SshPort)}
+	case sshchange.UsersID:
+		// Names added, none removed (R4); the list is sshAllowedUsers'
+		// names and username (B3). A key that is not valid asks nothing
+		// here: its row is refused (pick).
+		list, err := cfg.AllowedUsersAsked()
+		if err != nil || len(list) == 0 {
+			return Ask{}
+		}
+		return Ask{Control: sshchange.Users{Action: sshchange.UsersInclude, List: list, Getenv: in.getenv}, Words: wordsAllow + sshchange.UsersWords(list)}
 	case fwctl.ID:
 		if !cfg.EnableUfwSshPolicy {
 			return Ask{}
@@ -336,8 +366,13 @@ type Row struct {
 	// change journalled's (words). Err is the refusal itself.
 	Refusal string
 	Err     error
-	// Control is a Planned row's control, as the plan has it.
+	// Control is a Planned row's control, as the plan has it; nil where
+	// With plans the row.
 	Control engine.Control
+	// With is the row whose control plans this Planned row too: SSH
+	// Login's, for the allowed users, where both are planned
+	// (sshchange.LoginUsers, one write of 00-hardn.conf). "" elsewhere.
+	With string
 }
 
 // Reading is the host read for Run All.
@@ -369,6 +404,10 @@ func (r Reading) Planned() []Row { return r.of(Planned) }
 // the review ("<row> skipped: <Refusal>").
 func (r Reading) Refused() []Row { return r.of(Refused) }
 
+// Waiting are the rows left to the next Run All (Later), in order: their
+// Words say what they wait for.
+func (r Reading) Waiting() []Row { return r.of(Later) }
+
 // Pending reports whether a change waits for hardn confirm.
 func (r Reading) Pending() bool { return len(r.of(Pending)) > 0 }
 
@@ -378,10 +417,13 @@ func (r Reading) Pending() bool { return len(r.of(Pending)) > 0 }
 func (r Reading) Lockout() bool { return r.Plan != nil && r.Plan.Risk >= engine.RiskLockout }
 
 // Controls are the Planned rows' controls, in the rows' order: the plan's.
+// A row planned by another row's control (Row.With) has none of its own.
 func (r Reading) Controls() []engine.Control {
 	var out []engine.Control
 	for _, rw := range r.Planned() {
-		out = append(out, rw.Control)
+		if rw.Control != nil {
+			out = append(out, rw.Control)
+		}
 	}
 	return out
 }
@@ -409,7 +451,10 @@ func (r Reading) of(k Kind) []Row {
 // then each row's check; each row hardn.yml asks of (Asked) planned alone,
 // in the screen's order, Kernel Settings left out in a container; root
 // login off skipped where the firewall is
-// planned too (decision 5 (a)); then the planned rows' controls in one
+// planned too (decision 5 (a)), the allowed users with it, which wait
+// behind the user too where only that user could prove the list
+// (afterUser); root login off and the allowed users made one control
+// where both are planned (oneSSHWrite); then the planned rows' controls in one
 // plan, whose refusal refuses Apply all. Where a change is pending, every
 // row asked of but the port and those Not Applicable is Pending and
 // nothing is planned. The error is ctx's, the revert state's or the
@@ -438,6 +483,10 @@ func Read(ctx context.Context, in Input) (Reading, error) {
 	}
 	r.afterUpgrade()
 	r.afterFirewall()
+	r.afterUser()
+	r.comingUser()
+	r.oneSSHWrite()
+	r.userAllowed()
 	r.noSSHWords()
 	for _, rw := range r.Rows {
 		if rw.Kind == Pending {
@@ -495,6 +544,8 @@ func (r Reading) pick(ctx context.Context, in Input, id string, rep engine.Repor
 	rw := Row{ID: id, Title: rep.Title, Report: rep}
 	a := Asked(in, id)
 	switch {
+	case id == sshchange.UsersID && allowedErr(in.Config) != nil:
+		refused(&rw, allowedErr(in.Config))
 	case left[id] != "":
 		rw.Kind, rw.Words = Left, left[id]
 	case id == fwctl.ID && in.Facts.Platform.Distro.EL():
@@ -512,10 +563,64 @@ func (r Reading) pick(ctx context.Context, in Input, id string, rep engine.Repor
 		r.port(ctx, in, a.Port, &rw)
 	case r.Busy:
 		pending(&rw, &revert.PendingError{State: r.state})
+	case id == sshchange.UsersID:
+		r.allowed(ctx, in, a, &rw)
 	default:
 		r.alone(ctx, in, a, &rw)
 	}
 	return rw
+}
+
+// allowedErr is why hardn.yml's sshAllowedUsers is not used: an entry that
+// is no plain name, or one named twice (config.ErrAllowedUsers).
+func allowedErr(cfg *config.Config) error {
+	_, err := cfg.AllowedUsersAsked()
+	return err
+}
+
+// allowed is the Allowed Users row (design-allowed-users.md, R4 and B3),
+// planned alone as any row, then worded from sshd's list as hardn has it
+// (sshchange.Reading.UsersNames): with no list, "Allow george, alice", the
+// list as it starts; with one, "Add bob", the names it lacks, on Proxmox
+// VE root too where the line leaves it out; and the
+// names it has that hardn.yml does not ask for, which stay, "sshd also
+// allows deploy", after the change's words or, with nothing to add, alone.
+func (r Reading) allowed(ctx context.Context, in Input, a Ask, rw *Row) {
+	r.alone(ctx, in, a, rw)
+	if rw.Kind != Planned && rw.Kind != AsAsked {
+		return
+	}
+	sr, err := sshchange.Read(ctx, in.System, in.Facts, in.Config, in.Session, in.Getenv)
+	if err != nil {
+		return
+	}
+	asked, _ := in.Config.AllowedUsersAsked()
+	now, line := sr.UsersNames(), sr.Access().Own
+	var add, also []string
+	for _, n := range asked {
+		if !slices.Contains(now, n) && (!sr.PVE || n != "root") {
+			add = append(add, n)
+		}
+	}
+	if sr.PVE && len(line) > 0 && !slices.Contains(line, "root") {
+		add = append(add, "root") // kept there by hardn: the control adds it
+	}
+	for _, n := range now {
+		if !slices.Contains(asked, n) {
+			also = append(also, n)
+		}
+	}
+	if rw.Kind == Planned && len(line) > 0 {
+		rw.Words = wordsAdd + strings.Join(add, ", ")
+	}
+	if len(also) == 0 {
+		return
+	}
+	if rw.Kind == AsAsked {
+		rw.Words = wordsAlsoAllow + strings.Join(also, ", ")
+		return
+	}
+	rw.Words += "; " + wordsAlsoAllow + strings.Join(also, ", ")
 }
 
 // pending makes rw a change journalled's.
@@ -641,7 +746,7 @@ func (r *Reading) afterUpgrade() {
 	}
 	for i, rw := range r.Rows {
 		switch {
-		case rw.Kind == Planned && (rw.ID == fwctl.ID || rw.ID == (ssh.Login{}).ID()),
+		case rw.Kind == Planned && (rw.ID == fwctl.ID || rw.ID == (ssh.Login{}).ID() || rw.ID == sshchange.UsersID),
 			rw.Kind == Refused && rw.ID == users.ID && errors.Is(rw.Err, users.ErrPasswordBypass):
 			r.Rows[i].Kind, r.Rows[i].Words, r.Rows[i].Control, r.Rows[i].Refusal, r.Rows[i].Err = Later, WordsAfterUpgrade, nil, "", nil
 		}
@@ -654,13 +759,93 @@ func (r *Reading) afterUpgrade() {
 // planned and root login off skipped, said on its row; the next Run All
 // plans it on the host as the firewall left it.
 func (r *Reading) afterFirewall() {
-	fw := slices.IndexFunc(r.Rows, func(rw Row) bool { return rw.ID == fwctl.ID && rw.Kind == Planned })
-	login := slices.IndexFunc(r.Rows, func(rw Row) bool { return rw.ID == (ssh.Login{}).ID() && rw.Kind == Planned })
-	if fw < 0 || login < 0 {
+	if !slices.ContainsFunc(r.Rows, func(rw Row) bool { return rw.ID == fwctl.ID && rw.Kind == Planned }) {
 		return
 	}
-	rw := &r.Rows[login]
-	rw.Kind, rw.Words, rw.Control = Later, WordsAfterFirewall, nil
+	for i, rw := range r.Rows {
+		if rw.Kind == Planned && (rw.ID == (ssh.Login{}).ID() || rw.ID == sshchange.UsersID) {
+			r.Rows[i].Kind, r.Rows[i].Words, r.Rows[i].Control = Later, WordsAfterFirewall, nil
+		}
+	}
+}
+
+// afterUser is the allowed users where the list would start with no admin
+// there yet able to log in by key and become root
+// (sshchange.ErrNoAdmin), and this run creates the user: the proof reads
+// the host as it is, so an account that is not there yet proves nothing
+// (design-allowed-users.md, B4). The row waits, said on it; the next Run
+// All plans it with the user there.
+func (r *Reading) afterUser() {
+	if !slices.ContainsFunc(r.Rows, func(rw Row) bool { return rw.ID == users.ID && rw.Kind == Planned }) {
+		return
+	}
+	for i, rw := range r.Rows {
+		if rw.ID == sshchange.UsersID && rw.Kind == Refused && errors.Is(rw.Err, sshchange.ErrNoAdmin) {
+			r.Rows[i].Kind, r.Rows[i].Words, r.Rows[i].Control, r.Rows[i].Refusal, r.Rows[i].Err = Later, WordsAfterUser, nil, "", nil
+		}
+	}
+}
+
+// comingUser tells the Allowed Users row's control of the account the
+// User row creates in this plan (sshchange.Users.Coming), which is then
+// not warned of as having no local account. Where the User row is not
+// planned (refused, later, not asked) no account is coming, and a
+// username with none is warned of as any name.
+func (r *Reading) comingUser() {
+	if !slices.ContainsFunc(r.Rows, func(rw Row) bool { return rw.ID == users.ID && rw.Kind == Planned }) {
+		return
+	}
+	for i, rw := range r.Rows {
+		if u, ok := rw.Control.(sshchange.Users); ok && rw.Kind == Planned && r.Config.Username != "" {
+			u.Coming = []string{r.Config.Username}
+			r.Rows[i].Control = u
+		}
+	}
+}
+
+// oneSSHWrite is root login off and the allowed users where both are
+// planned (design-allowed-users.md, B4): as two controls the engine
+// refuses them (engine.ErrConflict: both back up 00-hardn.conf, and both
+// claim sshd), so SSH Login's row plans both as one control
+// (sshchange.LoginUsers: one write, one reload, one check, the proof of
+// root login off run on the list as it will be), and the Allowed Users
+// row, still planned, names that row (Row.With).
+func (r *Reading) oneSSHWrite() {
+	login := slices.IndexFunc(r.Rows, func(rw Row) bool { return rw.ID == (ssh.Login{}).ID() && rw.Kind == Planned })
+	list := slices.IndexFunc(r.Rows, func(rw Row) bool { return rw.ID == sshchange.UsersID && rw.Kind == Planned })
+	if login < 0 || list < 0 {
+		return
+	}
+	d, ok := r.Rows[login].Control.(sshchange.Disallow)
+	u, ok2 := r.Rows[list].Control.(sshchange.Users)
+	if !ok || !ok2 {
+		return
+	}
+	r.Rows[login].Control = sshchange.LoginUsers{Disallow: d, Users: u}
+	r.Rows[list].Control, r.Rows[list].With = nil, r.Rows[login].ID
+}
+
+// userAllowed is the User row's Create where hardn's list of allowed users
+// may be in force (design-allowed-users.md, B5). Where the Allowed Users
+// row is planned, its list has username (B3) and Create stays as it is.
+// Else Create is sshchange.Create: the new user is added to hardn's list
+// in the same plan, hardn.yml not saved (Run All saves nothing); or, where
+// another planned row changes sshd (the firewall, root login off, the
+// openssh upgrade), which the engine would refuse beside it, the plan
+// only says the user isn't in Allowed Users.
+func (r *Reading) userAllowed() {
+	user := slices.IndexFunc(r.Rows, func(rw Row) bool { return rw.ID == users.ID && rw.Kind == Planned })
+	if user < 0 || slices.ContainsFunc(r.Rows, func(rw Row) bool { return rw.ID == sshchange.UsersID && rw.Kind == Planned }) {
+		return
+	}
+	a, ok := r.Rows[user].Control.(users.Admin)
+	if !ok {
+		return
+	}
+	sshd := slices.ContainsFunc(r.Rows, func(rw Row) bool {
+		return rw.Kind == Planned && (rw.ID == fwctl.ID || rw.ID == (ssh.Login{}).ID() || rw.ID == (ssh.Auth{}).ID())
+	})
+	r.Rows[user].Control = sshchange.Create{Admin: a, WarnOnly: sshd}
 }
 
 // words are a refusal in the screens' words: PendingWords where a change

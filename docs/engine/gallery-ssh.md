@@ -1,5 +1,7 @@
 # SSH Login mock (slice 6, unit (a))
 
+*Since `next/allowed-users` (2026-11-28; [design-allowed-users.md](design-allowed-users.md), adopted): decision 1's "allowed users shown, not changed" and decision 9's unused `sshAllowedUsers`, both of 2026-11-03, are revised. Item 7, Allowed users, changes them, and the key is used again. Every `play/ssh-*` golden gains item 7 and the prompt "[0-3, 6-7 or q]". New variants, not in the hosts' menu: `allowed` (hardn's list george, alice), `allowed-one`, `allowed-match`, `allowed-groups`, `allowed-pattern`, `allowed-pve`. New goldens: `play/ssh-users-first` (bob refused, then george: the list starts), `-add`, `-remove` (george refused, alice removed), `-remove-last` (the line goes), `-elsewhere` (the `allow-users` host), `-match`, `-groups`, `-pattern`, `-pve` (root kept) and `-root-session` (root left out).*
+
 *Since `next/ssh-row` (2026-11-15; [gallery-menu-layout.md](gallery-menu-layout.md) §7): the screen is titled "SSH" and has one status row, SSH, for login, auth and port ([screen-ssh.md](screen-ssh.md)). `play ssh` lists "SSH hosts".*
 
 *Since `next/menu-layout` (2026-11-14; [gallery-menu-layout.md](gallery-menu-layout.md)): the screen has two status rows, SSH Auth drawn in the SSH Login row, as on the main menu ([screen-ssh.md](screen-ssh.md)).*

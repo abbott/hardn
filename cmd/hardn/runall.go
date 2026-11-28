@@ -125,6 +125,9 @@ func runAllFlag(c *config.Config, version string) int {
 		fmt.Fprintln(stderr, rw.Title+runAllSkipped+rw.Refusal)
 		skipped = append(skipped, runAllSkip(rw))
 	}
+	for _, rw := range r.Waiting() { // said, no error: the next Run All does it
+		fmt.Fprintln(stderr, rw.Title+runAllWaiting+rw.Words)
+	}
 	if r.Refusal != "" {
 		fmt.Fprintln(stderr, r.Refusal)
 		audit(sys, c, runAllRefused(c, r))
@@ -171,6 +174,11 @@ var runAllRead = planner.Read
 // runAllSkipped follows a refused row's label on stderr: "<Row> skipped:
 // <the control's refusal>" (gallery-runall.md §6, the screen's words).
 const runAllSkipped = " skipped: "
+
+// runAllWaiting follows the label of a row left to the next Run All on
+// stderr: "<Row>: <its words>", such as "Allowed Users: After the user:
+// run Run All again" (the maintainer, 2026-11-28).
+const runAllWaiting = ": "
 
 // runAllConfirm is -r's confirmation: the question the Run All screen asks
 // above the hostname typed (planner.Question, "Apply this plan?"), of any

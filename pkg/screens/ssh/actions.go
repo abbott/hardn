@@ -53,6 +53,7 @@ func (r *runner) draw(ctx context.Context) nav.Screen {
 		screen.SSHMigrateItem:  func() error { return r.migrate(ctx, h) },
 		screen.SSHUpgradeItem:  func() error { return r.upgrade(ctx, h) },
 		screen.SSHKeysEntry:    func() error { return r.keysScreen(ctx) },
+		screen.SSHUsersEntry:   func() error { return r.usersScreen(ctx) },
 	}
 	menu := nav.Menu{Exit: sub.Menu.Exit}
 	for _, it := range sub.Menu.Items {
@@ -66,14 +67,16 @@ func (r *runner) refuse(words string) error {
 	return r.s.Say(screenkit.Warnings(words))()
 }
 
-// preplan plans c on the engine from a fresh reading of the host, writing
-// nothing outside the engine's run directory, which it removes, and returns
-// its first refusal in the screen's words, "" for none, and the plan, nil
-// where the engine refused to plan. The control's refusals and the
-// engine's (a change waiting for hardn confirm among them) are said before
-// asking.
-func (r *runner) preplan(ctx context.Context, c engine.Control) (string, *engine.Plan, error) {
-	p, err := r.o.NewEngine(func(engine.Event) {}).Plan(ctx, []engine.Control{c}, r.cfg)
+// preplan plans c on the engine from a fresh reading of the host, with
+// cfg, writing nothing outside the engine's run directory, which it
+// removes, and returns its first refusal in the screen's words, "" for
+// none, and the plan, nil where the engine refused to plan. The control's
+// refusals and the engine's (a change waiting for hardn confirm among
+// them) are said before asking. cfg is hardn.yml as the control plans
+// with it: the runner's, or a copy for a control that edits the one it
+// saves (sshchange.Users).
+func (r *runner) preplan(ctx context.Context, c engine.Control, cfg *config.Config) (string, *engine.Plan, error) {
+	p, err := r.o.NewEngine(func(engine.Event) {}).Plan(ctx, []engine.Control{c}, cfg)
 	switch {
 	case err != nil && ctx.Err() != nil:
 		return "", nil, err
@@ -85,26 +88,34 @@ func (r *runner) preplan(ctx context.Context, c engine.Control) (string, *engine
 	return "", p, nil
 }
 
-// change runs c through the flow (screenkit.Session.Change), as Firewall's
-// does: an item with no field planned first (preplan) and refused before
-// asking; its review; its plan from a fresh reading; the question, the
-// hostname typed where the plan is lockout-risk (flow decides from it), and
-// a hostname that can't be read then says so in place of the question
-// (nav.ErrPhrase, as CantConfirm). With lockout, a live change whose
-// hostname can't be read says so before asking anything; plan only
-// confirms nothing, so it needs no hostname. On Raspberry Pi OS the review
-// says what a lockout means there.
+// change runs c through the flow (changeWith), its words known before its
+// form and its control planning with hardn.yml as it is.
 func (r *runner) change(ctx context.Context, lockout bool, c screen.SSHChange, fields []form.Field, control func() engine.Control) error {
-	if r.o.Facts.Platform.Variant == detect.VariantRaspiOS {
-		c = c.OnPi()
-	}
+	return r.changeWith(ctx, lockout, c.Step, func() screen.SSHChange { return c }, fields, func(*config.Config) engine.Control { return control() })
+}
+
+// changeWith runs a change through the flow (screenkit.Session.Change), as
+// Firewall's does, under step: an item with no field planned first
+// (preplan) and refused before asking; its review; its plan from a fresh
+// reading; the question, the hostname typed where the plan is lockout-risk
+// (flow decides from it), and a hostname that can't be read then says so
+// in place of the question (nav.ErrPhrase, as CantConfirm). With lockout,
+// a live change whose hostname can't be read says so before asking
+// anything; plan only confirms nothing, so it needs no hostname. words
+// gives the review and the question, asked once, when the form is
+// answered. control is given the copy of hardn.yml the change plans with,
+// which a control that saves a setting edits. On Raspberry Pi OS the
+// review says what a lockout means there.
+func (r *runner) changeWith(ctx context.Context, lockout bool, step screen.WorkflowStep, words func() screen.SSHChange, fields []form.Field,
+	control func(edited *config.Config) engine.Control) error {
 	if len(fields) == 0 {
-		words, p, err := r.preplan(ctx, control())
+		cp := *r.cfg
+		refusal, p, err := r.preplan(ctx, control(&cp), &cp)
 		switch {
 		case err != nil:
 			return err
-		case words != "":
-			return r.refuse(words)
+		case refusal != "":
+			return r.refuse(refusal)
 		}
 		lockout = p.Risk == engine.RiskLockout
 	}
@@ -113,9 +124,20 @@ func (r *runner) change(ctx context.Context, lockout bool, c screen.SSHChange, f
 			return r.s.CantConfirm(err)
 		}
 	}
+	var said *screen.SSHChange
+	c := func() screen.SSHChange {
+		if said == nil {
+			w := words()
+			if r.o.Facts.Platform.Variant == detect.VariantRaspiOS {
+				w = w.OnPi()
+			}
+			said = &w
+		}
+		return *said
+	}
 	var phraseErr error
 	confirm := func(p flow.Plan) flow.Confirm {
-		cf := flow.Confirm{Question: c.Question}
+		cf := flow.Confirm{Question: c().Question}
 		if p.Typed() {
 			cf.Label = screenkit.TypeTheHostname
 			cf.Phrase, cf.Short, phraseErr = screenkit.Hostname(ctx, r.o.System)
@@ -123,9 +145,9 @@ func (r *runner) change(ctx context.Context, lockout bool, c screen.SSHChange, f
 		return cf
 	}
 	err := r.s.Change(ctx, screenkit.Change{
-		Step:     c.Step,
-		Flow:     flow.Flow{Form: form.Form{Fields: fields}, Review: func() flow.Review { return c.Review }, Confirm: confirm},
-		Controls: func(*config.Config) []engine.Control { return []engine.Control{control()} },
+		Step:     step,
+		Flow:     flow.Flow{Form: form.Form{Fields: fields}, Review: func() flow.Review { return c().Review }, Confirm: confirm},
+		Controls: func(edited *config.Config) []engine.Control { return []engine.Control{control(edited)} },
 	})
 	if phraseErr != nil && errors.Is(err, nav.ErrPhrase) {
 		return r.s.CantConfirm(phraseErr)
@@ -192,7 +214,7 @@ func (r *runner) port(ctx context.Context, _ reading) error {
 	if len(have) > 0 {
 		now = have[0]
 	}
-	words, _, err := r.preplan(ctx, sshchange.Port{To: now})
+	words, _, err := r.preplan(ctx, sshchange.Port{To: now}, r.cfg)
 	switch {
 	case err != nil:
 		return err
@@ -208,7 +230,7 @@ func (r *runner) port(ctx context.Context, _ reading) error {
 		if err != nil || n < 1 {
 			return nav.Refuse(screen.SSHPortOutOfRange)
 		}
-		words, p, err := r.preplan(ctx, sshchange.Port{To: uint16(n)})
+		words, p, err := r.preplan(ctx, sshchange.Port{To: uint16(n)}, r.cfg)
 		switch {
 		case err != nil:
 			return err

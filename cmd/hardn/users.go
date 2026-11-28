@@ -17,6 +17,7 @@ import (
 
 	"github.com/abbott/hardn/pkg/config"
 	"github.com/abbott/hardn/pkg/engine"
+	"github.com/abbott/hardn/pkg/engine/controls/sshchange"
 	usersctl "github.com/abbott/hardn/pkg/engine/controls/users"
 	"github.com/abbott/hardn/pkg/engine/steps"
 	"github.com/abbott/hardn/pkg/output"
@@ -42,11 +43,16 @@ import (
 // not one, ...), are reported with their code and how to go on, and not
 // applied. It sets no password: the plan's finding, USERS_PASSWORD_NOT_SET,
 // says the user can't use sudo until one is set. It no longer configures sshd after the user, as
-// origin/main's -c did (SSHManager.ConfigureSSH): sshd is slice 6's. It
+// origin/main's -c did (SSHManager.ConfigureSSH): sshd is slice 6's, but
+// for one line: where hardn's list of allowed users is in force, the new
+// user is added to it in the same plan and hardn.yml's sshAllowedUsers
+// saved, a plain change (sshchange.Create; design-allowed-users.md, B5);
+// where a list hardn does not change leaves the user out, the plan says
+// "<name> isn't in Allowed Users". It
 // returns the exit status: 0 applied or nothing to change, 3 a plan with
 // changes to make, 1 refused or failed.
 func createAdmin(c *config.Config) int {
-	create := usersctl.Admin{Action: usersctl.ActionCreate, New: createNew(c), Getenv: os.Getenv}
+	create := sshchange.Create{Admin: usersctl.Admin{Action: usersctl.ActionCreate, New: createNew(c), Getenv: os.Getenv}, Save: c}
 	return runControls(c, []engine.Control{create}, createRefuse, nil)
 }
 

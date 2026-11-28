@@ -31,15 +31,46 @@ ssh.Run(ctx, ssh.Options{
 })
 ```
 
-Required: the Prompter's In and Out, System, Getenv, NewEngine; else an error wrapping `fs.ErrInvalid`, nothing written. `NewEngine` is called once per item chosen (the plan before asking), once per port the port field checks, and once per change; drawing calls it never. No change saves hardn.yml. `pkg/ui/screen/ssh.go` draws only: `SSH`, `SSHRoot`, `SSHChange` and its makers, the item keys, the section's keys and the port form's words; `rows.go` maps the control's reading to the rows.
+Required: the Prompter's In and Out, System, Getenv, NewEngine; else an error wrapping `fs.ErrInvalid`, nothing written. `NewEngine` is called once per item chosen (the plan before asking), once per port the port field checks, and once per change; drawing calls it never. No change saves hardn.yml but Allowed users' (below). `pkg/ui/screen/ssh.go` draws only: `SSH`, `SSHRoot`, `SSHChange` and its makers, the item keys, the section's keys and the port form's words; `rows.go` maps the control's reading to the rows.
 
 ## Built in `next/s6-replace` (unit (d))
 
 - **Main menu 2** runs `Run` (`MainMenu.SetSSH`, `cmd/hardn/ssh.go`), with `os.Getenv`, the session `engineOptions` holds, and the loaded hardn.yml; under plan only too, every change stopping at its plan. Its label and description are unchanged.
 - **`-d`** plans `sshchange.Root{Want: "no"}` through `runControls`, under the control's refusals (exit 1, nothing written). On a terminal: the plan, "Disallow root login?", the hostname typed, confirm or revert. Off one: refused, `PLAN_REFUSED`. `-n` or `dryRun: true`: the plan alone, 3 with changes; no longer refused. Root login already off, on Proxmox VE as elsewhere, or Proxmox VE's root already key-only, is nothing to change, 0: `-d` never loosens root login (Proxmox VE's key-only is the screen's Root key-only item).
 - **`-c -d`** is back, `-c` first, so that `-d`'s proof sees the user `-c` created (decision 8 (a)); `hardncmd.RefuseCreateDisableRoot` is gone.
-- **hardn.yml** (decision 9 (a)): `sshPort` is the port form's default, `sshConfigFile` Move old settings'. `permitRootLogin`, `sshAllowedUsers`, `sshListenAddress`, `disableRootSSH` and `sshKeyPath` set to a value other than the default warn once each. Run All and `-r` still read `sshAllowedUsers` and `sshListenAddress` until slice 8.
+- **hardn.yml** (decision 9 (a)): `sshPort` is the port form's default, `sshConfigFile` Move old settings'. `permitRootLogin`, `sshListenAddress` and `sshKeyPath` set to a value other than the default warn once each. *Since 2026-11-28* `sshAllowedUsers` is used again (below).
 - **Deleted** (hard cutover, the maintainer, 2026-11-03): the legacy SSH Login screen (`pkg/menu/disable_root_menu.go`), `-d`'s legacy path and the `DisableRootSSH` chain with origin/main's stub rewrite (P0.8 gate 2), `pkg/characterization`'s `disable_root_ssh` case and Proxmox VE's `hardn -d` record. No freeze, no parity record.
+
+## Built in `next/allowed-users`, part one (2026-11-28)
+
+[design-allowed-users.md](design-allowed-users.md), adopted: §4b, then §4a, then §4. Not built here: Run All, Create and `-c`, the gallery.
+
+- **Item 7, Allowed users** ("Now anyone", "Now george, alice"), opens the Allowed Users screen (`users.go`, `pkg/ui/screen/sshusers.go`): hardn's names, "You" for the session's login, else "Admin"; on Proxmox VE root, "Kept for the Proxmox VE cluster". Items: 1 Add a user, 2 Remove a user (naming up to three), 3 Use hardn.yml's list, only where the key names users and sshd's list differs. Where the control refuses every change (`Reading.UsersRefusal`), the rows say what is set and by which file, a Note says why, and no item is offered.
+- **The control** is `sshchange.Users` (`ssh.users`): `UsersAdd`, `UsersRemove`, `UsersSet`. One `AllowUsers` line under "# Set by hardn:", never one with no name: the last name out removes the line (`steps.SSH.Unset`). Every change is lockout-risk, typed, confirmed or reverted. It saves `sshAllowedUsers` after the check (`Save`), and the rollback restores hardn.yml with 00-hardn.conf.
+- **Refused before asking:** the lists set outside hardn's line, read from the files (`sshd.ReadAccess`), a Match block's and `Match Group`'s too; AllowGroups or DenyGroups anywhere; a list sshd -T shows that the files don't give; a pattern in hardn's own line; a name in DenyUsers; the session's user left out (root may be, with an admin in the list able by key); no admin able by key on the list as it would be (`loginPath` with the list given); on Proxmox VE, root's own key, and root never removed. Adding to a list that exists shuts no one out, so only the name is checked.
+- **Warned in the review** (findings of the write): accounts with SSH keys not in the list; a name with no local account; "root can no longer log in over SSH"; root named while root login is off.
+- **The rows:** Allowed Users says each list that is set ("Anyone", "george, alice", "Group ssh-users", "george; group ssh-users", "Anyone but bob", "Anyone but group nossh"; with both kinds, "george; not bob"), with its file, "by 2 files", or a Match block. Root SSH Login notes "not in Allowed Users" where a list leaves root out and root login is not off.
+- **25 lines** on most hosts with item 7, so at 80×24 the title bar scrolls off (`TestHeights`).
+- **Chosen here, where the design is silent:**
+  - Use hardn.yml's list is not offered for an empty key: only Remove a user removes the line.
+  - An emptied key is saved as `sshAllowedUsers: []`: `config.Edit` removes no key.
+  - With no hardn.yml loaded every change is refused (`CONFIG_NOT_LOADED`), as DNS's.
+  - Off Proxmox VE root in the list does not count as the admin: the proof weighs admins besides root, as root login's does.
+  - A name chosen for removal is refused at its field, "(x)"; the one name, before asking, as a Warning.
+  - After a change is rolled back, hardn.yml is as before and the screen's copy is not: the next save is refused (`CONFIG_CHANGED`) until hardn starts again.
+- **Words, proposed:** "Let bob log in over SSH?", "Stop alice logging in over SSH?", "Allow george, alice?" for hardn.yml's list, "User to remove", "bob is in the list already.", "sshd -T shows no allowed users list", the titles "Allow bob", "Stop allowing alice", "Let every account log in", and the refusals not in the mocks (`users.go`'s `wordsUsers*`).
+- **Tests:** `pkg/engine/controls/sshchange/users_test.go` (each refusal, warning and plan, Proxmox VE, console, root's session, apply and rollback), `pkg/engine/steps/allowusers_test.go`, `pkg/host/sshd/access_test.go`, `pkg/screens/ssh/users_test.go` and goldens `users/*`. Nothing was run on a host.
+
+## Built in `next/allowed-users`, part two (2026-11-28)
+
+Run All, Create and the gallery; [design-allowed-users.md](design-allowed-users.md) §7 has every choice.
+
+- **Use hardn.yml's list** is `sshAllowedUsers`' names and `username` (`config.AllowedUsersAsked`), as Run All sets it. It was the key's names alone.
+- **`sshchange.Users` has `UsersInclude`**, Run All's: every name of `List` the line lacks is added, none removed; with no line, `List` starts it. `Coming` names an account the same plan creates, which is not warned of as having no local account.
+- **`sshchange.LoginUsers`** is root login off and the list as one control and one write of `00-hardn.conf`, for Run All ([control-runall.md](control-runall.md)).
+- **`sshchange.Create`** is User Management's Create with the new user added to hardn's list ([control-users.md](control-users.md)).
+- **`steps.SSH.Widens`** plans an `AllowUsers` change that only adds names as plain: no typed hostname, no confirm. `PlanSSH` holds it to that, or plans nothing.
+- **Gallery:** variants `allowed`, `allowed-one`, `allowed-match`, `allowed-groups`, `allowed-pattern`, `allowed-pve`; goldens `play/ssh-users-*` ([gallery-ssh.md](gallery-ssh.md)).
 
 ## Decisions
 

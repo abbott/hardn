@@ -170,6 +170,14 @@ var errorCodes = []Entry{
 	is("SSH_PVE_NO_ROOT_KEY", sshchange.ErrPVENoRootKey),
 	is("SSH_PORT_SOURCE_RESTRICTED", sshchange.ErrPortRestricted, ufw.ErrCantCopy).what("ufw lets the SSH port in from some sources alone, by a rule hardn can't copy to a new port"),
 	is("SSH_PORT_SESSION_SOURCE", sshchange.ErrPortSession, ufw.ErrSessionSource).what("ufw's rules for the SSH port, carried to a new port, would not let this session's address in, or it is not read"),
+	// Allowed Users (docs/engine/design-allowed-users.md, next/allowed-users).
+	is("SSH_USERS_SET_ELSEWHERE", sshchange.ErrUsersElsewhere),
+	is("SSH_USERS_GROUPS_SET", sshchange.ErrUsersGroups),
+	is("SSH_USERS_PATTERN", sshchange.ErrUsersPattern),
+	is("SSH_USERS_NAME", sshchange.ErrUsersName),
+	is("SSH_USER_DENIED", sshchange.ErrUserDenied),
+	is("SSH_USERS_SESSION_LEFT_OUT", sshchange.ErrUsersSession),
+	is("SSH_PVE_ROOT_KEPT", sshchange.ErrPVERootKept),
 	is("SSH_UPGRADE_UNKNOWN", sshchange.ErrUpgradeUnknown),
 	is("SSH_PASSWORDS_UNFIXED", sshchange.ErrPasswordsUnfixed),
 	is("SSHD_NO_WRITE_STRATEGY", steps.ErrNoWriteStrategy),
@@ -254,6 +262,7 @@ var errorCodes = []Entry{
 	// The edit of hardn.yml, the save's (config.Edit, next/s2-config-edit).
 	is("CONFIG_NOT_EDITABLE", config.ErrNotEditable),
 	is("CONFIG_EDIT_UNSAFE", config.ErrEditUnsafe),
+	is("CONFIG_ALLOWED_USERS_INVALID", config.ErrAllowedUsers), // next/allowed-users: Run All's Allowed Users row
 
 	// Confirm-or-revert (pkg/host/revert): the typed refusals first.
 	typed("RUN_LOCK_HELD", "another hardn holds the run lock: an apply, or hardn rollback --boot",
@@ -562,6 +571,12 @@ var findingCodes = []Entry{
 	finding("SSHD_SOURCES_DISAGREE", "two sources of an effective value disagree, so it is Unknown"),
 	finding("SSHD_EFFECTIVE_UNKNOWN", "an effective value is Unknown"),
 	finding("SSH_MIGRATE_LINE_DROPPED", "a legacy line the migration leaves out, with why"),
+	finding(sshchange.CodeUsersKeysOut, "accounts with an SSH key sshd reads are not in the allowed users"),
+	finding(sshchange.CodeUsersNoAccount, "a name in the allowed users has no local account"),
+	finding(sshchange.CodeUsersRootOut, "the allowed users leave root out, so root can no longer log in over SSH"),
+	finding(sshchange.CodeUsersRootOff, "root is in the allowed users while root login is off"),
+	finding(sshchange.CodeUsersUsername, "the user removed from the allowed users is hardn.yml's username, which Run All adds again"),
+	finding(sshchange.CodeCreateNotListed, "a user hardn creates isn't in the allowed users, and is not added to them"),
 	finding("PVE_ROOT_KEY_ONLY", "PermitRootLogin set to prohibit-password: root key-only, as Proxmox VE clustering needs"),
 	finding("PVE_ROOT_ALLOWED", "root added to AllowUsers, so that it stays reachable by key"),
 	finding("PVE_PROXMOX_ROOT_LOGIN", "Proxmox VE's own PermitRootLogin yes in sshd_config, which hardn's drop-in shadows: not drift"),

@@ -651,8 +651,9 @@ func TestPlayTouchesNothing(t *testing.T) {
 	// hardn.yml is checked against (statusConfig, next/s2-menu-live):
 	// play may name them; and ResolveHost, which checks a server's name
 	// and reads nothing, for the Configuration screen's fields
-	// (pkg/screens/config/edit.go).
-	for _, name := range []string{"Read", "Save", "Edit", "DefaultConfig", "ResolveHost"} {
+	// (pkg/screens/config/edit.go); and PlainUser, which checks an allowed
+	// user's name and reads nothing (sshchange.Users).
+	for _, name := range []string{"Read", "Save", "Edit", "DefaultConfig", "ResolveHost", "PlainUser"} {
 		if !unreached[module+"pkg/config"][name] {
 			t.Fatalf("pkg/config has no function %s", name)
 		}

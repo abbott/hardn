@@ -239,6 +239,13 @@ The *Exit* column is the status an error of the code gives a run (§3).
 | `SSH_PVE_NO_ROOT_KEY` | 1 | root could not log in by key afterwards |
 | `SSH_PORT_SOURCE_RESTRICTED` | 1 | ufw lets the SSH port in from some sources alone, by a rule hardn can't copy to a new port |
 | `SSH_PORT_SESSION_SOURCE` | 1 | ufw's rules for the SSH port, carried to a new port, would not let this session's address in, or it is not read |
+| `SSH_USERS_SET_ELSEWHERE` | 1 | AllowUsers or DenyUsers is set in sshd_config, another drop-in or a Match block: hardn changes its own line alone (Allowed Users, `next/allowed-users`) |
+| `SSH_USERS_GROUPS_SET` | 1 | AllowGroups or DenyGroups is set, so hardn does not change the allowed users |
+| `SSH_USERS_PATTERN` | 1 | AllowUsers in 00-hardn.conf holds an entry that is no plain name |
+| `SSH_USERS_NAME` | 1 | the name asked for is no plain account name |
+| `SSH_USER_DENIED` | 1 | the user is in DenyUsers |
+| `SSH_USERS_SESSION_LEFT_OUT` | 1 | the session's user would be left out of the allowed users |
+| `SSH_PVE_ROOT_KEPT` | 1 | root stays in the allowed users on Proxmox VE |
 | `SSH_UPGRADE_UNKNOWN` | 1 | whether openssh-server has the fix for CVE-2026-123158 is not established |
 | `SSH_PASSWORDS_UNFIXED` | 1 | password login would open sshd's unfixed CVE-2026-123158 |
 | `SSHD_NO_WRITE_STRATEGY` | 1 | no write strategy for this sshd_config |
@@ -306,6 +313,7 @@ The *Exit* column is the status an error of the code gives a run (§3).
 | `CONFIG_FILE_INVALID` | 1 | hardn.yml does not decode as the configuration (`config.Read`, [control-dns.md](../engine/control-dns.md) §2.9; added by `next/s2-control`) |
 | `CONFIG_NOT_EDITABLE` | 1 | hardn.yml cannot be edited in place: among others, several documents, an anchor or alias on a setting to change, a merge (`<<`), a comment inside brackets, and the other forms of [config-edit.md](../engine/config-edit.md) §5 (`config.Edit`; added by `next/s2-config-edit`) |
 | `CONFIG_EDIT_UNSAFE` | 1 | the edited hardn.yml would not read back as the configuration to save, so nothing is written (`config.Edit`, [config-edit.md](../engine/config-edit.md); added by `next/s2-config-edit`) |
+| `CONFIG_ALLOWED_USERS_INVALID` | 1 | hardn.yml's `sshAllowedUsers` has an entry that is no plain account name, or one named twice: Run All's Allowed Users row is refused (`next/allowed-users`) |
 | `RUN_LOCK_HELD` | 1 | another hardn holds the run lock: an apply, or hardn rollback --boot |
 | `JOURNAL_LOCK_HELD` | 1 | another hardn has held the journal lock past its wait |
 | `ABANDON_OTHER_ROLLBACK_RUNNING` | 1 | nothing given up: another change's rollback runs now |
@@ -551,6 +559,12 @@ Each primitive's stable kind code, upper case under its prefix (`SSHD_`, `PVE_`,
 | `SSHD_SOURCES_DISAGREE` | two sources of an effective value disagree, so it is Unknown |
 | `SSHD_EFFECTIVE_UNKNOWN` | an effective value is Unknown |
 | `SSH_MIGRATE_LINE_DROPPED` | a legacy line the migration leaves out, with why |
+| `SSH_USERS_KEYS_NOT_LISTED` | accounts with an SSH key sshd reads are not in the allowed users |
+| `SSH_USERS_NO_ACCOUNT` | a name in the allowed users has no local account |
+| `SSH_USERS_ROOT_LEFT_OUT` | the allowed users leave root out, so root can no longer log in over SSH |
+| `SSH_USERS_ROOT_LOGIN_OFF` | root is in the allowed users while root login is off |
+| `SSH_USERS_USERNAME_RETURNS` | the user removed from the allowed users is hardn.yml's `username`, which Run All adds again |
+| `SSH_USERS_NEW_NOT_LISTED` | a user hardn creates isn't in the allowed users, and is not added to them: the list is one hardn doesn't change, or another change of the same Run All changes sshd |
 | `PVE_ROOT_KEY_ONLY` | PermitRootLogin set to prohibit-password: root key-only, as Proxmox VE clustering needs |
 | `PVE_ROOT_ALLOWED` | root added to AllowUsers, so that it stays reachable by key |
 | `PVE_PROXMOX_ROOT_LOGIN` | Proxmox VE's own PermitRootLogin yes in sshd_config, which hardn's drop-in shadows: not drift |

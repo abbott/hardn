@@ -27,7 +27,8 @@ type retiredKey struct {
 }
 
 // retired are hardn.yml's keys that nothing in hardn reads: since slice 6,
-// sshAllowedUsers and sshListenAddress (decision 9 (a)); since slice 4,
+// sshListenAddress (decision 9 (a); sshAllowedUsers was one until
+// 2026-11-28, and is a field again: allowedusers.go); since slice 4,
 // the two ufw policies (decision 8); since slice 8, ufwAllowedPorts,
 // enableAppArmor and enableLynis (decision 4 (a)); and since the legacy
 // package, sources and localization code went (refactor plan, the unit
@@ -42,7 +43,7 @@ type retiredKey struct {
 // still loads, and is told so (Retired); a save edits only the keys it
 // changes (Save, Edit), so the file keeps it.
 var retired = []retiredKey{
-	{name: "sshAllowedUsers"}, {name: "sshListenAddress", kind: retiredText, text: "0.0.0.0"},
+	{name: "sshListenAddress", kind: retiredText, text: "0.0.0.0"},
 	{name: "sshKeyPath", kind: retiredText, text: ".ssh_%u"},
 	{name: "ufwDefaultIncomingPolicy", kind: retiredText}, {name: "ufwDefaultOutgoingPolicy", kind: retiredText},
 	{name: "ufwAllowedPorts"}, {name: "enableAppArmor", kind: retiredFlag}, {name: "enableLynis", kind: retiredFlag},

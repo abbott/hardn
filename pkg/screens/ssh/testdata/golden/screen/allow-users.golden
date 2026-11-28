@@ -10,7 +10,7 @@ $
 $
   ␛[1;38;2;129;134;156mSSH Configuration␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
 $
-   ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216mRoot SSH Login␛[m       ␛[38;2;129;134;156mKey only␛[m ␛[38;2;219;184;83msshd's default␛[m$
+   ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216mRoot SSH Login␛[m       ␛[38;2;129;134;156mKey only␛[m ␛[38;2;219;184;83mnot in Allowed Users␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mPassword Login␛[m       ␛[38;2;129;134;156mOff␛[m ␛[38;2;129;134;156mby sshd_config␛[m$
    ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216mSSH Port␛[m             ␛[38;2;219;184;83m22␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mAllowed Users␛[m        ␛[38;2;129;134;156mgeorge␛[m ␛[38;2;129;134;156mby 10-allow.conf␛[m$
@@ -23,10 +23,11 @@ $
    ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216mPassword login on␛[m    ␛[38;2;129;134;156mLet passwords log in again␛[m$
    ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216mChange SSH port␛[m      ␛[38;2;129;134;156mNow 22␛[m$
    ␛[1;38;2;192;196;216m6)␛[m ␛[38;2;192;196;216mSSH keys␛[m             ␛[38;2;129;134;156m4 keys, 2 to review␛[m$
+   ␛[1;38;2;192;196;216m7)␛[m ␛[38;2;192;196;216mAllowed users␛[m        ␛[38;2;129;134;156mNow george␛[m$
 $
    ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
 $
-    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-3, 6 or q]:␛[m 0$
+    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-3, 6-7 or q]:␛[m 0$
 $
 
 === plain-80: width 80, height 24, profile notty, dark, glyphs ascii, plain
@@ -37,7 +38,7 @@ $
 $
   SSH Configuration --------------------------------------------$
 $
-  [ ] Root SSH Login       Key only sshd's default$
+  [ ] Root SSH Login       Key only not in Allowed Users$
    -  Password Login       Off by sshd_config$
   [ ] SSH Port             22$
    -  Allowed Users        george by 10-allow.conf$
@@ -50,10 +51,11 @@ $
    2) Password login on    Let passwords log in again$
    3) Change SSH port      Now 22$
    6) SSH keys             4 keys, 2 to review$
+   7) Allowed users        Now george$
 $
    0) Return$
 $
-    > Option [0-3, 6 or q]: 0$
+    > Option [0-3, 6-7 or q]: 0$
 $
 
 === truecolor-dark-unicode-60: width 60, height 24, profile truecolor, dark, glyphs unicode
@@ -66,7 +68,7 @@ $
   ␛[1;38;2;129;134;156mSSH Configuration␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
 $
    ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216mRoot SSH Login␛[m$
-      ␛[38;2;129;134;156mKey only␛[m ␛[38;2;219;184;83msshd's default␛[m$
+      ␛[38;2;129;134;156mKey only␛[m ␛[38;2;219;184;83mnot in Allowed Users␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mPassword Login␛[m$
       ␛[38;2;129;134;156mOff␛[m ␛[38;2;129;134;156mby sshd_config␛[m$
    ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216mSSH Port␛[m$
@@ -88,8 +90,10 @@ $
       ␛[38;2;129;134;156mNow 22␛[m$
    ␛[1;38;2;192;196;216m6)␛[m ␛[38;2;192;196;216mSSH keys␛[m$
       ␛[38;2;129;134;156m4 keys, 2 to review␛[m$
+   ␛[1;38;2;192;196;216m7)␛[m ␛[38;2;192;196;216mAllowed users␛[m$
+      ␛[38;2;129;134;156mNow george␛[m$
 $
    ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
 $
-    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-3, 6 or q]:␛[m 0$
+    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-3, 6-7 or q]:␛[m 0$
 $

@@ -1,0 +1,259 @@
+package sshchange
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"io/fs"
+	"slices"
+	"strings"
+
+	"github.com/abbott/hardn/pkg/config"
+	"github.com/abbott/hardn/pkg/engine"
+	"github.com/abbott/hardn/pkg/engine/controls/users"
+	"github.com/abbott/hardn/pkg/engine/steps"
+	"github.com/abbott/hardn/pkg/host"
+	"github.com/abbott/hardn/pkg/host/pve"
+	"github.com/abbott/hardn/pkg/host/sshd"
+	"github.com/abbott/hardn/pkg/host/sshd/migrate"
+)
+
+// A user hardn creates, and the allowed users
+// (docs/engine/design-allowed-users.md, B5): Create is User Management's
+// Create, -c's and Run All's user, with the new user added to hardn's
+// AllowUsers line where that line is the list in force. It is here, not in
+// pkg/engine/controls/users, which this package imports.
+
+// CreateAllowID is the prefix of the changes Create adds: /files, /reload,
+// /verify and /save.
+const CreateAllowID = users.ID + "/allow"
+
+// CodeCreateNotListed is the finding of a user created while a list of
+// allowed users that does not name them is in force, and stays so.
+const CodeCreateNotListed = "SSH_USERS_NEW_NOT_LISTED"
+
+// wordsCreateNotListed is CodeCreateNotListed's finding (B5's words).
+const wordsCreateNotListed = "%s isn't in Allowed Users"
+
+// Create is users.Admin planning ActionCreate, then the new user's place
+// among the allowed users. Any other action is users.Admin's alone. Its ID,
+// title and check are users.Admin's.
+type Create struct {
+	users.Admin
+	// Save, when set and loaded from a file, is the configuration whose
+	// sshAllowedUsers Plan adds the new user to (the key's names, then the
+	// name; not sshd's list) and saves in the same plan. Where the key is
+	// not valid the name is not added, and the key is left as it is. Nil, or one not loaded from a file,
+	// saves nothing: the name is added to sshd alone.
+	Save *config.Config
+	// WarnOnly never adds the name: where a list that leaves the new user
+	// out is in force, the plan says so and no more. Run All's, where
+	// another row of the same plan changes sshd.
+	WarnOnly bool
+}
+
+// Plan is users.Admin's. Then, for a Create that plans changes:
+//
+//   - where hardn's own AllowUsers line is the list in force (the line in
+//     00-hardn.conf, and nothing UsersRefusal refuses) and lacks the name,
+//     the name is added to it in the same plan, after the account is
+//     made: the write of 00-hardn.conf, sshd's reload and the check of
+//     sshd -T, none of lockout risk (steps.SSH.Widens: a name more shuts
+//     no one out), and with Save the save of hardn.yml's sshAllowedUsers;
+//   - where the name is not added (WarnOnly; a list hardn does not change;
+//     a name the control refuses, as one in DenyUsers; hardn.yml not
+//     saveable, or its sshAllowedUsers not valid) and a list that leaves it out is in force, the account's
+//     change has a finding, "<name> isn't in Allowed Users"
+//     (CodeCreateNotListed), and Create goes ahead;
+//   - where sshd's settings are not read, nothing is added and nothing
+//     said: no list is established.
+//
+// Create itself is never refused for the list. The error is users.Admin's,
+// or ctx's.
+func (c Create) Plan(ctx context.Context, sys host.System, in engine.Input) ([]engine.Change, error) {
+	cs, err := c.Admin.Plan(ctx, sys, in)
+	if err != nil || len(cs) == 0 || c.Action != users.ActionCreate {
+		return cs, err
+	}
+	// sshd's settings alone (readSettings): an added name closes no way
+	// in, so the session, the admins and the firewall are not read.
+	r := Reading{Facts: in.Facts, Session: in.Session}
+	r.readSettings(ctx, sys, in.Config)
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	if r.EffErr != nil || r.FoundErr != nil {
+		return cs, nil
+	}
+	name := c.New.Name
+	if more := c.add(ctx, sys, in, r); len(more) > 0 {
+		return append(cs, more...), nil
+	}
+	if r.leftOut(name) {
+		cs[0].Findings = append(cs[0].Findings, engine.Finding{Code: CodeCreateNotListed, Detail: strings.Replace(wordsCreateNotListed, "%s", name, 1), Source: sshd.HardnDropIn})
+	}
+	return cs, nil
+}
+
+// add are the changes that add the new user to hardn's list, nil where
+// they are not planned: WarnOnly, no list of hardn's in force, a list
+// hardn does not change, the name there already or refused, a plan the
+// planner refuses, or a save that is refused. Whatever is not planned is
+// left to leftOut's finding: Create is not refused here.
+func (c Create) add(ctx context.Context, sys host.System, in engine.Input, r Reading) []engine.Change {
+	name := c.New.Name
+	if c.WarnOnly || len(r.Access().Own) == 0 || r.UsersRefusal() != nil {
+		return nil
+	}
+	if c.Save != nil && c.Save.Path() != "" {
+		if _, err := c.Save.SshAllowedUsers.Resolve(); err != nil {
+			return nil // a key that is not valid is not written over: the name is not added
+		}
+	}
+	u, err := r.UsersNext(ctx, sys, Users{Action: UsersAdd, Name: name, Getenv: c.Getenv, Coming: []string{name}})
+	if err != nil || u.Same() || len(u.Was) == 0 || slices.ContainsFunc(u.Was, func(n string) bool { return !slices.Contains(u.Line, n) }) {
+		return nil
+	}
+	cs, err := r.planSSH(ctx, sys, in, CreateAllowID, steps.SSH{Set: []migrate.Directive{{Keyword: "AllowUsers", Args: u.Line}}, Widens: true})
+	if err != nil || len(cs) == 0 {
+		return nil
+	}
+	for i := range cs {
+		if cs[i].ID == CreateAllowID+"/files" {
+			cs[i].Title = engine.FitTitle("Allow "+name, "Set the allowed users")
+			cs[i].After = append(cs[i].After, users.ChangeCreate)
+			cs[i].Findings = append(cs[i].Findings, u.Warnings...)
+		}
+	}
+	if c.Save == nil || c.Save.Path() == "" {
+		return cs
+	}
+	// The key and the new name, not sshd's list: a name the key has that
+	// sshd lacks stays in hardn.yml.
+	was := c.Save.SshAllowedUsers
+	if !slices.Contains(was, name) {
+		c.Save.SshAllowedUsers = append(slices.Clone(was), name)
+	}
+	save, err := steps.PlanSave(ctx, sys, CreateAllowID+"/save", c.Save, []string{config.AllowedUsersKey}, CreateAllowID+"/verify")
+	if err != nil {
+		c.Save.SshAllowedUsers = was
+		return nil // hardn.yml can't be saved: the name is not added, and the finding says so
+	}
+	for i := range save {
+		save[i].Stage = engine.StageVerify
+	}
+	return append(cs, save...)
+}
+
+// leftOut reports whether a list of who may log in that is in force leaves
+// name out: sshd -T's AllowUsers with no entry for the name, whatever the
+// entry's HOST; its AllowGroups with no entry for the name's own group, a
+// new user's one group; or an AllowUsers or AllowGroups of a Match block,
+// which replaces the global list for the connections it matches, with no
+// entry for it. False where no such list is set.
+func (r Reading) leftOut(name string) bool {
+	named := func(patterns []string) bool {
+		var ps []string
+		for _, p := range patterns {
+			if i := strings.LastIndexByte(p, '@'); i >= 0 {
+				p = p[:i]
+			}
+			ps = append(ps, p)
+		}
+		ok, _, _ := sshd.Listed(ps, name, consoleAddr)
+		return ok
+	}
+	e := r.Effective
+	if (len(e.AllowUsers.Values) > 0 && !named(e.AllowUsers.Values)) || (len(e.AllowGroups.Values) > 0 && !named(e.AllowGroups.Values)) {
+		return true
+	}
+	for _, l := range r.Access().Elsewhere {
+		if l.Match != nil && (l.Keyword == "allowusers" || l.Keyword == "allowgroups") && !named(l.Args) {
+			return true
+		}
+	}
+	return false
+}
+
+// LoginUsers is Run All's root login off and its allowed users as one
+// change of 00-hardn.conf (docs/engine/design-allowed-users.md, B4): the
+// engine refuses two controls that each write that file (both back it up,
+// and both claim sshd: engine.ErrConflict), and one write can hold both
+// lines (steps.SSH.Set). Its ID, title and check are SSH Login's; its
+// changes are ssh.login's /files, /reload and /verify, of lockout risk.
+// Run All plans it where it would plan Disallow and Users both.
+type LoginUsers struct {
+	Disallow
+	// Users is the change of the allowed users, UsersInclude: names
+	// added, none removed. Its Save is not used: Run All saves nothing.
+	Users Users
+}
+
+// Plan reads the host once and refuses as each change alone does, the
+// list first (UsersNext), then root login off (rootRefusal) with the
+// login-path proof run on the list as it will be, not sshd's now: an admin
+// must be in the new list, log in and become root. A user the same plan
+// creates is not counted: the proof reads the host as it is, as root login
+// off alone does. Where the list stays as it is, the plan is Disallow's;
+// where root login is already as asked, the list's alone. Else one write
+// sets AllowUsers and PermitRootLogin (prohibit-password on Proxmox VE),
+// with one reload and one check of sshd -T.
+func (c LoginUsers) Plan(ctx context.Context, sys host.System, in engine.Input) ([]engine.Change, error) {
+	r, err := Read(ctx, sys, in.Facts, in.Config, in.Session, c.Getenv)
+	if err != nil {
+		return nil, err
+	}
+	u, err := r.UsersNext(ctx, sys, c.Users)
+	if err != nil {
+		return nil, err
+	}
+	if u.Same() {
+		return c.Disallow.Plan(ctx, sys, in)
+	}
+	if len(u.Line) == 0 {
+		return nil, fmt.Errorf("sshchange: Run All never removes the allowed users list: %w", fs.ErrInvalid)
+	}
+	want, err := r.withAllow(u.Line).disallow(ctx, sys)
+	if err != nil {
+		return nil, err
+	}
+	set := []migrate.Directive{{Keyword: "AllowUsers", Args: u.Line}}
+	title := usersTitle(c.Users, u)
+	if want != "" {
+		set = append(set, directive("PermitRootLogin", want))
+		title = engine.FitTitle(title+", root login off", "Set allowed users, root login off")
+		if r.PVE {
+			title = engine.FitTitle(usersTitle(c.Users, u)+", root key-only", "Set allowed users, root key-only")
+		}
+	}
+	cs, err := r.planSSH(ctx, sys, in, c.ID(), steps.SSH{Set: set})
+	if err != nil {
+		return nil, err
+	}
+	for i := range cs {
+		if cs[i].ID == c.ID()+"/files" {
+			cs[i].Title = engine.FitTitle(title, "Set the allowed users")
+			cs[i].Findings = append(cs[i].Findings, u.Warnings...)
+		}
+	}
+	return cs, nil
+}
+
+// disallow is what Disallow would set PermitRootLogin to on r: "" where
+// there is nothing to change (root login off already; on Proxmox VE root
+// key-only already), "no", or on Proxmox VE prohibit-password; and why it
+// refuses (rootRefusal), as Disallow's Plan.
+func (r Reading) disallow(ctx context.Context, sys host.System) (string, error) {
+	if r.common(false) == nil && r.RootValue() == "no" {
+		return "", nil
+	}
+	switch err := r.rootRefusal(ctx, sys); {
+	case errors.Is(err, ErrPVEKeyOnly):
+		return "", nil
+	case err != nil:
+		return "", err
+	case r.PVE:
+		return pve.RootLogin, nil
+	}
+	return "no", nil
+}

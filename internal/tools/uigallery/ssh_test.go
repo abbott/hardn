@@ -53,6 +53,17 @@ func TestPlaySSHGolden(t *testing.T) {
 		{"ssh-confirm-window", []string{"ssh/confirm-window"}, []string{"1", "0"}, nil},
 		{"ssh-plan-only", []string{"-sequence", "dry-run", "ssh/debian13"}, []string{"1", "2", "3", "2020", "0"}, nil},
 		{"ssh-hosts", []string{"ssh"}, []string{"4", "0", "0"}, nil},
+		// Allowed Users (design-allowed-users.md §3's mocks).
+		{"ssh-users-first", []string{"ssh/debian13"}, []string{"7", "1", "bob", "george", hostName, "0", "0"}, append(uitest.Core(), asciiColour)},
+		{"ssh-users-add", []string{"ssh/allowed"}, []string{"7", "1", "bob", hostName, "0", "0"}, nil},
+		{"ssh-users-remove", []string{"ssh/allowed"}, []string{"7", "2", "1", "2", hostName, "0", "0"}, nil},
+		{"ssh-users-remove-last", []string{"ssh/allowed-one"}, []string{"7", "2", hostName, "0", "0"}, nil},
+		{"ssh-users-elsewhere", []string{"ssh/allow-users"}, []string{"7", "0", "0"}, nil},
+		{"ssh-users-match", []string{"ssh/allowed-match"}, []string{"7", "0", "0"}, nil},
+		{"ssh-users-groups", []string{"ssh/allowed-groups"}, []string{"7", "0", "0"}, nil},
+		{"ssh-users-pattern", []string{"ssh/allowed-pattern"}, []string{"7", "0", "0"}, nil},
+		{"ssh-users-pve", []string{"ssh/allowed-pve"}, []string{"7", "1", "bob", hostName, "0", "0"}, nil},
+		{"ssh-users-root-session", []string{"ssh/root-session"}, []string{"7", "1", "george", hostName, "0", "0"}, nil},
 	}
 	for _, tt := range tests {
 		cells := tt.cells

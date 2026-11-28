@@ -177,7 +177,7 @@ func TestDefaultsMarked(t *testing.T) {
 // a missing file's long path; one too wide even there is cut ahead of the note.
 func TestLongValueKeepsItsNote(t *testing.T) {
 	p := play(read(t, etc, typical), found(etc, config.FoundSearch), "0")
-	has(t, "sshConfigFile", p.out, "   -  disableRootSSH       true\n   -  sshConfigFile\n      /etc/ssh/sshd_config.d/hardn.conf (default)\n")
+	has(t, "sshConfigFile", p.out, "   -  sshAllowedUsers      None (default)\n   -  sshConfigFile\n      /etc/ssh/sshd_config.d/hardn.conf (default)\n")
 	set := play(read(t, etc, "sshConfigFile: /etc/ssh/sshd_config.d/hardn.conf\n"), found(etc, config.FoundSearch), "0")
 	has(t, "sshConfigFile set", set.out, "   -  sshConfigFile        /etc/ssh/sshd_config.d/hardn.conf\n")
 	long := "/home/george/" + strings.Repeat("deep/", 12) + "hardn.yml"
@@ -223,7 +223,7 @@ func TestNotUsed(t *testing.T) {
 		t.Fatalf("no Not used section:\n%s", p.out)
 	}
 	rows, _, _ := strings.Cut(strings.TrimLeft(section, "-\n"), "\n\n")
-	want := "  [ ] logFile              /srv/log/hardn.log\n  [ ] permitRootLogin      yes\n  [ ] sshAllowedUsers      [\"bob\"]\n" +
+	want := "  [ ] logFile              /srv/log/hardn.log\n  [ ] permitRootLogin      yes\n" +
 		"  [ ] sshListenAddress     192.0.2.10\n  [ ] enableLynis          true\n  [ ] sudoNoPassword       false"
 	if rows != want {
 		t.Errorf("Not used:\n%s\nwant:\n%s", rows, want)

@@ -1,0 +1,784 @@
+# Golden file of TestPlayUsersGolden, written by pkg/ui/uitest. Do not edit: regenerate with make golden-update.
+# One section per cell: "=== <cell>: <env>", then the output as written through term.Env.Writer.
+# Control characters are Unicode Control Pictures (ESC is ␛) and every line ends with $.
+
+=== truecolor-dark-unicode-80: width 80, height 24, profile truecolor, dark, glyphs unicode
+  ␛[1;38;2;129;134;156mplay users/allowed␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
+$
+␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mNote␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mPlay mode: hardn's own screens and prompts, on the real␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mplan/apply engine against a simulated host, hostfake's␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mrecording host.System, whose commands a model of the host␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156manswers. Nothing on this machine changes: every command and␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mfile is the fake's, and its record is shown when play ends.␛[m$
+$
+␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mInfo: users/allowed␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mweb-01.example.net runs Debian 13. debian13, with␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156m00-hardn.conf's AllowUsers george alice and hardn.yml's␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156msshAllowedUsers the same: Create adds the new user to both.␛[m$
+$
+␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mUser Management␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
+$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mUser(s)␛[m              ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mnon-root, sudo␛[m$
+$
+  ␛[38;2;22;24;29m─────────────────────────────────────────────────────────────┐␛[m$
+                                                               ␛[38;2;22;24;29m│␛[m$
+  ␛[1;38;2;223;223;223;48;2;12;42;192m george ␛[m                 ␛[38;2;129;134;156mOct 20 08:14 from 192.0.2.10␛[m        ␛[38;2;22;24;29m│␛[m$
+                                                               ␛[38;2;22;24;29m│␛[m$
+   ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216mSudo␛[m                 ␛[38;2;129;134;156mEnabled,␛[m ␛[38;2;219;184;83mpasswordless␛[m               ␛[38;2;22;24;29m│␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mGranted by␛[m           ␛[38;2;129;134;156m/etc/sudoers.d/90-cloud-init-users␛[m  ␛[38;2;22;24;29m│␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mSSH Keys␛[m             ␛[38;2;129;134;156m2 keys␛[m                              ␛[38;2;22;24;29m│␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mPassword␛[m             ␛[38;2;129;134;156mNone␛[m                                ␛[38;2;22;24;29m│␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mUID:GID␛[m              ␛[38;2;129;134;156m1000:1000␛[m                           ␛[38;2;22;24;29m│␛[m$
+                                                               ␛[38;2;22;24;29m│␛[m$
+  ␛[1;38;2;223;223;223;48;2;12;42;192m alice ␛[m                  ␛[38;2;129;134;156mOct 16 17:42 on tty1␛[m                ␛[38;2;22;24;29m│␛[m$
+                                                               ␛[38;2;22;24;29m│␛[m$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mSudo␛[m                 ␛[38;2;112;212;127mEnabled␛[m                             ␛[38;2;22;24;29m│␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mGranted by␛[m           ␛[38;2;129;134;156mgroup sudo␛[m                          ␛[38;2;22;24;29m│␛[m$
+   ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216mSSH Keys␛[m             ␛[38;2;219;184;83mNone␛[m                                ␛[38;2;22;24;29m│␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mPassword␛[m             ␛[38;2;129;134;156mSet␛[m                                 ␛[38;2;22;24;29m│␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mUID:GID␛[m              ␛[38;2;129;134;156m1001:1001␛[m                           ␛[38;2;22;24;29m│␛[m$
+                                                               ␛[38;2;22;24;29m│␛[m$
+  ␛[38;2;22;24;29m─────────────────────────────────────────────────────────────┘␛[m$
+$
+  ␛[4;38;2;129;134;156;4mS␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4ml␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4mc␛[m␛[4;38;2;129;134;156;4mt␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4ma␛[m␛[4;38;2;129;134;156;4mn␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mp␛[m␛[4;38;2;129;134;156;4mt␛[m␛[4;38;2;129;134;156;4mi␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mn␛[m$
+$
+   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mManage User␛[m          ␛[38;2;129;134;156mConfigure sudo, SSH keys␛[m$
+   ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216mCreate User␛[m          ␛[38;2;129;134;156mConfigure a new user␛[m$
+   ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216mAccount Review␛[m       ␛[38;2;129;134;156m2 accounts to review␛[m$
+$
+   ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
+$
+    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-3 or q]:␛[m 2$
+$
+␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mCreate User␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
+$
+   ␛[38;2;192;196;216m1.␛[m ␛[38;2;192;196;216mUsername␛[m ␛[38;2;192;196;216m[0 or q]:␛[m carol$
+$
+   ␛[38;2;192;196;216m2.␛[m ␛[38;2;192;196;216mGrant admin rights?␛[m ␛[38;2;192;196;216m[y/N, 0 or q]:␛[m y$
+$
+   ␛[38;2;192;196;216m3.␛[m ␛[38;2;192;196;216mRequire password for admin rights?␛[m ␛[38;2;192;196;216m[Y/n, 0 or q]:␛[m n$
+$
+   ␛[38;2;192;196;216m4.␛[m ␛[38;2;192;196;216mAdd SSH key?␛[m ␛[38;2;192;196;216m[y/N, 0 or q]:␛[m n$
+$
+  ␛[1;38;2;129;134;156mUser Configuration␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
+$
+   ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216mSudo␛[m                 ␛[38;2;129;134;156mEnabled,␛[m ␛[38;2;219;184;83mpasswordless␛[m$
+   ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216mSSH Keys␛[m             ␛[38;2;219;184;83mNone␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mPassword␛[m             ␛[38;2;129;134;156mNone␛[m$
+   ␛[38;2;219;184;83m-␛[m  ␛[38;2;219;184;83mWithout a key, carol can't log in: there's no password␛[m$
+$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mCreate user carol␛[m$
+      ␛[38;2;129;134;156m/etc/passwd␛[m$
+      ␛[38;2;231;70;105m-absent␛[m$
+      ␛[38;2;112;212;127m+no password, key login␛[m$
+      ␛[38;2;129;134;156m$ useradd --home-dir /home/carol --create-home --shell␛[m$
+      ␛[38;2;129;134;156m↪ /bin/bash carol␛[m$
+$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mLet carol use sudo␛[m$
+      ␛[38;2;129;134;156m/etc/sudoers.d/hardn-grant-carol␛[m$
+      ␛[38;2;86;91;107m@@ -0,0 +1,2 @@␛[m$
+      ␛[38;2;112;212;127m+# Managed by hardn␛[m$
+      ␛[38;2;112;212;127m+carol ALL=(ALL) NOPASSWD: ALL␛[m$
+$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mAllow carol␛[m$
+      ␛[38;2;129;134;156m/etc/ssh/sshd_config.d/00-hardn.conf␛[m$
+      ␛[38;2;86;91;107m@@ -1,3 +1,3 @@␛[m$
+      ␛[38;2;129;134;156m # Managed by hardn.␛[m$
+      ␛[38;2;129;134;156m # Set by hardn:␛[m$
+      ␛[38;2;231;70;105m-AllowUsers george alice␛[m$
+      ␛[38;2;112;212;127m+AllowUsers george alice carol␛[m$
+$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mReload sshd (ssh.service)␛[m$
+      ␛[38;2;129;134;156mssh.service␛[m$
+      ␛[38;2;129;134;156m$ systemctl reload ssh.service␛[m$
+$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mCheck the values with sshd -T␛[m$
+      ␛[38;2;129;134;156msshd -T␛[m$
+      ␛[38;2;129;134;156m$ sshd -T␛[m$
+$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mSave the configuration␛[m$
+      ␛[38;2;129;134;156m/etc/hardn/hardn.yml␛[m$
+      ␛[38;2;86;91;107m@@ -1,2 +1,2 @@␛[m$
+      ␛[38;2;129;134;156m # hardn's configuration (web-01.example.net)␛[m$
+      ␛[38;2;231;70;105m-sshAllowedUsers: [george, alice]␛[m$
+      ␛[38;2;112;212;127m+sshAllowedUsers: [george, alice, carol]␛[m$
+$
+  ␛[38;2;192;196;216mCreate user 'carol'?␛[m ␛[38;2;192;196;216m[y/N, 0 or q]:␛[m y$
+$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mCreate user carol␛[m              ␛[38;2;112;212;127mDone␛[m$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mLet carol use sudo␛[m             ␛[38;2;112;212;127mDone␛[m$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mAllow carol␛[m                    ␛[38;2;112;212;127mDone␛[m$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mReload sshd (ssh.service)␛[m      ␛[38;2;112;212;127mDone␛[m$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mCheck the values with sshd -T␛[m  ␛[38;2;112;212;127mDone␛[m$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mSave the configuration␛[m         ␛[38;2;112;212;127mDone␛[m$
+$
+␛[48;2;0;138;0m ␛[m ␛[1;38;2;112;212;127mOperation Successful␛[m$
+$
+  ␛[38;2;129;134;156mBackup of /etc/ssh/sshd_config.d/00-hardn.conf,␛[m$
+  ␛[38;2;129;134;156m/etc/hardn/hardn.yml kept in␛[m$
+  ␛[38;2;129;134;156m/var/backups/hardn/20261020T120000Z-xxxxxxxx␛[m$
+$
+␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mUser Management␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
+$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mUser(s)␛[m              ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mnon-root, sudo␛[m$
+$
+  ␛[38;2;22;24;29m─────────────────────────────────────────────────────────────┐␛[m$
+                                                               ␛[38;2;22;24;29m│␛[m$
+  ␛[1;38;2;223;223;223;48;2;12;42;192m george ␛[m                 ␛[38;2;129;134;156mOct 20 08:14 from 192.0.2.10␛[m        ␛[38;2;22;24;29m│␛[m$
+                                                               ␛[38;2;22;24;29m│␛[m$
+   ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216mSudo␛[m                 ␛[38;2;129;134;156mEnabled,␛[m ␛[38;2;219;184;83mpasswordless␛[m               ␛[38;2;22;24;29m│␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mGranted by␛[m           ␛[38;2;129;134;156m/etc/sudoers.d/90-cloud-init-users␛[m  ␛[38;2;22;24;29m│␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mSSH Keys␛[m             ␛[38;2;129;134;156m2 keys␛[m                              ␛[38;2;22;24;29m│␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mPassword␛[m             ␛[38;2;129;134;156mNone␛[m                                ␛[38;2;22;24;29m│␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mUID:GID␛[m              ␛[38;2;129;134;156m1000:1000␛[m                           ␛[38;2;22;24;29m│␛[m$
+                                                               ␛[38;2;22;24;29m│␛[m$
+  ␛[1;38;2;223;223;223;48;2;12;42;192m alice ␛[m                  ␛[38;2;129;134;156mOct 16 17:42 on tty1␛[m                ␛[38;2;22;24;29m│␛[m$
+                                                               ␛[38;2;22;24;29m│␛[m$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mSudo␛[m                 ␛[38;2;112;212;127mEnabled␛[m                             ␛[38;2;22;24;29m│␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mGranted by␛[m           ␛[38;2;129;134;156mgroup sudo␛[m                          ␛[38;2;22;24;29m│␛[m$
+   ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216mSSH Keys␛[m             ␛[38;2;219;184;83mNone␛[m                                ␛[38;2;22;24;29m│␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mPassword␛[m             ␛[38;2;129;134;156mSet␛[m                                 ␛[38;2;22;24;29m│␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mUID:GID␛[m              ␛[38;2;129;134;156m1001:1001␛[m                           ␛[38;2;22;24;29m│␛[m$
+                                                               ␛[38;2;22;24;29m│␛[m$
+  ␛[1;38;2;223;223;223;48;2;12;42;192m carol ␛[m                  ␛[38;2;129;134;156mNone recorded␛[m                       ␛[38;2;22;24;29m│␛[m$
+                                                               ␛[38;2;22;24;29m│␛[m$
+   ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216mSudo␛[m                 ␛[38;2;129;134;156mEnabled,␛[m ␛[38;2;219;184;83mpasswordless␛[m               ␛[38;2;22;24;29m│␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mGranted by␛[m           ␛[38;2;129;134;156mhardn␛[m                               ␛[38;2;22;24;29m│␛[m$
+   ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216mSSH Keys␛[m             ␛[38;2;219;184;83mNone␛[m                                ␛[38;2;22;24;29m│␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mPassword␛[m             ␛[38;2;129;134;156mNone␛[m                                ␛[38;2;22;24;29m│␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mUID:GID␛[m              ␛[38;2;129;134;156m1002:1002␛[m                           ␛[38;2;22;24;29m│␛[m$
+                                                               ␛[38;2;22;24;29m│␛[m$
+  ␛[38;2;22;24;29m─────────────────────────────────────────────────────────────┘␛[m$
+$
+  ␛[4;38;2;129;134;156;4mS␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4ml␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4mc␛[m␛[4;38;2;129;134;156;4mt␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4ma␛[m␛[4;38;2;129;134;156;4mn␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mp␛[m␛[4;38;2;129;134;156;4mt␛[m␛[4;38;2;129;134;156;4mi␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mn␛[m$
+$
+   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mManage User␛[m          ␛[38;2;129;134;156mConfigure sudo, SSH keys␛[m$
+   ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216mCreate User␛[m          ␛[38;2;129;134;156mConfigure a new user␛[m$
+   ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216mAccount Review␛[m       ␛[38;2;129;134;156m2 accounts to review␛[m$
+$
+   ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
+$
+    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-3 or q]:␛[m 0$
+$
+  ␛[1;38;2;129;134;156msimulated system␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
+$
+␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mInfo: users/allowed␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mRecorded by the fake, not done: what each step ran on␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mweb-01.example.net, and the files it changed, in order;␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mhardn's own journal, run directory and backups left out.␛[m$
+$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mApplied: Create user carol␛[m$
+      ␛[38;2;129;134;156m$ useradd --home-dir /home/carol --create-home --shell␛[m$
+      ␛[38;2;129;134;156m↪ /bin/bash carol␛[m$
+$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mApplied: Let carol use sudo␛[m$
+      ␛[38;2;129;134;156m/etc/sudoers.d/hardn-grant-carol␛[m$
+$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mApplied: Allow carol␛[m$
+      ␛[38;2;129;134;156m/etc/ssh/sshd_config.d/00-hardn.conf␛[m$
+$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mApplied: Reload sshd (ssh.service)␛[m$
+      ␛[38;2;129;134;156m$ systemctl reload ssh.service␛[m$
+$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mApplied: Save the configuration␛[m$
+      ␛[38;2;129;134;156m/etc/hardn/hardn.yml␛[m$
+$
+
+=== plain-80: width 80, height 24, profile notty, dark, glyphs ascii, plain
+  play users/allowed -------------------------------------------$
+$
+# Note$
+# Play mode: hardn's own screens and prompts, on the real$
+# plan/apply engine against a simulated host, hostfake's$
+# recording host.System, whose commands a model of the host$
+# answers. Nothing on this machine changes: every command and$
+# file is the fake's, and its record is shown when play ends.$
+$
+# Info: users/allowed$
+# web-01.example.net runs Debian 13. debian13, with$
+# 00-hardn.conf's AllowUsers george alice and hardn.yml's$
+# sshAllowedUsers the same: Create adds the new user to both.$
+$
+# User Management ##############################################$
+$
+  [+] User(s)              + non-root, sudo$
+$
+  -------------------------------------------------------------+$
+                                                               |$
+  [george]                 Oct 20 08:14 from 192.0.2.10        |$
+                                                               |$
+  [ ] Sudo                 Enabled, passwordless               |$
+   -  Granted by           /etc/sudoers.d/90-cloud-init-users  |$
+   -  SSH Keys             2 keys                              |$
+   -  Password             None                                |$
+   -  UID:GID              1000:1000                           |$
+                                                               |$
+  [alice]                  Oct 16 17:42 on tty1                |$
+                                                               |$
+  [+] Sudo                 Enabled                             |$
+   -  Granted by           group sudo                          |$
+  [ ] SSH Keys             None                                |$
+   -  Password             Set                                 |$
+   -  UID:GID              1001:1001                           |$
+                                                               |$
+  -------------------------------------------------------------+$
+$
+  Select an option$
+$
+   1) Manage User          Configure sudo, SSH keys$
+   2) Create User          Configure a new user$
+   3) Account Review       2 accounts to review$
+$
+   0) Return$
+$
+    > Option [0-3 or q]: 2$
+$
+# Create User ##################################################$
+$
+   1. Username [0 or q]: carol$
+$
+   2. Grant admin rights? [y/N, 0 or q]: y$
+$
+   3. Require password for admin rights? [Y/n, 0 or q]: n$
+$
+   4. Add SSH key? [y/N, 0 or q]: n$
+$
+  User Configuration -------------------------------------------$
+$
+  [ ] Sudo                 Enabled, passwordless$
+  [ ] SSH Keys             None$
+   -  Password             None$
+  [ ] Without a key, carol can't log in: there's no password$
+$
+   -  Create user carol$
+      /etc/passwd$
+      -absent$
+      +no password, key login$
+      $ useradd --home-dir /home/carol --create-home --shell$
+      | /bin/bash carol$
+$
+   -  Let carol use sudo$
+      /etc/sudoers.d/hardn-grant-carol$
+      @@ -0,0 +1,2 @@$
+      +# Managed by hardn$
+      +carol ALL=(ALL) NOPASSWD: ALL$
+$
+   -  Allow carol$
+      /etc/ssh/sshd_config.d/00-hardn.conf$
+      @@ -1,3 +1,3 @@$
+       # Managed by hardn.$
+       # Set by hardn:$
+      -AllowUsers george alice$
+      +AllowUsers george alice carol$
+$
+   -  Reload sshd (ssh.service)$
+      ssh.service$
+      $ systemctl reload ssh.service$
+$
+   -  Check the values with sshd -T$
+      sshd -T$
+      $ sshd -T$
+$
+   -  Save the configuration$
+      /etc/hardn/hardn.yml$
+      @@ -1,2 +1,2 @@$
+       # hardn's configuration (web-01.example.net)$
+      -sshAllowedUsers: [george, alice]$
+      +sshAllowedUsers: [george, alice, carol]$
+$
+  Create user 'carol'? [y/N, 0 or q]: y$
+$
+  [+] Create user carol              Done$
+  [+] Let carol use sudo             Done$
+  [+] Allow carol                    Done$
+  [+] Reload sshd (ssh.service)      Done$
+  [+] Check the values with sshd -T  Done$
+  [+] Save the configuration         Done$
+$
+# Operation Successful$
+$
+  Backup of /etc/ssh/sshd_config.d/00-hardn.conf,$
+  /etc/hardn/hardn.yml kept in$
+  /var/backups/hardn/20261020T120000Z-xxxxxxxx$
+$
+# User Management ##############################################$
+$
+  [+] User(s)              + non-root, sudo$
+$
+  -------------------------------------------------------------+$
+                                                               |$
+  [george]                 Oct 20 08:14 from 192.0.2.10        |$
+                                                               |$
+  [ ] Sudo                 Enabled, passwordless               |$
+   -  Granted by           /etc/sudoers.d/90-cloud-init-users  |$
+   -  SSH Keys             2 keys                              |$
+   -  Password             None                                |$
+   -  UID:GID              1000:1000                           |$
+                                                               |$
+  [alice]                  Oct 16 17:42 on tty1                |$
+                                                               |$
+  [+] Sudo                 Enabled                             |$
+   -  Granted by           group sudo                          |$
+  [ ] SSH Keys             None                                |$
+   -  Password             Set                                 |$
+   -  UID:GID              1001:1001                           |$
+                                                               |$
+  [carol]                  None recorded                       |$
+                                                               |$
+  [ ] Sudo                 Enabled, passwordless               |$
+   -  Granted by           hardn                               |$
+  [ ] SSH Keys             None                                |$
+   -  Password             None                                |$
+   -  UID:GID              1002:1002                           |$
+                                                               |$
+  -------------------------------------------------------------+$
+$
+  Select an option$
+$
+   1) Manage User          Configure sudo, SSH keys$
+   2) Create User          Configure a new user$
+   3) Account Review       2 accounts to review$
+$
+   0) Return$
+$
+    > Option [0-3 or q]: 0$
+$
+  simulated system ---------------------------------------------$
+$
+# Info: users/allowed$
+# Recorded by the fake, not done: what each step ran on$
+# web-01.example.net, and the files it changed, in order;$
+# hardn's own journal, run directory and backups left out.$
+$
+   -  Applied: Create user carol$
+      $ useradd --home-dir /home/carol --create-home --shell$
+      | /bin/bash carol$
+$
+   -  Applied: Let carol use sudo$
+      /etc/sudoers.d/hardn-grant-carol$
+$
+   -  Applied: Allow carol$
+      /etc/ssh/sshd_config.d/00-hardn.conf$
+$
+   -  Applied: Reload sshd (ssh.service)$
+      $ systemctl reload ssh.service$
+$
+   -  Applied: Save the configuration$
+      /etc/hardn/hardn.yml$
+$
+
+=== truecolor-dark-unicode-60: width 60, height 24, profile truecolor, dark, glyphs unicode
+  ␛[1;38;2;129;134;156mplay users/allowed␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
+$
+␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mNote␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mPlay mode: hardn's own screens and prompts, on the real␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mplan/apply engine against a simulated host, hostfake's␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mrecording host.System, whose commands a model of the host␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156manswers. Nothing on this machine changes: every command␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mand file is the fake's, and its record is shown when play␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mends.␛[m$
+$
+␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mInfo: users/allowed␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mweb-01.example.net runs Debian 13. debian13, with␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156m00-hardn.conf's AllowUsers george alice and hardn.yml's␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156msshAllowedUsers the same: Create adds the new user to␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mboth.␛[m$
+$
+␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mUser Management␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
+$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mUser(s)␛[m$
+      ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mnon-root, sudo␛[m$
+$
+  ␛[38;2;22;24;29m─────────────────────────────────────────────────────────┐␛[m$
+                                                           ␛[38;2;22;24;29m│␛[m$
+  ␛[1;38;2;223;223;223;48;2;12;42;192m george ␛[m                                                 ␛[38;2;22;24;29m│␛[m$
+      ␛[38;2;129;134;156mOct 20 08:14 from 192.0.2.10␛[m                         ␛[38;2;22;24;29m│␛[m$
+                                                           ␛[38;2;22;24;29m│␛[m$
+   ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216mSudo␛[m                                                 ␛[38;2;22;24;29m│␛[m$
+      ␛[38;2;129;134;156mEnabled,␛[m ␛[38;2;219;184;83mpasswordless␛[m                                ␛[38;2;22;24;29m│␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mGranted by␛[m                                           ␛[38;2;22;24;29m│␛[m$
+      ␛[38;2;129;134;156m/etc/sudoers.d/90-cloud-init-users␛[m                   ␛[38;2;22;24;29m│␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mSSH Keys␛[m                                             ␛[38;2;22;24;29m│␛[m$
+      ␛[38;2;129;134;156m2 keys␛[m                                               ␛[38;2;22;24;29m│␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mPassword␛[m                                             ␛[38;2;22;24;29m│␛[m$
+      ␛[38;2;129;134;156mNone␛[m                                                 ␛[38;2;22;24;29m│␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mUID:GID␛[m                                              ␛[38;2;22;24;29m│␛[m$
+      ␛[38;2;129;134;156m1000:1000␛[m                                            ␛[38;2;22;24;29m│␛[m$
+                                                           ␛[38;2;22;24;29m│␛[m$
+  ␛[1;38;2;223;223;223;48;2;12;42;192m alice ␛[m                                                  ␛[38;2;22;24;29m│␛[m$
+      ␛[38;2;129;134;156mOct 16 17:42 on tty1␛[m                                 ␛[38;2;22;24;29m│␛[m$
+                                                           ␛[38;2;22;24;29m│␛[m$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mSudo␛[m                                                 ␛[38;2;22;24;29m│␛[m$
+      ␛[38;2;112;212;127mEnabled␛[m                                              ␛[38;2;22;24;29m│␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mGranted by␛[m                                           ␛[38;2;22;24;29m│␛[m$
+      ␛[38;2;129;134;156mgroup sudo␛[m                                           ␛[38;2;22;24;29m│␛[m$
+   ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216mSSH Keys␛[m                                             ␛[38;2;22;24;29m│␛[m$
+      ␛[38;2;219;184;83mNone␛[m                                                 ␛[38;2;22;24;29m│␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mPassword␛[m                                             ␛[38;2;22;24;29m│␛[m$
+      ␛[38;2;129;134;156mSet␛[m                                                  ␛[38;2;22;24;29m│␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mUID:GID␛[m                                              ␛[38;2;22;24;29m│␛[m$
+      ␛[38;2;129;134;156m1001:1001␛[m                                            ␛[38;2;22;24;29m│␛[m$
+                                                           ␛[38;2;22;24;29m│␛[m$
+  ␛[38;2;22;24;29m─────────────────────────────────────────────────────────┘␛[m$
+$
+  ␛[4;38;2;129;134;156;4mS␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4ml␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4mc␛[m␛[4;38;2;129;134;156;4mt␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4ma␛[m␛[4;38;2;129;134;156;4mn␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mp␛[m␛[4;38;2;129;134;156;4mt␛[m␛[4;38;2;129;134;156;4mi␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mn␛[m$
+$
+   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mManage User␛[m$
+      ␛[38;2;129;134;156mConfigure sudo, SSH keys␛[m$
+   ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216mCreate User␛[m$
+      ␛[38;2;129;134;156mConfigure a new user␛[m$
+   ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216mAccount Review␛[m$
+      ␛[38;2;129;134;156m2 accounts to review␛[m$
+$
+   ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
+$
+    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-3 or q]:␛[m 2$
+$
+␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mCreate User␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
+$
+   ␛[38;2;192;196;216m1.␛[m ␛[38;2;192;196;216mUsername␛[m ␛[38;2;192;196;216m[0 or q]:␛[m carol$
+$
+   ␛[38;2;192;196;216m2.␛[m ␛[38;2;192;196;216mGrant admin rights?␛[m ␛[38;2;192;196;216m[y/N, 0 or q]:␛[m y$
+$
+   ␛[38;2;192;196;216m3.␛[m ␛[38;2;192;196;216mRequire password for admin rights?␛[m ␛[38;2;192;196;216m[Y/n, 0 or q]:␛[m n$
+$
+   ␛[38;2;192;196;216m4.␛[m ␛[38;2;192;196;216mAdd SSH key?␛[m ␛[38;2;192;196;216m[y/N, 0 or q]:␛[m n$
+$
+  ␛[1;38;2;129;134;156mUser Configuration␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
+$
+   ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216mSudo␛[m$
+      ␛[38;2;129;134;156mEnabled,␛[m ␛[38;2;219;184;83mpasswordless␛[m$
+   ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216mSSH Keys␛[m$
+      ␛[38;2;219;184;83mNone␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mPassword␛[m$
+      ␛[38;2;129;134;156mNone␛[m$
+   ␛[38;2;219;184;83m-␛[m  ␛[38;2;219;184;83mWithout a key, carol can't log in: there's no password␛[m$
+$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mCreate user carol␛[m$
+      ␛[38;2;129;134;156m/etc/passwd␛[m$
+      ␛[38;2;231;70;105m-absent␛[m$
+      ␛[38;2;112;212;127m+no password, key login␛[m$
+      ␛[38;2;129;134;156m$ useradd --home-dir /home/carol --create-home --shell␛[m$
+      ␛[38;2;129;134;156m↪ /bin/bash carol␛[m$
+$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mLet carol use sudo␛[m$
+      ␛[38;2;129;134;156m/etc/sudoers.d/hardn-grant-carol␛[m$
+      ␛[38;2;86;91;107m@@ -0,0 +1,2 @@␛[m$
+      ␛[38;2;112;212;127m+# Managed by hardn␛[m$
+      ␛[38;2;112;212;127m+carol ALL=(ALL) NOPASSWD: ALL␛[m$
+$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mAllow carol␛[m$
+      ␛[38;2;129;134;156m/etc/ssh/sshd_config.d/00-hardn.conf␛[m$
+      ␛[38;2;86;91;107m@@ -1,3 +1,3 @@␛[m$
+      ␛[38;2;129;134;156m # Managed by hardn.␛[m$
+      ␛[38;2;129;134;156m # Set by hardn:␛[m$
+      ␛[38;2;231;70;105m-AllowUsers george alice␛[m$
+      ␛[38;2;112;212;127m+AllowUsers george alice carol␛[m$
+$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mReload sshd (ssh.service)␛[m$
+      ␛[38;2;129;134;156mssh.service␛[m$
+      ␛[38;2;129;134;156m$ systemctl reload ssh.service␛[m$
+$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mCheck the values with sshd -T␛[m$
+      ␛[38;2;129;134;156msshd -T␛[m$
+      ␛[38;2;129;134;156m$ sshd -T␛[m$
+$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mSave the configuration␛[m$
+      ␛[38;2;129;134;156m/etc/hardn/hardn.yml␛[m$
+      ␛[38;2;86;91;107m@@ -1,2 +1,2 @@␛[m$
+      ␛[38;2;129;134;156m # hardn's configuration (web-01.example.net)␛[m$
+      ␛[38;2;231;70;105m-sshAllowedUsers: [george, alice]␛[m$
+      ␛[38;2;112;212;127m+sshAllowedUsers: [george, alice, carol]␛[m$
+$
+  ␛[38;2;192;196;216mCreate user 'carol'?␛[m ␛[38;2;192;196;216m[y/N, 0 or q]:␛[m y$
+$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mCreate user carol␛[m$
+      ␛[38;2;112;212;127mDone␛[m$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mLet carol use sudo␛[m$
+      ␛[38;2;112;212;127mDone␛[m$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mAllow carol␛[m$
+      ␛[38;2;112;212;127mDone␛[m$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mReload sshd (ssh.service)␛[m$
+      ␛[38;2;112;212;127mDone␛[m$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mCheck the values with sshd -T␛[m$
+      ␛[38;2;112;212;127mDone␛[m$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mSave the configuration␛[m$
+      ␛[38;2;112;212;127mDone␛[m$
+$
+␛[48;2;0;138;0m ␛[m ␛[1;38;2;112;212;127mOperation Successful␛[m$
+$
+  ␛[38;2;129;134;156mBackup of /etc/ssh/sshd_config.d/00-hardn.conf,␛[m$
+  ␛[38;2;129;134;156m/etc/hardn/hardn.yml kept in␛[m$
+  ␛[38;2;129;134;156m/var/backups/hardn/20261020T120000Z-xxxxxxxx␛[m$
+$
+␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mUser Management␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
+$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mUser(s)␛[m$
+      ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mnon-root, sudo␛[m$
+$
+  ␛[38;2;22;24;29m─────────────────────────────────────────────────────────┐␛[m$
+                                                           ␛[38;2;22;24;29m│␛[m$
+  ␛[1;38;2;223;223;223;48;2;12;42;192m george ␛[m                                                 ␛[38;2;22;24;29m│␛[m$
+      ␛[38;2;129;134;156mOct 20 08:14 from 192.0.2.10␛[m                         ␛[38;2;22;24;29m│␛[m$
+                                                           ␛[38;2;22;24;29m│␛[m$
+   ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216mSudo␛[m                                                 ␛[38;2;22;24;29m│␛[m$
+      ␛[38;2;129;134;156mEnabled,␛[m ␛[38;2;219;184;83mpasswordless␛[m                                ␛[38;2;22;24;29m│␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mGranted by␛[m                                           ␛[38;2;22;24;29m│␛[m$
+      ␛[38;2;129;134;156m/etc/sudoers.d/90-cloud-init-users␛[m                   ␛[38;2;22;24;29m│␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mSSH Keys␛[m                                             ␛[38;2;22;24;29m│␛[m$
+      ␛[38;2;129;134;156m2 keys␛[m                                               ␛[38;2;22;24;29m│␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mPassword␛[m                                             ␛[38;2;22;24;29m│␛[m$
+      ␛[38;2;129;134;156mNone␛[m                                                 ␛[38;2;22;24;29m│␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mUID:GID␛[m                                              ␛[38;2;22;24;29m│␛[m$
+      ␛[38;2;129;134;156m1000:1000␛[m                                            ␛[38;2;22;24;29m│␛[m$
+                                                           ␛[38;2;22;24;29m│␛[m$
+  ␛[1;38;2;223;223;223;48;2;12;42;192m alice ␛[m                                                  ␛[38;2;22;24;29m│␛[m$
+      ␛[38;2;129;134;156mOct 16 17:42 on tty1␛[m                                 ␛[38;2;22;24;29m│␛[m$
+                                                           ␛[38;2;22;24;29m│␛[m$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mSudo␛[m                                                 ␛[38;2;22;24;29m│␛[m$
+      ␛[38;2;112;212;127mEnabled␛[m                                              ␛[38;2;22;24;29m│␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mGranted by␛[m                                           ␛[38;2;22;24;29m│␛[m$
+      ␛[38;2;129;134;156mgroup sudo␛[m                                           ␛[38;2;22;24;29m│␛[m$
+   ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216mSSH Keys␛[m                                             ␛[38;2;22;24;29m│␛[m$
+      ␛[38;2;219;184;83mNone␛[m                                                 ␛[38;2;22;24;29m│␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mPassword␛[m                                             ␛[38;2;22;24;29m│␛[m$
+      ␛[38;2;129;134;156mSet␛[m                                                  ␛[38;2;22;24;29m│␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mUID:GID␛[m                                              ␛[38;2;22;24;29m│␛[m$
+      ␛[38;2;129;134;156m1001:1001␛[m                                            ␛[38;2;22;24;29m│␛[m$
+                                                           ␛[38;2;22;24;29m│␛[m$
+  ␛[1;38;2;223;223;223;48;2;12;42;192m carol ␛[m                                                  ␛[38;2;22;24;29m│␛[m$
+      ␛[38;2;129;134;156mNone recorded␛[m                                        ␛[38;2;22;24;29m│␛[m$
+                                                           ␛[38;2;22;24;29m│␛[m$
+   ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216mSudo␛[m                                                 ␛[38;2;22;24;29m│␛[m$
+      ␛[38;2;129;134;156mEnabled,␛[m ␛[38;2;219;184;83mpasswordless␛[m                                ␛[38;2;22;24;29m│␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mGranted by␛[m                                           ␛[38;2;22;24;29m│␛[m$
+      ␛[38;2;129;134;156mhardn␛[m                                                ␛[38;2;22;24;29m│␛[m$
+   ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216mSSH Keys␛[m                                             ␛[38;2;22;24;29m│␛[m$
+      ␛[38;2;219;184;83mNone␛[m                                                 ␛[38;2;22;24;29m│␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mPassword␛[m                                             ␛[38;2;22;24;29m│␛[m$
+      ␛[38;2;129;134;156mNone␛[m                                                 ␛[38;2;22;24;29m│␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mUID:GID␛[m                                              ␛[38;2;22;24;29m│␛[m$
+      ␛[38;2;129;134;156m1002:1002␛[m                                            ␛[38;2;22;24;29m│␛[m$
+                                                           ␛[38;2;22;24;29m│␛[m$
+  ␛[38;2;22;24;29m─────────────────────────────────────────────────────────┘␛[m$
+$
+  ␛[4;38;2;129;134;156;4mS␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4ml␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4mc␛[m␛[4;38;2;129;134;156;4mt␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4ma␛[m␛[4;38;2;129;134;156;4mn␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mp␛[m␛[4;38;2;129;134;156;4mt␛[m␛[4;38;2;129;134;156;4mi␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mn␛[m$
+$
+   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mManage User␛[m$
+      ␛[38;2;129;134;156mConfigure sudo, SSH keys␛[m$
+   ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216mCreate User␛[m$
+      ␛[38;2;129;134;156mConfigure a new user␛[m$
+   ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216mAccount Review␛[m$
+      ␛[38;2;129;134;156m2 accounts to review␛[m$
+$
+   ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
+$
+    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-3 or q]:␛[m 0$
+$
+  ␛[1;38;2;129;134;156msimulated system␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
+$
+␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mInfo: users/allowed␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mRecorded by the fake, not done: what each step ran on␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mweb-01.example.net, and the files it changed, in order;␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mhardn's own journal, run directory and backups left out.␛[m$
+$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mApplied: Create user carol␛[m$
+      ␛[38;2;129;134;156m$ useradd --home-dir /home/carol --create-home --shell␛[m$
+      ␛[38;2;129;134;156m↪ /bin/bash carol␛[m$
+$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mApplied: Let carol use sudo␛[m$
+      ␛[38;2;129;134;156m/etc/sudoers.d/hardn-grant-carol␛[m$
+$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mApplied: Allow carol␛[m$
+      ␛[38;2;129;134;156m/etc/ssh/sshd_config.d/00-hardn.conf␛[m$
+$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mApplied: Reload sshd (ssh.service)␛[m$
+      ␛[38;2;129;134;156m$ systemctl reload ssh.service␛[m$
+$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mApplied: Save the configuration␛[m$
+      ␛[38;2;129;134;156m/etc/hardn/hardn.yml␛[m$
+$
+
+=== truecolor-dark-ascii-80: width 80, height 24, profile truecolor, dark, glyphs ascii
+  ␛[1;38;2;129;134;156mplay users/allowed␛[m ␛[38;2;22;24;29m-------------------------------------------␛[m$
+$
+␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mNote␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mPlay mode: hardn's own screens and prompts, on the real␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mplan/apply engine against a simulated host, hostfake's␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mrecording host.System, whose commands a model of the host␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156manswers. Nothing on this machine changes: every command and␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mfile is the fake's, and its record is shown when play ends.␛[m$
+$
+␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mInfo: users/allowed␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mweb-01.example.net runs Debian 13. debian13, with␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156m00-hardn.conf's AllowUsers george alice and hardn.yml's␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156msshAllowedUsers the same: Create adds the new user to both.␛[m$
+$
+␛[38;2;43;47;59m#␛[m ␛[1;38;2;192;196;216mUser Management␛[m ␛[38;2;43;47;59m##############################################␛[m$
+$
+  ␛[38;2;112;212;127m[+]␛[m ␛[38;2;192;196;216mUser(s)␛[m              ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mnon-root, sudo␛[m$
+$
+  ␛[38;2;22;24;29m-------------------------------------------------------------+␛[m$
+                                                               ␛[38;2;22;24;29m|␛[m$
+  ␛[1;38;2;223;223;223;48;2;12;42;192m george ␛[m                 ␛[38;2;129;134;156mOct 20 08:14 from 192.0.2.10␛[m        ␛[38;2;22;24;29m|␛[m$
+                                                               ␛[38;2;22;24;29m|␛[m$
+  ␛[38;2;219;184;83m[ ]␛[m ␛[38;2;192;196;216mSudo␛[m                 ␛[38;2;129;134;156mEnabled,␛[m ␛[38;2;219;184;83mpasswordless␛[m               ␛[38;2;22;24;29m|␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mGranted by␛[m           ␛[38;2;129;134;156m/etc/sudoers.d/90-cloud-init-users␛[m  ␛[38;2;22;24;29m|␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mSSH Keys␛[m             ␛[38;2;129;134;156m2 keys␛[m                              ␛[38;2;22;24;29m|␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mPassword␛[m             ␛[38;2;129;134;156mNone␛[m                                ␛[38;2;22;24;29m|␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mUID:GID␛[m              ␛[38;2;129;134;156m1000:1000␛[m                           ␛[38;2;22;24;29m|␛[m$
+                                                               ␛[38;2;22;24;29m|␛[m$
+  ␛[1;38;2;223;223;223;48;2;12;42;192m alice ␛[m                  ␛[38;2;129;134;156mOct 16 17:42 on tty1␛[m                ␛[38;2;22;24;29m|␛[m$
+                                                               ␛[38;2;22;24;29m|␛[m$
+  ␛[38;2;112;212;127m[+]␛[m ␛[38;2;192;196;216mSudo␛[m                 ␛[38;2;112;212;127mEnabled␛[m                             ␛[38;2;22;24;29m|␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mGranted by␛[m           ␛[38;2;129;134;156mgroup sudo␛[m                          ␛[38;2;22;24;29m|␛[m$
+  ␛[38;2;219;184;83m[ ]␛[m ␛[38;2;192;196;216mSSH Keys␛[m             ␛[38;2;219;184;83mNone␛[m                                ␛[38;2;22;24;29m|␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mPassword␛[m             ␛[38;2;129;134;156mSet␛[m                                 ␛[38;2;22;24;29m|␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mUID:GID␛[m              ␛[38;2;129;134;156m1001:1001␛[m                           ␛[38;2;22;24;29m|␛[m$
+                                                               ␛[38;2;22;24;29m|␛[m$
+  ␛[38;2;22;24;29m-------------------------------------------------------------+␛[m$
+$
+  ␛[4;38;2;129;134;156;4mS␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4ml␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4mc␛[m␛[4;38;2;129;134;156;4mt␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4ma␛[m␛[4;38;2;129;134;156;4mn␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mp␛[m␛[4;38;2;129;134;156;4mt␛[m␛[4;38;2;129;134;156;4mi␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mn␛[m$
+$
+   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mManage User␛[m          ␛[38;2;129;134;156mConfigure sudo, SSH keys␛[m$
+   ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216mCreate User␛[m          ␛[38;2;129;134;156mConfigure a new user␛[m$
+   ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216mAccount Review␛[m       ␛[38;2;129;134;156m2 accounts to review␛[m$
+$
+   ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
+$
+    ␛[1;38;2;129;134;156m>␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-3 or q]:␛[m 2$
+$
+␛[38;2;43;47;59m#␛[m ␛[1;38;2;192;196;216mCreate User␛[m ␛[38;2;43;47;59m##################################################␛[m$
+$
+   ␛[38;2;192;196;216m1.␛[m ␛[38;2;192;196;216mUsername␛[m ␛[38;2;192;196;216m[0 or q]:␛[m carol$
+$
+   ␛[38;2;192;196;216m2.␛[m ␛[38;2;192;196;216mGrant admin rights?␛[m ␛[38;2;192;196;216m[y/N, 0 or q]:␛[m y$
+$
+   ␛[38;2;192;196;216m3.␛[m ␛[38;2;192;196;216mRequire password for admin rights?␛[m ␛[38;2;192;196;216m[Y/n, 0 or q]:␛[m n$
+$
+   ␛[38;2;192;196;216m4.␛[m ␛[38;2;192;196;216mAdd SSH key?␛[m ␛[38;2;192;196;216m[y/N, 0 or q]:␛[m n$
+$
+  ␛[1;38;2;129;134;156mUser Configuration␛[m ␛[38;2;22;24;29m-------------------------------------------␛[m$
+$
+  ␛[38;2;219;184;83m[ ]␛[m ␛[38;2;192;196;216mSudo␛[m                 ␛[38;2;129;134;156mEnabled,␛[m ␛[38;2;219;184;83mpasswordless␛[m$
+  ␛[38;2;219;184;83m[ ]␛[m ␛[38;2;192;196;216mSSH Keys␛[m             ␛[38;2;219;184;83mNone␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mPassword␛[m             ␛[38;2;129;134;156mNone␛[m$
+   ␛[38;2;219;184;83m-␛[m  ␛[38;2;219;184;83mWithout a key, carol can't log in: there's no password␛[m$
+$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mCreate user carol␛[m$
+      ␛[38;2;129;134;156m/etc/passwd␛[m$
+      ␛[38;2;231;70;105m-absent␛[m$
+      ␛[38;2;112;212;127m+no password, key login␛[m$
+      ␛[38;2;129;134;156m$ useradd --home-dir /home/carol --create-home --shell␛[m$
+      ␛[38;2;129;134;156m| /bin/bash carol␛[m$
+$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mLet carol use sudo␛[m$
+      ␛[38;2;129;134;156m/etc/sudoers.d/hardn-grant-carol␛[m$
+      ␛[38;2;86;91;107m@@ -0,0 +1,2 @@␛[m$
+      ␛[38;2;112;212;127m+# Managed by hardn␛[m$
+      ␛[38;2;112;212;127m+carol ALL=(ALL) NOPASSWD: ALL␛[m$
+$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mAllow carol␛[m$
+      ␛[38;2;129;134;156m/etc/ssh/sshd_config.d/00-hardn.conf␛[m$
+      ␛[38;2;86;91;107m@@ -1,3 +1,3 @@␛[m$
+      ␛[38;2;129;134;156m # Managed by hardn.␛[m$
+      ␛[38;2;129;134;156m # Set by hardn:␛[m$
+      ␛[38;2;231;70;105m-AllowUsers george alice␛[m$
+      ␛[38;2;112;212;127m+AllowUsers george alice carol␛[m$
+$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mReload sshd (ssh.service)␛[m$
+      ␛[38;2;129;134;156mssh.service␛[m$
+      ␛[38;2;129;134;156m$ systemctl reload ssh.service␛[m$
+$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mCheck the values with sshd -T␛[m$
+      ␛[38;2;129;134;156msshd -T␛[m$
+      ␛[38;2;129;134;156m$ sshd -T␛[m$
+$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mSave the configuration␛[m$
+      ␛[38;2;129;134;156m/etc/hardn/hardn.yml␛[m$
+      ␛[38;2;86;91;107m@@ -1,2 +1,2 @@␛[m$
+      ␛[38;2;129;134;156m # hardn's configuration (web-01.example.net)␛[m$
+      ␛[38;2;231;70;105m-sshAllowedUsers: [george, alice]␛[m$
+      ␛[38;2;112;212;127m+sshAllowedUsers: [george, alice, carol]␛[m$
+$
+  ␛[38;2;192;196;216mCreate user 'carol'?␛[m ␛[38;2;192;196;216m[y/N, 0 or q]:␛[m y$
+$
+  ␛[38;2;112;212;127m[+]␛[m ␛[38;2;192;196;216mCreate user carol␛[m              ␛[38;2;112;212;127mDone␛[m$
+  ␛[38;2;112;212;127m[+]␛[m ␛[38;2;192;196;216mLet carol use sudo␛[m             ␛[38;2;112;212;127mDone␛[m$
+  ␛[38;2;112;212;127m[+]␛[m ␛[38;2;192;196;216mAllow carol␛[m                    ␛[38;2;112;212;127mDone␛[m$
+  ␛[38;2;112;212;127m[+]␛[m ␛[38;2;192;196;216mReload sshd (ssh.service)␛[m      ␛[38;2;112;212;127mDone␛[m$
+  ␛[38;2;112;212;127m[+]␛[m ␛[38;2;192;196;216mCheck the values with sshd -T␛[m  ␛[38;2;112;212;127mDone␛[m$
+  ␛[38;2;112;212;127m[+]␛[m ␛[38;2;192;196;216mSave the configuration␛[m         ␛[38;2;112;212;127mDone␛[m$
+$
+␛[48;2;0;138;0m ␛[m ␛[1;38;2;112;212;127mOperation Successful␛[m$
+$
+  ␛[38;2;129;134;156mBackup of /etc/ssh/sshd_config.d/00-hardn.conf,␛[m$
+  ␛[38;2;129;134;156m/etc/hardn/hardn.yml kept in␛[m$
+  ␛[38;2;129;134;156m/var/backups/hardn/20261020T120000Z-xxxxxxxx␛[m$
+$
+␛[38;2;43;47;59m#␛[m ␛[1;38;2;192;196;216mUser Management␛[m ␛[38;2;43;47;59m##############################################␛[m$
+$
+  ␛[38;2;112;212;127m[+]␛[m ␛[38;2;192;196;216mUser(s)␛[m              ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mnon-root, sudo␛[m$
+$
+  ␛[38;2;22;24;29m-------------------------------------------------------------+␛[m$
+                                                               ␛[38;2;22;24;29m|␛[m$
+  ␛[1;38;2;223;223;223;48;2;12;42;192m george ␛[m                 ␛[38;2;129;134;156mOct 20 08:14 from 192.0.2.10␛[m        ␛[38;2;22;24;29m|␛[m$
+                                                               ␛[38;2;22;24;29m|␛[m$
+  ␛[38;2;219;184;83m[ ]␛[m ␛[38;2;192;196;216mSudo␛[m                 ␛[38;2;129;134;156mEnabled,␛[m ␛[38;2;219;184;83mpasswordless␛[m               ␛[38;2;22;24;29m|␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mGranted by␛[m           ␛[38;2;129;134;156m/etc/sudoers.d/90-cloud-init-users␛[m  ␛[38;2;22;24;29m|␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mSSH Keys␛[m             ␛[38;2;129;134;156m2 keys␛[m                              ␛[38;2;22;24;29m|␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mPassword␛[m             ␛[38;2;129;134;156mNone␛[m                                ␛[38;2;22;24;29m|␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mUID:GID␛[m              ␛[38;2;129;134;156m1000:1000␛[m                           ␛[38;2;22;24;29m|␛[m$
+                                                               ␛[38;2;22;24;29m|␛[m$
+  ␛[1;38;2;223;223;223;48;2;12;42;192m alice ␛[m                  ␛[38;2;129;134;156mOct 16 17:42 on tty1␛[m                ␛[38;2;22;24;29m|␛[m$
+                                                               ␛[38;2;22;24;29m|␛[m$
+  ␛[38;2;112;212;127m[+]␛[m ␛[38;2;192;196;216mSudo␛[m                 ␛[38;2;112;212;127mEnabled␛[m                             ␛[38;2;22;24;29m|␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mGranted by␛[m           ␛[38;2;129;134;156mgroup sudo␛[m                          ␛[38;2;22;24;29m|␛[m$
+  ␛[38;2;219;184;83m[ ]␛[m ␛[38;2;192;196;216mSSH Keys␛[m             ␛[38;2;219;184;83mNone␛[m                                ␛[38;2;22;24;29m|␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mPassword␛[m             ␛[38;2;129;134;156mSet␛[m                                 ␛[38;2;22;24;29m|␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mUID:GID␛[m              ␛[38;2;129;134;156m1001:1001␛[m                           ␛[38;2;22;24;29m|␛[m$
+                                                               ␛[38;2;22;24;29m|␛[m$
+  ␛[1;38;2;223;223;223;48;2;12;42;192m carol ␛[m                  ␛[38;2;129;134;156mNone recorded␛[m                       ␛[38;2;22;24;29m|␛[m$
+                                                               ␛[38;2;22;24;29m|␛[m$
+  ␛[38;2;219;184;83m[ ]␛[m ␛[38;2;192;196;216mSudo␛[m                 ␛[38;2;129;134;156mEnabled,␛[m ␛[38;2;219;184;83mpasswordless␛[m               ␛[38;2;22;24;29m|␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mGranted by␛[m           ␛[38;2;129;134;156mhardn␛[m                               ␛[38;2;22;24;29m|␛[m$
+  ␛[38;2;219;184;83m[ ]␛[m ␛[38;2;192;196;216mSSH Keys␛[m             ␛[38;2;219;184;83mNone␛[m                                ␛[38;2;22;24;29m|␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mPassword␛[m             ␛[38;2;129;134;156mNone␛[m                                ␛[38;2;22;24;29m|␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mUID:GID␛[m              ␛[38;2;129;134;156m1002:1002␛[m                           ␛[38;2;22;24;29m|␛[m$
+                                                               ␛[38;2;22;24;29m|␛[m$
+  ␛[38;2;22;24;29m-------------------------------------------------------------+␛[m$
+$
+  ␛[4;38;2;129;134;156;4mS␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4ml␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4mc␛[m␛[4;38;2;129;134;156;4mt␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4ma␛[m␛[4;38;2;129;134;156;4mn␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mp␛[m␛[4;38;2;129;134;156;4mt␛[m␛[4;38;2;129;134;156;4mi␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mn␛[m$
+$
+   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mManage User␛[m          ␛[38;2;129;134;156mConfigure sudo, SSH keys␛[m$
+   ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216mCreate User␛[m          ␛[38;2;129;134;156mConfigure a new user␛[m$
+   ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216mAccount Review␛[m       ␛[38;2;129;134;156m2 accounts to review␛[m$
+$
+   ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
+$
+    ␛[1;38;2;129;134;156m>␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-3 or q]:␛[m 0$
+$
+  ␛[1;38;2;129;134;156msimulated system␛[m ␛[38;2;22;24;29m---------------------------------------------␛[m$
+$
+␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mInfo: users/allowed␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mRecorded by the fake, not done: what each step ran on␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mweb-01.example.net, and the files it changed, in order;␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mhardn's own journal, run directory and backups left out.␛[m$
+$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mApplied: Create user carol␛[m$
+      ␛[38;2;129;134;156m$ useradd --home-dir /home/carol --create-home --shell␛[m$
+      ␛[38;2;129;134;156m| /bin/bash carol␛[m$
+$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mApplied: Let carol use sudo␛[m$
+      ␛[38;2;129;134;156m/etc/sudoers.d/hardn-grant-carol␛[m$
+$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mApplied: Allow carol␛[m$
+      ␛[38;2;129;134;156m/etc/ssh/sshd_config.d/00-hardn.conf␛[m$
+$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mApplied: Reload sshd (ssh.service)␛[m$
+      ␛[38;2;129;134;156m$ systemctl reload ssh.service␛[m$
+$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mApplied: Save the configuration␛[m$
+      ␛[38;2;129;134;156m/etc/hardn/hardn.yml␛[m$
+$
