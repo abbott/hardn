@@ -97,7 +97,7 @@ On a Proxmox node:
 
 - hardn never turns root's SSH login off, because the nodes log in to each other as root by key: `-d` and Run All make it key-only instead. Where it is already off, they leave it off; the SSH screen's Root key-only item turns it back to key-only.
 - SSH stays on port 22.
-- Root's keys are edited through the cluster's shared file, and a node's own key is never removed.
+- Root's keys are not edited: add or remove them by hand, in the cluster's shared file (`/etc/pve/priv/authorized_keys`).
 - Root's password is never locked.
 - The firewall is only read (pve-firewall). `ufw` is never touched, and `-w` is refused.
 - Auto Updates only shows the state.
