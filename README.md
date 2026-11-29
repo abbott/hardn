@@ -186,6 +186,7 @@ What differs on Alpine, on Rocky, Alma, RHEL, CentOS Stream and Oracle, on Proxm
 | [install.md](docs/install.md) | install by hand, build from source, troubleshooting |
 | [verify.md](docs/verify.md) | release provenance and how to check it |
 | [platforms.md](docs/platforms.md) | Alpine, Rocky, Alma, RHEL, CentOS Stream, Oracle and Proxmox |
+| [files.md](docs/files.md) | the files hardn writes and edits, older ones too |
 | [cve.md](docs/cve.md) | the CVEs hardn checks for |
 | [output.md](docs/reference/output.md) | the JSON document and its codes |
 | [hardn.linux](ansible_collections/hardn/linux/README.md) | the Ansible collection: roles, report, refusals |
