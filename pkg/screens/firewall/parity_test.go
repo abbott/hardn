@@ -73,7 +73,7 @@ var fwParity = parity.Slice{
 	Table:        ties(fwTable),
 	Header:       fwHeader,
 	Golden:       "parity.golden",
-	Page:         filepath.Join("..", "..", "..", "docs", "engine", "parity-firewall.md"),
+	Page:         filepath.Join("testdata", "parity.md"),
 	Pkg:          "pkg/screens/firewall",
 	Setting:      firewall.ProfileSetting,
 	Legacy:       legacyDir,

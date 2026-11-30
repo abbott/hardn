@@ -534,8 +534,7 @@ check-version:
 # testdata/golden: pkg/screens/dns's, pkg/screens/backup's,
 # pkg/screens/systemdetails' and
 # pkg/screens/firewall's TestParity (slices 2, 3, 1 and 4, unit (b2)) also
-# rewrite the marked region of docs/engine/parity-dns.md, parity-backup.md,
-# parity-system-details.md and parity-firewall.md;
+# rewrite the marked region of their package's testdata/parity.md;
 # review those diffs too.
 # Its harness, internal/parity, links uitest, so every package whose tests
 # use it is among those listed.

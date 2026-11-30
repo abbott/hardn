@@ -51,7 +51,7 @@ var backupParity = parity.Slice{
 	Table:     ties(backupTable),
 	Header:    backupHeader,
 	Golden:    "parity.golden",
-	Page:      filepath.Join("..", "..", "..", "docs", "engine", "parity-backup.md"),
+	Page:      filepath.Join("testdata", "parity.md"),
 	Pkg:       "pkg/screens/backup",
 	// origin/main's record, frozen (legacyDir); the fixtures are the new
 	// path's hardn.yml, the settings origin/main's run made in memory

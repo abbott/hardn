@@ -45,7 +45,7 @@ var sdParity = parity.Slice{
 	Table:        ties(table()),
 	Header:       header,
 	Golden:       "parity.golden",
-	Page:         filepath.Join("..", "..", "..", "docs", "engine", "parity-system-details.md"),
+	Page:         filepath.Join("testdata", "parity.md"),
 	Pkg:          "pkg/screens/systemdetails",
 	Legacy:       legacyDir,
 	Shipped:      shipped,

@@ -43,7 +43,7 @@ var dnsParity = parity.Slice{
 	Table:     ties(dnsTable),
 	Header:    dnsHeader,
 	Golden:    "parity.golden",
-	Page:      filepath.Join("..", "..", "..", "docs", "engine", "parity-dns.md"),
+	Page:      filepath.Join("testdata", "parity.md"),
 	Pkg:       "pkg/screens/dns",
 	Setting:   dnsctl.Setting,
 	Legacy:    legacyGoldens,

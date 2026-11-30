@@ -2157,8 +2157,7 @@ func golden(t *testing.T, name string, got []byte) {
 }
 
 // page compares region with the page's, between its markers, or rewrites
-// it there under -update: the one rendering of the harness outside
-// testdata (docs/design-system/README.md, the goldens).
+// it there under -update (the package's testdata/parity.md).
 func page(t *testing.T, file, region string) {
 	t.Helper()
 	data, err := os.ReadFile(file)
