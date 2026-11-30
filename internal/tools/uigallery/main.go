@@ -138,7 +138,7 @@
 // sides were then alike. Git keeps it (compare.go, next/p3-gallery-engine).
 //
 // "glyphs" shows the status rows' symbols (glyphs.go,
-// docs/engine/gallery-glyphs.md): Figma's ⛛ ⭘ ⛬, of which ⛬ is the risk
+// _internal/docs/engineering/engine/gallery-glyphs.md): Figma's ⛛ ⭘ ⛬, of which ⛬ is the risk
 // level's, beside candidates for the states Figma draws no symbol for,
 // Partial, Unknown and Not Applicable. Each set is the risk row and
 // 00-TUI-MAIN's seven rows in all five states, with a legend naming its
@@ -155,19 +155,19 @@
 //
 // "play backup" is the menu of the hosts the Backup screen plays on and
 // "play backup/<host>" hardn's Backup screen itself on one
-// (pkg/screens/backup; backupscreen.go, docs/engine/screen-backup.md),
+// (pkg/screens/backup; backupscreen.go, _internal/docs/engineering/engine/screen-backup.md),
 // each change on the real engine; -sequence dry-run stops each at its
 // plan, as plan only would; -fail is refused there. "play backup-restore"
 // is the restore of a backup run (P-19), a mock, its control the
 // gallery's, kept for its later unit. The Backup listing, "backup", the
-// mocks of refactor plan slice 3, unit (a) (docs/engine/gallery-backup.md),
+// mocks of refactor plan slice 3, unit (a) (_internal/docs/engineering/engine/gallery-backup.md),
 // was removed when the real screen replaced them (next/s3-screen): git
 // keeps it (backup.go, next/s3-parity).
 //
 // "play system-details" is the menu of the hosts the System Details screen
 // plays on and "play system-details/<host>" hardn's System Details screen itself on
 // one (pkg/screens/systemdetails; systemdetails.go,
-// docs/engine/screen-system-details.md); the main menu's 9 leads to it on Debian 13.
+// _internal/docs/engineering/engine/screen-system-details.md); the main menu's 9 leads to it on Debian 13.
 // "play logs" and "play logs/<host>" are the same of the Logs screen
 // (pkg/screens/logs; logs.go); the main menu's 10 leads to it on a log of lines. Each
 // only reads: no plan, no y/N, no journal. -sequence dry-run draws the same screen, as
@@ -178,44 +178,44 @@
 // -p's, each under a note, what unit (c) built through the real Print, and for
 // System Details what unit (d) has not built and takes as its reference (the JSON
 // form, the five flags). The listing's other mocks, of refactor plan slice 1, unit (a)
-// (docs/engine/gallery-system-details.md), were removed when the real screens replaced
+// (_internal/docs/engineering/engine/gallery-system-details.md), were removed when the real screens replaced
 // them (next/s1-screen): git keeps them (systemdetails.go, logs.go, next/s1-parity).
 // Their flags are -list, -theme, -profile, -ascii, -override, and -width and -height
 // sized as play's.
 //
 // "config" lists the mocks of the Configuration screen, which shows hardn.yml read
-// only (config.go, docs/engine/gallery-config.md), with the same flags. "play config"
+// only (config.go, _internal/docs/engineering/engine/gallery-config.md), with the same flags. "play config"
 // is the menu of those mocks and "play config/<mock>" hardn's Configuration screen
-// itself on one (pkg/screens/config; docs/engine/screen-config.md). The main menu's 8
+// itself on one (pkg/screens/config; _internal/docs/engineering/engine/screen-config.md). The main menu's 8
 // leads to the Configuration group ("play config/menu"), whose 1 leads to that
 // screen on the typical file, 2 to DNS Settings, 3 to NTP Settings and 4 to
 // Syslog Settings.
 //
 // "eol" lists the mocks of the main menu's end-of-support notice (eol.go,
-// docs/engine/gallery-eol.md), with the same flags, each drawn through the
+// _internal/docs/engineering/engine/gallery-eol.md), with the same flags, each drawn through the
 // mapping hardn's main menu uses (output.NoticeOf). play has none of them:
 // its hosts have no clock.
 // "release-check" lists the mocks of the release check's one line on the main
-// menu (release.go, docs/engine/gallery-release-check.md), with the same flags:
+// menu (release.go, _internal/docs/engineering/engine/gallery-release-check.md), with the same flags:
 // each read by hardn's own check from the mock's cache; none makes a request.
 // "release-notice" lists the mocks of that notice where else it is said
-// (releasenotice.go, docs/engine/gallery-release-notice.md): under the
+// (releasenotice.go, _internal/docs/engineering/engine/gallery-release-notice.md): under the
 // repository link, on --version, and ending verify.sh and install.sh.
 // "updates-row" lists the mocks of the Auto Updates screen's Updates row on
-// every family (updatesrow.go, docs/engine/gallery-updates-row.md), with the
+// every family (updatesrow.go, _internal/docs/engineering/engine/gallery-updates-row.md), with the
 // same flags, each drawn through the real screen from rows written there.
 // "last-run" lists the mocks of that screen's Last Run row and of the main
-// menu's line under Auto Updates (lastrun.go, docs/engine/gallery-last-run.md),
+// menu's line under Auto Updates (lastrun.go, _internal/docs/engineering/engine/gallery-last-run.md),
 // with the same flags: the screens updates-row's, the menu menu-layout's.
 // "menu-layout" lists the mocks of the main menu's layout, adopted 2026-11-14
-// (menulayout.go, docs/engine/gallery-menu-layout.md): "+" for "Configured",
+// (menulayout.go, _internal/docs/engineering/engine/gallery-menu-layout.md): "+" for "Configured",
 // SSH Auth in the SSH Login row, a Kernel row, a DNS, NTP or Syslog row only
 // with a problem. Each is drawn through hardn's own mapping.
 // "keys" lists the mocks of the SSH Keys screen, under SSH Login: every key sshd
-// reads, by account, read only (keys.go, docs/engine/gallery-keys.md), with the
+// reads, by account, read only (keys.go, _internal/docs/engineering/engine/gallery-keys.md), with the
 // same flags, each drawn through the real screen's mapping. "play keys" is the
 // menu of its mocks and "play keys/<mock>" the real screen itself on one
-// (pkg/screens/sshkeys; docs/engine/screen-keys.md); SSH Login's 6 leads to it
+// (pkg/screens/sshkeys; _internal/docs/engineering/engine/screen-keys.md); SSH Login's 6 leads to it
 // on a "play ssh/<host>" host.
 //
 // "play firewall" is the menu of the Firewall screen's hosts and "play
@@ -223,7 +223,7 @@
 // every change on the real engine; the main menu's 3 leads to it on Debian 13.
 // -sequence dry-run stops each change at its plan, as plan only would; -fail is
 // refused there. The listing of its mocks, "firewall", of refactor plan slice 4,
-// unit (a) (docs/engine/gallery-firewall.md), was removed when the real screen
+// unit (a) (_internal/docs/engineering/engine/gallery-firewall.md), was removed when the real screen
 // replaced them (next/s4-screen): git keeps it (firewall.go, next/s4-control).
 //
 // "play users" is the menu of the User Management screen's hosts and "play
@@ -231,7 +231,7 @@
 // change on the real engine; the main menu's 1 leads to it on Debian 13.
 // -sequence dry-run stops each change at its plan, as plan only would; -fail is
 // refused there. The listing of its mock, "users", of refactor plan slice 5,
-// unit (a) (docs/engine/gallery-users.md), was removed when the real screen
+// unit (a) (_internal/docs/engineering/engine/gallery-users.md), was removed when the real screen
 // replaced it (next/s5-screen): git keeps it (users.go, next/s5-control).
 //
 // "play ssh" is the menu of the SSH Login screen's hosts and "play
@@ -239,7 +239,7 @@
 // on the real engine; the main menu's 2 leads to it on Debian 13. -sequence
 // dry-run stops each change at its plan, as plan only would; -fail is
 // refused there. The listing of its mock, "ssh", of refactor plan slice 6,
-// unit (a) (docs/engine/gallery-ssh.md), was removed when the real screen
+// unit (a) (_internal/docs/engineering/engine/gallery-ssh.md), was removed when the real screen
 // replaced it (next/s6-screen): git keeps it (ssh.go, next/s6-control).
 //
 // "play updates" is the menu of the Auto Updates screen's hosts and "play
@@ -247,12 +247,12 @@
 // every change on the real engine; the main menu's 5 leads to it on Debian
 // 13. -sequence dry-run stops each change at its plan, as plan only would;
 // -fail is refused there. The listing of its mock, "updates", of refactor
-// plan slice 7, unit (a) (docs/engine/gallery-updates.md), was removed when
+// plan slice 7, unit (a) (_internal/docs/engineering/engine/gallery-updates.md), was removed when
 // the real screen replaced it (next/s7-screen): git keeps it (updates.go,
 // next/s7-control).
 //
 // The Dry-Run mode, "dryrun" and "play dryrun", the mocks of refactor
-// plan slice 2b (docs/engine/gallery-dryrun.md), was removed with the
+// plan slice 2b (_internal/docs/engineering/engine/gallery-dryrun.md), was removed with the
 // Dry-Run item it designed around (slice 2b, unit (d), next/s2b-replace):
 // gallery-dryrun.md §11 records what each mock showed, and git keeps it
 // (dryrun.go, next/s2b-menu).
@@ -314,7 +314,7 @@
 // this gallery; cmd/hardn links none): an ioctl on stdout and, on a
 // terminal, a read-only terminfo lookup and "tmux info" under tmux, and
 // x/ansi's read of RUNEWIDTH_EASTASIAN
-// (docs/refactor/phase0/side-effects.md §13.1). The gallery ignores the
+// (_internal/docs/engineering/refactor/phase0/side-effects.md §13.1). The gallery ignores the
 // profile Lip Gloss detects. A true RUNEWIDTH_EASTASIAN makes x/ansi
 // measure ambiguous-width glyphs such as "─" as two cells, which moves
 // every layout off its golden, so the gallery then refuses to render

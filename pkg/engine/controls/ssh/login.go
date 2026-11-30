@@ -15,7 +15,7 @@ import (
 // Login is SSH Login: whether root may log in over SSH. Off Proxmox VE the
 // baseline is PermitRootLogin no; on Proxmox VE it is prohibit-password,
 // with root reachable by key from the other nodes, which clustering needs
-// (brief 2.5, docs/safety/pve.md §6).
+// (brief 2.5, _internal/docs/engineering/safety/pve.md §6).
 type Login struct{ engine.CheckOnly }
 
 // ID is "ssh.login".
@@ -42,7 +42,7 @@ var rootKeys = []string{"pubkeyauthentication", "allowusers", "denyusers", "allo
 // more, forced-commands-only) is reported whether or not Proxmox VE and
 // root's groups are established. Where they let root in, root's lock is
 // read too (lockedOut, next/p4-locked): sshd without PAM refuses a locked
-// root whatever they say. docs/engine/check-ssh.md lists each status line.
+// root whatever they say. _internal/docs/engineering/engine/check-ssh.md lists each status line.
 func (Login) Check(ctx context.Context, sys host.System, f detect.Facts) (engine.Status, error) {
 	r, err := read(ctx, sys, f)
 	if err != nil {

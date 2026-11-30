@@ -18,7 +18,7 @@
 // Plan.Reload is the reload.Change for the reload that follows.
 // Everything goes through host.System.
 //
-// docs/safety/sshd-migrate.md describes the guarantees, the platform facts
+// _internal/docs/engineering/safety/sshd-migrate.md describes the guarantees, the platform facts
 // they rely on and what is written but not yet run on a Linux host.
 package migrate
 
@@ -36,7 +36,7 @@ import (
 	"github.com/abbott/hardn/pkg/host/sshd"
 )
 
-// The legacy files hardn wrote (docs/refactor/phase0/side-effects.md §10).
+// The legacy files hardn wrote (_internal/docs/engineering/refactor/phase0/side-effects.md §10).
 const (
 	// ManageConf is v0.3.1's and v0.3.2's default sshConfigFile.
 	ManageConf = sshd.DropInDir + "/manage.conf"

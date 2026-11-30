@@ -2,7 +2,7 @@
 // tool, for tests and the dev tools: the values a host's /proc/sys holds
 // (Values, Files), and what "sysctl -p FILE" and "sysctl -w KEY=VALUE" do
 // to them (Sim). procps's and busybox's behaviour are as read on hosts on
-// 2026-11-14 (docs/engine/gallery-sysctl.md §3): procps reads a "*" in a
+// 2026-11-14 (_internal/docs/engineering/engine/gallery-sysctl.md §3): procps reads a "*" in a
 // key as every name it matches and exits 1 for a key it cannot set;
 // busybox reads no "*", says so on stderr, and exits 0 either way. The
 // words of a refused write are the model's own.

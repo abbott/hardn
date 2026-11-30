@@ -11,7 +11,7 @@ import (
 )
 
 // TestPortRows: the Ports section's rows from the control's reading
-// (docs/engine/screen-ports.md): each standing in its word, a port let in
+// (_internal/docs/engineering/engine/screen-ports.md): each standing in its word, a port let in
 // with nothing listening the one warning, one not established "Unknown"; no
 // ss, an ss that failed, a line not read and nothing listening each in its
 // words; and a program's name, the host's word, made safe.

@@ -35,7 +35,7 @@ func TestLockHelperProcess(t *testing.T) {
 // TestLockReleasedWhenHolderDies: a holder killed with SIGKILL, which runs
 // no clean-up of its own, leaves its lock file behind, and the file is not
 // held: the kernel released the lock with the holder's open file
-// (docs/engine/engine.md, the run lock).
+// (_internal/docs/engineering/engine/engine.md, the run lock).
 func TestLockReleasedWhenHolderDies(t *testing.T) {
 	ctx := context.Background()
 	name := filepath.Join(t.TempDir(), "engine.lock")

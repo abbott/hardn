@@ -22,7 +22,7 @@ import (
 )
 
 // The main menu on its layout (refactor plan slice 2b, unit (c),
-// next/s2b-menu; docs/engine/menu-layout.md): origin/main's items on
+// next/s2b-menu; _internal/docs/engineering/engine/menu-layout.md): origin/main's items on
 // screen.MainMenu in its full form, each key to the screen it opened, a
 // line no item takes refused under the prompt, the main menu drawn again
 // on a cleared screen as an item's screen returns (under it, off a

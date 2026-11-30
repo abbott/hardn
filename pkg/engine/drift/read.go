@@ -490,7 +490,7 @@ func readUpdates(ctx context.Context, sys host.System, f detect.Facts) Fact {
 
 // readSyslog is the set of syslog servers the host forwards to, as Syslog
 // Settings reads it (logfwd.Read), hardn's or not, each "192.0.2.51:514
-// TCP" (docs/engine/design-syslog-servers.md §2.7). A host with journald
+// TCP" (_internal/docs/engineering/engine/design-syslog-servers.md §2.7). A host with journald
 // alone forwards to none. Connections are not compared: they come and go.
 // A logger hardn does not read, or settings it cannot make out, is not
 // established.

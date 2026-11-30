@@ -228,7 +228,7 @@ func (r Reading) matchMore(keyword, global string) error {
 // RootMatchMore is matchMore for PermitRootLogin want, on Proxmox VE for
 // prohibit-password, as rootRefusal compares a planned change: Run All's
 // refusal of its SSH Login row where nothing is planned
-// (docs/engine/design-root-login-key.md §9). Disallow's Plan, -d's, does
+// (_internal/docs/engineering/engine/design-root-login-key.md §9). Disallow's Plan, -d's, does
 // not read it.
 func (r Reading) RootMatchMore(want string) error {
 	if r.PVE {
@@ -259,7 +259,7 @@ func noAdmin(admins []Admin, keyOnly bool) error {
 // on Proxmox VE root key-only already; then, but where root's login only
 // opens (from no) and no admin is weighed, the session, a Match block
 // letting root in more than want, and then the way in kept
-// (docs/engine/design-root-login-key.md §7). For "no" and
+// (_internal/docs/engineering/engine/design-root-login-key.md §7). For "no" and
 // "forced-commands-only", which close root's shell login: a root session
 // refuses, and an admin must be able to log in and become root. For
 // prohibit-password, root key-only, on Proxmox VE and off it: a root
@@ -411,7 +411,7 @@ func directive(k, v string) migrate.Directive {
 // Root sets PermitRootLogin: Want "no" is Disallow root login,
 // "prohibit-password" Allow root key-only, "forced-commands-only" root by
 // a key with a forced command only, checked as "no" is
-// (docs/engine/design-root-login-key.md, decision 5 (a)); on Proxmox VE
+// (_internal/docs/engineering/engine/design-root-login-key.md, decision 5 (a)); on Proxmox VE
 // each is Root key-only, prohibit-password (pve.RootLogin), which root
 // keeps. Getenv
 // looks up hardn's environment for the session user (users.Read). Its zero
@@ -461,7 +461,7 @@ func (c Root) Plan(ctx context.Context, sys host.System, in engine.Input) ([]eng
 }
 
 // Disallow is root login tightened as -d and Run All plan it: Root, never
-// loosening root's login (docs/engine/design-root-login-key.md, decision 4
+// loosening root's login (_internal/docs/engineering/engine/design-root-login-key.md, decision 4
 // (a)). Want "no", -d's, and Run All's for permitRootLogin "no": root
 // login already off (sshd
 // -T's PermitRootLogin no) is nothing to change, on Proxmox VE as

@@ -1,6 +1,6 @@
 // Package logfwd reads whether the host sends its logs to a syslog server,
-// and builds the settings that make it (docs/engine/screen-logforward.md;
-// the survey is docs/engine/gallery-logforward.md §3).
+// and builds the settings that make it (_internal/docs/engineering/engine/screen-logforward.md;
+// the survey is _internal/docs/engineering/engine/gallery-logforward.md §3).
 //
 // Read tells the logger (rsyslog, busybox syslogd on Alpine, or journald
 // alone) and each place it forwards to: rsyslog's omfwd actions and its

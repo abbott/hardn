@@ -16,7 +16,7 @@ import (
 )
 
 // The kernel's network files the probe reads (linux net/ipv4/fib_trie.c,
-// net/ipv6/ip6_fib.c, net/ipv6/addrconf.c; docs/engine/header.md §3).
+// net/ipv6/ip6_fib.c, net/ipv6/addrconf.c; _internal/docs/engineering/engine/header.md §3).
 const (
 	RouteFile  = "/proc/net/route"      // the IPv4 main table
 	Route6File = "/proc/net/ipv6_route" // the IPv6 routes, every table

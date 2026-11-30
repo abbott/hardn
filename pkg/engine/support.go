@@ -17,14 +17,14 @@ const CodeBestEffort = "PLATFORM_BEST_EFFORT"
 
 // CodeCustom is the finding of a plan made on Proxmox VE or Raspberry Pi
 // OS, custom distributions built on Debian
-// (docs/engine/design-custom-distros.md, decision 2 (b)). It is stable
+// (_internal/docs/engineering/engine/design-custom-distros.md, decision 2 (b)). It is stable
 // once released.
 const CodeCustom = "PLATFORM_CUSTOM"
 
 // CodeSupportEnds and CodeSupportEnded are the findings of a plan made on
 // a release whose vendor support ends within detect.EndNear days, or has
-// ended (docs/engine/gallery-eol.md, adopted 2026-11-13;
-// docs/engine/screen-eol.md): the main menu's notice, on the plan. They
+// ended (_internal/docs/engineering/engine/gallery-eol.md, adopted 2026-11-13;
+// _internal/docs/engineering/engine/screen-eol.md): the main menu's notice, on the plan. They
 // are stable once released.
 const (
 	CodeSupportEnds  = "PLATFORM_SUPPORT_ENDS"

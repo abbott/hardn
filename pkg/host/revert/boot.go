@@ -4,7 +4,7 @@ package revert
 // maintainer 2026-10-19): the revert timer is runtime state, which a reboot
 // loses. The boot unit (bootunit.go) runs `hardn rollback --boot`, Boot,
 // which re-arms it for what remains of the window, or rolls the change back
-// at once. docs/safety/revert-boot.md has the guarantees.
+// at once. _internal/docs/engineering/safety/revert-boot.md has the guarantees.
 
 import (
 	"bytes"

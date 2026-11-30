@@ -20,7 +20,7 @@ import (
 )
 
 // The Kernel Settings screen (docs/roadmap.md, "sysctl";
-// docs/engine/gallery-sysctl.md, adopted 2026-11-14,
+// _internal/docs/engineering/engine/gallery-sysctl.md, adopted 2026-11-14,
 // built in its §9): "uigallery sysctl" lists it on simulated
 // hosts, and "play sysctl" runs it. Each drawing is hardn's own: the
 // control's reading of a simulated host through the screen's mapping

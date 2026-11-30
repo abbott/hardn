@@ -2,7 +2,7 @@ package config
 
 // The session's mode, "Plan only" or live (refactor plan §3.19, approved:
 // "dryRun precedence: explicit flag wins, otherwise config"; slice 2b,
-// decisions 1, 2 and 8, adopted 2026-10-23, docs/engine/gallery-dryrun.md
+// decisions 1, 2 and 8, adopted 2026-10-23, _internal/docs/engineering/engine/gallery-dryrun.md
 // §4). DryRun is the mode the session runs in, which every legacy menu
 // reads; the dryRun the file gave, as loaded, is kept beside it, so that
 // the legacy saves write that one (SaveConfig) and the session's mode never

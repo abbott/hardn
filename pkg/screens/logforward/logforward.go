@@ -1,6 +1,6 @@
 // Package logforward runs hardn's Syslog Settings screen on a host
-// (docs/roadmap.md, "Log forwarding"; docs/engine/gallery-logforward.md,
-// adopted 2026-11-13; docs/engine/screen-logforward.md): the screen
+// (docs/roadmap.md, "Log forwarding"; _internal/docs/engineering/engine/gallery-logforward.md,
+// adopted 2026-11-13; _internal/docs/engineering/engine/screen-logforward.md): the screen
 // pkg/ui/screen draws, from what the Syslog Settings control
 // (pkg/engine/controls/logforward) reads of the host, writing nothing; its
 // items, Set servers and Stop forwarding, the control's plans through the

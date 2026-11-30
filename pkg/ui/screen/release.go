@@ -28,10 +28,10 @@ const (
 )
 
 // Release is the release check's one line on the main menu (proposal
-// P-15; docs/engine/screen-release-check.md), drawn from hardn's check
+// P-15; _internal/docs/engineering/engine/screen-release-check.md), drawn from hardn's check
 // (version.Checker, through output.ReleaseOf) where hardn.yml's
 // checkReleases is on. It is a notice in the Header, the line under the
-// repository link (docs/engine/gallery-release-notice.md, decision 9), so
+// repository link (_internal/docs/engineering/engine/gallery-release-notice.md, decision 9), so
 // the menu is one line taller while it shows, and nothing waits on it:
 //
 //	hardn  v0.4.0              https://github.com/abbott/hardn

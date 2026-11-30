@@ -1,7 +1,7 @@
 ---
 # One control, one flag, one call to hardn: a plan under --check, an apply
 # otherwise. The last task, "hardn <flag>", is ok, changed or failed as
-# docs/engine/design-ansible.md §4.3 maps hardn's exit and report.
+# _internal/docs/engineering/engine/design-ansible.md §4.3 maps hardn's exit and report.
 
 - name: "hardn -n {{ _hardn_flag }}"
   ansible.builtin.command:

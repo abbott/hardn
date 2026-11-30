@@ -3,7 +3,7 @@ package revert
 // The boot unit (refactor plan P3, next/p3-revert-boot; P-34 (c), decided
 // by the maintainer 2026-10-19): a unit hardn installs, before it arms the
 // revert timer of a lockout-risk change, that runs `hardn rollback --boot`
-// at boot (Boot). docs/safety/revert-boot.md has the guarantees.
+// at boot (Boot). _internal/docs/engineering/safety/revert-boot.md has the guarantees.
 
 import (
 	"bytes"

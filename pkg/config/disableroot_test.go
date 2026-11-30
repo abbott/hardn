@@ -10,7 +10,7 @@ import (
 )
 
 // TestDisableRoot (refactor plan §3.11, approved 2026-11-04;
-// docs/engine/design-root-login-key.md, decision 2 (a)): disableRootSSH is
+// _internal/docs/engineering/engine/design-root-login-key.md, decision 2 (a)): disableRootSSH is
 // deprecated for permitRootLogin. True, it is read as permitRootLogin
 // "no" where the file has no permitRootLogin line, with a warning to
 // rename it; where the file has the line, that key is used, and the

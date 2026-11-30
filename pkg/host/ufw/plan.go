@@ -317,7 +317,7 @@ func PlanFor(in Input) (Plan, error) {
 
 // PlanDisable plans, with no I/O, "ufw disable", with "ufw --force enable"
 // its undo: decision 6's exception to PlanFor's "never ufw disable"
-// (docs/safety/ufw.md §2.7). Its rules stay saved, and it never resets. An
+// (_internal/docs/engineering/safety/ufw.md §2.7). Its rules stay saved, and it never resets. An
 // inactive ufw plans nothing. It reads the status line alone, so that a ufw
 // whose rule files hold a line not read still has a way off. Errors:
 // ErrProxmoxUnknown, ErrNotInstalled, ErrStateUnknown for a status not read.

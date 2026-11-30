@@ -34,7 +34,7 @@
 // character of each password field alone (accounts.ReadShadow), and
 // sshd's PAM as the SSH rows read it (ssh.ReadPAM), only where a lock may
 // decide.
-// docs/engine/check-users.md has every status line the row can show.
+// _internal/docs/engineering/engine/check-users.md has every status line the row can show.
 package users
 
 import (
@@ -105,7 +105,7 @@ func Controls() []engine.Control { return []engine.Control{Admin{}} }
 // the tests and the gallery). Check reads none of them.
 //
 // All, where set, are the users Create makes in one plan, hardn.yml's users
-// (docs/engine/design-users-list.md): New is not read, and each user's
+// (_internal/docs/engineering/engine/design-users-list.md): New is not read, and each user's
 // changes carry the user's name in their ids (ChangeFor). With Skip, -c's,
 // a user of All who is there as asked (Reading.Sort) is left out, and one
 // there and not as asked refuses the plan (ErrNameTaken).
@@ -128,7 +128,7 @@ func (Admin) Title() string { return "User" }
 
 // Applies is true everywhere, Proxmox VE included, where root stays for
 // the cluster and the web UI but an account beside it is still the row's
-// (docs/engine/check-users.md §2.10).
+// (_internal/docs/engineering/engine/check-users.md §2.10).
 func (Admin) Applies(detect.Facts) (bool, string) { return true, "" }
 
 // candidate is an account the row may count: uid MinUID or more, the first
@@ -163,7 +163,7 @@ func (c candidate) elevates() detect.Tri {
 }
 
 // Check reads the accounts and the elevation rules.
-// docs/engine/check-users.md lists each status line.
+// _internal/docs/engineering/engine/check-users.md lists each status line.
 func (Admin) Check(ctx context.Context, sys host.System, f detect.Facts) (engine.Status, error) {
 	db, err := accounts.Read(ctx, sys)
 	if err != nil {

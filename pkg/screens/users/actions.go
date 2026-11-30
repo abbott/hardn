@@ -387,7 +387,7 @@ func (r *runner) createForm(ctx context.Context, h reading) error {
 	var name, key, nameDef, nameAbout string
 	var admin, password, setNow, addKey bool
 	// The default name is hardn.yml's first listed user with no account
-	// (docs/engine/design-users-list.md, decision 8 (a)). None where the
+	// (_internal/docs/engineering/engine/design-users-list.md, decision 8 (a)). None where the
 	// list is not valid, the accounts can't be read, or every listed user
 	// is there.
 	if u, ok := r.firstNew(ctx, h); ok {

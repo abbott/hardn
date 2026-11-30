@@ -18,7 +18,7 @@ import (
 )
 
 // The User Management mock's hosts (refactor plan slice 5, unit (a),
-// next/s5-gallery; docs/engine/gallery-users.md): statusOn's hosts with the
+// next/s5-gallery; _internal/docs/engineering/engine/gallery-users.md): statusOn's hosts with the
 // accounts, keys and elevation rules the three VMs showed on 2026-11-03, their
 // values synthetic (george the login user, alice a second one). What the
 // fake host answers beyond statusOn's is userSim's, an addition: useradd,

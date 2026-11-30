@@ -17,7 +17,7 @@ import (
 const RepoURL = version.RepoURL
 
 // The host block's words for an address the probe established there is
-// none of (proposed wording, docs/engine/header.md §5.2). An address not
+// none of (proposed wording, _internal/docs/engineering/engine/header.md §5.2). An address not
 // established is the component's "Unknown".
 const (
 	NoDefaultRoute = "no default route"

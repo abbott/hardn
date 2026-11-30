@@ -18,7 +18,7 @@ import (
 )
 
 // A user hardn creates, and Run All's one write of 00-hardn.conf
-// (docs/engine/design-allowed-users.md, B4 and B5), on the fake hosts of
+// (_internal/docs/engineering/engine/design-allowed-users.md, B4 and B5), on the fake hosts of
 // host_test.go.
 
 // simUseradd answers useradd, userdel --remove and install -d on v, as
@@ -404,7 +404,7 @@ func TestCreateSavesTheKey(t *testing.T) {
 }
 
 // createTwo is Create of bob and carol in one plan, hardn.yml's users
-// (docs/engine/design-users-list.md §1).
+// (_internal/docs/engineering/engine/design-users-list.md §1).
 func createTwo() users.Admin {
 	return users.Admin{Action: users.ActionCreate, Getenv: sudoGeorge, All: []users.New{
 		{Name: "bob", Admin: true, NoPassword: true, Keys: []string{key(7, "bob@laptop")}},

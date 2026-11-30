@@ -422,7 +422,7 @@ func TestStatusBlocks(t *testing.T) {
 // TestHeights records the main menu's heights with the mock's six status
 // rows (seven until the one SSH row of 2026-11-15) and with a seventh, the
 // DNS row of next/s2-menu-live
-// (docs/engine/menu-live.md §6), on a terminal of 80 and 60 columns, 24
+// (_internal/docs/engineering/engine/menu-live.md §6), on a terminal of 80 and 60 columns, 24
 // and 40 rows, Unicode and ASCII, in both forms: the full form, 34 lines
 // with the seventh row from 64 columns, 55 at 60 columns where the rows
 // stack, so that on 24 rows its top 10 lines scroll off, the risk level
@@ -930,7 +930,7 @@ func TestOutputRules(t *testing.T) {
 // TestMainMenuInfo: the rows of what has a problem (MainMenu.Info) are a
 // block of their own under the status rows, a blank line between, in the
 // full form and the compact one; with none the block and its gap are left
-// out (the maintainer, 2026-11-14; docs/engine/gallery-menu-layout.md).
+// out (the maintainer, 2026-11-14; _internal/docs/engineering/engine/gallery-menu-layout.md).
 func TestMainMenuInfo(t *testing.T) {
 	vm := MainMenuFixture()
 	c := component.OffTerminal()

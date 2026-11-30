@@ -18,11 +18,11 @@ import (
 
 // The listening ports against the firewall's rules (docs/roadmap.md,
 // "Listening ports"; the maintainer, 2026-11-13: "Adopt all" of
-// docs/engine/gallery-ports.md): the Firewall screen's Ports section, read
+// _internal/docs/engineering/engine/gallery-ports.md): the Firewall screen's Ports section, read
 // only. Every listening socket ss shows (reload.ReadListening) is set against
 // what ufw, or on Rocky Linux and AlmaLinux firewalld, lets in, one row for
 // each port and protocol, and each port a rule lets in from anywhere with
-// nothing listening is listed too. docs/engine/screen-ports.md has the rules.
+// nothing listening is listed too. _internal/docs/engineering/engine/screen-ports.md has the rules.
 
 // Reach is how a port stands against the firewall's rules.
 type Reach uint8

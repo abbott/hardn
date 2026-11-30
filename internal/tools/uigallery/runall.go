@@ -23,7 +23,7 @@ import (
 // (c), next/s8-screen): hardn's Run All screen itself (pkg/screens/runall),
 // drawn from what Run All's planner (pkg/engine/runall) reads of each host,
 // Apply all on the real engine, on the hosts the Run All mock was drawn
-// for, which it replaces (docs/engine/screen-runall.md). The main menu's 6
+// for, which it replaces (_internal/docs/engineering/engine/screen-runall.md). The main menu's 6
 // leads to it on Debian 13; "play runall" is the menu of the hosts and
 // "play runall/<host>" one. The listing of the mock, "uigallery runall",
 // was retired with it: git keeps it (runall.go, next/s8-gallery), and

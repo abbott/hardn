@@ -11,13 +11,13 @@
 // apt-daily.timer refreshes the package lists). On Alpine it is
 // apk-cron's daily script run by crond, read by alpine.ReadUpdates. On
 // Rocky Linux and AlmaLinux it is dnf-automatic's timer that installs
-// updates, read by dnfauto.Read (docs/engine/el-updates.md). Its
+// updates, read by dnfauto.Read (_internal/docs/engineering/engine/el-updates.md). Its
 // Plan turns updates on or off, as Action asks (control.go; slice 7, unit
-// (b), docs/engine/control-updates.md). The line describes the host now: NotConfigured when no upgrade runs,
+// (b), _internal/docs/engineering/engine/control-updates.md). The line describes the host now: NotConfigured when no upgrade runs,
 // Partial when upgrades run but the lists are not refreshed or the job
 // stops at the next restart, Unknown, "can't read", when what decides is
 // not established, never a pass.
-// docs/engine/check-updates.md has every line and its sources.
+// _internal/docs/engineering/engine/check-updates.md has every line and its sources.
 package updates
 
 import (

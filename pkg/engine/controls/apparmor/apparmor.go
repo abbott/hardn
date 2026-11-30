@@ -13,7 +13,7 @@
 // apparmor). Inside a container AppArmor is the host's (detect). The row
 // shows one of the eight lines agreed in P-43 (3); a fact hardn cannot
 // read, or a value it does not rank, is Unknown, "can't read", never a
-// pass. docs/engine/check-apparmor.md has every line and the order in
+// pass. _internal/docs/engineering/engine/check-apparmor.md has every line and the order in
 // which they are decided.
 package apparmor
 

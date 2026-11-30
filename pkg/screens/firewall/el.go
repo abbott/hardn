@@ -14,7 +14,7 @@ import (
 )
 
 // The screen on Rocky Linux and AlmaLinux: firewalld's section and items
-// (docs/engine/el-firewalld.md §1.6). The rows' words are proposed.
+// (_internal/docs/engineering/engine/el-firewalld.md §1.6). The rows' words are proposed.
 const (
 	cantRead = "Can't read"
 	noZone   = "-"

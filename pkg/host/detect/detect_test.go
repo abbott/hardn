@@ -13,7 +13,7 @@ import (
 
 // release is a supported release as a fake host: its os-release, init
 // system, SSH units, Proxmox VE and elevation tools, from the facts in
-// docs/safety/detect.md §3.
+// _internal/docs/engineering/safety/detect.md §3.
 type release struct {
 	osRelease string
 	openrc    bool

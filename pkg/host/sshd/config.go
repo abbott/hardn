@@ -16,7 +16,7 @@
 // which other files' lines beat, add to or lose to hardn's. A value whose
 // sources disagree is Unknown, with a Finding.
 //
-// docs/safety/sshd-validate.md and docs/safety/sshd-effective.md describe
+// _internal/docs/engineering/safety/sshd-validate.md and _internal/docs/engineering/safety/sshd-effective.md describe
 // the guarantees, the platform facts they rely on and what is written but
 // not yet run on a Linux host.
 package sshd

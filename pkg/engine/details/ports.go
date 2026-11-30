@@ -14,7 +14,7 @@ import (
 // SourceSS is ss, as Ports' Unread names it.
 const SourceSS = "ss"
 
-// Ports is the Listening Ports section (docs/engine/screen-ports.md): every
+// Ports is the Listening Ports section (_internal/docs/engineering/engine/screen-ports.md): every
 // listening socket, as ss lists it (reload.ReadListening: ss -Htlnp, then ss
 // -Hulnp), in port order, TCP before UDP on one port, a port's sockets in
 // ss's order. It is in the text report alone: hardn's JSON document does not

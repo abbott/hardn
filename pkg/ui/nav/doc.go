@@ -77,7 +77,7 @@
 // runs, so no input reaches an action the menu does not show and no item
 // it shows lacks one: origin/main's menus keep their options as data but
 // dispatch with a separate switch, and hidden options stay selectable
-// (docs/refactor/phase0/interaction.md §1 item 4). The pairing follows
+// (_internal/docs/engineering/refactor/phase0/interaction.md §1 item 4). The pairing follows
 // arch3's option ↔ action binding (refactor plan §6), as an idea; nothing
 // was copied. A disabled item is shown, not accepted, and its key is left
 // out of the hint (P-22). An item the session rules out for now is shown

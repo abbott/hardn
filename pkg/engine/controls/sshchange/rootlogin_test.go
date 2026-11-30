@@ -14,7 +14,7 @@ import (
 	"github.com/abbott/hardn/pkg/output"
 )
 
-// PermitRootLogin by sshd's values (docs/engine/design-root-login-key.md,
+// PermitRootLogin by sshd's values (_internal/docs/engineering/engine/design-root-login-key.md,
 // decisions 4 and 5, and §7's two gaps), on the control alone; Run All's
 // rows are pkg/engine/runall's.
 

@@ -21,7 +21,7 @@ import (
 )
 
 // The items' words: origin/main's where it has them (pkg/menu
-// dns_menu.go), the others proposed (docs/engine/screen-dns.md §5).
+// dns_menu.go), the others proposed (_internal/docs/engineering/engine/screen-dns.md §5).
 const (
 	// addFirst is Configure DNS's refusal with no nameserver configured:
 	// origin/main's second sentence, its first ("No nameservers

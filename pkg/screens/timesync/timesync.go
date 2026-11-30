@@ -1,6 +1,6 @@
 // Package timesync runs hardn's NTP Settings screen on a host (docs/roadmap.md,
-// "Time sync"; docs/engine/gallery-timesync.md, adopted 2026-11-14;
-// docs/engine/screen-timesync.md): the screen pkg/ui/screen draws, from
+// "Time sync"; _internal/docs/engineering/engine/gallery-timesync.md, adopted 2026-11-14;
+// _internal/docs/engineering/engine/screen-timesync.md): the screen pkg/ui/screen draws, from
 // what the NTP Settings control (pkg/engine/controls/timesync) reads of the
 // host, writing nothing; its items, Set servers and Remove servers, the
 // control's plans through the plan/apply engine in pkg/ui's canonical flow:

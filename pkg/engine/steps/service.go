@@ -13,7 +13,7 @@ import (
 )
 
 // The changes a control makes to set a service's setting
-// (docs/engine/gallery-timesync.md §5): a file of the host's rewritten, a
+// (_internal/docs/engineering/engine/gallery-timesync.md §5): a file of the host's rewritten, a
 // file of hardn's own written, and the service restarted. Each takes the
 // control's id, which is the change's resource and the why of its undo, and
 // the change's own id and title.

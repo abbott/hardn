@@ -15,7 +15,7 @@ import (
 )
 
 // Enable and Disable: the Firewall item on Rocky Linux and AlmaLinux
-// (docs/engine/el-firewalld.md §1.3, §1.4).
+// (_internal/docs/engineering/engine/el-firewalld.md §1.3, §1.4).
 
 // Files firewalld reads, and the unit an Enable's undo is journalled under.
 const (

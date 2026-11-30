@@ -12,7 +12,7 @@ import (
 )
 
 // A rule that names no port beside an SSH port open to anyone
-// (docs/engine/design-ssh-port-sources.md §10): the host it was seen on had
+// (_internal/docs/engineering/engine/design-ssh-port-sources.md §10): the host it was seen on had
 // "22/tcp ALLOW IN Anywhere", "Anywhere ALLOW IN 10.0.0.0/8" and "22/tcp
 // (v6) ALLOW IN Anywhere (v6)".
 

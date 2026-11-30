@@ -10,7 +10,7 @@ import (
 	"github.com/abbott/hardn/pkg/ui/screen"
 )
 
-// The Last Run row's mocks (docs/engine/gallery-last-run.md): the Auto
+// The Last Run row's mocks (_internal/docs/engineering/engine/gallery-last-run.md): the Auto
 // Updates screen with a row saying when the automatic updates last ran and
 // whether that run worked, and the main menu's Auto Updates row with a
 // warning line where the run failed or is overdue. The screens are the

@@ -118,7 +118,7 @@ func passwordOf(field string) Password {
 }
 
 // Shape is the form of an account's password field that
-// CVE-2026-123158 turns on (docs/safety/alpine.md): on musl without PAM, a
+// CVE-2026-123158 turns on (_internal/docs/engineering/safety/alpine.md): on musl without PAM, a
 // password of 257 to 1024 bytes matches a field of exactly "*", by the salt
 // of an account whose field is a SHA-256 or SHA-512 crypt hash ($5$, $6$).
 // Like Lock and Password it is read from the field alone, never kept.

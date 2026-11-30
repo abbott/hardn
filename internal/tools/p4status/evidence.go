@@ -15,7 +15,7 @@ import (
 )
 
 // evidenceTitle starts the evidence, after the main menu.
-const evidenceTitle = "== p4status evidence: read only; check each line against the host (docs/safety/vmtest.md §8)"
+const evidenceTitle = "== p4status evidence: read only; check each line against the host (_internal/docs/engineering/safety/vmtest.md §8)"
 
 // incomplete is the line above the main menu when the guard refused a
 // call: how many, and the parts of the reading that made them (a row's

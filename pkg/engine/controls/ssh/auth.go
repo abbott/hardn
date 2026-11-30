@@ -49,7 +49,7 @@ const noPrompt = "keyboard-interactive: no password prompt without PAM"
 // passwords" with PAM established No carry CVE-2026-123158's findings
 // (withBypass), the state and detail as they are; any other reading there
 // of an sshd established to lack the fix carries CodeSSHDUnfixedLatent
-// (withUnfixed). docs/engine/check-ssh.md lists each status line.
+// (withUnfixed). _internal/docs/engineering/engine/check-ssh.md lists each status line.
 func (Auth) Check(ctx context.Context, sys host.System, f detect.Facts) (engine.Status, error) {
 	r, err := read(ctx, sys, f)
 	if err != nil {

@@ -13,8 +13,8 @@ import (
 	"github.com/abbott/hardn/pkg/version"
 )
 
-// The release check's mocks (proposal P-15; docs/engine/gallery-release-check.md,
-// docs/engine/screen-release-check.md): the main menu's one line, in each
+// The release check's mocks (proposal P-15; _internal/docs/engineering/engine/gallery-release-check.md,
+// _internal/docs/engineering/engine/screen-release-check.md): the main menu's one line, in each
 // state of the check. Each is the main-menu fixture with what hardn's own
 // check (version.Checker) reads from the mock's cache on an in-memory host,
 // mapped as hardn maps it (output.ReleaseOf). No mock makes a request.

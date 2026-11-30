@@ -33,7 +33,7 @@ const defaultLogFile = "/var/log/hardn.log"
 // Config represents the main configuration structure
 type Config struct {
 	// Basic Configuration
-	// Username is deprecated for users (docs/engine/design-users-list.md,
+	// Username is deprecated for users (_internal/docs/engineering/engine/design-users-list.md,
 	// decision 1 (a)): still read, with sshKeys and adminNoPassword as one
 	// entry where the file has no users (UserList), and not written when
 	// empty, so a hardn.yml hardn creates holds none.
@@ -54,10 +54,10 @@ type Config struct {
 	// CheckReleases turns the release check on: at the main menu hardn
 	// then asks GitHub for the latest release's tag, at most once a day,
 	// and says so in one line when a newer one is out (pkg/version's
-	// Checker; docs/engine/screen-release-check.md). False, the default,
+	// Checker; _internal/docs/engineering/engine/screen-release-check.md). False, the default,
 	// hardn makes no network request. Written either way, so that a
 	// hardn.yml hardn creates holds the key
-	// (docs/engine/design-release-ask.md).
+	// (_internal/docs/engineering/engine/design-release-ask.md).
 	CheckReleases bool `yaml:"checkReleases"`
 
 	// Network Configuration
@@ -80,7 +80,7 @@ type Config struct {
 
 	// User Configuration
 	// Users are the admins Run All and -c create, each with their own keys
-	// (users.go; docs/engine/design-users-list.md). None, the default,
+	// (users.go; _internal/docs/engineering/engine/design-users-list.md). None, the default,
 	// hardn creates no one. Written either way, so that a hardn.yml hardn
 	// creates holds the key. Read it through UserList or UsersAsked.
 	Users Users `yaml:"users"`
@@ -123,7 +123,7 @@ type Config struct {
 	EnableUfwSshPolicy bool `yaml:"enableUfwSshPolicy"`
 	ConfigureDns       bool `yaml:"configureDns"`
 	// DisableRootSSH is deprecated for permitRootLogin
-	// (docs/engine/design-root-login-key.md, decision 2 (a)): still read,
+	// (_internal/docs/engineering/engine/design-root-login-key.md, decision 2 (a)): still read,
 	// true as permitRootLogin: "no" where the file has no permitRootLogin
 	// line (RootLoginAsked), and not written when false, so a hardn.yml
 	// hardn creates holds none.
@@ -225,7 +225,7 @@ type Found struct {
 }
 
 // String is what hardn says of f once, on stderr (cmd/hardn), in the words
-// FindConfigFile printed itself before (docs/engine/legacy-left.md,
+// FindConfigFile printed itself before (_internal/docs/engineering/engine/legacy-left.md,
 // decision 4 (a), adopted 2026-11-04).
 func (f Found) String() string {
 	switch {
@@ -469,7 +469,7 @@ func CreateDefaultConfig(path string, config *Config) error {
 		// Ask for username: none by default (refactor plan §3.11, "george"
 		// dropped), so that -c asks for -u and the screens for a name. It
 		// and the key asked below are written as one users entry
-		// (docs/engine/design-users-list.md, decision 6 (a)).
+		// (_internal/docs/engineering/engine/design-users-list.md, decision 6 (a)).
 		fmt.Fprint(stdout(), "Enter default username (optional, press Enter to skip): ")
 		username := strings.TrimSpace(readAnswer())
 		if username != "" {
@@ -696,7 +696,7 @@ func tlsRefusal(b SyslogServer) string {
 }
 
 // ReleaseQuestion is the question that turns the release check on, its
-// default yes (docs/engine/design-release-ask.md, decision 4 as the
+// default yes (_internal/docs/engineering/engine/design-release-ask.md, decision 4 as the
 // maintainer reversed it on 2026-11-16).
 func ReleaseQuestion() string {
 	return "Check for new hardn releases, once a day? [Y/n]:"

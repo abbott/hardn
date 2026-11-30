@@ -16,8 +16,8 @@ import (
 )
 
 // The Configuration screen's mocks (docs/roadmap.md, "Configuration";
-// docs/engine/gallery-config.md, docs/engine/screen-config.md), and, since
-// 2026-11-15, its editing's (docs/engine/design-config-edit.md): "Edit a
+// _internal/docs/engineering/engine/gallery-config.md, _internal/docs/engineering/engine/screen-config.md), and, since
+// 2026-11-15, its editing's (_internal/docs/engineering/engine/design-config-edit.md): "Edit a
 // setting", a value's flow, a list's screen.
 // "uigallery config" lists them and "play config" runs hardn's screen
 // (pkg/screens/config) on them. The listing's first mock, "menu", is the
@@ -76,9 +76,9 @@ func configTypical() string {
 }
 
 // configUnusedYML is configTypical with keys nothing reads. permitRootLogin is
-// not one: Run All reads it (docs/engine/design-root-login-key.md); nor,
+// not one: Run All reads it (_internal/docs/engineering/engine/design-root-login-key.md); nor,
 // since 2026-11-30, sshListenAddress
-// (docs/engine/design-ssh-listen-address.md), which sshKeyPath replaces
+// (_internal/docs/engineering/engine/design-ssh-listen-address.md), which sshKeyPath replaces
 // here.
 const configUnusedYML = "sudoNoPassword: false\nenableLynis: true\nsshKeyPath: .ssh\n" +
 	"logFile: /srv/log/hardn.log\n"

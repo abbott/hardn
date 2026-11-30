@@ -436,7 +436,7 @@ func TestBaselineReminderOnFlag(t *testing.T) {
 // neither log, each over its size: hardn's log is not opened, and no
 // rotation, rename or append reaches the audit log. hardn check --accept,
 // which writes its record, rotates the audit log first, and still leaves
-// hardn's log alone (docs/engine/design-log-rotation.md, decision 6).
+// hardn's log alone (_internal/docs/engineering/engine/design-log-rotation.md, decision 6).
 func TestCheckNeverRotates(t *testing.T) {
 	s := newCheckSeams()
 	if r := s.run(t, "check", "--accept"); r.ended {

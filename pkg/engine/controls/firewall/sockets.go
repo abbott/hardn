@@ -21,7 +21,7 @@ import (
 // with ssh.socket's Listen entries on a socket-activated host), checked
 // against the sockets ss shows bound. Both configured sources are
 // configuration: between an edit and the reload that applies it, what accepts
-// connections is what is bound (docs/engine/check-ssh.md §2.12, §6). Enable's
+// connections is what is bound (_internal/docs/engineering/engine/check-ssh.md §2.12, §6). Enable's
 // refusals and the Firewall screen's SSH rows read them too, this one reading
 // (decision 2).
 type Sockets struct {
@@ -53,7 +53,7 @@ type Sockets struct {
 // (Listeners.Known) and every listener of it is bound (reload.Unbound, the
 // rule reload.CheckInEffect uses). Without ss they are not established on
 // any host: the configured set is configuration, and whether SSH gets
-// through is this row's claim (docs/engine/check-firewall.md §2.3), where
+// through is this row's claim (_internal/docs/engineering/engine/check-firewall.md §2.3), where
 // SSH Port lets the configured set stand off a socket-activated host.
 func ReadSockets(ctx context.Context, sys host.System, f detect.Facts) Sockets {
 	s := Sockets{mode: f.SSH.Mode}

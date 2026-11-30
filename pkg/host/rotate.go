@@ -21,7 +21,7 @@ const (
 // RotateFile renames the regular file name to name.1 once it holds more
 // than limit bytes, after moving name.1 to name.2 and so on up to
 // name.keep, whose content is replaced, so the oldest copy is deleted
-// (docs/engine/design-log-rotation.md). They are renames in the one
+// (_internal/docs/engineering/engine/design-log-rotation.md). They are renames in the one
 // directory, opened through the guarded walk, so a copy keeps its mode and
 // owner, nothing is copied or compressed, and a process that has the file
 // open goes on writing to it under its new name. It creates no file: the

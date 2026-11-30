@@ -492,7 +492,7 @@ func TestRecorderSteps(t *testing.T) {
 // platform its note names, as the engine establishes it (detect.Detect,
 // engine.Options.Detect's default): every fact established, with no error,
 // and the ones the steps branch on as listed. Ubuntu 26.04's sudo is
-// sudo-rs, as the VM run found it (docs/safety/vmtest.md §4.9); a Proxmox
+// sudo-rs, as the VM run found it (_internal/docs/engineering/safety/vmtest.md §4.9); a Proxmox
 // VE node has none. The platforms no scenario runs on, Debian 12's cloud
 // image and Alpine 3.23, are checked alike.
 func TestScenarioHosts(t *testing.T) {

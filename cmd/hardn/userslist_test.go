@@ -13,7 +13,7 @@ import (
 )
 
 // -c and -u with hardn.yml's users, and the start warnings of the keys it
-// replaces (docs/engine/design-users-list.md, decisions 1 (a) and 4 (a),
+// replaces (_internal/docs/engineering/engine/design-users-list.md, decisions 1 (a) and 4 (a),
 // and §7), on the User Management host: george there, an admin with no
 // key.
 

@@ -790,7 +790,7 @@ func TestFindingCodes(t *testing.T) {
 	want = append(want, users.CodePasswordNotSet)                                                                                // next/sudo-password-opt-in
 	want = append(want, users.CodeNoKey)                                                                                         // next/s5-control
 	want = append(want, output.CodeDetailsUnreadable)                                                                            // next/s1-readers
-	want = append(want, output.CodeNotCompared)                                                                                  // hardn check (docs/engine/design-check.md)
+	want = append(want, output.CodeNotCompared)                                                                                  // hardn check (_internal/docs/engineering/engine/design-check.md)
 	want = append(want, ssh.CodePasswordBypass, ssh.CodeSSHDUnfixed, ssh.CodeFixUnknown)                                         // CVE-2026-123158
 	want = append(want, ssh.CodeSSHDUnfixedLatent)                                                                               // its line with no password path
 	want = append(want, firewall.CodePortsBlocked, firewall.CodePortsUnread)                                                     // the other listeners Enable blocks
@@ -798,7 +798,7 @@ func TestFindingCodes(t *testing.T) {
 	want = append(want, users.CodeEmptyPassword)                                                                                 // account hygiene
 	want = append(want, engine.CodeCustom, updates.CodeRaspiOSNotUpgraded)                                                       // custom distributions
 	want = append(want, updates.CodeLastRunFailed, updates.CodeLastRunOverdue)                                                   // the Last Run row
-	// Allowed Users' warnings (docs/engine/design-allowed-users.md, R5)
+	// Allowed Users' warnings (_internal/docs/engineering/engine/design-allowed-users.md, R5)
 	want = append(want, sshchange.CodeUsersKeysOut, sshchange.CodeUsersNoAccount, sshchange.CodeUsersRootOut, sshchange.CodeUsersRootOff, sshchange.CodeUsersUsername)
 	want = append(want, sshchange.CodeCreateNotListed) // a user hardn creates (B5)
 	want = append(want, steps.CodeListenLate)          // sshd's listen address: what hardn can't check

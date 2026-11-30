@@ -12,7 +12,7 @@ import (
 	"github.com/abbott/hardn/pkg/host"
 )
 
-// The last-login records (account hygiene, docs/engine/screen-accounts.md):
+// The last-login records (account hygiene, _internal/docs/engineering/engine/screen-accounts.md):
 // the two files that hold each account's last login for as long as the
 // account lives, which wtmp, rotated, does not.
 const (

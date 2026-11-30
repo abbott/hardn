@@ -28,7 +28,7 @@ import (
 	"github.com/abbott/hardn/pkg/ui/nav"
 )
 
-// createAdmin is -c (docs/engine/design-users-list.md, decision 4 (a)):
+// createAdmin is -c (_internal/docs/engineering/engine/design-users-list.md, decision 4 (a)):
 // the User control's Create of every user hardn.yml lists who has no
 // account, in one plan; a listed user there as asked is skipped, and one
 // there and not as asked refuses -c, as a name taken does. With -u NAME,

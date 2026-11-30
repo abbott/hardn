@@ -25,7 +25,7 @@ import (
 // showed: Partial ⭘ in status.warn, Unknown ? and Not Applicable – in
 // text.muted, ⛬ on the risk level alone. The current set is that set, as
 // the theme holds it; the others are the candidates set aside, and a strip
-// sets each candidate beside ⛛ ⭘ ⛬ (docs/engine/gallery-glyphs.md).
+// sets each candidate beside ⛛ ⭘ ⛬ (_internal/docs/engineering/engine/gallery-glyphs.md).
 //
 // It draws the rows itself, on the components' grid (draw.go), styled
 // through the theme's slots' Render methods (paint) and measured with
@@ -371,7 +371,7 @@ func glyphsNote(c component.Ctx) []string {
 			" in status.warn, Unknown " + g.Unknown + " and Not Applicable " + g.NotApplicable +
 			" in text.muted, " + g.Risk + " for the risk level. The other sets were set aside.",
 		lists,
-		"See docs/engine/gallery-glyphs.md.",
+		"See _internal/docs/engineering/engine/gallery-glyphs.md.",
 	}
 }
 

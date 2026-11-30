@@ -5,7 +5,7 @@ import (
 	"github.com/abbott/hardn/pkg/ui/flow"
 )
 
-// The Firewall screen on Rocky Linux and AlmaLinux (docs/engine/el-firewalld.md
+// The Firewall screen on Rocky Linux and AlmaLinux (_internal/docs/engineering/engine/el-firewalld.md
 // §1.6): firewalld's section, item 1 (Install, Enable or Disable), Disable
 // beside Enable where firewalld starts at boot, and Return. No profiles or
 // interfaces items: those are ufw's. pkg/screens/firewall fills it from the
@@ -66,7 +66,7 @@ type Firewalld struct {
 	Rows []component.KeyValue
 	// Ports are the section Ports' rows, the listening ports against the
 	// rules (FirewallPorts.Rows), after firewalld's; none, no section
-	// (docs/engine/screen-ports.md).
+	// (_internal/docs/engineering/engine/screen-ports.md).
 	Ports []component.KeyValue
 	// First is what item 1 does; Risk, that its plan is lockout-risk, which
 	// marks the item.

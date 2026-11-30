@@ -9,7 +9,7 @@ import (
 
 // Class is what a host's automatic updates install, by the origins
 // unattended-upgrade allows: the Updates row of the Auto Updates screen
-// (docs/engine/gallery-updates-row.md §4). The wider class is the greater.
+// (_internal/docs/engineering/engine/gallery-updates-row.md §4). The wider class is the greater.
 type Class int
 
 const (

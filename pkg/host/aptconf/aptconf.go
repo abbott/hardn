@@ -8,7 +8,7 @@
 // detect.ErrUnrecognised, never a guess.
 //
 // Everything goes through host.System (depguard aptconf-through-host).
-// docs/safety/aptconf.md gives the rules and their sources.
+// _internal/docs/engineering/safety/aptconf.md gives the rules and their sources.
 package aptconf
 
 import (

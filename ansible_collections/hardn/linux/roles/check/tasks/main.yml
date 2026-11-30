@@ -1,6 +1,6 @@
 ---
 # hardn check, or hardn check --accept, once. The last task, "hardn check",
-# is ok, changed or failed as docs/engine/design-ansible.md §4.3 maps
+# is ok, changed or failed as _internal/docs/engineering/engine/design-ansible.md §4.3 maps
 # hardn's exit and report. There is no switch to fail on a difference.
 
 # hardn_check_accept may arrive as a string ("false" from -e or INI vars):

@@ -13,7 +13,7 @@
 // read: an RSA key under it, which that sshd refuses, is still listed and
 // counted.
 //
-// docs/safety/authkeys.md describes what it reads and plans, and what is
+// _internal/docs/engineering/safety/authkeys.md describes what it reads and plans, and what is
 // written but not yet run on a Linux host.
 package authkeys
 

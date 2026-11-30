@@ -229,7 +229,7 @@ func planSet(ctx context.Context, sys host.System, f detect.Facts, r Reading) ([
 }
 
 // badServers refuses servers the host package does not write: the second
-// check (docs/engine/screen-timesync.md §2).
+// check (_internal/docs/engineering/engine/screen-timesync.md §2).
 func badServers(err error) error {
 	return steps.Refuse(codeBadServers, ErrBadServers, err, "hardn.yml's ntpServers is not valid", tryAgain)
 }

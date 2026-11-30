@@ -5,7 +5,7 @@ package main
 // for every path that changes the host through it, -g and the main menu's
 // DNS screen now, the next slices' flags and screens after them, from what
 // hardn confirm and hardn rollback already build (revert.go, confirm.go).
-// docs/engine/cmd-engine.md says where each option comes from.
+// _internal/docs/engineering/engine/cmd-engine.md says where each option comes from.
 
 import (
 	"context"

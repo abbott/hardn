@@ -8,7 +8,7 @@ import (
 )
 
 // SyslogServer is one block of hardn.yml's syslogServers: a syslog server
-// Syslog Settings sets (docs/engine/design-syslog-servers.md §2.1).
+// Syslog Settings sets (_internal/docs/engineering/engine/design-syslog-servers.md §2.1).
 type SyslogServer struct {
 	// Server is the server's IPv4 address or name.
 	Server string `yaml:"server,omitempty"`

@@ -16,7 +16,7 @@
 // checked as a copy before it is renamed into place, and the whole
 // configuration again after, with the old files put back if it fails.
 //
-// docs/safety/sudoers.md describes the guarantees, the platform facts they
+// _internal/docs/engineering/safety/sudoers.md describes the guarantees, the platform facts they
 // rest on and what is written but not yet run on a Linux host.
 package sudoers
 

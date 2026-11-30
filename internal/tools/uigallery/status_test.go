@@ -27,7 +27,7 @@ import (
 // checks, header probe and risk level over the simulated hosts. Nothing
 // here runs a command or reads a file outside the fake.
 
-// wantStatus is a status host's main menu as docs/engine/gallery-status.md
+// wantStatus is a status host's main menu as _internal/docs/engineering/engine/gallery-status.md
 // §5 lists it: each scored control's state and detail in the rows' order
 // (risk.Rows: Kernel after Firewall, and no DNS), the risk
 // level, its gloss and score, the lines under the rows, the alert, the

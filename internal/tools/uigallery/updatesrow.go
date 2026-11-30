@@ -12,7 +12,7 @@ import (
 	"github.com/abbott/hardn/pkg/ui/screen"
 )
 
-// The Updates row's mocks (docs/engine/gallery-updates-row.md): the Auto
+// The Updates row's mocks (_internal/docs/engineering/engine/gallery-updates-row.md): the Auto
 // Updates screen with a row saying what the host's automatic updates
 // install, on every family, in the words the maintainer decided on
 // 2026-11-18. Rocky Linux, AlmaLinux and RHEL have the row already

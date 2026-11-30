@@ -14,11 +14,11 @@ import (
 )
 
 // The Account Review mocks (account hygiene;
-// docs/engine/gallery-accounts.md, adopted 2026-11-13): read only, a listing
+// _internal/docs/engineering/engine/gallery-accounts.md, adopted 2026-11-13): read only, a listing
 // alone. Each mock is a reading of the User control (usersctl.Review),
 // written here by hand, drawn through hardn's own mapping
 // (usrscreen.AccountsView), as hardn's User Management screen draws it
-// (docs/engine/screen-accounts.md). No host is read here: "play users" runs
+// (_internal/docs/engineering/engine/screen-accounts.md). No host is read here: "play users" runs
 // the screen itself on the simulated hosts, item 3 with it.
 
 // accountsPrefix names the listing and its goldens.

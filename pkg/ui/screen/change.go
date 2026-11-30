@@ -17,7 +17,7 @@ type Change struct {
 }
 
 // What the screens that set hardn.yml's value on a service share (Syslog
-// Settings, NTP Settings; docs/engine/gallery-timesync.md §5): the hardn.yml
+// Settings, NTP Settings; _internal/docs/engineering/engine/gallery-timesync.md §5): the hardn.yml
 // row and the two-item menu. Whose setting the host's is, and what makes
 // Set unavailable, are each screen's own.
 const (

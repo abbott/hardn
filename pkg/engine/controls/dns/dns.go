@@ -15,7 +15,7 @@
 // the save of hardn.yml after it (steps.PlanSave); every refusal comes
 // before any change, with a report (steps.Refusal). The host's search
 // domains are kept (decision 2).
-// docs/engine/control-dns.md has every status line, refusal and word, all
+// _internal/docs/engineering/engine/control-dns.md has every status line, refusal and word, all
 // proposed but the two details the maintainer adopted on 2026-10-23.
 //
 // The package reaches the host only through host.System (depguard
@@ -83,7 +83,7 @@ const (
 
 // ErrEL: hardn doesn't change DNS on the EL distributions yet;
 // NetworkManager or cloud-init manages resolv.conf there
-// (docs/engine/el-changes.md, el-rhel.md §6). Its text is the registry's
+// (_internal/docs/engineering/engine/el-changes.md, el-rhel.md §6). Its text is the registry's
 // description; a host's refusal names its own distribution (elRefusal).
 var ErrEL = errors.New("hardn doesn't change DNS on Rocky Linux, AlmaLinux, RHEL, CentOS Stream or Oracle Linux yet")
 

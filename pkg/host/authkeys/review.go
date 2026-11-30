@@ -13,7 +13,7 @@ import (
 	"github.com/abbott/hardn/pkg/host/accounts"
 )
 
-// What the SSH Keys screen reads (docs/engine/screen-keys.md): every
+// What the SSH Keys screen reads (_internal/docs/engineering/engine/screen-keys.md): every
 // account's files, and in each every key, those Read leaves out as no way to
 // log in among them. It reads only.
 

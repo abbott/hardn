@@ -16,7 +16,7 @@ import (
 
 // The harness's own tests, apart from any slice's table: the trace parser,
 // the new path's end state, the table's checks. Each slice's TestParity
-// runs the whole of it (pkg/screens/dns's: docs/engine/parity-dns.md).
+// runs the whole of it (pkg/screens/dns's: _internal/docs/engineering/engine/parity-dns.md).
 // Synthetic values only: 192.0.2.0/24, example.net.
 
 // legacyGolden is a characterization golden in pkg/characterization's

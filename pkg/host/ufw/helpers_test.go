@@ -17,7 +17,7 @@ import (
 
 // The answers below follow ufw 0.36.2's sources (backend_iptables.py
 // get_status and set_rule, frontend.py set_enabled and set_default_policy,
-// ufw-init-functions; docs/safety/ufw.md §3), not output captured from a
+// ufw-init-functions; _internal/docs/engineering/safety/ufw.md §3), not output captured from a
 // host.
 
 var notPVE = detect.Proxmox{Installed: detect.No}

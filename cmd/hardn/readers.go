@@ -1,12 +1,12 @@
 package main
 
 // System Details and Logs (refactor plan slice 1, unit (d), next/s1-replace;
-// docs/engine/screen-system-details.md §7; plan §3.14: the legacy path replaced, not
+// _internal/docs/engineering/engine/screen-system-details.md §7; plan §3.14: the legacy path replaced, not
 // gated): main menu 9 and 10 run the two screens (pkg/screens/systemdetails,
 // pkg/screens/logs), which pkg/screens/mainmenu reaches through the hooks set here,
 // so that pkg/screens/mainmenu builds no reader; main menu 8 runs the Configuration
 // group, whose item 1 is the Configuration screen (pkg/screens/config;
-// docs/engine/screen-config.md), which also edits hardn.yml through the engine
+// _internal/docs/engineering/engine/screen-config.md), which also edits hardn.yml through the engine
 // (runConfigScreen), as the other screens save; hardn
 // system-details, hardn config and -p print through the same packages. All of this only reads, under
 // plan only as live, on a host with no run log; neither opens hardn's log nor writes

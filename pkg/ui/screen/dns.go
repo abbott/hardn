@@ -10,11 +10,11 @@ import (
 
 // The DNS screen (refactor plan slice 2, unit (c), next/s2-screen):
 // origin/main's DNS screen (pkg/menu dns_menu.go) on the sub-menu layout,
-// as the maintainer adopted its mock on 2026-10-22 (docs/engine/
+// as the maintainer adopted its mock on 2026-10-22 (_internal/docs/engineering/engine/
 // gallery-dns.md §4, decisions 2, 3, 4 and 8), drawn from a reading of the
 // host and of hardn.yml (DNS). pkg/ui cannot reach the host: pkg/screens/dns
 // reads it, through the DNS control and pkg/host/dns, fills DNS and runs
-// the items (docs/engine/screen-dns.md). The words are origin/main's where
+// the items (_internal/docs/engineering/engine/screen-dns.md). The words are origin/main's where
 // it has them; every other one is proposed (screen-dns.md, its words
 // table).
 

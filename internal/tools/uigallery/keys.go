@@ -21,7 +21,7 @@ import (
 )
 
 // The SSH Keys screen's mocks (the roadmap's "SSH key review";
-// docs/engine/gallery-keys.md, adopted 2026-11-13; screen-keys.md): read only.
+// _internal/docs/engineering/engine/gallery-keys.md, adopted 2026-11-13; screen-keys.md): read only.
 // "uigallery keys" lists them and "play keys" runs the real screen
 // (pkg/screens/sshkeys) on one. Each mock is a host's passwd and its accounts'
 // authorized_keys, read by the screen's own reading (sshkeys.Read) from a fake

@@ -8,11 +8,11 @@ import (
 )
 
 // Editing hardn.yml from the Configuration screen
-// (docs/engine/design-config-edit.md, adopted 2026-11-15): the screen's one
+// (_internal/docs/engineering/engine/design-config-edit.md, adopted 2026-11-15): the screen's one
 // item, "Edit a setting"; the keys it edits, numbered, each with its value
 // (ConfigEdit); a list key's screen, its entries and Add and Remove, and
 // for users a user's Add key and Remove key (ConfigList;
-// docs/engine/design-users-list.md, decision 7 (a)); and the title bar a key's flow runs under (ConfigStep). Here
+// _internal/docs/engineering/engine/design-users-list.md, decision 7 (a)); and the title bar a key's flow runs under (ConfigStep). Here
 // with no colour and ASCII glyphs:
 //
 //	# Edit a setting ###############################################
@@ -63,7 +63,7 @@ const (
 // configEditKeys are the keys Configuration edits, in the menu's order
 // (decision 1 (a)): the keys no other screen saves, checkReleases, and
 // enableAutoUpdates, which Auto Updates saves only as it changes the host;
-// then sshListenAddress (docs/engine/design-ssh-listen-address.md §4),
+// then sshListenAddress (_internal/docs/engineering/engine/design-ssh-listen-address.md §4),
 // last, so that each item before it keeps its number.
 var configEditKeys = []string{
 	"users", "sshPort", "permitRootLogin", "enableUfwSshPolicy", "configureDns",

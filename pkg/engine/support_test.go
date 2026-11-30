@@ -100,7 +100,7 @@ func checkBestEffort(t *testing.T, p *Plan, want string) {
 	}
 }
 
-// TestEndOfSupportFinding (docs/engine/gallery-eol.md, adopted 2026-11-13):
+// TestEndOfSupportFinding (_internal/docs/engineering/engine/gallery-eol.md, adopted 2026-11-13):
 // a plan made on a release whose vendor support ends within 90 days, or has
 // ended, by the engine's clock, carries one finding of it, at every support
 // level, after the best-effort one; a release further from its date, with

@@ -17,7 +17,7 @@ import (
 const AuditPath = "/var/log/hardn/audit.jsonl"
 
 // LegacyLogPath is the log hardn has written since v0.3.x, as the brief's
-// [Verify] asked it recorded (docs/refactor/phase0-findings.md §6, [V]):
+// [Verify] asked it recorded (_internal/docs/engineering/refactor/phase0-findings.md §6, [V]):
 // main() opens it before flags are parsed (V26), O_CREATE|O_APPEND, 0644,
 // in a directory made 0755; each line is Go's log.LstdFlags date and time,
 // then "ERROR: ", "WARNING: ", "INFO: ", "SUCCESS: " or "INSTALLED: " and
@@ -27,7 +27,7 @@ const AuditPath = "/var/log/hardn/audit.jsonl"
 // it.
 const LegacyLogPath = "/var/log/hardn.log"
 
-// The logs' rotation (docs/engine/design-log-rotation.md, decision 3): a
+// The logs' rotation (_internal/docs/engineering/engine/design-log-rotation.md, decision 3): a
 // log over its size is renamed to <path>.1 before the next line, the
 // older copies moved up and the oldest deleted (host.System.RotateFile).
 // Fixed: no hardn.yml key.

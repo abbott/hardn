@@ -77,7 +77,7 @@ func droppedFindings(ds []migrate.Carried) []engine.Finding {
 }
 
 // The conversions above, exported for the status controls
-// (next/p4-check-ssh, docs/engine/checks.md §1.7), so that a check codes a
+// (next/p4-check-ssh, _internal/docs/engineering/engine/checks.md §1.7), so that a check codes a
 // primitive's finding as a plan does, and the next area adds its
 // primitive's here rather than a copy of its own.
 

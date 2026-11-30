@@ -1,6 +1,6 @@
 ---
 # The check role against tests/fake-hardn: one case per part of the
-# "check" row of docs/engine/design-ansible.md §4.3, and --accept. run.sh
+# "check" row of _internal/docs/engineering/engine/design-ansible.md §4.3, and --accept. run.sh
 # runs it twice, plainly and with --check; a case runs in the modes it
 # names (default: plain only).
 - name: Check role

@@ -604,7 +604,7 @@ func TestRevertSeamsAreReal(t *testing.T) {
 
 // TestRevertPlansRegistered: `hardn rollback` and the timer undo the plan
 // steps of the seven units whose rollback is their own
-// (docs/safety/revert-plans.md), and of no other.
+// (_internal/docs/engineering/safety/revert-plans.md), and of no other.
 func TestRevertPlansRegistered(t *testing.T) {
 	units := []string{plans.UnitPVEKeys, plans.UnitSudoers, plans.UnitDNS, plans.UnitAlpine, plans.UnitFirewalld, plans.UnitSELinux, plans.UnitFirewalldEnable}
 	for _, u := range units {

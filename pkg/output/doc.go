@@ -8,7 +8,7 @@
 //     changes, status, findings, errors), version SchemaVersion, shared with
 //     the audit log's Record. Build maps a Run (engine.Report, engine.Plan,
 //     engine.Result, detect.Facts) to one; the engine's types are not the
-//     wire format (docs/engine/engine.md §7).
+//     wire format (_internal/docs/engineering/engine/engine.md §7).
 //   - The code registry (codes.go, one file): a stable SCREAMING_SNAKE code
 //     for every error, finding and boot outcome hardn reports. CodeOf
 //     matches an error by errors.Is and errors.As, the more specific entry
@@ -34,7 +34,7 @@
 // and hardn system-details --output json (slice 1, unit (d): Build,
 // WriteJSON), hardn check --output json, and the operation flags with
 // --output json (Emit's FormatJSON; approved 2026-11-18,
-// docs/engine/design-ansible.md D1); nothing else. hardn system-details --output
+// _internal/docs/engineering/engine/design-ansible.md D1); nothing else. hardn system-details --output
 // markdown is the report to hand over (WriteMarkdown): the same run, with
 // the status checks and the risk level, as one Markdown document for a
 // person. Since next/p3-startup it appends
@@ -42,7 +42,7 @@
 // (Append, NewRecord), and since next/audit-records each hardn confirm and
 // hardn rollback (<id>, --abandon, --boot), with who ran it (BuildRevert,
 // NewRevertRecord). docs/reference/output.md is the public contract;
-// docs/engine/output.md says what this package guarantees.
+// _internal/docs/engineering/engine/output.md says what this package guarantees.
 //
 // It reaches the host only through host.System (depguard rule
 // output-through-host) and renders only through pkg/ui.

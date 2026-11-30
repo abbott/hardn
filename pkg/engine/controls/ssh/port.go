@@ -40,7 +40,7 @@ func (Port) Applies(detect.Facts) (bool, string) { return true, "" }
 // daemon-reload whatever is bound (reload.CheckInEffect refuses it too);
 // elsewhere (a stock Alpine is said not to ship ss, [unverified]) the
 // configured set stands, and the evidence says so. On Proxmox VE,
-// pve.CheckSSH's Port22. docs/engine/check-ssh.md lists each status line.
+// pve.CheckSSH's Port22. _internal/docs/engineering/engine/check-ssh.md lists each status line.
 func (Port) Check(ctx context.Context, sys host.System, f detect.Facts) (engine.Status, error) {
 	r, err := read(ctx, sys, f)
 	if err != nil {

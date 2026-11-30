@@ -51,7 +51,7 @@
 # Design-system review screenshots (freeze PNGs) and README images
 !docs/**/*.png
 
-# The Ansible collection, every file (docs/engine/design-ansible.md §4.2)
+# The Ansible collection, every file (_internal/docs/engineering/engine/design-ansible.md §4.2)
 !/ansible_collections/**
 
 # Allow directories (to enable more granular allow rules)

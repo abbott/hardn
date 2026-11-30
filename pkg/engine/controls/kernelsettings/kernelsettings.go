@@ -1,5 +1,5 @@
 // Package kernelsettings holds the Kernel Settings control
-// (docs/roadmap.md, "sysctl"; docs/engine/gallery-sysctl.md, adopted
+// (docs/roadmap.md, "sysctl"; _internal/docs/engineering/engine/gallery-sysctl.md, adopted
 // 2026-11-14, built in its §9): the kernel's network and
 // kernel settings against hardn's baseline, and the two changes that set
 // the ones below it or put the earlier values back.

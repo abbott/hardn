@@ -3,13 +3,13 @@ package screen
 import "github.com/abbott/hardn/pkg/ui/component"
 
 // The listening ports (docs/roadmap.md, "Listening ports"; the mock unit,
-// next/listening-ports, docs/engine/gallery-ports.md): what something on the
+// next/listening-ports, _internal/docs/engineering/engine/gallery-ports.md): what something on the
 // host listens on, as ss lists it (ss -Htlnp, ss -Hulnp), set against the firewall's rules
 // on the Firewall screen (FirewallPorts) and listed plainly on System Details
 // (Listeners). Adopted 2026-11-13 ("Adopt all"); there is no Figma frame.
 // pkg/ui cannot reach the host: pkg/screens/firewall and
 // pkg/screens/systemdetails read ss and the rules and fill them
-// (docs/engine/screen-ports.md).
+// (_internal/docs/engineering/engine/screen-ports.md).
 
 // The ports' words (gallery-ports.md, "Words"). "Not filtered", "ss not
 // installed" and "ss failed" are the Firewall screen's SSH section's; "Some

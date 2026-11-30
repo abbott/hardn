@@ -6,13 +6,13 @@ import (
 )
 
 // The Run All screen (refactor plan slice 8, unit (c), next/s8-screen): the
-// mock the maintainer adopted on 2026-11-04 (docs/engine/gallery-runall.md
+// mock the maintainer adopted on 2026-11-04 (_internal/docs/engineering/engine/gallery-runall.md
 // §5 and §6, "Adopt all, start (b)"). One screen: the "Controls" section,
 // each row Run All's outcome alone (decision 10 (a)), and one item, Apply
 // all; then the change's words, its review grouped by control. pkg/ui
 // cannot reach the host: pkg/screens/runall reads it with Run All's
 // planner (pkg/engine/runall), fills these with its rows, and runs the item
-// (docs/engine/screen-runall.md).
+// (_internal/docs/engineering/engine/screen-runall.md).
 
 // The screen's words: decided (gallery-runall.md §6, decision 9). The
 // title, the question and the outcomes are the planner's too

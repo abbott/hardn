@@ -15,7 +15,7 @@ import (
 )
 
 // setupFacts is the read-only report: what each primitive reads on this
-// host, against the tables of docs/safety/*.md §4. It changes nothing; a
+// host, against the tables of _internal/docs/engineering/safety/*.md §4. It changes nothing; a
 // read that fails is printed and the report goes on.
 func setupFacts(*flag.FlagSet) func(context.Context, *driver) error {
 	return func(ctx context.Context, d *driver) error {

@@ -11,7 +11,7 @@
 // (CheckAppArmor) and Lynis are reports: NotApplicable unless AppArmor is
 // already enabled, with a note on what enabling it takes.
 //
-// docs/safety/alpine.md describes the guarantees, the platform facts they
+// _internal/docs/engineering/safety/alpine.md describes the guarantees, the platform facts they
 // rest on and what is written but not yet run on an Alpine host.
 package alpine
 

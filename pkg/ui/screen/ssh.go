@@ -9,13 +9,13 @@ import (
 
 // The SSH Login screen (refactor plan slice 6, unit (c), next/s6-screen):
 // Figma's 02-SSH_LOGIN and SSH_LOGIN-TOGGLE_CONFIRMATION as the maintainer
-// adopted their mocks on 2026-11-03 (docs/engine/gallery-ssh.md §3 and §5,
+// adopted their mocks on 2026-11-03 (_internal/docs/engineering/engine/gallery-ssh.md §3 and §5,
 // "Adopt all, start (b)", with the words of §6). One screen, titled "SSH"
 // since 2026-11-15: the one SSH row (SSH Login, SSH Auth and SSH Port), the SSH Configuration section, and the items
 // named by their result (P-12); and each change's words. pkg/ui cannot reach
 // the host: pkg/screens/ssh reads it through the SSH Login control
 // (pkg/engine/controls/sshchange), fills these with its rows, and runs the
-// items (docs/engine/screen-ssh.md).
+// items (_internal/docs/engineering/engine/screen-ssh.md).
 
 // The screen's words: decided (gallery-ssh.md §6), Figma's where it has
 // them; the heading and the prompt every menu's (fixtureHeading,
@@ -66,8 +66,8 @@ const (
 )
 
 // Brute-force limiting's row: its words adopted
-// (docs/engine/gallery-bruteforce.md §4, 2026-11-13); pkg/screens/ssh fills
-// it from sshd -T (docs/engine/screen-bruteforce.md).
+// (_internal/docs/engineering/engine/gallery-bruteforce.md §4, 2026-11-13); pkg/screens/ssh fills
+// it from sshd -T (_internal/docs/engineering/engine/screen-bruteforce.md).
 const (
 	SSHLimitKey = "Brute-Force Limit"
 
@@ -130,7 +130,7 @@ const (
 	SSHListenItem   = "8" // Listen address, where Listen is set
 )
 
-// The listen address's words (docs/engine/design-ssh-listen-address.md
+// The listen address's words (_internal/docs/engineering/engine/design-ssh-listen-address.md
 // §3, adopted 2026-11-30): the item, its field and the field's refusals.
 const (
 	sshListenLabel = "Listen address"

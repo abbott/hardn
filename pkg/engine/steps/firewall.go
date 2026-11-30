@@ -302,7 +302,7 @@ func ufwStateErr(err error) error {
 // stops at the first undo that fails, and this undo, a boot link, must not stand
 // in the way of "ufw disable", which is what reverses a lockout. It is checked by
 // reading again once it ran (ErrVerify). "ufw enable" adds no runlevel, and
-// ENABLED is not what starts ufw.service (docs/safety/ufw.md §3).
+// ENABLED is not what starts ufw.service (_internal/docs/engineering/safety/ufw.md §3).
 func UFWBootChange(prefix string, f detect.Facts) engine.Change {
 	argv, undo := []string{"systemctl", "enable", "ufw.service"}, []string{"systemctl", "disable", "ufw.service"}
 	if f.Init.Kind == detect.OpenRC {

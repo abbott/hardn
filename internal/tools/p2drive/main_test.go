@@ -1108,7 +1108,7 @@ func (l *lockedBuffer) String() string {
 }
 
 // TestFacts: the read-only report changes nothing and prints what
-// docs/safety/vmtest.md §4 says to look for.
+// _internal/docs/engineering/safety/vmtest.md §4 says to look for.
 func TestFacts(t *testing.T) {
 	for _, tc := range []struct {
 		name  string

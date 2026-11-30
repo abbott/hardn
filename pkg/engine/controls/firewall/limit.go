@@ -11,7 +11,7 @@ import (
 	"github.com/abbott/hardn/pkg/host/ufw"
 )
 
-// Limit SSH (docs/engine/gallery-bruteforce.md, adopted 2026-11-13): ufw's
+// Limit SSH (_internal/docs/engineering/engine/gallery-bruteforce.md, adopted 2026-11-13): ufw's
 // limit rule on SSH's ports, which refuses an address that opens 6 or more
 // connections in 30 seconds (ufw(8)). It replaces the plain allow of the
 // port and nothing else, so the port always has a rule that lets SSH

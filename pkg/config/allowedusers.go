@@ -11,7 +11,7 @@ import (
 
 // AllowedUsers is hardn.yml's sshAllowedUsers: the accounts sshd lets log
 // in, hardn's one AllowUsers line in 00-hardn.conf
-// (docs/engine/design-allowed-users.md, B1 and R1). The key was retired
+// (_internal/docs/engineering/engine/design-allowed-users.md, B1 and R1). The key was retired
 // from slice 6 until 2026-11-28, and is used again. None, the default: no
 // line, anyone. Not written when unset.
 type AllowedUsers []string

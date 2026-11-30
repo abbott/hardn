@@ -1,7 +1,7 @@
 package main
 
 // The question that turns the release check on
-// (docs/engine/design-release-ask.md), asked before the main menu and
+// (_internal/docs/engineering/engine/design-release-ask.md), asked before the main menu and
 // nowhere else: never for a flag or a subcommand, which never reach
 // releaseAsk, and only on a terminal, as root (the root command has
 // refused any other user by then). Under -n nothing is asked, counted or

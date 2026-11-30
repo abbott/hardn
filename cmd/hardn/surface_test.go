@@ -18,7 +18,7 @@ import (
 )
 
 // TestDisableRootWarning: hardn.yml's disableRootSSH, deprecated for
-// permitRootLogin (docs/engine/design-root-login-key.md, decision 2 (a)),
+// permitRootLogin (_internal/docs/engineering/engine/design-root-login-key.md, decision 2 (a)),
 // and disableRoot, its v0.3.2 name, are warned about on stderr where the
 // configuration loads, with the file and line, in §3's words; with
 // permitRootLogin set too, the warning says that key is used; with both

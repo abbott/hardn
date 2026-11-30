@@ -1,6 +1,6 @@
 // Command p2drive is a dev-only driver for the acceptance of refactor plan
 // Phase 2 (next/p2-vmtest). It composes the safety primitives under pkg/host
-// without the Phase 3 engine, in the order brief 2.3 and docs/safety/revert.md
+// without the Phase 3 engine, in the order brief 2.3 and _internal/docs/engineering/safety/revert.md
 // §7 give the engine, so that brief Phase 2's scenario can run on a
 // disposable VM before the slices exist: the SSH port moved to 2020 under
 // confirm-or-revert (both Port lines during the window, ssh.socket on
@@ -23,7 +23,7 @@
 // alone, a main package cannot be imported, and depguard's dev-tools rule
 // keeps every package outside internal/tools from importing one.
 //
-// Usage (docs/safety/vmtest.md gives the order and what each step proves):
+// Usage (_internal/docs/engineering/safety/vmtest.md gives the order and what each step proves):
 //
 //	p2drive --i-am-on-a-disposable-vm <command> [flags]
 //
@@ -131,7 +131,7 @@ func production() env {
 // holdSignals keeps a hangup, Ctrl-C or SIGTERM from stopping the
 // in-process rollback part-way, until release is called: pkg/engine/hold,
 // as the engine and cmd/hardn's `hardn rollback` hold them
-// (docs/safety/revert.md §2.17; next/p3-engine-boot moved p2drive's own
+// (_internal/docs/engineering/safety/revert.md §2.17; next/p3-engine-boot moved p2drive's own
 // copy there), with its lines "p2drive: SIGTERM received; the rollback
 // finishes first" and "p2drive: SIGHUP received; ..." to log. SIGINT is
 // ignored, which the commands the rollback runs inherit, and they run in
@@ -178,7 +178,7 @@ func commands() []command {
 // hold.
 func run(ctx context.Context, args []string, e env) int {
 	if e.goos == "darwin" {
-		fmt.Fprintln(e.stderr, "p2drive: refused: this is macOS. p2drive changes sshd, the firewall and sudoers, and runs only on a disposable Linux VM (docs/safety/vmtest.md).")
+		fmt.Fprintln(e.stderr, "p2drive: refused: this is macOS. p2drive changes sshd, the firewall and sudoers, and runs only on a disposable Linux VM (_internal/docs/engineering/safety/vmtest.md).")
 		return 2
 	}
 	gate := false
@@ -248,7 +248,7 @@ func usage(w io.Writer) {
 	for _, c := range commands() {
 		fmt.Fprintf(w, "  %-11s %s\n", c.name, c.summary)
 	}
-	fmt.Fprintln(w, "\nSee docs/safety/vmtest.md for the order and what each step proves.")
+	fmt.Fprintln(w, "\nSee _internal/docs/engineering/safety/vmtest.md for the order and what each step proves.")
 }
 
 // driver is one run: the host, the output, and the facts once read.

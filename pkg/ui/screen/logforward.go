@@ -11,13 +11,13 @@ import (
 )
 
 // The Syslog Settings screen (docs/roadmap.md, "Log forwarding";
-// docs/engine/gallery-logforward.md, adopted 2026-11-13; several servers,
-// docs/engine/design-syslog-servers.md, adopted 2026-11-14): whether the
+// _internal/docs/engineering/engine/gallery-logforward.md, adopted 2026-11-13; several servers,
+// _internal/docs/engineering/engine/design-syslog-servers.md, adopted 2026-11-14): whether the
 // host sends its logs to syslog servers, where, and by which file; the
 // servers hardn.yml names; and one or two items named by their result. On
 // the sub-menu layout: there is no Figma frame. pkg/ui cannot reach the
 // host: pkg/screens/logforward reads the logger and fills LogForward
-// (docs/engine/screen-logforward.md).
+// (_internal/docs/engineering/engine/screen-logforward.md).
 
 // The screen's words: decided (gallery-logforward.md, "Words";
 // design-syslog-servers.md §2.4).

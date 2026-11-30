@@ -16,7 +16,7 @@ import (
 
 // Which DHCP client ifupdown-ng runs on Alpine (next/s2-udhcpc; the
 // maintainer's decision of 2026-10-23: udhcpc is reported and asked about
-// only where it is the client in use). docs/safety/dns.md §3 cites
+// only where it is the client in use). _internal/docs/engineering/safety/dns.md §3 cites
 // ifupdown-ng 0.12.1 (Alpine 3.23) and 0.13.0 (Alpine 3.24), Alpine's
 // networking service and OpenRC for each rule below.
 

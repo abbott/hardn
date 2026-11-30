@@ -3,7 +3,7 @@
 // header probe's cross-checks, with the factors that explain it, each
 // drawn under the status row it is about, or as the host block's reboot
 // line (next/p4-risk-lines).
-// docs/engine/risk.md is the one place the scoring is documented: every
+// _internal/docs/engineering/engine/risk.md is the one place the scoring is documented: every
 // weight, threshold and factor, and why.
 //
 // The score is the share of the rows' weight the host earns, in points of
@@ -121,7 +121,7 @@ func row(c engine.Control, w int) Row { return Row{ID: c.ID(), Title: c.Title(),
 // (risk.md §5.1), in the maintainer's order (2026-11-07): Figma's seven,
 // and Kernel between Firewall and Auto Updates, its 5 points taken from
 // Auto Updates' 20 (the maintainer, 2026-11-14;
-// docs/engine/gallery-menu-layout.md, decision 4 (a)). DNS, once a row of
+// _internal/docs/engineering/engine/gallery-menu-layout.md, decision 4 (a)). DNS, once a row of
 // weight 0, is none: the main menu shows it only with a problem.
 var rows = []Row{
 	row(users.Admin{}, 10),

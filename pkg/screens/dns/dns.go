@@ -1,6 +1,6 @@
 // Package dns runs hardn's DNS screen on a host (refactor plan slice 2,
 // the DNS pilot, unit (c), next/s2-screen): origin/main's screen as the
-// maintainer adopted its mock on 2026-10-22 (docs/engine/gallery-dns.md
+// maintainer adopted its mock on 2026-10-22 (_internal/docs/engineering/engine/gallery-dns.md
 // §4), drawn by pkg/ui/screen (screen.DNS) from what the DNS control
 // (pkg/engine/controls/dns) and pkg/host/dns read of the host, and each of
 // its items a change through the plan/apply engine in pkg/ui's canonical
@@ -10,10 +10,10 @@
 // from a fresh reading of the host, with hardn.yml's list as the
 // configuration holds it, the saved one once a change saved it. Run is
 // the one entry point, which cmd/hardn's DNS menu item calls (unit (d));
-// docs/engine/screen-dns.md has its states, its words and its API.
+// _internal/docs/engineering/engine/screen-dns.md has its states, its words and its API.
 //
 // Each change runs through the glue every area's screen shares
-// (pkg/screens/screenkit, docs/engine/screen-kit.md): the flow on the
+// (pkg/screens/screenkit, _internal/docs/engineering/engine/screen-kit.md): the flow on the
 // engine, the configuration adopting what a change saved, a refusal's
 // words. It reaches the host only through host.System, the control,
 // pkg/host/dns and the engine (depguard rules screens-dns-through-host and

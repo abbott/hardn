@@ -9,7 +9,7 @@ import (
 )
 
 // What a control that sets a service's setting shares with the next one
-// (docs/engine/gallery-timesync.md §5): the making of a refusal, and the
+// (_internal/docs/engineering/engine/gallery-timesync.md §5): the making of a refusal, and the
 // few words of an error it says. The words and the codes are each
 // control's.
 

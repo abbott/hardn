@@ -1,6 +1,6 @@
 // Package hold keeps a hangup, Ctrl-C or SIGTERM from stopping hardn while
 // it rolls a change back in its own process (refactor plan P3,
-// next/p3-engine; docs/safety/revert.md §2.17). It is the hold the engine
+// next/p3-engine; _internal/docs/engineering/safety/revert.md §2.17). It is the hold the engine
 // puts around its in-process rollback, cmd/hardn around `hardn rollback`
 // (and its --boot) and p2drive around its in-process rollback (since
 // next/p3-engine-boot, which moved their own copies here, each keeping its

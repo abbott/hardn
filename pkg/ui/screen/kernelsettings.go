@@ -9,7 +9,7 @@ import (
 )
 
 // The Kernel Settings screen (docs/roadmap.md, "sysctl";
-// docs/engine/gallery-sysctl.md, adopted 2026-11-14,
+// _internal/docs/engineering/engine/gallery-sysctl.md, adopted 2026-11-14,
 // built in its §9): main menu 4 (the group's item 4 until 2026-11-14). One row a setting,
 // in plain words: its value, what the value means and, below hardn's
 // baseline, what hardn sets or which file holds it. A row stands for its

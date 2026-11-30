@@ -189,7 +189,7 @@ func sized(t *testing.T, path string, size int64) {
 // TestOpenLogRotates: a log at output.LogMaxSize is opened as it is; one
 // byte over, it is renamed to hardn.log.1 before the command's first line,
 // its mode kept, the four older copies moved up and the fourth deleted,
-// with nothing said (docs/engine/design-log-rotation.md).
+// with nothing said (_internal/docs/engineering/engine/design-log-rotation.md).
 func TestOpenLogRotates(t *testing.T) {
 	envWas, stderrWas, logWas, onWas := stderrEnv, stderr, hardnLog, logOnStderr
 	t.Cleanup(func() { stderrEnv, stderr, hardnLog, logOnStderr = envWas, stderrWas, logWas, onWas })

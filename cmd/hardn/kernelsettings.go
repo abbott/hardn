@@ -1,8 +1,8 @@
 package main
 
 // Kernel Settings on the plan/apply engine (docs/roadmap.md, "sysctl";
-// docs/engine/gallery-sysctl.md, adopted 2026-11-14): main menu 4, Kernel
-// (the Configuration group's item 4 until docs/engine/gallery-menu-layout.md
+// _internal/docs/engineering/engine/gallery-sysctl.md, adopted 2026-11-14): main menu 4, Kernel
+// (the Configuration group's item 4 until _internal/docs/engineering/engine/gallery-menu-layout.md
 // was adopted the same day), runs the Kernel Settings screen
 // (pkg/screens/kernelsettings), which readers.go's withReaderScreens sets.
 // The engine's options are engine.go's. No flag routes to it.

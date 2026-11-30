@@ -6,14 +6,14 @@ import (
 )
 
 // The Auto Updates screen (refactor plan slice 7, unit (c), next/s7-screen):
-// the mock the maintainer adopted on 2026-11-03 (docs/engine/gallery-updates.md
+// the mock the maintainer adopted on 2026-11-03 (_internal/docs/engineering/engine/gallery-updates.md
 // §4, "Adopt all, start (b)", with the words of §5), on the sub-menu layout
 // (no Figma frame). One screen: the Auto Updates row, the Update
 // Configuration section, and one item named by its result (P-12), shown as
 // unavailable (P-22) for a state of the host itself; and each direction's
 // words. pkg/ui cannot reach the host: pkg/screens/updates reads it through
 // the Auto Updates control (pkg/engine/controls/updates), fills these with
-// its rows, and runs the item (docs/engine/screen-updates.md).
+// its rows, and runs the item (_internal/docs/engineering/engine/screen-updates.md).
 
 // The screen's words: decided (gallery-updates.md §5).
 const (
@@ -93,7 +93,7 @@ type Updates struct {
 	// Apk: Alpine, whose updates run by apk-cron.
 	Apk bool
 	// Dnf: Rocky Linux and AlmaLinux, whose updates run by dnf-automatic
-	// (docs/engine/el-updates.md §1.4).
+	// (_internal/docs/engineering/engine/el-updates.md §1.4).
 	Dnf bool
 	// Install: the package (unattended-upgrades, or dnf-automatic with
 	// Dnf) is not installed, so Enable installs it.

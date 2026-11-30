@@ -12,7 +12,7 @@ var accessKeywords = []string{"allowusers", "denyusers", "allowgroups", "denygro
 
 // Access is where sshd's files set AllowUsers, DenyUsers, AllowGroups and
 // DenyGroups, read from the files themselves, not from sshd -T
-// (docs/engine/design-allowed-users.md, R2): a probe with sshd -T -C misses
+// (_internal/docs/engineering/engine/design-allowed-users.md, R2): a probe with sshd -T -C misses
 // a Match block whose list equals the global one, and no Match Group block
 // is probed (match.go).
 type Access struct {

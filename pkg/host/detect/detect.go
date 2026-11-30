@@ -17,7 +17,7 @@
 // sub-fact (SSH.Generator, Proxmox.ClusterFS) beside an established headline
 // fact.
 //
-// docs/safety/detect.md lists each fact's signals, the primary sources they
+// _internal/docs/engineering/safety/detect.md lists each fact's signals, the primary sources they
 // rest on and what is written but not yet run on a Linux host.
 package detect
 

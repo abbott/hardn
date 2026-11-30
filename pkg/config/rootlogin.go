@@ -16,7 +16,7 @@ import (
 
 // RootLogin is the value of the permitRootLogin key: what Run All sets
 // sshd's PermitRootLogin to, by sshd's own values
-// (docs/engine/design-root-login-key.md, adopted 2026-11-29; refactor plan
+// (_internal/docs/engineering/engine/design-root-login-key.md, adopted 2026-11-29; refactor plan
 // §3.17, approved 2026-10-17). A bool cannot say prohibit-password or
 // forced-commands-only, so the string came in beside it; the bool stays a
 // form of its own, not deprecated (the maintainer, 2026-11-07: hardn
@@ -150,7 +150,7 @@ func (c *Config) readRenamed(m *yaml.Node) []string {
 }
 
 // readDisableRoot is disableRootSSH, deprecated
-// (docs/engine/design-root-login-key.md, decision 2 (a)), once the fields,
+// (_internal/docs/engineering/engine/design-root-login-key.md, decision 2 (a)), once the fields,
 // disableRoot (readRenamed) and permitRootLogin (readRootLogin) are read
 // from m, hardn.yml's top-level mapping. True, it is read as
 // permitRootLogin: "no" where the file has no permitRootLogin line, with a
@@ -357,7 +357,7 @@ func (c *Config) hasRootLine() bool {
 }
 
 // RootLoginAsked is what hardn.yml asks sshd's PermitRootLogin to be, as
-// Run All reads it (docs/engine/design-root-login-key.md, decisions 2 and
+// Run All reads it (_internal/docs/engineering/engine/design-root-login-key.md, decisions 2 and
 // 3): permitRootLogin's value where the file has the line, or SetRootLogin
 // gave one; "no" where it has none and disableRootSSH is true (deprecated).
 // ok is false where neither asks: no line, nothing asked. "yes" asks that

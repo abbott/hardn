@@ -26,7 +26,7 @@ linters:
 
   # Linter-specific settings
   settings:
-    # The design system's import rules (docs/design-system/README.md §9.15).
+    # The design system's import rules (_internal/docs/engineering/design_system/README.md §9.15).
     # A rule applies to the files its globs match, as absolute paths:
     # "${base-path}" is this file's directory (run.relative-path-mode's
     # default, cfg), so a glob holds wherever the tree is checked out; "$all"
@@ -127,7 +127,7 @@ linters:
               desc: output goes through term.Env's writer alone (design-system README §9.15)
         # The golden harness and the component states are for tests and the
         # dev tools only. internal/parity, the parity harness every slice's
-        # unit (b2) shares (next/s3-shared; docs/engine/screen-kit.md), is
+        # unit (b2) shares (next/s3-shared; _internal/docs/engineering/engine/screen-kit.md), is
         # test support itself: its files take the golden harness and the
         # recording fake (here), and only tests take it (parity-tests-only).
         test-only:
@@ -142,7 +142,7 @@ linters:
             - pkg: github.com/abbott/hardn/pkg/ui/component/fixture
               desc: the component states are for tests and the gallery only (design-system README §9.14)
             - pkg: github.com/abbott/hardn/pkg/host/hostfake
-              desc: the recording fake System is for tests and the dev tools only (docs/safety/system.md)
+              desc: the recording fake System is for tests and the dev tools only (_internal/docs/engineering/safety/system.md)
         # The parity harness takes a test's *testing.T: only tests take it,
         # the dev tools' files included.
         parity-tests-only:
@@ -151,7 +151,7 @@ linters:
             - "!$test"
           deny:
             - pkg: github.com/abbott/hardn/internal/parity
-              desc: the parity harness is for tests only (docs/engine/screen-kit.md)
+              desc: the parity harness is for tests only (_internal/docs/engineering/engine/screen-kit.md)
         # The dev tools import anything; nothing imports them.
         dev-tools:
           files:
@@ -181,10 +181,10 @@ linters:
         # The host seam, its fake, platform detection (pkg/host/detect) and
         # the backups (pkg/host/backup) keep to the standard library and
         # pkg/host: no third-party code is linked under the seam
-        # (docs/safety/system.md, docs/safety/detect.md). x/sys/unix is the
+        # (_internal/docs/engineering/safety/system.md, _internal/docs/engineering/safety/detect.md). x/sys/unix is the
         # one exception, for RunInteractive's termios and the guarded walk's
         # openat family, which the standard library's syscall lacks on macOS
-        # (docs/safety/atomic.md).
+        # (_internal/docs/engineering/safety/atomic.md).
         host-stdlib:
           list-mode: strict
           files:
@@ -197,22 +197,22 @@ linters:
         # Platform detection reaches the host only through host.System: the
         # standard library's file, process and network packages are denied
         # (prefixes: os covers os/exec and os/user, net covers net/http).
-        # syscall stays allowed for ENOTDIR (docs/safety/detect.md §5).
+        # syscall stays allowed for ENOTDIR (_internal/docs/engineering/safety/detect.md §5).
         detect-through-host:
           files:
             - "${base-path}/pkg/host/detect/**"
             - "!$test"
           deny:
             - pkg: os
-              desc: detection reads and runs only through host.System (docs/safety/detect.md §2.2)
+              desc: detection reads and runs only through host.System (_internal/docs/engineering/safety/detect.md §2.2)
             - pkg: io/ioutil
-              desc: detection reads only through host.System (docs/safety/detect.md §2.2)
+              desc: detection reads only through host.System (_internal/docs/engineering/safety/detect.md §2.2)
             - pkg: golang.org/x/sys
-              desc: detection makes no system calls of its own (docs/safety/detect.md §2.2)
+              desc: detection makes no system calls of its own (_internal/docs/engineering/safety/detect.md §2.2)
             - pkg: net
-              desc: detection makes no network calls (docs/safety/detect.md §2.2)
+              desc: detection makes no network calls (_internal/docs/engineering/safety/detect.md §2.2)
             - pkg: plugin
-              desc: detection loads no code (docs/safety/detect.md §2.2)
+              desc: detection loads no code (_internal/docs/engineering/safety/detect.md §2.2)
         # sshd validation reads, writes and runs sshd only through
         # host.System, as detection does. Lax, so that the allow entry
         # carves net/netip (address parsing, for Match probes) out of net.
@@ -225,17 +225,17 @@ linters:
             - net/netip
           deny:
             - pkg: os
-              desc: sshd validation reads, writes and runs only through host.System (docs/safety/sshd-validate.md §2)
+              desc: sshd validation reads, writes and runs only through host.System (_internal/docs/engineering/safety/sshd-validate.md §2)
             - pkg: io/ioutil
-              desc: sshd validation reads and writes only through host.System (docs/safety/sshd-validate.md §2)
+              desc: sshd validation reads and writes only through host.System (_internal/docs/engineering/safety/sshd-validate.md §2)
             - pkg: golang.org/x/sys
-              desc: sshd validation makes no system calls of its own (docs/safety/sshd-validate.md §2)
+              desc: sshd validation makes no system calls of its own (_internal/docs/engineering/safety/sshd-validate.md §2)
             - pkg: syscall
-              desc: sshd validation makes no system calls of its own (docs/safety/sshd-validate.md §2)
+              desc: sshd validation makes no system calls of its own (_internal/docs/engineering/safety/sshd-validate.md §2)
             - pkg: net
-              desc: sshd validation makes no network calls (docs/safety/sshd-validate.md §2)
+              desc: sshd validation makes no network calls (_internal/docs/engineering/safety/sshd-validate.md §2)
             - pkg: plugin
-              desc: sshd validation loads no code (docs/safety/sshd-validate.md §2)
+              desc: sshd validation loads no code (_internal/docs/engineering/safety/sshd-validate.md §2)
         # The reload runs systemctl, rc-service and ss and reads the
         # socket's drop-ins only through host.System, as sshd validation
         # does; net/netip parses the listeners.
@@ -248,17 +248,17 @@ linters:
             - net/netip
           deny:
             - pkg: os
-              desc: the reload reads and runs only through host.System (docs/safety/reload.md §2)
+              desc: the reload reads and runs only through host.System (_internal/docs/engineering/safety/reload.md §2)
             - pkg: io/ioutil
-              desc: the reload reads only through host.System (docs/safety/reload.md §2)
+              desc: the reload reads only through host.System (_internal/docs/engineering/safety/reload.md §2)
             - pkg: golang.org/x/sys
-              desc: the reload makes no system calls of its own (docs/safety/reload.md §2)
+              desc: the reload makes no system calls of its own (_internal/docs/engineering/safety/reload.md §2)
             - pkg: syscall
-              desc: the reload makes no system calls of its own (docs/safety/reload.md §2)
+              desc: the reload makes no system calls of its own (_internal/docs/engineering/safety/reload.md §2)
             - pkg: net
-              desc: the reload makes no network calls; ss reads the bound sockets (docs/safety/reload.md §2)
+              desc: the reload makes no network calls; ss reads the bound sockets (_internal/docs/engineering/safety/reload.md §2)
             - pkg: plugin
-              desc: the reload loads no code (docs/safety/reload.md §2)
+              desc: the reload loads no code (_internal/docs/engineering/safety/reload.md §2)
         # next/p2-ufw: UFW is read and changed only through host.System,
         # as the reload is; net/netip parses addresses and prefixes.
         ufw-through-host:
@@ -270,17 +270,17 @@ linters:
             - net/netip
           deny:
             - pkg: os
-              desc: ufw is read and run only through host.System (docs/safety/ufw.md §2)
+              desc: ufw is read and run only through host.System (_internal/docs/engineering/safety/ufw.md §2)
             - pkg: io/ioutil
-              desc: ufw's files are read only through host.System (docs/safety/ufw.md §2)
+              desc: ufw's files are read only through host.System (_internal/docs/engineering/safety/ufw.md §2)
             - pkg: golang.org/x/sys
-              desc: the ufw unit makes no system calls of its own (docs/safety/ufw.md §2)
+              desc: the ufw unit makes no system calls of its own (_internal/docs/engineering/safety/ufw.md §2)
             - pkg: syscall
-              desc: the ufw unit makes no system calls of its own (docs/safety/ufw.md §2)
+              desc: the ufw unit makes no system calls of its own (_internal/docs/engineering/safety/ufw.md §2)
             - pkg: net
-              desc: the ufw unit makes no network calls (docs/safety/ufw.md §2)
+              desc: the ufw unit makes no network calls (_internal/docs/engineering/safety/ufw.md §2)
             - pkg: plugin
-              desc: the ufw unit loads no code (docs/safety/ufw.md §2)
+              desc: the ufw unit loads no code (_internal/docs/engineering/safety/ufw.md §2)
         # Slice 4, unit (b): a package is read and installed only through
         # host.System, as ufw is.
         packages-through-host:
@@ -290,17 +290,17 @@ linters:
             - "!$test"
           deny:
             - pkg: os
-              desc: packages are read and installed only through host.System (docs/safety/packages.md §2)
+              desc: packages are read and installed only through host.System (_internal/docs/engineering/safety/packages.md §2)
             - pkg: io/ioutil
-              desc: packages are read and installed only through host.System (docs/safety/packages.md §2)
+              desc: packages are read and installed only through host.System (_internal/docs/engineering/safety/packages.md §2)
             - pkg: golang.org/x/sys
-              desc: the packages unit makes no system calls of its own (docs/safety/packages.md §2)
+              desc: the packages unit makes no system calls of its own (_internal/docs/engineering/safety/packages.md §2)
             - pkg: syscall
-              desc: the packages unit makes no system calls of its own (docs/safety/packages.md §2)
+              desc: the packages unit makes no system calls of its own (_internal/docs/engineering/safety/packages.md §2)
             - pkg: net
-              desc: the packages unit makes no network calls (docs/safety/packages.md §2)
+              desc: the packages unit makes no network calls (_internal/docs/engineering/safety/packages.md §2)
             - pkg: plugin
-              desc: the packages unit loads no code (docs/safety/packages.md §2)
+              desc: the packages unit loads no code (_internal/docs/engineering/safety/packages.md §2)
         # Slice 7, unit (b): apt's configuration files are read, and
         # apt-config run, only through host.System, as packages are.
         aptconf-through-host:
@@ -310,17 +310,17 @@ linters:
             - "!$test"
           deny:
             - pkg: os
-              desc: apt's files are read and apt-config run only through host.System (docs/safety/aptconf.md)
+              desc: apt's files are read and apt-config run only through host.System (_internal/docs/engineering/safety/aptconf.md)
             - pkg: io/ioutil
-              desc: apt's files are read only through host.System (docs/safety/aptconf.md)
+              desc: apt's files are read only through host.System (_internal/docs/engineering/safety/aptconf.md)
             - pkg: golang.org/x/sys
-              desc: the aptconf unit makes no system calls of its own (docs/safety/aptconf.md)
+              desc: the aptconf unit makes no system calls of its own (_internal/docs/engineering/safety/aptconf.md)
             - pkg: syscall
-              desc: the aptconf unit makes no system calls of its own (docs/safety/aptconf.md)
+              desc: the aptconf unit makes no system calls of its own (_internal/docs/engineering/safety/aptconf.md)
             - pkg: net
-              desc: the aptconf unit makes no network calls (docs/safety/aptconf.md)
+              desc: the aptconf unit makes no network calls (_internal/docs/engineering/safety/aptconf.md)
             - pkg: plugin
-              desc: the aptconf unit loads no code (docs/safety/aptconf.md)
+              desc: the aptconf unit loads no code (_internal/docs/engineering/safety/aptconf.md)
         # Slice 5, unit (b): a user's authorized_keys are read and planned
         # only through host.System, as ufw's files are; the keys are parsed
         # without x/crypto.
@@ -331,19 +331,19 @@ linters:
             - "!$test"
           deny:
             - pkg: os
-              desc: keys are read only through host.System (docs/safety/authkeys.md)
+              desc: keys are read only through host.System (_internal/docs/engineering/safety/authkeys.md)
             - pkg: io/ioutil
-              desc: keys are read only through host.System (docs/safety/authkeys.md)
+              desc: keys are read only through host.System (_internal/docs/engineering/safety/authkeys.md)
             - pkg: golang.org/x/sys
-              desc: the authkeys unit makes no system calls of its own (docs/safety/authkeys.md)
+              desc: the authkeys unit makes no system calls of its own (_internal/docs/engineering/safety/authkeys.md)
             - pkg: syscall
-              desc: the authkeys unit makes no system calls of its own (docs/safety/authkeys.md)
+              desc: the authkeys unit makes no system calls of its own (_internal/docs/engineering/safety/authkeys.md)
             - pkg: golang.org/x/crypto
-              desc: keys are parsed by the unit's own reader (docs/safety/authkeys.md)
+              desc: keys are parsed by the unit's own reader (_internal/docs/engineering/safety/authkeys.md)
             - pkg: net
-              desc: the authkeys unit makes no network calls (docs/safety/authkeys.md)
+              desc: the authkeys unit makes no network calls (_internal/docs/engineering/safety/authkeys.md)
             - pkg: plugin
-              desc: the authkeys unit loads no code (docs/safety/authkeys.md)
+              desc: the authkeys unit loads no code (_internal/docs/engineering/safety/authkeys.md)
         # next/p2-revert: the journal, the timer, the confirmation and the
         # rollback reach the host only through host.System, as the reload
         # does; net/netip parses SSH_CONNECTION and the listeners. hardn's
@@ -358,17 +358,17 @@ linters:
             - net/netip
           deny:
             - pkg: os
-              desc: the revert unit reads, writes and runs only through host.System (docs/safety/revert.md §2)
+              desc: the revert unit reads, writes and runs only through host.System (_internal/docs/engineering/safety/revert.md §2)
             - pkg: io/ioutil
-              desc: the revert unit reads and writes only through host.System (docs/safety/revert.md §2)
+              desc: the revert unit reads and writes only through host.System (_internal/docs/engineering/safety/revert.md §2)
             - pkg: golang.org/x/sys
-              desc: the revert unit makes no system calls of its own (docs/safety/revert.md §2)
+              desc: the revert unit makes no system calls of its own (_internal/docs/engineering/safety/revert.md §2)
             - pkg: syscall
-              desc: the revert unit makes no system calls of its own (docs/safety/revert.md §2)
+              desc: the revert unit makes no system calls of its own (_internal/docs/engineering/safety/revert.md §2)
             - pkg: net
-              desc: the revert unit makes no network calls (docs/safety/revert.md §2)
+              desc: the revert unit makes no network calls (_internal/docs/engineering/safety/revert.md §2)
             - pkg: plugin
-              desc: the revert unit loads no code (docs/safety/revert.md §2)
+              desc: the revert unit loads no code (_internal/docs/engineering/safety/revert.md §2)
         # next/p2-pve: the Proxmox VE rules read sshd's values, root's keys
         # and pve-firewall's files, and write the keys, only through
         # host.System; pve-firewall is read, never run. net/netip reads
@@ -382,17 +382,17 @@ linters:
             - net/netip
           deny:
             - pkg: os
-              desc: the Proxmox VE unit reads, writes and runs only through host.System (docs/safety/pve.md §2)
+              desc: the Proxmox VE unit reads, writes and runs only through host.System (_internal/docs/engineering/safety/pve.md §2)
             - pkg: io/ioutil
-              desc: the Proxmox VE unit reads and writes only through host.System (docs/safety/pve.md §2)
+              desc: the Proxmox VE unit reads and writes only through host.System (_internal/docs/engineering/safety/pve.md §2)
             - pkg: golang.org/x/sys
-              desc: the Proxmox VE unit makes no system calls of its own (docs/safety/pve.md §2)
+              desc: the Proxmox VE unit makes no system calls of its own (_internal/docs/engineering/safety/pve.md §2)
             - pkg: syscall
-              desc: the Proxmox VE unit makes no system calls of its own (docs/safety/pve.md §2)
+              desc: the Proxmox VE unit makes no system calls of its own (_internal/docs/engineering/safety/pve.md §2)
             - pkg: net
-              desc: the Proxmox VE unit makes no network calls (docs/safety/pve.md §2)
+              desc: the Proxmox VE unit makes no network calls (_internal/docs/engineering/safety/pve.md §2)
             - pkg: plugin
-              desc: the Proxmox VE unit loads no code (docs/safety/pve.md §2)
+              desc: the Proxmox VE unit loads no code (_internal/docs/engineering/safety/pve.md §2)
         # next/p2-sudoers: the sudoers and doas rules are read, checked
         # (visudo, doas -C) and written only through host.System, as the
         # sshd units do.
@@ -402,17 +402,17 @@ linters:
             - "!$test"
           deny:
             - pkg: os
-              desc: the sudoers unit reads, writes and runs only through host.System (docs/safety/sudoers.md §2)
+              desc: the sudoers unit reads, writes and runs only through host.System (_internal/docs/engineering/safety/sudoers.md §2)
             - pkg: io/ioutil
-              desc: the sudoers unit reads and writes only through host.System (docs/safety/sudoers.md §2)
+              desc: the sudoers unit reads and writes only through host.System (_internal/docs/engineering/safety/sudoers.md §2)
             - pkg: golang.org/x/sys
-              desc: the sudoers unit makes no system calls of its own (docs/safety/sudoers.md §2)
+              desc: the sudoers unit makes no system calls of its own (_internal/docs/engineering/safety/sudoers.md §2)
             - pkg: syscall
-              desc: the sudoers unit makes no system calls of its own (docs/safety/sudoers.md §2)
+              desc: the sudoers unit makes no system calls of its own (_internal/docs/engineering/safety/sudoers.md §2)
             - pkg: net
-              desc: the sudoers unit makes no network calls (docs/safety/sudoers.md §2)
+              desc: the sudoers unit makes no network calls (_internal/docs/engineering/safety/sudoers.md §2)
             - pkg: plugin
-              desc: the sudoers unit loads no code (docs/safety/sudoers.md §2)
+              desc: the sudoers unit loads no code (_internal/docs/engineering/safety/sudoers.md §2)
         # next/p2-alpine: apk-cron, crond, the legacy apk-upgrade file and
         # the AppArmor and Lynis reports are read, run and changed only
         # through host.System, as the sudoers unit does.
@@ -422,17 +422,17 @@ linters:
             - "!$test"
           deny:
             - pkg: os
-              desc: the Alpine unit reads, writes and runs only through host.System (docs/safety/alpine.md §2)
+              desc: the Alpine unit reads, writes and runs only through host.System (_internal/docs/engineering/safety/alpine.md §2)
             - pkg: io/ioutil
-              desc: the Alpine unit reads and writes only through host.System (docs/safety/alpine.md §2)
+              desc: the Alpine unit reads and writes only through host.System (_internal/docs/engineering/safety/alpine.md §2)
             - pkg: golang.org/x/sys
-              desc: the Alpine unit makes no system calls of its own (docs/safety/alpine.md §2)
+              desc: the Alpine unit makes no system calls of its own (_internal/docs/engineering/safety/alpine.md §2)
             - pkg: syscall
-              desc: the Alpine unit makes no system calls of its own (docs/safety/alpine.md §2)
+              desc: the Alpine unit makes no system calls of its own (_internal/docs/engineering/safety/alpine.md §2)
             - pkg: net
-              desc: the Alpine unit makes no network calls (docs/safety/alpine.md §2)
+              desc: the Alpine unit makes no network calls (_internal/docs/engineering/safety/alpine.md §2)
             - pkg: plugin
-              desc: the Alpine unit loads no code (docs/safety/alpine.md §2)
+              desc: the Alpine unit loads no code (_internal/docs/engineering/safety/alpine.md §2)
         # next/p2-dns: /etc/resolv.conf, systemd-resolved's drop-ins and
         # udhcpc.conf are read and written, and systemctl and resolvectl
         # run, only through host.System. Lax, so that the allow entry
@@ -446,17 +446,17 @@ linters:
             - net/netip
           deny:
             - pkg: os
-              desc: the DNS unit reads, writes and runs only through host.System (docs/safety/dns.md §2)
+              desc: the DNS unit reads, writes and runs only through host.System (_internal/docs/engineering/safety/dns.md §2)
             - pkg: io/ioutil
-              desc: the DNS unit reads and writes only through host.System (docs/safety/dns.md §2)
+              desc: the DNS unit reads and writes only through host.System (_internal/docs/engineering/safety/dns.md §2)
             - pkg: golang.org/x/sys
-              desc: the DNS unit makes no system calls of its own (docs/safety/dns.md §2)
+              desc: the DNS unit makes no system calls of its own (_internal/docs/engineering/safety/dns.md §2)
             - pkg: syscall
-              desc: the DNS unit makes no system calls of its own (docs/safety/dns.md §2)
+              desc: the DNS unit makes no system calls of its own (_internal/docs/engineering/safety/dns.md §2)
             - pkg: net
-              desc: the DNS unit makes no network calls; net/netip only parses (docs/safety/dns.md §2)
+              desc: the DNS unit makes no network calls; net/netip only parses (_internal/docs/engineering/safety/dns.md §2)
             - pkg: plugin
-              desc: the DNS unit loads no code (docs/safety/dns.md §2)
+              desc: the DNS unit loads no code (_internal/docs/engineering/safety/dns.md §2)
         # next/p3-engine: the plan/apply engine reaches the host only through
         # host.System, as the Phase 2 units do, and renders nothing: its
         # plans and results are data that pkg/ui's components render.
@@ -472,19 +472,19 @@ linters:
             - net/netip
           deny:
             - pkg: os
-              desc: the engine reads, writes and runs only through host.System (docs/engine/engine.md §2)
+              desc: the engine reads, writes and runs only through host.System (_internal/docs/engineering/engine/engine.md §2)
             - pkg: io/ioutil
-              desc: the engine reads and writes only through host.System (docs/engine/engine.md §2)
+              desc: the engine reads and writes only through host.System (_internal/docs/engineering/engine/engine.md §2)
             - pkg: golang.org/x/sys
-              desc: the engine makes no system calls of its own (docs/engine/engine.md §2)
+              desc: the engine makes no system calls of its own (_internal/docs/engineering/engine/engine.md §2)
             - pkg: syscall
-              desc: the engine makes no system calls of its own; signals are pkg/engine/hold's (docs/engine/engine.md §2)
+              desc: the engine makes no system calls of its own; signals are pkg/engine/hold's (_internal/docs/engineering/engine/engine.md §2)
             - pkg: net
-              desc: the engine makes no network calls (docs/engine/engine.md §2)
+              desc: the engine makes no network calls (_internal/docs/engineering/engine/engine.md §2)
             - pkg: plugin
-              desc: the engine loads no code (docs/engine/engine.md §2)
+              desc: the engine loads no code (_internal/docs/engineering/engine/engine.md §2)
             - pkg: github.com/abbott/hardn/pkg/ui
-              desc: the engine returns data and renders nothing; p3-output and the slices render it (docs/engine/engine.md §2)
+              desc: the engine returns data and renders nothing; p3-output and the slices render it (_internal/docs/engineering/engine/engine.md §2)
         # next/p3-steps: the engine's change kinds over the Phase 2
         # primitives reach the host only through host.System, as the engine
         # and the primitives do, and render nothing. (engine-through-host's
@@ -499,24 +499,24 @@ linters:
             - net/netip
           deny:
             - pkg: os
-              desc: the change kinds read, write and run only through host.System (docs/engine/steps.md §2)
+              desc: the change kinds read, write and run only through host.System (_internal/docs/engineering/engine/steps.md §2)
             - pkg: io/ioutil
-              desc: the change kinds read and write only through host.System (docs/engine/steps.md §2)
+              desc: the change kinds read and write only through host.System (_internal/docs/engineering/engine/steps.md §2)
             - pkg: golang.org/x/sys
-              desc: the change kinds make no system calls of their own (docs/engine/steps.md §2)
+              desc: the change kinds make no system calls of their own (_internal/docs/engineering/engine/steps.md §2)
             - pkg: syscall
-              desc: the change kinds make no system calls of their own (docs/engine/steps.md §2)
+              desc: the change kinds make no system calls of their own (_internal/docs/engineering/engine/steps.md §2)
             - pkg: net
-              desc: the change kinds make no network calls (docs/engine/steps.md §2)
+              desc: the change kinds make no network calls (_internal/docs/engineering/engine/steps.md §2)
             - pkg: plugin
-              desc: the change kinds load no code (docs/engine/steps.md §2)
+              desc: the change kinds load no code (_internal/docs/engineering/engine/steps.md §2)
             - pkg: github.com/abbott/hardn/pkg/ui
-              desc: the change kinds are data; p3-output and the slices render them (docs/engine/steps.md §2)
+              desc: the change kinds are data; p3-output and the slices render them (_internal/docs/engineering/engine/steps.md §2)
         # next/p3-output: the output contract (the wire types, the code
         # registry, the renderers, the audit log) reaches the host only
         # through host.System, the audit log through its AppendFile, writes
         # only to the io.Writers it is given, and renders through pkg/ui
-        # alone (docs/engine/output.md §2).
+        # alone (_internal/docs/engineering/engine/output.md §2).
         output-through-host:
           list-mode: lax
           files:
@@ -526,17 +526,17 @@ linters:
             - net/netip
           deny:
             - pkg: os
-              desc: the output contract reads and writes only through host.System and the writers it is given (docs/engine/output.md §2)
+              desc: the output contract reads and writes only through host.System and the writers it is given (_internal/docs/engineering/engine/output.md §2)
             - pkg: io/ioutil
-              desc: the output contract reads and writes only through host.System (docs/engine/output.md §2)
+              desc: the output contract reads and writes only through host.System (_internal/docs/engineering/engine/output.md §2)
             - pkg: golang.org/x/sys
-              desc: the output contract makes no system calls of its own (docs/engine/output.md §2)
+              desc: the output contract makes no system calls of its own (_internal/docs/engineering/engine/output.md §2)
             - pkg: syscall
-              desc: the output contract makes no system calls of its own (docs/engine/output.md §2)
+              desc: the output contract makes no system calls of its own (_internal/docs/engineering/engine/output.md §2)
             - pkg: net
-              desc: the output contract makes no network calls (docs/engine/output.md §2)
+              desc: the output contract makes no network calls (_internal/docs/engineering/engine/output.md §2)
             - pkg: plugin
-              desc: the output contract loads no code (docs/engine/output.md §2)
+              desc: the output contract loads no code (_internal/docs/engineering/engine/output.md §2)
         # next/p3-confirm-cleanup: hardn confirm's claim and clean-up
         # (P-40) reach the host only through host.System and the engine, as
         # the engine and its change kinds do, and render nothing: cmd/hardn
@@ -552,27 +552,27 @@ linters:
             - net/netip
           deny:
             - pkg: os
-              desc: hardn confirm's clean-up reads, writes and runs only through host.System (docs/engine/confirm-cleanup.md §2)
+              desc: hardn confirm's clean-up reads, writes and runs only through host.System (_internal/docs/engineering/engine/confirm-cleanup.md §2)
             - pkg: io/ioutil
-              desc: hardn confirm's clean-up reads and writes only through host.System (docs/engine/confirm-cleanup.md §2)
+              desc: hardn confirm's clean-up reads and writes only through host.System (_internal/docs/engineering/engine/confirm-cleanup.md §2)
             - pkg: golang.org/x/sys
-              desc: hardn confirm's clean-up makes no system calls of its own (docs/engine/confirm-cleanup.md §2)
+              desc: hardn confirm's clean-up makes no system calls of its own (_internal/docs/engineering/engine/confirm-cleanup.md §2)
             - pkg: syscall
-              desc: hardn confirm's clean-up makes no system calls of its own (docs/engine/confirm-cleanup.md §2)
+              desc: hardn confirm's clean-up makes no system calls of its own (_internal/docs/engineering/engine/confirm-cleanup.md §2)
             - pkg: net
-              desc: hardn confirm's clean-up makes no network calls (docs/engine/confirm-cleanup.md §2)
+              desc: hardn confirm's clean-up makes no network calls (_internal/docs/engineering/engine/confirm-cleanup.md §2)
             - pkg: plugin
-              desc: hardn confirm's clean-up loads no code (docs/engine/confirm-cleanup.md §2)
+              desc: hardn confirm's clean-up loads no code (_internal/docs/engineering/engine/confirm-cleanup.md §2)
             - pkg: github.com/abbott/hardn/pkg/ui
-              desc: hardn confirm's clean-up returns data; cmd/hardn renders it through pkg/output (docs/engine/confirm-cleanup.md §2)
+              desc: hardn confirm's clean-up returns data; cmd/hardn renders it through pkg/output (_internal/docs/engineering/engine/confirm-cleanup.md §2)
             - pkg: github.com/abbott/hardn/pkg/output
-              desc: hardn confirm's clean-up returns data; cmd/hardn renders it through pkg/output (docs/engine/confirm-cleanup.md §2)
+              desc: hardn confirm's clean-up returns data; cmd/hardn renders it through pkg/output (_internal/docs/engineering/engine/confirm-cleanup.md §2)
         # next/p4-check-ssh: the status controls, one package per area under
         # pkg/engine/controls, read the host only through host.System and
         # the Phase 2 readers, and render nothing: Engine.Check's reports are
         # data that pkg/output and the main menu render. One rule for every
         # area, so an area's package needs no block of its own
-        # (docs/engine/checks.md). (engine-through-host's glob covers the
+        # (_internal/docs/engineering/engine/checks.md). (engine-through-host's glob covers the
         # directory too; this block names the rule, so that a later change
         # to that glob does not drop it.)
         controls-through-host:
@@ -584,21 +584,21 @@ linters:
             - net/netip
           deny:
             - pkg: os
-              desc: a status control reads only through host.System (docs/engine/checks.md)
+              desc: a status control reads only through host.System (_internal/docs/engineering/engine/checks.md)
             - pkg: io/ioutil
-              desc: a status control reads only through host.System (docs/engine/checks.md)
+              desc: a status control reads only through host.System (_internal/docs/engineering/engine/checks.md)
             - pkg: golang.org/x/sys
-              desc: a status control makes no system calls of its own (docs/engine/checks.md)
+              desc: a status control makes no system calls of its own (_internal/docs/engineering/engine/checks.md)
             - pkg: syscall
-              desc: a status control makes no system calls of its own (docs/engine/checks.md)
+              desc: a status control makes no system calls of its own (_internal/docs/engineering/engine/checks.md)
             - pkg: net
-              desc: a status control makes no network calls (docs/engine/checks.md)
+              desc: a status control makes no network calls (_internal/docs/engineering/engine/checks.md)
             - pkg: plugin
-              desc: a status control loads no code (docs/engine/checks.md)
+              desc: a status control loads no code (_internal/docs/engineering/engine/checks.md)
             - pkg: github.com/abbott/hardn/pkg/ui
-              desc: a status control returns data; pkg/output and the main menu render it (docs/engine/checks.md)
+              desc: a status control returns data; pkg/output and the main menu render it (_internal/docs/engineering/engine/checks.md)
             - pkg: github.com/abbott/hardn/pkg/output
-              desc: a status control returns data; pkg/output and the main menu render it (docs/engine/checks.md)
+              desc: a status control returns data; pkg/output and the main menu render it (_internal/docs/engineering/engine/checks.md)
         # next/p4-check-users: /etc/passwd and /etc/group are read only
         # through host.System, as the sudoers unit reads its files.
         accounts-through-host:
@@ -607,17 +607,17 @@ linters:
             - "!$test"
           deny:
             - pkg: os
-              desc: the accounts reader reads only through host.System (docs/engine/check-users.md §2)
+              desc: the accounts reader reads only through host.System (_internal/docs/engineering/engine/check-users.md §2)
             - pkg: io/ioutil
-              desc: the accounts reader reads only through host.System (docs/engine/check-users.md §2)
+              desc: the accounts reader reads only through host.System (_internal/docs/engineering/engine/check-users.md §2)
             - pkg: golang.org/x/sys
-              desc: the accounts reader makes no system calls of its own (docs/engine/check-users.md §2)
+              desc: the accounts reader makes no system calls of its own (_internal/docs/engineering/engine/check-users.md §2)
             - pkg: syscall
-              desc: the accounts reader makes no system calls of its own (docs/engine/check-users.md §2)
+              desc: the accounts reader makes no system calls of its own (_internal/docs/engineering/engine/check-users.md §2)
             - pkg: net
-              desc: the accounts reader makes no network calls (docs/engine/check-users.md §2)
+              desc: the accounts reader makes no network calls (_internal/docs/engineering/engine/check-users.md §2)
             - pkg: plugin
-              desc: the accounts reader loads no code (docs/engine/check-users.md §2)
+              desc: the accounts reader loads no code (_internal/docs/engineering/engine/check-users.md §2)
         # next/p4-header: the main menu's header probe reads the host only
         # through host.System, as the status controls do, and renders
         # nothing: pkg/output maps what it read to the header blocks.
@@ -633,21 +633,21 @@ linters:
             - net/netip
           deny:
             - pkg: os
-              desc: the header probe reads only through host.System (docs/engine/header.md §2)
+              desc: the header probe reads only through host.System (_internal/docs/engineering/engine/header.md §2)
             - pkg: io/ioutil
-              desc: the header probe reads only through host.System (docs/engine/header.md §2)
+              desc: the header probe reads only through host.System (_internal/docs/engineering/engine/header.md §2)
             - pkg: golang.org/x/sys
-              desc: the header probe makes no system calls of its own (docs/engine/header.md §2)
+              desc: the header probe makes no system calls of its own (_internal/docs/engineering/engine/header.md §2)
             - pkg: syscall
-              desc: the header probe makes no system calls of its own (docs/engine/header.md §2)
+              desc: the header probe makes no system calls of its own (_internal/docs/engineering/engine/header.md §2)
             - pkg: net
-              desc: the header probe makes no network calls; it reads the kernel's tables (docs/engine/header.md §2)
+              desc: the header probe makes no network calls; it reads the kernel's tables (_internal/docs/engineering/engine/header.md §2)
             - pkg: plugin
-              desc: the header probe loads no code (docs/engine/header.md §2)
+              desc: the header probe loads no code (_internal/docs/engineering/engine/header.md §2)
             - pkg: github.com/abbott/hardn/pkg/ui
-              desc: the header probe returns data; pkg/output maps it to the header blocks (docs/engine/header.md §2)
+              desc: the header probe returns data; pkg/output maps it to the header blocks (_internal/docs/engineering/engine/header.md §2)
             - pkg: github.com/abbott/hardn/pkg/output
-              desc: the header probe returns data; pkg/output maps it to the header blocks (docs/engine/header.md §2)
+              desc: the header probe returns data; pkg/output maps it to the header blocks (_internal/docs/engineering/engine/header.md §2)
         # next/s1-readers: the reader of hardn's log reads only through
         # host.System, as the header probe does, and renders nothing: the
         # Logs screen and -p draw what it read. (engine-through-host's glob
@@ -659,21 +659,21 @@ linters:
             - "!$test"
           deny:
             - pkg: os
-              desc: the log's reader reads only through host.System (docs/engine/readers-system-details.md §2)
+              desc: the log's reader reads only through host.System (_internal/docs/engineering/engine/readers-system-details.md §2)
             - pkg: io/ioutil
-              desc: the log's reader reads only through host.System (docs/engine/readers-system-details.md §2)
+              desc: the log's reader reads only through host.System (_internal/docs/engineering/engine/readers-system-details.md §2)
             - pkg: golang.org/x/sys
-              desc: the log's reader makes no system calls of its own (docs/engine/readers-system-details.md §2)
+              desc: the log's reader makes no system calls of its own (_internal/docs/engineering/engine/readers-system-details.md §2)
             - pkg: syscall
-              desc: the log's reader makes no system calls of its own (docs/engine/readers-system-details.md §2)
+              desc: the log's reader makes no system calls of its own (_internal/docs/engineering/engine/readers-system-details.md §2)
             - pkg: net
-              desc: the log's reader makes no network calls (docs/engine/readers-system-details.md §2)
+              desc: the log's reader makes no network calls (_internal/docs/engineering/engine/readers-system-details.md §2)
             - pkg: plugin
-              desc: the log's reader loads no code (docs/engine/readers-system-details.md §2)
+              desc: the log's reader loads no code (_internal/docs/engineering/engine/readers-system-details.md §2)
             - pkg: github.com/abbott/hardn/pkg/ui
-              desc: the log's reader returns data; the screen and -p draw it (docs/engine/readers-system-details.md §2)
+              desc: the log's reader returns data; the screen and -p draw it (_internal/docs/engineering/engine/readers-system-details.md §2)
             - pkg: github.com/abbott/hardn/pkg/output
-              desc: the log's reader returns data; the screen and -p draw it (docs/engine/readers-system-details.md §2)
+              desc: the log's reader returns data; the screen and -p draw it (_internal/docs/engineering/engine/readers-system-details.md §2)
         # next/s1-readers: the System Details report's reader reads and runs
         # only through host.System, and returns facts. (engine-through-host's
         # glob covers the directory too; this block names the unit's own rule,
@@ -687,21 +687,21 @@ linters:
             - net/netip
           deny:
             - pkg: os
-              desc: the report's reader reads and runs only through host.System (docs/engine/readers-system-details.md §2)
+              desc: the report's reader reads and runs only through host.System (_internal/docs/engineering/engine/readers-system-details.md §2)
             - pkg: io/ioutil
-              desc: the report's reader reads only through host.System (docs/engine/readers-system-details.md §2)
+              desc: the report's reader reads only through host.System (_internal/docs/engineering/engine/readers-system-details.md §2)
             - pkg: golang.org/x/sys
-              desc: the report's reader makes no system calls of its own (docs/engine/readers-system-details.md §2)
+              desc: the report's reader makes no system calls of its own (_internal/docs/engineering/engine/readers-system-details.md §2)
             - pkg: syscall
-              desc: the report's reader makes no system calls of its own (docs/engine/readers-system-details.md §2)
+              desc: the report's reader makes no system calls of its own (_internal/docs/engineering/engine/readers-system-details.md §2)
             - pkg: net
-              desc: the report's reader makes no network calls; ip reads the addresses (docs/engine/readers-system-details.md §2)
+              desc: the report's reader makes no network calls; ip reads the addresses (_internal/docs/engineering/engine/readers-system-details.md §2)
             - pkg: plugin
-              desc: the report's reader loads no code (docs/engine/readers-system-details.md §2)
+              desc: the report's reader loads no code (_internal/docs/engineering/engine/readers-system-details.md §2)
             - pkg: github.com/abbott/hardn/pkg/ui
-              desc: the report's reader returns data; the screen and pkg/output map it (docs/engine/readers-system-details.md §2)
+              desc: the report's reader returns data; the screen and pkg/output map it (_internal/docs/engineering/engine/readers-system-details.md §2)
             - pkg: github.com/abbott/hardn/pkg/output
-              desc: the report's reader returns data; the screen and pkg/output map it (docs/engine/readers-system-details.md §2)
+              desc: the report's reader returns data; the screen and pkg/output map it (_internal/docs/engineering/engine/readers-system-details.md §2)
         # next/s8-control (refactor plan slice 8, unit (b)): Run All's
         # planner reads the host only through host.System, the controls and
         # the engine, and renders nothing: the Run All screen and hardn -r
@@ -717,27 +717,27 @@ linters:
             - net/netip
           deny:
             - pkg: os
-              desc: Run All's planner reads only through host.System and the engine (docs/engine/control-runall.md)
+              desc: Run All's planner reads only through host.System and the engine (_internal/docs/engineering/engine/control-runall.md)
             - pkg: io/ioutil
-              desc: Run All's planner reads only through host.System (docs/engine/control-runall.md)
+              desc: Run All's planner reads only through host.System (_internal/docs/engineering/engine/control-runall.md)
             - pkg: golang.org/x/sys
-              desc: Run All's planner makes no system calls of its own (docs/engine/control-runall.md)
+              desc: Run All's planner makes no system calls of its own (_internal/docs/engineering/engine/control-runall.md)
             - pkg: syscall
-              desc: Run All's planner makes no system calls of its own (docs/engine/control-runall.md)
+              desc: Run All's planner makes no system calls of its own (_internal/docs/engineering/engine/control-runall.md)
             - pkg: net
-              desc: Run All's planner makes no network calls (docs/engine/control-runall.md)
+              desc: Run All's planner makes no network calls (_internal/docs/engineering/engine/control-runall.md)
             - pkg: plugin
-              desc: Run All's planner loads no code (docs/engine/control-runall.md)
+              desc: Run All's planner loads no code (_internal/docs/engineering/engine/control-runall.md)
             - pkg: github.com/abbott/hardn/pkg/ui
-              desc: Run All's planner returns rows; the screen and hardn -r draw them (docs/engine/control-runall.md)
+              desc: Run All's planner returns rows; the screen and hardn -r draw them (_internal/docs/engineering/engine/control-runall.md)
             - pkg: github.com/abbott/hardn/pkg/output
-              desc: Run All's planner returns rows; the screen and hardn -r draw them (docs/engine/control-runall.md)
+              desc: Run All's planner returns rows; the screen and hardn -r draw them (_internal/docs/engineering/engine/control-runall.md)
             - pkg: github.com/abbott/hardn/pkg/screens
-              desc: Run All's planner returns rows; the screen and hardn -r draw them (docs/engine/control-runall.md)
+              desc: Run All's planner returns rows; the screen and hardn -r draw them (_internal/docs/engineering/engine/control-runall.md)
         # next/p4-vmcheck: internal/tools/p4status, the read-only driver of
         # Phase 4 on a host, reaches the host only through its guard over
         # host.System, which refuses every change and runs only the
-        # commands the checks run (docs/engine/vmcheck.md §2). main.go
+        # commands the checks run (_internal/docs/engineering/engine/vmcheck.md §2). main.go
         # alone takes the process (stdout, stderr, the arguments, the
         # user, the signals) and builds host.Real; no file runs a command
         # or makes a system call of its own.
@@ -748,31 +748,31 @@ linters:
             - "!$test"
           deny:
             - pkg: os
-              desc: p4status reaches the host only through its guard (docs/engine/vmcheck.md §2)
+              desc: p4status reaches the host only through its guard (_internal/docs/engineering/engine/vmcheck.md §2)
             - pkg: io/ioutil
-              desc: p4status reads only through its guard (docs/engine/vmcheck.md §2)
+              desc: p4status reads only through its guard (_internal/docs/engineering/engine/vmcheck.md §2)
             - pkg: golang.org/x/sys
-              desc: p4status makes no system calls of its own (docs/engine/vmcheck.md §2)
+              desc: p4status makes no system calls of its own (_internal/docs/engineering/engine/vmcheck.md §2)
             - pkg: syscall
-              desc: p4status makes no system calls of its own (docs/engine/vmcheck.md §2)
+              desc: p4status makes no system calls of its own (_internal/docs/engineering/engine/vmcheck.md §2)
             - pkg: net
-              desc: p4status makes no network calls (docs/engine/vmcheck.md §2)
+              desc: p4status makes no network calls (_internal/docs/engineering/engine/vmcheck.md §2)
             - pkg: plugin
-              desc: p4status loads no code (docs/engine/vmcheck.md §2)
+              desc: p4status loads no code (_internal/docs/engineering/engine/vmcheck.md §2)
         p4status-main:
           files:
             - "${base-path}/internal/tools/p4status/main.go"
           deny:
             - pkg: os/exec
-              desc: p4status runs commands only through its guard (docs/engine/vmcheck.md §2)
+              desc: p4status runs commands only through its guard (_internal/docs/engineering/engine/vmcheck.md §2)
             - pkg: io/ioutil
-              desc: p4status reads only through its guard (docs/engine/vmcheck.md §2)
+              desc: p4status reads only through its guard (_internal/docs/engineering/engine/vmcheck.md §2)
             - pkg: golang.org/x/sys
-              desc: p4status makes no system calls of its own (docs/engine/vmcheck.md §2)
+              desc: p4status makes no system calls of its own (_internal/docs/engineering/engine/vmcheck.md §2)
             - pkg: net
-              desc: p4status makes no network calls (docs/engine/vmcheck.md §2)
+              desc: p4status makes no network calls (_internal/docs/engineering/engine/vmcheck.md §2)
             - pkg: plugin
-              desc: p4status loads no code (docs/engine/vmcheck.md §2)
+              desc: p4status loads no code (_internal/docs/engineering/engine/vmcheck.md §2)
         # next/s2-control (refactor plan slice 2, unit (b)): the DNS control
         # reads and plans only through host.System, pkg/host/dns and
         # pkg/engine/steps, and renders nothing: its statuses and plans are
@@ -788,21 +788,21 @@ linters:
             - net/netip
           deny:
             - pkg: os
-              desc: the DNS control reads and plans only through host.System (docs/engine/control-dns.md §2)
+              desc: the DNS control reads and plans only through host.System (_internal/docs/engineering/engine/control-dns.md §2)
             - pkg: io/ioutil
-              desc: the DNS control reads only through host.System (docs/engine/control-dns.md §2)
+              desc: the DNS control reads only through host.System (_internal/docs/engineering/engine/control-dns.md §2)
             - pkg: golang.org/x/sys
-              desc: the DNS control makes no system calls of its own (docs/engine/control-dns.md §2)
+              desc: the DNS control makes no system calls of its own (_internal/docs/engineering/engine/control-dns.md §2)
             - pkg: syscall
-              desc: the DNS control makes no system calls of its own (docs/engine/control-dns.md §2)
+              desc: the DNS control makes no system calls of its own (_internal/docs/engineering/engine/control-dns.md §2)
             - pkg: net
-              desc: the DNS control makes no network calls; net/netip only parses (docs/engine/control-dns.md §2)
+              desc: the DNS control makes no network calls; net/netip only parses (_internal/docs/engineering/engine/control-dns.md §2)
             - pkg: plugin
-              desc: the DNS control loads no code (docs/engine/control-dns.md §2)
+              desc: the DNS control loads no code (_internal/docs/engineering/engine/control-dns.md §2)
             - pkg: github.com/abbott/hardn/pkg/ui
-              desc: the DNS control returns data; pkg/output renders it (docs/engine/control-dns.md §2)
+              desc: the DNS control returns data; pkg/output renders it (_internal/docs/engineering/engine/control-dns.md §2)
             - pkg: github.com/abbott/hardn/pkg/output
-              desc: the DNS control returns data; pkg/output renders it (docs/engine/control-dns.md §2)
+              desc: the DNS control returns data; pkg/output renders it (_internal/docs/engineering/engine/control-dns.md §2)
         # next/s2-screen (refactor plan slice 2, unit (c)): the DNS screen's
         # glue reads and changes the host only through host.System, the DNS
         # control, pkg/host/dns and the engine, and draws only through
@@ -816,17 +816,17 @@ linters:
             - net/netip
           deny:
             - pkg: os
-              desc: the DNS screen reads and changes the host only through host.System and the engine (docs/engine/screen-dns.md §2)
+              desc: the DNS screen reads and changes the host only through host.System and the engine (_internal/docs/engineering/engine/screen-dns.md §2)
             - pkg: io/ioutil
-              desc: the DNS screen reads only through host.System (docs/engine/screen-dns.md §2)
+              desc: the DNS screen reads only through host.System (_internal/docs/engineering/engine/screen-dns.md §2)
             - pkg: golang.org/x/sys
-              desc: the DNS screen makes no system calls of its own (docs/engine/screen-dns.md §2)
+              desc: the DNS screen makes no system calls of its own (_internal/docs/engineering/engine/screen-dns.md §2)
             - pkg: syscall
-              desc: the DNS screen makes no system calls of its own (docs/engine/screen-dns.md §2)
+              desc: the DNS screen makes no system calls of its own (_internal/docs/engineering/engine/screen-dns.md §2)
             - pkg: net
-              desc: the DNS screen makes no network calls; net/netip only parses (docs/engine/screen-dns.md §2)
+              desc: the DNS screen makes no network calls; net/netip only parses (_internal/docs/engineering/engine/screen-dns.md §2)
             - pkg: plugin
-              desc: the DNS screen loads no code (docs/engine/screen-dns.md §2)
+              desc: the DNS screen loads no code (_internal/docs/engineering/engine/screen-dns.md §2)
         # next/s2-screen: pkg/ui draws and asks, and never reaches the host,
         # the engine, hardn.yml or the output contract: what a screen shows
         # of them comes in as its view-model, filled by the area's glue
@@ -837,15 +837,15 @@ linters:
             - "!$test"
           deny:
             - pkg: github.com/abbott/hardn/pkg/host
-              desc: pkg/ui draws view-models; the area's glue reads the host (docs/engine/screen-dns.md §2)
+              desc: pkg/ui draws view-models; the area's glue reads the host (_internal/docs/engineering/engine/screen-dns.md §2)
             - pkg: github.com/abbott/hardn/pkg/engine
-              desc: pkg/ui draws view-models; pkg/output and the area's glue run the engine (docs/engine/screen-dns.md §2)
+              desc: pkg/ui draws view-models; pkg/output and the area's glue run the engine (_internal/docs/engineering/engine/screen-dns.md §2)
             - pkg: github.com/abbott/hardn/pkg/config
-              desc: pkg/ui draws view-models; the area's glue reads hardn.yml (docs/engine/screen-dns.md §2)
+              desc: pkg/ui draws view-models; the area's glue reads hardn.yml (_internal/docs/engineering/engine/screen-dns.md §2)
             - pkg: github.com/abbott/hardn/pkg/output
-              desc: pkg/output renders through pkg/ui, never the other way (docs/engine/screen-dns.md §2)
+              desc: pkg/output renders through pkg/ui, never the other way (_internal/docs/engineering/engine/screen-dns.md §2)
             - pkg: github.com/abbott/hardn/pkg/screens
-              desc: the areas' glue draws through pkg/ui, never the other way (docs/engine/screen-dns.md §2)
+              desc: the areas' glue draws through pkg/ui, never the other way (_internal/docs/engineering/engine/screen-dns.md §2)
         # next/s2-screen (its review fixes): every area's screen glue under
         # pkg/screens, one package per area, reaches the host only through
         # host.System, its control and the engine, so that the next area's
@@ -861,17 +861,17 @@ linters:
             - net/netip
           deny:
             - pkg: os
-              desc: a screen's glue reads and changes the host only through host.System and the engine (docs/engine/screen-dns.md §2)
+              desc: a screen's glue reads and changes the host only through host.System and the engine (_internal/docs/engineering/engine/screen-dns.md §2)
             - pkg: io/ioutil
-              desc: a screen's glue reads only through host.System (docs/engine/screen-dns.md §2)
+              desc: a screen's glue reads only through host.System (_internal/docs/engineering/engine/screen-dns.md §2)
             - pkg: golang.org/x/sys
-              desc: a screen's glue makes no system calls of its own (docs/engine/screen-dns.md §2)
+              desc: a screen's glue makes no system calls of its own (_internal/docs/engineering/engine/screen-dns.md §2)
             - pkg: syscall
-              desc: a screen's glue makes no system calls of its own (docs/engine/screen-dns.md §2)
+              desc: a screen's glue makes no system calls of its own (_internal/docs/engineering/engine/screen-dns.md §2)
             - pkg: net
-              desc: a screen's glue makes no network calls; net/netip only parses (docs/engine/screen-dns.md §2)
+              desc: a screen's glue makes no network calls; net/netip only parses (_internal/docs/engineering/engine/screen-dns.md §2)
             - pkg: plugin
-              desc: a screen's glue loads no code (docs/engine/screen-dns.md §2)
+              desc: a screen's glue loads no code (_internal/docs/engineering/engine/screen-dns.md §2)
     staticcheck:
       # v1 ran staticcheck (SA) and gosimple (S1) only. v2's staticcheck also
       # runs stylecheck (ST) and quickfix (QF); those stay off until reviewed.

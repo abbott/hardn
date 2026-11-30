@@ -16,7 +16,7 @@ var addrArgv = []string{"ip", "-o", "addr", "show"}
 
 // ReadAddrs lists the addresses the host's interfaces have now, IPv4 and
 // IPv6, each once, in the order ip prints them: what sshd can bind a
-// ListenAddress to (docs/engine/design-ssh-listen-address.md, decision 1
+// ListenAddress to (_internal/docs/engineering/engine/design-ssh-listen-address.md, decision 1
 // (a): an address not on the host is refused before anything changes).
 // It runs ip -o addr show and changes nothing. ip missing is
 // host.ErrNotFound. An IPv6 address still tentative, or one whose

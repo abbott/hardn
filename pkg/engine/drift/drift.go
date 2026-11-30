@@ -1,4 +1,4 @@
-// Package drift is hardn check (docs/engine/design-check.md, adopted
+// Package drift is hardn check (_internal/docs/engineering/engine/design-check.md, adopted
 // 2026-11-13): the facts of a host that a baseline keeps (Read), the
 // baseline's file (Save, Load) and the comparison of two readings
 // (Compare). It reads the host through the readers the screens and the

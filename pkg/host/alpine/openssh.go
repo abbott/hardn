@@ -22,7 +22,7 @@ import (
 // backported the fix with a pkgrel bump, so sshd -V still prints the old
 // upstream version: only apk's package version tells. This file reads that
 // version; pkg/engine/controls/ssh decides what it means for a host
-// (docs/safety/alpine.md §7).
+// (_internal/docs/engineering/safety/alpine.md §7).
 
 // InstalledDB is apk's installed database: one record per installed
 // package, records apart by a blank line, each line "<letter>:<value>"
@@ -267,7 +267,7 @@ type Fix struct {
 // daemon: an upgrade reads Yes at once, which holds for every new
 // connection, as each runs the sshd-session (and sshd-auth) on disk; the
 // listener keeps the old binary until sshd is reloaded (ListenerBinary;
-// docs/safety/alpine.md §7.1, the 2026-11-08 probe).
+// _internal/docs/engineering/safety/alpine.md §7.1, the 2026-11-08 probe).
 func OpenSSHFix(ctx context.Context, sys host.System, pkg, versionID string) Fix {
 	f := Fix{Package: pkg, Wanted: FixedVersion(versionID)}
 	db, err := ReadInstalled(ctx, sys)

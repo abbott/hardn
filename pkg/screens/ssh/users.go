@@ -20,7 +20,7 @@ import (
 	"github.com/abbott/hardn/pkg/ui/screen"
 )
 
-// The Allowed Users screen, item 7 (docs/engine/design-allowed-users.md,
+// The Allowed Users screen, item 7 (_internal/docs/engineering/engine/design-allowed-users.md,
 // adopted 2026-11-28): who sshd lets log in, hardn's one AllowUsers line,
 // changed by the control (sshchange.Users) through the SSH screen's flow,
 // every change lockout-risk: the hostname typed, confirmed from a new

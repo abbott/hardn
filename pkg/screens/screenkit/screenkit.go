@@ -1,6 +1,6 @@
 // Package screenkit is the glue every area's screen shares (refactor plan
 // slice 3, unit (b), next/s3-shared): what pkg/screens/dns held to itself
-// until Backup's screen became its second user (docs/engine/screen-kit.md).
+// until Backup's screen became its second user (_internal/docs/engineering/engine/screen-kit.md).
 // A screen runs each of its changes with Session.Change: the form, the
 // review with the plan's findings, the plan of the change's controls on the
 // engine through output.FlowEngine (Planning), y/N, the apply, then what the
@@ -213,7 +213,7 @@ func (s Session) Change(ctx context.Context, c Change) error {
 	run := fe.Run(out, err)
 	if out == flow.Applied && !s.DryRun {
 		// The host has a baseline of hardn check's: the report says to
-		// accept it again (docs/engine/design-check.md, decision 2).
+		// accept it again (_internal/docs/engineering/engine/design-check.md, decision 2).
 		run.Baseline = drift.Kept(context.WithoutCancel(ctx), s.System, revert.Options{})
 	}
 	if after := output.AfterFlow(s.Prompter.Ctx.Env, run, now()); after != "" {

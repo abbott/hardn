@@ -15,7 +15,7 @@
 // control is expressed as Run calls (systemctl, rc-service); which call fits
 // which init system is the business of the reload and detection units.
 //
-// docs/safety/system.md describes the guarantees, the platform facts they rely
+// _internal/docs/engineering/safety/system.md describes the guarantees, the platform facts they rely
 // on and what is written but not yet run on a Linux host.
 package host
 
@@ -196,7 +196,7 @@ type System interface {
 	// trusted (see System), checked on the directory it opens, else
 	// ErrUntrustedDir. Nothing is renamed on an error from these. It is
 	// guarded (see System). hardn's own logs
-	// (docs/engine/design-log-rotation.md).
+	// (_internal/docs/engineering/engine/design-log-rotation.md).
 	RotateFile(ctx context.Context, name string, limit int64, keep int, trusted bool) (rotated bool, err error)
 	// Lock takes an exclusive lock on the regular file name, creating it
 	// 0600 when absent, writes holder into it, and returns the function

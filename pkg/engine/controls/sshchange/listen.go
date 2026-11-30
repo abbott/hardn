@@ -23,11 +23,11 @@ import (
 )
 
 // sshd's listen address, set from the menu and hardn.yml
-// (docs/engine/design-ssh-listen-address.md, adopted 2026-11-30: "Adopt
+// (_internal/docs/engineering/engine/design-ssh-listen-address.md, adopted 2026-11-30: "Adopt
 // all, build"): hardn's bare ListenAddress lines in 00-hardn.conf, set by
 // Listen, whose plan is steps.PlanSSH's, of lockout risk, then the save of
 // hardn.yml's sshListenAddress. It is the one change that may drop a
-// listener before it is confirmed (docs/safety/reload.md §2.5), so
+// listener before it is confirmed (_internal/docs/engineering/safety/reload.md §2.5), so
 // everything that refuses does so here, before anything is written, and
 // steps.PlanSSH holds the same guards again.
 
@@ -490,7 +490,7 @@ func (c Listen) saveOnly(ctx context.Context, sys host.System, to []netip.Addr) 
 
 // OneWrite is Run All's changes of 00-hardn.conf as one change: root
 // login tightened, the allowed users and the listen address, those of
-// them it holds (docs/engine/design-allowed-users.md, B4;
+// them it holds (_internal/docs/engineering/engine/design-allowed-users.md, B4;
 // design-ssh-listen-address.md §4: "the same write as root login and the
 // allowed users, one change, one confirmation"). The engine refuses two
 // controls that each write that file (engine.ErrConflict), and one write

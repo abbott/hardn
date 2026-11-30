@@ -722,7 +722,7 @@ func TestRestoreOwner(t *testing.T) {
 }
 
 // compareGolden compares the run's manifest with testdata/manifest.json, the
-// format's reference (docs/safety/atomic.md).
+// format's reference (_internal/docs/engineering/safety/atomic.md).
 func compareGolden(t *testing.T, sys host.System, dir string) {
 	t.Helper()
 	got, err := sys.ReadFile(context.Background(), filepath.Join(dir, ManifestName))

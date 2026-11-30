@@ -1,9 +1,9 @@
 // Package parity is the parity harness (refactor plan §2: every slice's
-// unit (b2)), shared since slice 3 (next/s3-shared; docs/engine/screen-kit.md
+// unit (b2)), shared since slice 3 (next/s3-shared; _internal/docs/engineering/engine/screen-kit.md
 // §3): origin/main's end state, read from pkg/characterization's goldens
 // (or a slice's frozen copy of them), against the new path's on hostfake,
 // aspect by aspect, every difference held to a table of ties
-// (docs/engine/parity-dns.md §2). Nothing in it is an area's own: a slice
+// (_internal/docs/engineering/engine/parity-dns.md §2). Nothing in it is an area's own: a slice
 // supplies a Slice (DNS's is pkg/screens/dns's parity_test.go) and runs it
 // from its TestParity with Run.
 //

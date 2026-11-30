@@ -17,7 +17,7 @@
 // (TimerFor), whether a session may confirm (CheckConfirm), what the next
 // run says (Notices).
 //
-// docs/safety/revert.md describes the guarantees, the platform facts they
+// _internal/docs/engineering/safety/revert.md describes the guarantees, the platform facts they
 // rely on and what is written but not yet run on a Linux host.
 package revert
 

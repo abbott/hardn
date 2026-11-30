@@ -19,7 +19,7 @@ import (
 )
 
 // A user hardn creates, and the allowed users
-// (docs/engine/design-allowed-users.md, B5): Create is User Management's
+// (_internal/docs/engineering/engine/design-allowed-users.md, B5): Create is User Management's
 // Create, -c's and Run All's user, with the new user added to hardn's
 // AllowUsers line where that line is the list in force. It is here, not in
 // pkg/engine/controls/users, which this package imports.
@@ -38,7 +38,7 @@ const wordsCreateNotListed = "%s isn't in Allowed Users"
 // Create is users.Admin planning ActionCreate, then the new user's place
 // among the allowed users; with several users (users.Admin.All), every
 // user the plan creates, added in one write and one save
-// (docs/engine/design-users-list.md §1). Any other action is users.Admin's
+// (_internal/docs/engineering/engine/design-users-list.md §1). Any other action is users.Admin's
 // alone. Its ID, title and check are users.Admin's.
 type Create struct {
 	users.Admin
@@ -212,7 +212,7 @@ func (r Reading) leftOut(name string) bool {
 }
 
 // LoginUsers is Run All's root login off and its allowed users as one
-// change of 00-hardn.conf (docs/engine/design-allowed-users.md, B4): the
+// change of 00-hardn.conf (_internal/docs/engineering/engine/design-allowed-users.md, B4): the
 // engine refuses two controls that each write that file (both back it up,
 // and both claim sshd: engine.ErrConflict), and one write can hold both
 // lines (steps.SSH.Set). Its ID, title and check are SSH Login's; its

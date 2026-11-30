@@ -4,7 +4,7 @@ package main
 // Phase 7's step 5 after the maintainer's "adopt all", 2026-11-04):
 // --confirm-timeout and hardn.yml's confirmTimeout through
 // engine.ConfirmTimeout, the engine's Options.Timeout (engineOptions);
-// docs/engine/steps.md item 17.
+// _internal/docs/engineering/engine/steps.md item 17.
 
 import (
 	"fmt"

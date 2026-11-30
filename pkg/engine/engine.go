@@ -19,7 +19,7 @@
 // the slices render and wire into cmd/hardn. It reaches the host only through host.System (depguard
 // engine-through-host).
 //
-// docs/engine/engine.md describes the guarantees, the facts they rely on and
+// _internal/docs/engineering/engine/engine.md describes the guarantees, the facts they rely on and
 // what is written but not yet run on a Linux host.
 package engine
 
@@ -69,7 +69,7 @@ var (
 	ErrUnsupported = errors.New("no changes on a platform outside the support matrix")
 	// ErrTrueNAS: the host is TrueNAS, whose middleware writes the system's
 	// files back from its own database, so no change is made
-	// (docs/engine/design-custom-distros.md, decision 1 (a)). Its text is
+	// (_internal/docs/engineering/engine/design-custom-distros.md, decision 1 (a)). Its text is
 	// the user's words.
 	ErrTrueNAS = errors.New("TrueNAS manages its own system: hardn refuses every change. Make them in TrueNAS's web UI")
 	// ErrChange: a change is not one the engine can journal and order.

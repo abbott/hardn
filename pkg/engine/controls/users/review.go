@@ -12,7 +12,7 @@ import (
 )
 
 // Account Review's reading (account hygiene, adopted 2026-11-13:
-// docs/engine/gallery-accounts.md §4; docs/engine/screen-accounts.md): the
+// _internal/docs/engineering/engine/gallery-accounts.md §4; _internal/docs/engineering/engine/screen-accounts.md): the
 // accounts with an empty password, those whose password never expires and
 // those with no login for StaleDays, as facts, no words. It reads only:
 // hardn changes none of them.

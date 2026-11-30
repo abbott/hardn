@@ -5,7 +5,7 @@ import "github.com/abbott/hardn/pkg/ui/component"
 // The Configuration group (the maintainer, 2026-11-14): main menu 8, a menu of
 // the screens that are settings and no hardening step of their own on the main
 // menu: hardn.yml (Config), DNS Settings, NTP Settings and Syslog Settings, in
-// the maintainer's order (docs/engine/gallery-menu-layout.md, decision 3 (a)):
+// the maintainer's order (_internal/docs/engineering/engine/gallery-menu-layout.md, decision 3 (a)):
 // DNS came from main menu 4, and Kernel Settings went there. It revises
 // gallery-logforward.md's decision 8 and gallery-timesync.md's decision 9,
 // which had the two on the main menu. Here with no colour and ASCII glyphs:

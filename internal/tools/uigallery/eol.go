@@ -11,10 +11,10 @@ import (
 )
 
 // The end-of-support notice's mocks (docs/roadmap.md, "End-of-support
-// notice"; docs/engine/gallery-eol.md): "uigallery eol" lists them. Each is
+// notice"; _internal/docs/engineering/engine/gallery-eol.md): "uigallery eol" lists them. Each is
 // the main menu's fixture on a release and a day, both the mock's own, with
 // the notice hardn's main menu draws for them: output.NoticeOf, the one
-// mapping from a platform and a day (docs/engine/screen-eol.md), over the
+// mapping from a platform and a day (_internal/docs/engineering/engine/screen-eol.md), over the
 // support matrix's own dates. Nothing is read from a host or a clock.
 
 // eolPrefix names the listing and its goldens.

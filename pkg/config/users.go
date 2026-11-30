@@ -9,7 +9,7 @@ import (
 )
 
 // User is one entry of hardn.yml's users: an admin Run All and -c create,
-// with their own keys (docs/engine/design-users-list.md, decisions 1 and 2).
+// with their own keys (_internal/docs/engineering/engine/design-users-list.md, decisions 1 and 2).
 type User struct {
 	Name string `yaml:"name"`
 	// AdminNoPassword: this user's admin rights ask no password (sudo's
@@ -77,7 +77,7 @@ func (c *Config) UserList() Users {
 
 // OldUser is the deprecated username, where users has no entry and it is
 // read as the one user (UserList); "" otherwise. It is used as it was
-// before users (docs/engine/design-users-list.md §5): not checked by
+// before users (_internal/docs/engineering/engine/design-users-list.md §5): not checked by
 // Resolve, and the allowed users take it whatever the host has of it,
 // where it is a plain name (PlainUser).
 func (c *Config) OldUser() string {
@@ -99,7 +99,7 @@ func (c *Config) UsersAsked() ([]User, error) {
 }
 
 // readOldUser warns of username, sshKeys and adminNoPassword, deprecated
-// for users (docs/engine/design-users-list.md, decision 1 (a)), once the
+// for users (_internal/docs/engineering/engine/design-users-list.md, decision 1 (a)), once the
 // fields are read from m, hardn.yml's top-level mapping: each one the file
 // gives a value that names a user, a key or true gets a Deprecation to
 // write users; where the file's users has an entry, that key is used and

@@ -1,11 +1,11 @@
 package main
 
-// The release check (proposal P-15; docs/engine/screen-release-check.md):
+// The release check (proposal P-15; _internal/docs/engineering/engine/screen-release-check.md):
 // off unless hardn.yml's checkReleases turns it on, or, with no hardn.yml,
 // a yes to the question that asks (releaseask.go), and then at the main
 // menu alone, never for a flag or a subcommand. A dry run changes nothing
-// about it, as adopted (docs/engine/gallery-release-check.md §6).
-// --version says what its cache holds (newerRelease) and asks nothing (docs/engine/gallery-release-notice.md).
+// about it, as adopted (_internal/docs/engineering/engine/gallery-release-check.md §6).
+// --version says what its cache holds (newerRelease) and asks nothing (_internal/docs/engineering/engine/gallery-release-notice.md).
 
 import (
 	"context"

@@ -17,16 +17,16 @@ const (
 	DistroAlpine  Distro = "alpine"  // os-release ID
 	DistroProxmox Distro = "proxmox" // Proxmox VE: pve-manager installed; os-release says debian
 	// Rocky Linux and AlmaLinux, Enterprise Linux (EL) rebuilds: 10 and 9
-	// are supported for the changes docs/engine/el-changes.md lists; hardn
-	// reads the rest (docs/engine/el-readonly.md).
+	// are supported for the changes _internal/docs/engineering/engine/el-changes.md lists; hardn
+	// reads the rest (_internal/docs/engineering/engine/el-readonly.md).
 	DistroRocky Distro = "rocky"     // os-release ID
 	DistroAlma  Distro = "almalinux" // os-release ID
 	// Red Hat Enterprise Linux, which Rocky Linux and AlmaLinux rebuild:
-	// 10 and 9 supported for the same changes (docs/engine/el-rhel.md).
+	// 10 and 9 supported for the same changes (_internal/docs/engineering/engine/el-rhel.md).
 	DistroRHEL Distro = "rhel" // os-release ID
 	// CentOS Stream, which RHEL's next minor release is built from, and
 	// Oracle Linux, a RHEL rebuild: 10 and 9 supported for the same changes
-	// (docs/engine/design-centos-oracle.md). CentOS Linux 8 and 7 say
+	// (_internal/docs/engineering/engine/design-centos-oracle.md). CentOS Linux 8 and 7 say
 	// "centos" too, and have no row.
 	DistroCentOS Distro = "centos" // os-release ID
 	DistroOracle Distro = "ol"     // os-release ID
@@ -81,7 +81,7 @@ type Release struct {
 	Note    string
 	// Ends is the last day of the vendor's free security updates, its
 	// long-term support included and paid support left out
-	// (docs/engine/gallery-eol.md, decision 1): a day, "2027-05-01", or,
+	// (_internal/docs/engineering/engine/gallery-eol.md, decision 1): a day, "2027-05-01", or,
 	// where the vendor names a month alone, the month, "2027-05", which
 	// lasts to its last day. "" where the vendor names none (Proxmox VE 9).
 	// Platform.End reads it.
@@ -98,7 +98,7 @@ type Release struct {
 // changes a release, not that a VM run covered it.
 //
 // Each row's Ends is its vendor's date (each page read 2026-11-13;
-// docs/engine/gallery-eol.md §3):
+// _internal/docs/engineering/engine/gallery-eol.md §3):
 //   - Debian: the end of LTS, https://wiki.debian.org/LTS
 //   - Ubuntu: the end of standard security maintenance, a month,
 //     https://ubuntu.com/about/release-cycle

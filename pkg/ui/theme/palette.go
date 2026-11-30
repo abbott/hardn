@@ -46,7 +46,7 @@ type palette struct {
 // share BrightBlack, so faint merges with muted at 16 colours (DEV-001).
 
 // darkPalette is the dark theme, the Figma target: the export's values with
-// the logged deviations (DEV-NNN in docs/design-system/deviations.md). The
+// the logged deviations (DEV-NNN in _internal/docs/engineering/design_system/deviations.md). The
 // accents pair with the status colours on purpose (drift D14).
 //
 // 16 colours: status words take the bright hues, which match the light

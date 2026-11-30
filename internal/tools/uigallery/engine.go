@@ -40,7 +40,7 @@ import (
 // maintainer reviews is a real plan, its real steps, the confirm countdown
 // and the outcome. The words of each scenario's confirmation question are
 // the gallery's, until the slices word their actions (P-10); the DNS
-// scenarios' are the DNS mock's (docs/engine/gallery-dns.md §5).
+// scenarios' are the DNS mock's (_internal/docs/engineering/engine/gallery-dns.md §5).
 
 // enginePrefix names the scenarios in play: "engine" is the menu of them,
 // "engine/<name>" one.
@@ -230,7 +230,7 @@ func failingReload() *fakeHost {
 // d9Host is an Ubuntu 26.04 host hardn v0.3.2 hardened, not rebooted
 // since: v0.3.2's manage.conf and listen.conf, written with no
 // daemon-reload, so ssh.socket is still configured for, and bound on, port
-// 22 (D9, docs/refactor/phase0/side-effects.md). The manage.conf is
+// 22 (D9, _internal/docs/engineering/refactor/phase0/side-effects.md). The manage.conf is
 // shortened from the verbatim v0.3.2 file migrate's tests hold
 // (testdata/legacy/v032-manage.conf) to the lines that change a login.
 func d9Host() *fakeHost {
@@ -307,7 +307,7 @@ func scenarios() []scenario {
 
 // dnsScenarios are the DNS control's scenarios (slice 2,
 // next/s2-engine-gallery), each a sequence of the DNS mock
-// (docs/engine/gallery-dns.md §3) on the real control: hardn.yml, at
+// (_internal/docs/engineering/engine/gallery-dns.md §3) on the real control: hardn.yml, at
 // /etc/hardn/hardn.yml under a comment, lists 192.0.2.54 and 2001:db8::54
 // but where a note says otherwise, and the change is confirmed y/N, as
 // none of DNS's locks anyone out (brief 2.4).
@@ -473,7 +473,7 @@ func (s *session) runScenario(sc scenario) error {
 // change held through the engine, its run rendered by pkg/output and its
 // report (confirm.Held.Report) as messages, as cmd/hardn's showCleanup
 // renders them. It departs from confirmAndCleanUp where no scenario reaches
-// (docs/engine/gallery-engine.md §2.3): the claim's line, which hardn
+// (_internal/docs/engineering/engine/gallery-engine.md §2.3): the claim's line, which hardn
 // confirm prints through the legacy logger, is a pkg/ui message here, the
 // gallery having no legacy logger; a claim's error is shown, with no
 // acknowledgement of a rollback the timer made; the console's warning and

@@ -16,7 +16,7 @@ import (
 	"github.com/abbott/hardn/pkg/host/sshd"
 )
 
-// Run All's Allowed Users row (docs/engine/design-allowed-users.md, R4, B3,
+// Run All's Allowed Users row (_internal/docs/engineering/engine/design-allowed-users.md, R4, B3,
 // B4 and B5), on the hosts of hosts_test.go with sshAllowedUsers added to
 // their hardn.yml.
 

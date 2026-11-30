@@ -20,7 +20,7 @@ import (
 // ~/.ssh/authorized_keys alone (authkeys.Planned), and only where sshd
 // reads that file; keys are counted in every file sshd reads
 // (AuthorizedKeysFile), so a key in another one is never reported gone.
-// docs/safety/authkeys.md has what authkeys reads and plans.
+// _internal/docs/engineering/safety/authkeys.md has what authkeys reads and plans.
 
 // KeysRefusal is why no key can be planned on the host, before anything is
 // asked: sshd's AuthorizedKeysFile not read (KeyErr), or leaving out the

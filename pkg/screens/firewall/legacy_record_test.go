@@ -12,7 +12,7 @@ import (
 )
 
 // The record of origin/main's Firewall path (refactor plan slice 4, unit
-// (d), next/s4-replace; docs/engine/parity-firewall.md §8): the goldens
+// (d), next/s4-replace; _internal/docs/engineering/engine/parity-firewall.md §8): the goldens
 // pkg/characterization recorded of it, frozen under legacyDir before the
 // code they ran was deleted, each at the path it had under
 // pkg/characterization/testdata/golden, its bytes as at 93cea813 (git show

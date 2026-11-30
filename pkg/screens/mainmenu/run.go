@@ -143,7 +143,7 @@ var errAgain = errors.New("mainmenu: the main menu again")
 // 130; prompt.ErrInterrupted, prompt.Reraise), a status not read, a write
 // that failed. Nothing bounds a pass: ctx is the caller's, and a status
 // command that blocks holds the screen until it returns or Ctrl-C ends
-// hardn (docs/engine/menu-live.md §5).
+// hardn (_internal/docs/engineering/engine/menu-live.md §5).
 func Run(ctx context.Context, o Options) error {
 	if o.CheckRelease != nil {
 		// One request a start, in one goroutine, beside the main menu.

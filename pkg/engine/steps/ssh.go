@@ -38,7 +38,7 @@ type SSH struct {
 	Set []migrate.Directive
 	// Unset are keywords whose every line 00-hardn.conf loses, and none is
 	// written for ("AllowUsers", where the last allowed user is removed:
-	// docs/engine/design-allowed-users.md, decision 7); sshd -T must then
+	// _internal/docs/engineering/engine/design-allowed-users.md, decision 7); sshd -T must then
 	// show no value of it. A keyword in Set too is fs.ErrInvalid.
 	Unset []string
 	// Port, when not 0, is a port to add: 00-hardn.conf gets a Port line
@@ -50,12 +50,12 @@ type SSH struct {
 	// reload.CheckInEffect). One configured and not in effect is refused.
 	Port uint16
 	// Listen, when not empty, are the addresses sshd is to listen on
-	// (docs/engine/design-ssh-listen-address.md): 00-hardn.conf gets one
+	// (_internal/docs/engineering/engine/design-ssh-listen-address.md): 00-hardn.conf gets one
 	// bare "ListenAddress <address>" line for each, in place of every
 	// ListenAddress line it has, so that sshd listens on each at the ports
 	// its Port lines give. Nothing holds the addresses it drops: the one
 	// change that may drop a listener before it is confirmed
-	// (reload.Change.DropAddresses; docs/safety/reload.md §2.5), so
+	// (reload.Change.DropAddresses; _internal/docs/engineering/safety/reload.md §2.5), so
 	// PlanSSH holds it to the guards: never on Proxmox VE
 	// (ErrListenProxmox); the listeners now established; no port moved
 	// (reload.ErrNotAddresses); the applying session's own address among
@@ -70,7 +70,7 @@ type SSH struct {
 	// for SSH settings and ufw's enable together.
 	UFW UFW
 	// Widens says the change only adds names to an AllowUsers list sshd
-	// has in force (docs/engine/design-allowed-users.md, B5: a user hardn
+	// has in force (_internal/docs/engineering/engine/design-allowed-users.md, B5: a user hardn
 	// creates): it shuts no one out, so its changes are not of lockout
 	// risk, no hostname is typed and nothing waits for hardn confirm. The
 	// write is plain, the reload a service reload, the check plain; sshd
@@ -561,7 +561,7 @@ func reloadChange(prefix string, r revert.Reload, rp reload.Plan, replan func(ct
 // down. A service restart, not a lockout: no file of sshd's changes, each
 // new connection runs the new sshd-session before it, and the init
 // script's checkconfig (sshd -t with the new binary) leaves the old daemon
-// running when it refuses (docs/safety/alpine.md §7.1; the maintainer,
+// running when it refuses (_internal/docs/engineering/safety/alpine.md §7.1; the maintainer,
 // 2026-11-08: outside confirm-or-revert). It claims sshd.
 func BinaryReload(prefix, after string, s detect.SSH) (engine.Change, error) {
 	rp, err := reload.PlanFor(reload.Input{SSH: s, Change: reload.Change{Binary: true}})
@@ -1089,7 +1089,7 @@ func firewalldChange(id string, p firewalld.Plan, add []uint16) (engine.Change, 
 
 // ErrListenProxmox: sshd's listen address is never changed on Proxmox VE,
 // whose nodes reach each other as root over SSH on addresses hardn does
-// not read (docs/engine/design-ssh-listen-address.md, decision 4 (a)).
+// not read (_internal/docs/engineering/engine/design-ssh-listen-address.md, decision 4 (a)).
 var ErrListenProxmox = errors.New("the listen address is not changed on Proxmox VE")
 
 // ErrListenSession: the applying session's own address is not one sshd

@@ -1,7 +1,7 @@
 // Package confd reads and rewrites one assignment of an OpenRC conf.d file
 // (Alpine's /etc/conf.d/syslog, /etc/conf.d/ntpd): KEY="words" on one line,
 // and a comment line, hardn's mark, naming words of hardn's
-// (docs/engine/gallery-timesync.md §5). The file is read exactly or
+// (_internal/docs/engineering/engine/gallery-timesync.md §5). The file is read exactly or
 // refused: hardn does not write a line back that it cannot read. What the
 // mark's words mean is each caller's; so are the file's name and the error
 // of a file that is refused, which Parse leaves for the caller to make

@@ -10,7 +10,7 @@ import (
 	"github.com/abbott/hardn/pkg/host/sshd/migrate"
 )
 
-// Allowed Users in 00-hardn.conf (docs/engine/design-allowed-users.md,
+// Allowed Users in 00-hardn.conf (_internal/docs/engineering/engine/design-allowed-users.md,
 // decision 7 and §6): the line set, taken over and removed, never written
 // with no name; and the check after the reload, the list as a set.
 

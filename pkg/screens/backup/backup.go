@@ -1,6 +1,6 @@
 // Package backup runs hardn's Backup screen on a host (refactor plan slice
 // 3, Backup, unit (c), next/s3-screen): Figma's 05-BACKUP as the
-// maintainer adopted its mock on 2026-10-27 (docs/engine/gallery-backup.md
+// maintainer adopted its mock on 2026-10-27 (_internal/docs/engineering/engine/gallery-backup.md
 // §5), drawn by pkg/ui/screen (screen.Backup) from what Backup's control
 // (pkg/engine/controls/backup) and pkg/host/backup read, writing nothing,
 // and its two changes each a change through the plan/apply engine in
@@ -9,7 +9,7 @@
 // then the screen drawn again under the result from a fresh reading, the
 // configuration adopting what was saved. Verify and Backup Runs read only.
 // Run is the one entry point, which cmd/hardn's main menu item 7 calls
-// (unit (d), next/s3-replace); docs/engine/screen-backup.md has its
+// (unit (d), next/s3-replace); _internal/docs/engineering/engine/screen-backup.md has its
 // states, its words and its API.
 //
 // Each change runs through the glue every area's screen shares

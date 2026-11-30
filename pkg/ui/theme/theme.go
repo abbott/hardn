@@ -9,7 +9,7 @@
 // themselves.
 //
 // The values derive from the Figma export, which is a reference and never
-// loaded; departures are logged in docs/design-system/deviations.md.
+// loaded; departures are logged in _internal/docs/engineering/design_system/deviations.md.
 //
 // NewWithOverrides builds the same theme with some token values replaced:
 // the dev-only gallery's colour hook (internal/tools/uigallery), for

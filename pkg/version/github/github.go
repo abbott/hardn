@@ -1,7 +1,7 @@
 // Package github asks GitHub for hardn's latest release: the one network
 // request hardn makes, and only where hardn.yml's checkReleases turns the
 // release check on (version.Checker, whose Latest this is; proposal P-15;
-// docs/engine/screen-release-check.md). Nothing else in hardn imports
+// _internal/docs/engineering/engine/screen-release-check.md). Nothing else in hardn imports
 // net/http.
 package github
 

@@ -1,10 +1,10 @@
 // Package configscreen runs hardn's Configuration screen (docs/roadmap.md,
 // "Configuration"): hardn.yml, item 1 of main menu 8's group (RunGroup, group.go),
-// as the maintainer adopted the mock on 2026-11-12 (docs/engine/gallery-config.md
+// as the maintainer adopted the mock on 2026-11-12 (_internal/docs/engineering/engine/gallery-config.md
 // §3, all (a), with §4's words). It shows which hardn.yml hardn read and each
 // key's value, drawn by pkg/ui/screen (screen.Config), and, since 2026-11-15,
 // edits the keys no other screen saves, one a save (edit.go;
-// docs/engine/design-config-edit.md, docs/engine/screen-config.md).
+// _internal/docs/engineering/engine/design-config-edit.md, _internal/docs/engineering/engine/screen-config.md).
 //
 // The package reads no hardn.yml and looks for none: its caller gives the
 // configuration as loaded and how the file was found (Options), and it renders only

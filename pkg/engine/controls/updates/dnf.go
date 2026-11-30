@@ -20,7 +20,7 @@ import (
 
 // Rocky Linux and AlmaLinux: Auto Updates through dnf-automatic, security
 // updates only (the maintainer, 2026-11-10: "Security only";
-// docs/engine/el-updates.md).
+// _internal/docs/engineering/engine/el-updates.md).
 
 // The row's details there (proposed wording).
 const (

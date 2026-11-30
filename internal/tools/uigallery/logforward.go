@@ -24,9 +24,9 @@ import (
 )
 
 // The Syslog Settings screen on the simulated hosts (docs/roadmap.md, "Log
-// forwarding"; docs/engine/gallery-logforward.md, adopted 2026-11-13;
-// docs/engine/screen-logforward.md; several servers,
-// docs/engine/design-syslog-servers.md): hardn's Syslog Settings screen itself
+// forwarding"; _internal/docs/engineering/engine/gallery-logforward.md, adopted 2026-11-13;
+// _internal/docs/engineering/engine/screen-logforward.md; several servers,
+// _internal/docs/engineering/engine/design-syslog-servers.md): hardn's Syslog Settings screen itself
 // (pkg/screens/logforward), drawn from what the Syslog Settings control
 // reads of each host, each change planned on the real engine, on the hosts
 // the mock was drawn for. "uigallery logforward" lists each host's screen,

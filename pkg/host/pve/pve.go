@@ -23,7 +23,7 @@
 //   - The firewall (firewall.go): ReadFirewall reports pve-firewall's state,
 //     read-only. UFW is never used (ufw.Applies).
 //
-// docs/safety/pve.md describes the guarantees, the Proxmox VE facts they
+// _internal/docs/engineering/safety/pve.md describes the guarantees, the Proxmox VE facts they
 // rest on and the manual checklist for a Proxmox VE 9 host (written, not
 // run).
 package pve

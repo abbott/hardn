@@ -10,7 +10,7 @@ import (
 )
 
 // Variant is a custom distribution that keeps Debian's os-release, so its
-// Distro is DistroDebian (docs/engine/design-custom-distros.md).
+// Distro is DistroDebian (_internal/docs/engineering/engine/design-custom-distros.md).
 type Variant string
 
 const (

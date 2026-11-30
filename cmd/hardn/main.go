@@ -154,7 +154,7 @@ func init() {
 	addSurfaceFlags(rootCmd.PersistentFlags())
 	addTimeoutFlag(rootCmd.PersistentFlags())
 	// A local flag, so that check's and system-details' own --output stay theirs
-	// (docs/engine/design-ansible.md §4.1, adopted 2026-11-18).
+	// (_internal/docs/engineering/engine/design-ansible.md §4.1, adopted 2026-11-18).
 	rootCmd.Flags().StringVar(&outputFormat, "output", "", "Print the result in this format (json), with one of -c, -d, -w, -g or -r")
 }
 
@@ -291,7 +291,7 @@ var rootCmd = &cobra.Command{
 		// Load configuration (-f, then HARDN_CONFIG, then the search path).
 		// Which hardn.yml is said once, on stderr, for the flags, and
 		// nothing before the main menu (decision 4 (a) of
-		// docs/engine/legacy-left.md, adopted 2026-11-04). With -n, plan
+		// _internal/docs/engineering/engine/legacy-left.md, adopted 2026-11-04). With -n, plan
 		// only, none found is the defaults, with no offer to create one
 		// (loadExisting), so that -n writes nothing; and so under --output
 		// json, whose stdout is the document alone and whose reader is a
@@ -329,7 +329,7 @@ var rootCmd = &cobra.Command{
 
 		// -c needs a user: -u's, or those hardn.yml lists, which must be
 		// valid (config.UsersAsked). -u is -c's alone: it changes neither
-		// Run All nor the screens (docs/engine/design-users-list.md,
+		// Run All nor the screens (_internal/docs/engineering/engine/design-users-list.md,
 		// decision 4 (a)).
 		if createUser {
 			switch asked, err := cfg.UsersAsked(); {

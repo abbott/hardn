@@ -17,7 +17,7 @@ import (
 	"github.com/abbott/hardn/pkg/host/revert"
 )
 
-// The release check (proposal P-15; docs/engine/screen-release-check.md).
+// The release check (proposal P-15; _internal/docs/engineering/engine/screen-release-check.md).
 // It replaces origin/main's checker, which asked at every start and
 // trusted a cache in /tmp that anyone could plant (V26).
 const (

@@ -3,7 +3,7 @@ package main
 // The render flags (refactor plan §3.14, approved 2026-10-17, wired by
 // Phase 7's step 5 after the maintainer's "adopt all", 2026-11-04):
 // --color, --ascii, --plain and --theme, each with its environment
-// variable as term.Resolve reads it (docs/design-system/README.md, the
+// variable as term.Resolve reads it (_internal/docs/engineering/design_system/README.md, the
 // term.Resolve table), --no-color an alias of --color=never with a
 // deprecation warning (§3.11).
 

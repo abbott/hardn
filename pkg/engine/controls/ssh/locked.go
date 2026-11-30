@@ -273,7 +273,7 @@ func ReadKeyFiles(ctx context.Context, sys host.System, f detect.Facts) ([]strin
 }
 
 // KeySettings is what sshd -T says of the keys it takes, for the SSH Keys
-// screen (docs/engine/screen-keys.md). Match blocks are not read, as for
+// screen (_internal/docs/engineering/engine/screen-keys.md). Match blocks are not read, as for
 // ReadKeyFiles: a block that sets one of them for a user is not seen.
 type KeySettings struct {
 	// Files are AuthorizedKeysFile's entries, unexpanded, "none" kept.

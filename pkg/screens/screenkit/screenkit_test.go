@@ -231,7 +231,7 @@ func TestChange(t *testing.T) {
 
 // TestBaselineReminder: a change applied on a host that has a baseline of
 // hardn check's ends with the words that say to accept the host again
-// (docs/engine/design-check.md, decision 2), and its run says so; on a
+// (_internal/docs/engineering/engine/design-check.md, decision 2), and its run says so; on a
 // host with none, on a change declined and on a dry run, it does not, and
 // nothing looks for the baseline.
 func TestBaselineReminder(t *testing.T) {

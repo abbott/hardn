@@ -14,7 +14,7 @@ import (
 
 // osRelease returns a fixture from testdata/os-release: the files Debian's
 // base-files, Ubuntu's base-files and Alpine's alpine-base generate (sources
-// in docs/safety/detect.md).
+// in _internal/docs/engineering/safety/detect.md).
 func osRelease(t *testing.T, name string) []byte {
 	t.Helper()
 	data, err := os.ReadFile(filepath.Join("testdata", "os-release", name))
@@ -93,7 +93,7 @@ func (d denied) ReadDir(ctx context.Context, name string) ([]fs.DirEntry, error)
 	return d.System.ReadDir(ctx, name)
 }
 
-// readOnlyRuns are the only commands detection runs (docs/safety/detect.md
+// readOnlyRuns are the only commands detection runs (_internal/docs/engineering/safety/detect.md
 // §2.2), as argv joined with NUL.
 var readOnlyRuns = map[string]bool{
 	strings.Join(dpkgQuery, "\x00"):           true,

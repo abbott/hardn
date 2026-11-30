@@ -160,7 +160,7 @@ func (p Plan) Rollback() reload.Change {
 // where the socket is configured for more than listen.conf gives. The
 // rollback's daemon-reload would move the socket to listen.conf's alone,
 // and the check after it would then stop the rollback, unfinished
-// (docs/safety/revert-plans.md).
+// (_internal/docs/engineering/safety/revert-plans.md).
 func (p Plan) CheckRollback(d reload.SocketDropIns) error {
 	if _, err := reload.PlanFor(reload.Input{SSH: p.SSH, Change: p.Rollback(), DropIns: d}); err != nil {
 		return fmt.Errorf("migrate: the rollback's reload would be refused, so the migration is not applied: %w", err)

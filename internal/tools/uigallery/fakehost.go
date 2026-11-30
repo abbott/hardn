@@ -33,7 +33,7 @@ import (
 // main package's test file cannot share, and kept in step with it by hand;
 // its formats are the ones the units' own tests pin (sshd -T, ss -Htln,
 // systemctl show -p Listen, ufw 0.36.2's status). Where the VM runs of
-// docs/safety/vmtest.md §4.9 settled what a host answers, the model
+// _internal/docs/engineering/safety/vmtest.md §4.9 settled what a host answers, the model
 // answers so, where p2drive's fake does not: sshd -T's permitrootlogin on
 // Debian 13, sudo-rs on Ubuntu 26.04, ufw's delete while inactive. Each
 // host is what detect.Detect establishes on it (TestScenarioHosts), and
@@ -154,13 +154,13 @@ type platform struct {
 	// when the files set none; "" is modelDefaults' no, which stands for the
 	// line Debian's and Ubuntu's sshd_config set. Alpine's leaves it
 	// commented: OpenSSH's default, yes. Both as the Alpine 3.23.6 VM's sshd
-	// -T printed them; 3.24 builds sshd alike (docs/engine/check-ssh.md §8).
+	// -T printed them; 3.24 builds sshd alike (_internal/docs/engineering/engine/check-ssh.md §8).
 	kbdInteractive string
 	// resolver is what manages /etc/resolv.conf as the release installs
 	// it (resolver.go).
 	resolver resolverKind
 	// resolvedReload: the release's systemd-resolved reloads its files
-	// (systemd 256 and later); before, it restarts (docs/safety/dns.md §3).
+	// (systemd 256 and later); before, it restarts (_internal/docs/engineering/safety/dns.md §3).
 	resolvedReload bool
 	// openssh is openssh-server's version in apk's installed database
 	// (alpine.InstalledDB), on Alpine: the branch's first with
@@ -172,12 +172,12 @@ type platform struct {
 }
 
 // The simulated platforms. Debian 13's and Ubuntu 26.04's sudo, OpenSSH
-// and permitrootlogin are the VM runs' (docs/safety/vmtest.md §4.9);
+// and permitrootlogin are the VM runs' (_internal/docs/engineering/safety/vmtest.md §4.9);
 // Ubuntu 22.04's, Alpine 3.24's and Proxmox VE 9's are the model's, not
 // checked on a host, and so are Ubuntu 24.04's, Debian 12's and Alpine
 // 3.23's (next/s2-engine-gallery: the sudo versions, and an sshd before
 // OpenSSH 9.8 on the first two). Each resolver is the release's, as
-// docs/safety/dns.md §3 has it, and whether its systemd-resolved reloads
+// _internal/docs/engineering/safety/dns.md §3 has it, and whether its systemd-resolved reloads
 // is its systemd's version there: 256 and later reload (Ubuntu 26.04's
 // 259); Ubuntu 24.04's 255 and Debian 12's 252 restart, as Ubuntu
 // 22.04's does, released before 256.
@@ -411,7 +411,7 @@ func (h *fakeHost) boot() {
 // it: the generator's, the listeners the sshd files configure, unless
 // v0.3.x's listen.conf ("ListenStream=", then "ListenStream=<port>") is in
 // ssh.socket.d, whose empty assignment resets them to its port alone, on
-// a dual-stack [::] (docs/safety/reload.md §3).
+// a dual-stack [::] (_internal/docs/engineering/safety/reload.md §3).
 func (h *fakeHost) socketListens() []string {
 	if e, ok := h.f.Entry(migrate.ListenConf); ok {
 		for _, l := range strings.Split(string(e.Data), "\n") {
@@ -825,7 +825,7 @@ func (h *fakeHost) onReadOnly(name string) bool {
 // arm records the timer systemd-run starts (--on-active=<N>s
 // --unit=<unit>), firing a second after the window, as the Ubuntu 26.04
 // run found the timer firing 1 to 2 s after the deadline hardn prints
-// (docs/safety/vmtest.md §4.9).
+// (_internal/docs/engineering/safety/vmtest.md §4.9).
 func (h *fakeHost) arm(argv []string) {
 	var unit string
 	var after time.Duration
@@ -917,7 +917,7 @@ func (h *fakeHost) listTimers(unit string) hostfake.Response {
 
 // ufw answers ufw 0.36.2's commands: its status, enable, and a port's
 // allow rule added or deleted, in both families, in the words the Debian
-// 13 run found (docs/safety/vmtest.md §4.9, the ufw pass): "Rules updated"
+// 13 run found (_internal/docs/engineering/safety/vmtest.md §4.9, the ufw pass): "Rules updated"
 // for either while ufw is inactive.
 func (h *fakeHost) ufw(argv []string) (hostfake.Response, bool) {
 	cmd := strings.Join(argv, " ")

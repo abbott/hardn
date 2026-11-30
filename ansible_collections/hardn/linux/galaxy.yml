@@ -1,6 +1,6 @@
 ---
 # The hardn.linux collection: Ansible runs hardn on each host
-# (docs/engine/design-ansible.md §4.2). Its version is hardn's (makefile
+# (_internal/docs/engineering/engine/design-ansible.md §4.2). Its version is hardn's (makefile
 # VERSION).
 namespace: hardn
 name: linux

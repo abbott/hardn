@@ -10,7 +10,7 @@
 // (decision 2); Install and Disable, plain; the application profiles' Save and
 // Apply.
 // Every refusal is a *steps.Refusal in the decided words
-// (docs/engine/gallery-firewall.md §6), before anything changes. Every action
+// (_internal/docs/engineering/engine/gallery-firewall.md §6), before anything changes. Every action
 // refuses on Proxmox VE before any ufw call (brief 2.5). Read gives the screen
 // what it draws, changing nothing.
 //
@@ -21,14 +21,14 @@
 // 2.5). The SSH listeners are read as SSH Port reads them: the configured
 // set (sshd.ReadEffective) checked against the sockets ss shows bound
 // (reload.ReadBound, reload.Unbound), never the configured set alone
-// (docs/engine/check-ssh.md §6), so without ss they are not established.
+// (_internal/docs/engineering/engine/check-ssh.md §6), so without ss they are not established.
 // A firewall that refuses an SSH listener, or lets it through from
 // loopback only, is the brief's critical cross-check (CodeSSHBlocked), but
 // for one refused on IPv6 alone while IPv4 gets in on its port (ipv4Only). A
 // read that fails is the check's error, which the engine reports as
 // Unknown; what it read but cannot establish a state from is Unknown with
 // findings: never a guess.
-// docs/engine/check-firewall.md has every status line the row can show.
+// _internal/docs/engineering/engine/check-firewall.md has every status line the row can show.
 package firewall
 
 import (
@@ -123,14 +123,14 @@ func (Incoming) Title() string { return "Firewall" }
 
 // Applies is true everywhere: detect's facts do not establish a host
 // without a packet filter, and NotApplicable would leave the row out of the
-// risk level (docs/engine/checks.md §1.6).
+// risk level (_internal/docs/engineering/engine/checks.md §1.6).
 func (Incoming) Applies(detect.Facts) (bool, string) { return true, "" }
 
 // Check reads pve-firewall on Proxmox VE, firewalld on Rocky Linux and
 // AlmaLinux, and ufw elsewhere; whether the
 // host runs Proxmox VE must be established first, since which firewall is
 // read depends on it. Off Proxmox VE, in a container, the evidence names the
-// signal that established it (contained). docs/engine/check-firewall.md
+// signal that established it (contained). _internal/docs/engineering/engine/check-firewall.md
 // lists each status line.
 func (Incoming) Check(ctx context.Context, sys host.System, f detect.Facts) (engine.Status, error) {
 	onPVE, err := pve.Applies(f.Proxmox)

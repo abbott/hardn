@@ -1,5 +1,5 @@
 // Package kernelsettings runs hardn's Kernel Settings screen on a host
-// (docs/roadmap.md, "sysctl"; docs/engine/gallery-sysctl.md, adopted
+// (docs/roadmap.md, "sysctl"; _internal/docs/engineering/engine/gallery-sysctl.md, adopted
 // 2026-11-14, built in its §9): the screen pkg/ui/screen
 // draws, from what the Kernel Settings control
 // (pkg/engine/controls/kernelsettings) reads of the host, writing nothing;

@@ -66,7 +66,7 @@ const (
 	// unit that re-arms the revert timer after a reboot, installed before
 	// the timer it recovers is armed, so neither backed up nor journalled
 	// by the engine, and never rolled back (next/p3-engine-boot;
-	// docs/engine/engine-boot.md §2.1).
+	// _internal/docs/engineering/engine/engine-boot.md §2.1).
 	StageBoot Stage = iota + 1
 	// StagePackages: packages a later change needs (ufw, apk-cron).
 	StagePackages

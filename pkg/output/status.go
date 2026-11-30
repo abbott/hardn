@@ -30,13 +30,13 @@ var levelWords = map[risk.Band]struct{ level, gloss string }{
 
 // LockoutGloss is the gloss of a Critical the lockout forced, in place of
 // "no security", which the score may not say (proposed wording,
-// docs/engine/risk.md §6).
+// _internal/docs/engineering/engine/risk.md §6).
 const LockoutGloss = "lockout risk"
 
 // BypassGloss is the gloss of a Critical CVE-2026-123158's bypass forced
 // (risk.Level.Bypass), in place of "no security" or LockoutGloss: anyone
 // can log in, which outranks a lockout (proposed wording,
-// docs/engine/risk.md §6).
+// _internal/docs/engineering/engine/risk.md §6).
 const BypassGloss = "password bypass"
 
 // riskBands are the components' tones of the bands: Critical and High
@@ -65,7 +65,7 @@ var (
 
 // StatusViewOf maps Engine.Check's reports and their risk level l
 // (risk.Assess over the same reports) to the main menu's blocks
-// (docs/engine/gallery-menu-layout.md, adopted 2026-11-14). The rows are
+// (_internal/docs/engineering/engine/gallery-menu-layout.md, adopted 2026-11-14). The rows are
 // the score's, in their order (risk.Rows: User, SSH, Firewall, Kernel,
 // Auto Updates, AppArmor), whatever the reports' order, with SSH Login,
 // SSH Auth and SSH Port drawn as the one SSH row (mergeSSH; the

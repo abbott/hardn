@@ -13,7 +13,7 @@ import (
 	"github.com/abbott/hardn/pkg/host/sshd"
 )
 
-// What detect reports on each platform's stock install (docs/safety/detect.md
+// What detect reports on each platform's stock install (_internal/docs/engineering/safety/detect.md
 // §3, fact × platform table).
 var (
 	// Ubuntu 26.04 after the first connection: ssh.service runs from the

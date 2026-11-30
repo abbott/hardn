@@ -261,7 +261,7 @@ func unbound(want []sshd.Listener, bound []Bound) []sshd.Listener {
 // or a migration's Plan.Listening.All), read from configuration: sshd -T,
 // or on a socket host systemctl show -p Listen, which a daemon-reload not
 // followed by a restart of ssh.socket, or an edit not followed by a
-// reload, leaves ahead of what is bound (docs/safety/sshd-effective.md
+// reload, leaves ahead of what is bound (_internal/docs/engineering/safety/sshd-effective.md
 // §2.5). The reload binds what is configured and drops anything else
 // bound, and the rollback, which restores the configuration, does not
 // bring that back. Refused: a listener of configured that ss does not show

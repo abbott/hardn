@@ -24,7 +24,7 @@
 // from the journal.
 //
 // The package reaches the host only through host.System (depguard
-// steps-through-host) and renders nothing. docs/engine/steps.md describes
+// steps-through-host) and renders nothing. _internal/docs/engineering/engine/steps.md describes
 // the guarantees, the facts they rely on and what is written but not yet
 // run on a Linux host.
 package steps

@@ -4,9 +4,9 @@ package engine
 // P-34 (c), decided by the maintainer 2026-10-19). A reboot inside the
 // confirm window loses the revert timer; the boot unit runs `hardn rollback
 // --boot` at the next boot, which re-arms it or rolls the change back
-// (docs/safety/revert-boot.md). The engine plans it as a change of its own,
+// (_internal/docs/engineering/safety/revert-boot.md). The engine plans it as a change of its own,
 // shown in the plan, in StageBoot, and installs it under the run lock
-// before revert.Arm. docs/engine/engine-boot.md has the guarantees.
+// before revert.Arm. _internal/docs/engineering/engine/engine-boot.md has the guarantees.
 
 import (
 	"bytes"
@@ -41,7 +41,7 @@ const BootChangeID = "hardn.boot-unit"
 // (revert.RemoveBootUnit), and a stale or foreign file it replaces is
 // backed up, unjournalled, into the change's backup run (backup.Optional,
 // through Run.Store), as revert.EnsureBootUnit does
-// (docs/engine/engine-boot.md §2.1).
+// (_internal/docs/engineering/engine/engine-boot.md §2.1).
 func (e *Engine) bootChange(ctx context.Context, p *Plan, refuse func(error)) (Change, bool) {
 	u, err := revert.PlanBootUnit(p.Facts.Init, e.opts.Revert.Hardn)
 	switch {

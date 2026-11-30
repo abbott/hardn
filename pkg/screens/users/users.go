@@ -1,13 +1,13 @@
 // Package users runs hardn's User Management screen on a host (refactor
 // plan slice 5, unit (c), next/s5-screen): the mocks the maintainer adopted
-// on 2026-11-03 (docs/engine/gallery-users.md §3 and §5), drawn by
+// on 2026-11-03 (_internal/docs/engineering/engine/gallery-users.md §3 and §5), drawn by
 // pkg/ui/screen from what the User control (pkg/engine/controls/users)
 // reads of the host, writing nothing, each of its changes the control's plan
 // through the plan/apply engine in pkg/ui's canonical flow: the review, y/N,
 // or the hostname typed for a lockout-risk plan, the apply, then the screen
 // drawn again from a fresh reading. Every refusal is the control's, said
 // before anything is asked. Run is the one entry point, which cmd/hardn's
-// main menu item 1 is to call (unit (d)); docs/engine/screen-users.md has
+// main menu item 1 is to call (unit (d)); _internal/docs/engineering/engine/screen-users.md has
 // its API and what it decided.
 //
 // Each change runs through the glue every area's screen shares

@@ -387,10 +387,10 @@ func TestAllowedUsersNote(t *testing.T) {
 // words, where its value is not config.DefaultConfig's: sshKeyPath,
 // ufwAllowedPorts, enableAppArmor, enableLynis and logsconfig; set to the default, as
 // origin/main's SaveConfig writes it, none warns. permitRootLogin, which
-// Run All reads (docs/engine/design-root-login-key.md), never warns that
+// Run All reads (_internal/docs/engineering/engine/design-root-login-key.md), never warns that
 // it isn't used, whatever its value; nor do sshPort and sshConfigFile, nor
 // sshListenAddress, which Run All reads again and has no line at start
-// (docs/engine/design-ssh-listen-address.md §4).
+// (_internal/docs/engineering/engine/design-ssh-listen-address.md §4).
 // disableRootSSH true is a deprecation. Through hardn,
 // the warning is on stderr, once.
 func TestUnusedKeysWarning(t *testing.T) {

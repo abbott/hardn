@@ -9,7 +9,7 @@ import (
 	"github.com/abbott/hardn/pkg/ui/component"
 )
 
-// The Allowed Users screen (docs/engine/design-allowed-users.md, adopted
+// The Allowed Users screen (_internal/docs/engineering/engine/design-allowed-users.md, adopted
 // 2026-11-28; its §3 mocks and decision 10's words): under SSH, item 7. Who
 // sshd lets log in, hardn's one AllowUsers line: the names, each marked
 // where it is the session's user or an admin; Add a user, Remove a user,
