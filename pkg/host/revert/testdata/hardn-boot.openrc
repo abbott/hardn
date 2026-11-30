@@ -1,5 +1,5 @@
 #!/sbin/openrc-run
-# hardn's boot service (P-34 (c); docs/safety/revert-boot.md). hardn installs
+# hardn's boot service (docs/safeguards.md). hardn installs
 # it before it arms the revert timer of a change that could lock you out, and
 # removes it at a boot that finds no change journalled.
 #

@@ -1,11 +1,12 @@
 # hardn's output: the JSON document, codes, exit statuses and the audit log
 
-> **What this is:** the public contract of what hardn reports, to a script and to a person (brief §2, "A fixed exit-code set and versioned JSON output", decided; brief Phase 3, the JSON contract, the exit codes and the audit log). Built by refactor plan Phase 3, `next/p3-output`, in `pkg/output`; [docs/engine/output.md](../engine/output.md) says what the package guarantees and how. **Once released, none of it changes but by the rules below.**
-> **Status:** built and tested (goldens of every document below, the human report of each, the exit statuses, the audit log on the recording fake); the operation flags, the screens and `hardn confirm` run on the engine and have run on the Debian 13, Ubuntu 26.04 and Alpine 3.23 VMs. **JSON reaches the command line on `hardn system-details --output json`** (§1.10), **`hardn check --output json`** (§1.11) **and the operation flags with `--output json`** (§5; [design-ansible.md](../engine/design-ansible.md) §4.1, adopted 2026-11-18); no other command has `--output`. The same command's `--output markdown` is the report to hand over (§8). Every operation flag and every screen's change reports as §7 says and exits as §3 says; the audit log (§4) records each, and each `hardn confirm` and `hardn rollback` (§4.1). `--yes` and `--confirm-timeout` are flags of `hardn` (refactor plan §3.11, adopted 2026-11-04); §6 says what `--yes` does off a terminal, and what it doesn't.
+> What hardn reports, to a script and to a person: the JSON document, its codes, the exit statuses and the audit log. Once released, none of it changes but by the rules below.
+>
+> JSON is written by `hardn system-details --output json` (§1.10), `hardn check --output json` (§1.11) and the operation flags with `--output json` (§5); no other command has `--output`. `hardn system-details --output markdown` is the report to hand over (§8).
 
 ## 1. The JSON document
 
-One run writes **exactly one JSON value on stdout**, then a newline; everything for a person (progress, warnings, notices) goes to stderr, so stdout parses whole (`TestStdoutIsOneDocument`). The same document, with a `time`, is one line of the audit log (§4). Strings are UTF-8; `<`, `>` and `&` are not escaped; DEL, C1 controls and format characters are, as `\uXXXX`, as stdout may be a terminal, the string's value unchanged (`TestJSONEscapesWhatATerminalActsOn`). **Arrays are never `null`**: an empty one is `[]`. Optional objects (`result.confirm`, `result.rollback`, `result.boot`, `result.backup`, `result.revert`, `details`, `check`) are left out when they do not apply.
+One run writes **exactly one JSON value on stdout**, then a newline; everything for a person (progress, warnings, notices) goes to stderr, so stdout parses whole. The same document, with a `time`, is one line of the audit log (§4). Strings are UTF-8; `<`, `>` and `&` are not escaped; DEL, C1 controls and format characters are, as `\uXXXX`, as stdout may be a terminal, the string's value unchanged. **Arrays are never `null`**: an empty one is `[]`. Optional objects (`result.confirm`, `result.rollback`, `result.boot`, `result.backup`, `result.revert`, `details`, `check`) are left out when they do not apply.
 
 ### 1.1 `schemaVersion` and the rule for bumping it
 
@@ -27,7 +28,7 @@ One run writes **exactly one JSON value on stdout**, then a newline; everything 
 
 ### 1.3 `host`
 
-detect's facts in this schema's own words (they are mapped, never written as detect holds them: [detect.md](../safety/detect.md) §6). A fact not established is `"unknown"`.
+The facts hardn detected, in this schema's own words. A fact not established is `"unknown"`.
 
 | Field | Values |
 |---|---|
@@ -51,10 +52,10 @@ detect's facts in this schema's own words (they are mapped, never written as det
 | `exitCode` | the run's exit status, so that the audit log has it too |
 | `id` | the change's id (its journal's, its backups' and its revert timer's, `<backupPath>/<id>/`); `""` without a plan |
 | `risk` | the plan's risk class: `plain`, `package-install`, `service-restart`, `lockout` (open); `""` without a plan |
-| `confirm` | only while a lockout-risk change waits for confirmation: `deadline` (RFC 3339, UTC: when the revert timer fires), `approximate` (true when the timer's own trigger time could not be read and the deadline is the journal's: the timer fires a few seconds after it, 1 to 2 s on Ubuntu 26.04, [vmtest.md](../safety/vmtest.md) §4.9), `via` (the listeners a confirming connection must reach, `address:port`), `command` (`sudo hardn confirm`, `doas hardn confirm` on a host with doas and no sudo), `undo` (`sudo hardn rollback <id>`, doas likewise) |
-| `rollback` | only when an apply stopped once its change was journalled, whatever the plan's risk: `finished` (the rollback in this run finished and undid every change started), `byAnotherProcess` (another process had taken the change: the timer's rollback, a `hardn rollback <id>`, a rollback given up, a confirmation; this run undid nothing, and its `ROLLBACK_RUNNING` error says which), `step` (`start`, `window`, `backup`, `journal`, `apply`, `journal-after`, `mark-applied`, `done`), `change` (the change that failed, or at `start` and `window` the one that was next and never started; `""` for the apply's last write), `changeUndone` (true when nothing of the change that failed is left either: it undid its own steps before the rollback, as DNS's does, or left the rest to its journalled undo and this rollback finished; added by `next/s2-control`), `restored` (files put back), `undone` (the inverse steps run, in words), `unjournalled` (§1.4.1; left out when none), `command` (`sudo hardn rollback <id>`, `doas` on a host with doas and no sudo, which finishes a rollback that did not finish; `""` otherwise) |
-| `boot` | only when the apply ran the install of hardn's boot unit, before the change was journalled ([engine-boot.md](../engine/engine-boot.md) §2.1): `installed` (false when the install failed, and nothing was armed), `detail`. It is never rolled back; it removes itself at a boot that finds nothing journalled |
-| `backup` | only when an apply applied every change (`applied`, `awaiting-confirmation`) and kept a copy of a file first: `dir` (the backup run's directory, `<backupPath>/<id>`), `files` (each file whose content was kept, once, in the order backed up; a path that was not there before is not one), `takenAnyway` (true when a copy was taken with `enableBackups: false`, as the rollback needs it, §3.16). Added by `next/s3-control` ([control-backup.md](../engine/control-backup.md)); the human report says the same after "Operation Successful": "Backup of <files> kept in", the directory, and "Backed up anyway: the rollback needs it." when `takenAnyway` |
+| `confirm` | only while a lockout-risk change waits for confirmation: `deadline` (RFC 3339, UTC: when the revert timer fires), `approximate` (true when the timer's own trigger time could not be read and the deadline is the journal's: the timer fires a few seconds after it, 1 to 2 s on Ubuntu 26.04), `via` (the listeners a confirming connection must reach, `address:port`), `command` (`sudo hardn confirm`, `doas hardn confirm` on a host with doas and no sudo), `undo` (`sudo hardn rollback <id>`, doas likewise) |
+| `rollback` | only when an apply stopped once its change was journalled, whatever the plan's risk: `finished` (the rollback in this run finished and undid every change started), `byAnotherProcess` (another process had taken the change: the timer's rollback, a `hardn rollback <id>`, a rollback given up, a confirmation; this run undid nothing, and its `ROLLBACK_RUNNING` error says which), `step` (`start`, `window`, `backup`, `journal`, `apply`, `journal-after`, `mark-applied`, `done`), `change` (the change that failed, or at `start` and `window` the one that was next and never started; `""` for the apply's last write), `changeUndone` (true when nothing of the change that failed is left either: it undid its own steps before the rollback, as DNS's does, or left the rest to its journalled undo and this rollback finished), `restored` (files put back), `undone` (the inverse steps run, in words), `unjournalled` (§1.4.1; left out when none), `command` (`sudo hardn rollback <id>`, `doas` on a host with doas and no sudo, which finishes a rollback that did not finish; `""` otherwise) |
+| `boot` | only when the apply ran the install of hardn's boot unit, before the change was journalled: `installed` (false when the install failed, and nothing was armed), `detail`. It is never rolled back; it removes itself at a boot that finds nothing journalled |
+| `backup` | only when an apply applied every change (`applied`, `awaiting-confirmation`) and kept a copy of a file first: `dir` (the backup run's directory, `<backupPath>/<id>`), `files` (each file whose content was kept, once, in the order backed up; a path that was not there before is not one), `takenAnyway` (true when a copy was taken with `enableBackups: false`, as the rollback needs it). The human report says the same after "Operation Successful": "Backup of <files> kept in", the directory, and "Backed up anyway: the rollback needs it." when `takenAnyway` |
 | `revert` | only on the audit log's records of `hardn confirm` and `hardn rollback` (`<id>`, `--abandon`, `--boot`): who ran it and what it did (§4.1) |
 
 #### 1.4.1 `result.rollback.unjournalled`
@@ -76,7 +77,7 @@ A change that ran whose undo the journal did not hold once it had run (its journ
 | `id` | unique in the plan (`ssh.port/files`); `hardn.boot-unit` for the boot unit |
 | `control` | the control that planned it; `""` for hardn's own, the boot unit's |
 | `summary`, `target` | one line; the file or service it acts on |
-| `risk`, `stage` | the risk class (§1.4); the stage it runs in: `boot`, `packages`, `accounts`, `firewall`, `files`, `reload`, `verify` (open), in that order (brief 2.3) |
+| `risk`, `stage` | the risk class (§1.4); the stage it runs in: `boot`, `packages`, `accounts`, `firewall`, `files`, `reload`, `verify` (open), in that order |
 | `after` | the changes it runs after |
 | `diff` | a unified diff for a file; `""` for none |
 | `stateBefore`, `stateAfter` | a setting's or service's state, for a change with no file to diff |
@@ -86,13 +87,13 @@ A change that ran whose undo the journal did not hold once it had run (its journ
 
 ### 1.6 `status[]`
 
-`control`, `title`, `state` (`configured`, `not-configured`, `partial`, `not-applicable`, `unknown`; open), `detail` and `evidence` (what the state was read from, the effective value rather than the file: brief §3 principle 3). A check that failed is `unknown`, with its error in `errors[]`.
+`control`, `title`, `state` (`configured`, `not-configured`, `partial`, `not-applicable`, `unknown`; open), `detail` and `evidence` (what the state was read from, the effective value rather than the file). A check that failed is `unknown`, with its error in `errors[]`.
 
 ### 1.7 `findings[]`
 
 `code` (§2.2), `detail`, `source` (a file and line, a command; `""` when not known), `control` (whose check or plan found it), `change` (the change it rides on; `""` for a check's). A finding stops nothing.
 
-A check with a risk level (`Run.RiskLevel`, added by `next/p4-risk`) also carries its cross-checks' own findings, after the controls': why a reboot is pending (`REBOOT_*`, the header probe's) and `UPTIME_NO_AUTO_UPDATES`, each with no `control` and no `change`. The level itself, its band and its factors, is the main menu's, not this document's ([risk.md](../engine/risk.md) §8 (j)).
+A check with a risk level (`Run.RiskLevel`) also carries its cross-checks' own findings, after the controls': why a reboot is pending (`REBOOT_*`, the header probe's) and `UPTIME_NO_AUTO_UPDATES`, each with no `control` and no `change`. The level itself, its band and its factors, is the main menu's, not this document's.
 
 ### 1.8 `errors[]`
 
@@ -100,7 +101,7 @@ A check with a risk level (`Run.RiskLevel`, added by `next/p4-risk`) also carrie
 
 ### 1.9 The documents
 
-The goldens are the reference, each a whole document: `pkg/output/testdata/json/check.json` (a check: drift, a finding, a deprecated value; exit 3), `plan.json` (the 2020 scenario's plan on Debian 13, the boot unit first; exit 3), `refused.json` (the D9 host refused with its report, [P-39](../refactor/proposals.md#p-39) (a); exit 1), `awaiting-confirmation.json` (applied, the deadline approximate; exit 0), `rolled-back.json` (the reload failed, the rollback finished; exit 1) and `unjournalled.json` (from the engine's own run: the journal after a step failed, the change before it rolled back, the change itself with what undoes it; exit 1). The `result` of the one waiting for confirmation:
+The goldens are the reference, each a whole document: `pkg/output/testdata/json/check.json` (a check: drift, a finding, a deprecated value; exit 3), `plan.json` (a plan moving SSH to port 2020 on Debian 13, the boot unit first; exit 3), `refused.json` (a host refused with its report, as v0.3.x's listen.conf never took effect; exit 1), `awaiting-confirmation.json` (applied, the deadline approximate; exit 0), `rolled-back.json` (the reload failed, the rollback finished; exit 1) and `unjournalled.json` (from the engine's own run: the journal after a step failed, the change before it rolled back, the change itself with what undoes it; exit 1). The `result` of the one waiting for confirmation:
 
 ```json
 {
@@ -126,7 +127,7 @@ The goldens are the reference, each a whole document: `pkg/output/testdata/json/
 
 ### 1.10 `details`: `hardn system-details`'s form alone
 
-**`hardn system-details --output json` reaches it** (`cmd/hardn/readers.go`; `TestDetailsDocuments` holds the form; §3.11's change for this one command, approved on 2026-10-30, narrowed: [gallery-system-details.md](../engine/gallery-system-details.md) §5, decision 1 (a)). The form is the document of §1, mode `check`, with the nine fields and one more; **every other document but `hardn check`'s (§1.11), and so every other line of the audit log (§4), has the nine alone** (`TestDetailsOnThisFormAlone`, `pkg/output/output_test.go`'s `TestStdoutIsOneDocument`). Added as §1.1 allows, so `schemaVersion` stays `1`. Goldens: `pkg/output/testdata/json/details.json` (every section read), `details-unreadable.json` (none).
+**`hardn system-details --output json` reaches it** (`cmd/hardn/readers.go`). The form is the document of §1, mode `check`, with the nine fields and one more; **every other document but `hardn check`'s (§1.11), and so every other line of the audit log (§4), has the nine alone**. Added as §1.1 allows, so `schemaVersion` stays `1`. Goldens: `pkg/output/testdata/json/details.json` (every section read), `details-unreadable.json` (none).
 
 **Here a `null` is a fact**, where the rest of the document's arrays are never `null`: a section, or one fact of it, that was not read or is not known is `null`. An array read and holding none is `[]`. Each section with anything not read adds one finding, `DETAILS_UNREADABLE`, `detail` `<section> not read`, `source` each thing not read, joined by `, `. It stops nothing: the rest was read, so the exit status stays as it was.
 
@@ -136,17 +137,17 @@ The goldens are the reference, each a whole document: `pkg/output/testdata/json/
 | `uptime` | string or null | as the main menu's header words it: `3 days, 5 hours, 12 minutes` |
 | `addresses` | array or null | each global address: `interface`, `family` (`inet`, `inet6`), `address` (with its prefix length, as `ip` prints it) |
 | `users` | array or null | uid 1000 and up, but `nobody` and `nfsnobody`: `name`, `tool`: `sudo` or `doas` (open) for the tool whose rules let them run every command as root, `""` for none, `unknown` where that is not established, as where hardn runs as another user and cannot read the rules |
-| `cpu` | object or null | `model` (null where `/proc/cpuinfo` has none, as on arm64 [I, not run]), `cpus` (logical CPUs), `sockets` (null likewise; none is made up), `load` (the 1, 5 and 15 minute figures as `/proc/loadavg` writes them) |
-| `disk` | object or null | `source` and `type` from `/proc/self/mounts`' line for `/` (the device, or on ZFS the dataset), `usedBytes` and `totalBytes`; on ZFS alone, `pool` and `health`: as `zpool` says it (open), or `unknown` where no `zpool` answers, as in an LXC guest on ZFS. Every ZFS form is [unverified]: no ZFS VM |
+| `cpu` | object or null | `model` (null where `/proc/cpuinfo` has none, as on arm64, untested), `cpus` (logical CPUs), `sockets` (null likewise; none is made up), `load` (the 1, 5 and 15 minute figures as `/proc/loadavg` writes them) |
+| `disk` | object or null | `source` and `type` from `/proc/self/mounts`' line for `/` (the device, or on ZFS the dataset), `usedBytes` and `totalBytes`; on ZFS alone, `pool` and `health`: as `zpool` says it (open), or `unknown` where no `zpool` answers, as in an LXC guest on ZFS. The ZFS forms are untested |
 | `memory` | object or null | `totalBytes`, and `usedBytes`, what `MemAvailable` leaves; null on a kernel with no `MemAvailable` |
 | `logins` | array or null | root, then each listed user, from one `lslogins` call: `user`, `when` (as `lslogins` prints it), `tty`, `from`, each `""` for none recorded; `unknown: true`, there only then, where nothing is known of the account: `lslogins` had no line for it, or a blank where a source refuses or none holds records. `null` where `lslogins` failed or is not installed, never "no login" |
 | `time` | object | the time service and the clock, as the NTP Settings screen reads them: `service` (`chrony`, `systemd-timesyncd`, `busybox ntpd` or `none`; null where hardn could not tell), `running` (null with none, or not read), `clock` (`in sync` or `not in sync`; null where not read), `syncedTo` (the server followed; null for none, and where the service does not say) |
 
-`host.hostname` and `host.os` hold the rest of what the screen shows, but its Listening Ports section, which the JSON form does not carry. A blank `when` with no `unknown` says "none recorded", which sees only logins with a terminal: `ssh host cmd` moves nothing ([gallery-system-details.md](../engine/gallery-system-details.md) §5, decision 3).
+`host.hostname` and `host.os` hold the rest of what the screen shows, but its Listening Ports section, which the JSON form does not carry. A blank `when` with no `unknown` says "none recorded", which sees only logins with a terminal: `ssh host cmd` moves nothing.
 
 ### 1.11 `check`: `hardn check`'s form alone
 
-**`hardn check --output json` and `hardn check --accept --output json` reach it** (`cmd/hardn/check.go`; `output.BuildCheck`; [design-check.md](../engine/design-check.md), decision 8). The form is the document of §1, mode `check`, with the nine fields and one more, `check`; `changes` and `status` are `[]`. Added as §1.1 allows, so `schemaVersion` stays `1`. Goldens: `pkg/output/testdata/json/drift-same.json`, `drift-differences.json`, `drift-accepted.json`, `drift-no-baseline.json`.
+**`hardn check --output json` and `hardn check --accept --output json` reach it** (`cmd/hardn/check.go`; `output.BuildCheck`). The form is the document of §1, mode `check`, with the nine fields and one more, `check`; `changes` and `status` are `[]`. Added as §1.1 allows, so `schemaVersion` stays `1`. Goldens: `pkg/output/testdata/json/drift-same.json`, `drift-differences.json`, `drift-accepted.json`, `drift-no-baseline.json`.
 
 | `result.outcome` | Exit | When |
 |---|---|---|
@@ -216,7 +217,7 @@ A document with two differences, its `check`:
 
 Every code is SCREAMING_SNAKE, stable once released, and never reused for another meaning. A script matches codes, never messages. Codes are open: a new release may add codes, and an error it did not have a name for before may get one; an error hardn does not know by name is `UNCLASSIFIED_ERROR`, with its message.
 
-**How an error gets its code.** The registry is one ordered list (`pkg/output/codes.go`); an error takes the first entry that matches it by `errors.Is` or `errors.As`, so the more specific comes first ([steps.md](../engine/steps.md) §7): the engine's change kinds' refusals before the primitive refusals they wrap (the D9 refusal is `SSH_LISTEN_CONF_NOT_IN_EFFECT`, not `RELOAD_RESTORED_LISTENERS`; `/run/sshd` is `SSHD_ENV_NO_RUNDIR` from either); a typed error told apart by a field before the sentinel it matches (each of `hardn rollback --abandon`'s refusals by its kind, not as `NOTHING_PENDING`, whose words are about confirming; the run lock and the journal lock before `LOCKED`); a sentinel that wraps another before it (`SYMLINK_IN_UNSAFE_DIRECTORY` before `SYMLINK_REFUSED`, `DNS_NO_NAMESERVERS` before `DNS_INVALID`); the engine's before the primitives' errors it wraps; the standard library's, and the engine's wrappers of a whole plan or apply (`CHANGE_UNJOURNALLED`, `ROLLED_BACK`, `PLAN_REFUSED`), last. An interruption anywhere in an error is `CANCELLED`. An apply's error takes its step's code.
+**How an error gets its code.** The registry is one ordered list (`pkg/output/codes.go`); an error takes the first entry that matches it by `errors.Is` or `errors.As`, so the more specific comes first: the engine's change kinds' refusals before the primitive refusals they wrap (the refusal of a v0.3.x listen.conf that never took effect is `SSH_LISTEN_CONF_NOT_IN_EFFECT`, not `RELOAD_RESTORED_LISTENERS`; `/run/sshd` is `SSHD_ENV_NO_RUNDIR` from either); a typed error told apart by a field before the sentinel it matches (each of `hardn rollback --abandon`'s refusals by its kind, not as `NOTHING_PENDING`, whose words are about confirming; the run lock and the journal lock before `LOCKED`); a sentinel that wraps another before it (`SYMLINK_IN_UNSAFE_DIRECTORY` before `SYMLINK_REFUSED`, `DNS_NO_NAMESERVERS` before `DNS_INVALID`); the engine's before the primitives' errors it wraps; the standard library's, and the engine's wrappers of a whole plan or apply (`CHANGE_UNJOURNALLED`, `ROLLED_BACK`, `PLAN_REFUSED`), last. An interruption anywhere in an error is `CANCELLED`. An apply's error takes its step's code.
 
 The *Exit* column is the status an error of the code gives a run (§3).
 
@@ -225,9 +226,9 @@ The *Exit* column is the status an error of the code gives a run (§3).
 | Code | Exit | Meaning |
 |---|---|---|
 | `CANCELLED` | 130 | interrupted: Ctrl-C, SIGTERM or a hangup, or a prompt aborted (Ctrl-C, the end of the input) |
-| `SSH_LISTEN_CONF_NOT_IN_EFFECT` | 1 | v0.3.x's listen.conf never took effect (D9): refused, with a report (P-39 (a)) |
+| `SSH_LISTEN_CONF_NOT_IN_EFFECT` | 1 | v0.3.x's listen.conf never took effect: refused, with a report |
 | `SSHD_ENV_NO_RUNDIR` | 1 | sshd -T cannot run: its privilege separation directory (/run/sshd) is missing or not root's alone |
-| `SSH_SETTINGS_NOT_READ` | 1 | sshd's settings are not read, so no SSH change is planned (the SSH screen's refusals, `sshchange.Err*`; new in `next/s6-control`) |
+| `SSH_SETTINGS_NOT_READ` | 1 | sshd's settings are not read, so no SSH change is planned (the SSH screen's refusals, `sshchange.Err*`) |
 | `SSH_SESSION_NOT_LOGGED` | 1 | the session's login is not in sshd's log, so nothing that closes a way in is planned |
 | `SSH_ROOT_SESSION` | 1 | the session is root's own SSH login |
 | `SSH_NO_ADMIN_LOGIN` | 1 | no admin could log in over SSH and become root afterwards |
@@ -240,14 +241,14 @@ The *Exit* column is the status an error of the code gives a run (§3).
 | `SSH_PVE_NO_ROOT_KEY` | 1 | root could not log in by key afterwards |
 | `SSH_PORT_SOURCE_RESTRICTED` | 1 | ufw lets the SSH port in from some sources alone, by a rule hardn can't copy to a new port |
 | `SSH_PORT_SESSION_SOURCE` | 1 | ufw's rules for the SSH port, carried to a new port, would not let this session's address in, or it is not read |
-| `SSH_USERS_SET_ELSEWHERE` | 1 | AllowUsers or DenyUsers is set in sshd_config, another drop-in or a Match block: hardn changes its own line alone (Allowed Users, `next/allowed-users`) |
+| `SSH_USERS_SET_ELSEWHERE` | 1 | AllowUsers or DenyUsers is set in sshd_config, another drop-in or a Match block: hardn changes its own line alone (Allowed Users) |
 | `SSH_USERS_GROUPS_SET` | 1 | AllowGroups or DenyGroups is set, so hardn does not change the allowed users |
 | `SSH_USERS_PATTERN` | 1 | AllowUsers in 00-hardn.conf holds an entry that is no plain name |
 | `SSH_USERS_NAME` | 1 | the name asked for is no plain account name |
 | `SSH_USER_DENIED` | 1 | the user is in DenyUsers |
 | `SSH_USERS_SESSION_LEFT_OUT` | 1 | the session's user would be left out of the allowed users |
 | `SSH_PVE_ROOT_KEPT` | 1 | root stays in the allowed users on Proxmox VE |
-| `SSH_LISTEN_SESSION_UNREAD` | 1 | the address this session came in through is not read, so sshd's listen address is not changed (`next/ssh-listen-address`) |
+| `SSH_LISTEN_SESSION_UNREAD` | 1 | the address this session came in through is not read, so sshd's listen address is not changed |
 | `SSH_LISTEN_SESSION_ADDRESS` | 1 | sshd would stop listening on the address this session came in through |
 | `SSH_LISTEN_ADDRESSES_UNREAD` | 1 | the host's addresses are not read, so sshd's listen address is not changed |
 | `SSH_LISTEN_NOT_ON_HOST` | 1 | an address sshd would listen on is not an address of this host |
@@ -264,9 +265,9 @@ The *Exit* column is the status an error of the code gives a run (§3).
 | `SSHD_CHANGE_NOT_IN_EFFECT` | 1 | sshd does not show the change |
 | `SSHD_FILE_CHANGED` | 1 | a file the SSH change writes is not as the plan read it |
 | `PVE_ROOT_LOGIN_NOT_KEPT` | 1 | the cluster's root SSH login by key would not be kept |
-| `SSH_CLEANUP_SESSION_NOT_KEPT` | 1 | the clean-up's session is not connected to a port it keeps (`hardn confirm`'s clean-up, P-40) |
-| `UPDATES_DNF_CONF` | 1 | on Rocky Linux, AlmaLinux, RHEL, CentOS Stream and Oracle Linux, /etc/dnf/automatic.conf isn't in a form hardn reads or edits: no [commands], upgrade_type, apply_updates or reboot twice there or in another case, or a value dnf doesn't take; missing; or there before dnf-automatic is installed ([el-updates.md](../engine/el-updates.md)) |
-| `UPDATES_NOT_READ` | 1 | how updates run is not read, so no change is planned (the Auto Updates screen's refusals, `updates.Err*`; new in `next/s7-control`, [control-updates.md](../engine/control-updates.md)) |
+| `SSH_CLEANUP_SESSION_NOT_KEPT` | 1 | the clean-up's session is not connected to a port it keeps (`hardn confirm`'s clean-up) |
+| `UPDATES_DNF_CONF` | 1 | on Rocky Linux, AlmaLinux, RHEL, CentOS Stream and Oracle Linux, /etc/dnf/automatic.conf isn't in a form hardn reads or edits: no [commands], upgrade_type, apply_updates or reboot twice there or in another case, or a value dnf doesn't take; missing; or there before dnf-automatic is installed |
+| `UPDATES_NOT_READ` | 1 | how updates run is not read, so no change is planned (the Auto Updates screen's refusals, `updates.Err*`) |
 | `UPDATES_PERIODIC_OFF` | 1 | APT::Periodic::Enable turns apt's daily jobs off |
 | `UPDATES_TIMER_OFF` | 1 | an apt timer is off |
 | `UPDATES_JOB_MASKED` | 1 | an apt daily service is masked |
@@ -280,7 +281,7 @@ The *Exit* column is the status an error of the code gives a run (§3).
 | `UPDATES_CHANGED_SINCE` | 1 | a file hardn left changed since |
 | `UPDATES_NOTHING_TO_UNDO` | 1 | hardn did not turn updates on |
 | `UPDATES_STAY_ON` | 1 | another file keeps updates on without hardn's |
-| `SYSLOG_NO_SERVER` | 1 | hardn.yml names no syslog server (the Syslog Settings screen's refusals, `logforward.Err*`; [screen-logforward.md](../engine/screen-logforward.md), [design-syslog-servers.md](../engine/design-syslog-servers.md)) |
+| `SYSLOG_NO_SERVER` | 1 | hardn.yml names no syslog server (the Syslog Settings screen's refusals, `logforward.Err*`) |
 | `SYSLOG_BAD_SERVER` | 1 | hardn.yml's syslogServers is not valid: one entry, more than four servers, a server twice, or a block with no `server`. The words say which |
 | `SYSLOG_NOT_READ` | 1 | the logger's settings are not read, so no change is planned |
 | `SYSLOG_SET_OUTSIDE` | 1 | log forwarding is set outside hardn |
@@ -290,7 +291,7 @@ The *Exit* column is the status an error of the code gives a run (§3).
 | `SYSLOG_CHECK_FAILED` | 1 | rsyslogd refuses its settings with hardn's file; the file is put back |
 | `SYSLOG_NOTHING_TO_STOP` | 1 | hardn did not set log forwarding |
 | `SYSLOG_CHANGED_SINCE` | 1 | the logger's settings changed since the plan |
-| `NTP_NO_SERVERS` | 1 | hardn.yml names no time servers (the NTP Settings screen's refusals, `timesync.Err*`; [screen-timesync.md](../engine/screen-timesync.md)) |
+| `NTP_NO_SERVERS` | 1 | hardn.yml names no time servers (the NTP Settings screen's refusals, `timesync.Err*`) |
 | `NTP_BAD_SERVERS` | 1 | hardn.yml's ntpServers is not valid |
 | `NTP_NOT_READ` | 1 | the time service's settings are not read, so no change is planned |
 | `NTP_SET_OUTSIDE` | 1 | time servers are set outside hardn |
@@ -298,32 +299,32 @@ The *Exit* column is the status an error of the code gives a run (§3).
 | `NTP_CONTAINER` | 1 | a container's host keeps the time |
 | `NTP_NOTHING_TO_REMOVE` | 1 | hardn did not set time servers |
 | `NTP_CHANGED_SINCE` | 1 | the time service's settings changed since the plan |
-| `KERNEL_NOT_READ` | 1 | the kernel's settings are not read, so no change is planned (the Kernel Settings screen's refusals, `kernelsettings.Err*`; [gallery-sysctl.md](../engine/gallery-sysctl.md) §9) |
+| `KERNEL_NOT_READ` | 1 | the kernel's settings are not read, so no change is planned (the Kernel Settings screen's refusals, `kernelsettings.Err*`) |
 | `KERNEL_FILE_NOT_HARDNS` | 1 | a file that is not hardn's is where hardn's kernel settings go |
 | `KERNEL_NO_SYSCTL` | 1 | the host has no sysctl |
 | `KERNEL_CONTAINER` | 1 | a container's kernel is its host's |
 | `KERNEL_NOTHING_TO_REMOVE` | 1 | hardn set no kernel settings |
 | `KERNEL_CHANGED_SINCE` | 1 | hardn's kernel settings file changed since the plan |
 | `KERNEL_NOT_SET` | 1 | a kernel setting did not take its value; the change is rolled back |
-| `CONFIG_CHANGED` | 1 | hardn.yml changed since it was read: saving would undo what changed it (the save of hardn.yml, [control-dns.md](../engine/control-dns.md) §2.9; `config.Save`'s too since `next/s2-config-edit`, [config-edit.md](../engine/config-edit.md)) |
+| `CONFIG_CHANGED` | 1 | hardn.yml changed since it was read: saving would undo what changed it (the save of hardn.yml, `config.Save`) |
 | `CONFIRM_WINDOW_CLOSING` | 1 | the confirm window is closing |
 | `BOOT_UNIT_NOT_INSTALLED` | 1 | the boot unit was not installed, so nothing is armed |
-| `PLATFORM_TRUENAS` | 1 | TrueNAS: hardn refuses every change, which TrueNAS's web UI makes ([design-custom-distros.md](../engine/design-custom-distros.md)) |
+| `PLATFORM_TRUENAS` | 1 | TrueNAS: hardn refuses every change, which TrueNAS's web UI makes |
 | `PLATFORM_UNSUPPORTED` | 1 | no changes on a platform outside the support matrix |
 | `ENGINE_CHANGE_INVALID` | 1 | change not valid |
 | `ENGINE_ORDER` | 1 | changes cannot be ordered |
 | `ENGINE_CONFLICT` | 1 | two changes of the plan act on the same thing |
 | `PLAN_CHANGED` | 1 | the host changed since the plan was made; plan again |
 | `PLAN_USED` | 1 | the plan was applied already; plan again |
-| `CONTROL_NOT_MIGRATED` | 1 | the control only checks the host; its changes are not planned yet (a check-only control's plan, refused: [checks.md](../engine/checks.md)) |
+| `CONTROL_NOT_MIGRATED` | 1 | the control only checks the host; its changes are not planned yet (a check-only control's plan, refused) |
 | `CONFIRMATION_REQUIRED` | 2 | applying changes without a terminal needs an explicit yes |
 | `USAGE` | 2 | a usage error: bad flags or configuration |
 | `AUDIT_DIR_UNSAFE` | 1 | the audit log's directory is not root's alone |
 | `CONFIG_NOT_LOADED` | 1 | the configuration was not loaded from a file |
-| `CONFIG_FILE_INVALID` | 1 | hardn.yml does not decode as the configuration (`config.Read`, [control-dns.md](../engine/control-dns.md) §2.9; added by `next/s2-control`) |
-| `CONFIG_NOT_EDITABLE` | 1 | hardn.yml cannot be edited in place: among others, several documents, an anchor or alias on a setting to change, a merge (`<<`), a comment inside brackets, and the other forms of [config-edit.md](../engine/config-edit.md) §5 (`config.Edit`; added by `next/s2-config-edit`) |
-| `CONFIG_EDIT_UNSAFE` | 1 | the edited hardn.yml would not read back as the configuration to save, so nothing is written (`config.Edit`, [config-edit.md](../engine/config-edit.md); added by `next/s2-config-edit`) |
-| `CONFIG_ALLOWED_USERS_INVALID` | 1 | hardn.yml's `sshAllowedUsers` has an entry that is no plain account name, or one named twice: Run All's Allowed Users row is refused (`next/allowed-users`) |
+| `CONFIG_FILE_INVALID` | 1 | hardn.yml does not decode as the configuration (`config.Read`) |
+| `CONFIG_NOT_EDITABLE` | 1 | hardn.yml cannot be edited in place: among others, several documents, an anchor or alias on a setting to change, a merge (`<<`), a comment inside brackets (`config.Edit`) |
+| `CONFIG_EDIT_UNSAFE` | 1 | the edited hardn.yml would not read back as the configuration to save, so nothing is written (`config.Edit`) |
+| `CONFIG_ALLOWED_USERS_INVALID` | 1 | hardn.yml's `sshAllowedUsers` has an entry that is no plain account name, or one named twice: Run All's Allowed Users row is refused |
 | `RUN_LOCK_HELD` | 1 | another hardn holds the run lock: an apply, or hardn rollback --boot |
 | `JOURNAL_LOCK_HELD` | 1 | another hardn has held the journal lock past its wait |
 | `ABANDON_OTHER_ROLLBACK_RUNNING` | 1 | nothing given up: another change's rollback runs now |
@@ -355,23 +356,23 @@ The *Exit* column is the status an error of the code gives a run (§3).
 | `CONFIRM_WRONG_LISTENER` | 1 | this connection did not reach a listener the change added |
 | `CHANGE_APPLIED_ALREADY` | 1 | the change is applied already |
 | `REVERT_NO_TIMER` | 1 | no revert timer for this init system |
-| `SELINUX_HARDN_NOT_RUNNABLE` | 1 | where SELinux enforces, hardn's binary is not of type `bin_t`, so systemd would not run it for the revert timer: install it in `/usr/local/bin` with `install`, or `restorecon -v` it there ([el-changes.md](../engine/el-changes.md)) |
-| `SELINUX_MISLABELED` | 1 | on Rocky Linux, AlmaLinux, RHEL, CentOS Stream and Oracle Linux where SELinux enforces, a file sshd rereads, a file it links to, or a host key is labelled otherwise than its policy: `restorecon -v` puts the policy's label back ([el-changes.md](../engine/el-changes.md)) |
-| `SELINUX_NO_SEMANAGE` | 1 | SELinux is on and `semanage` (policycoreutils-python-utils) isn't installed, so a new SSH port can't be labelled for sshd ([el-ports.md](../engine/el-ports.md)) |
-| `SELINUX_PORT_TAKEN` | 1 | SELinux's policy gives the new SSH port to another service by name ([el-ports.md](../engine/el-ports.md)) |
-| `FIREWALLD_NO_SSH_PATH` | 1 | firewalld runs and no zone lets the current SSH port through by its ports or services, so hardn can't plan the new one's way through ([el-ports.md](../engine/el-ports.md)) |
-| `FIREWALLD_STOPPED` | 1 | firewalld is stopped and starts at boot, so hardn can't read what it will let through then: start it or disable it ([el-ports.md](../engine/el-ports.md)) |
-| `FIREWALLD_NOT_LET_THROUGH` | 1 | after hardn's steps a zone still doesn't let an SSH port through: a port change's new port, or Enable's after the start ([el-ports.md](../engine/el-ports.md), [el-firewalld.md](../engine/el-firewalld.md)) |
-| `FIREWALLD_UNKNOWN` | 1 | firewalld's state, or what a zone lets through, is not established ([el-ports.md](../engine/el-ports.md)) |
-| `FIREWALLD_FAILED` | 1 | firewalld.service failed, and its rules may still be loaded: see journalctl -u firewalld, fix it, then run systemctl reset-failed firewalld.service ([el-firewalld.md](../engine/el-firewalld.md)) |
-| `FIREWALLD_OTHER_FIREWALL` | 1 | ufw is installed, or another firewall unit (iptables, ip6tables, ebtables, ipset, nftables, ufw) is active or starts at boot, so hardn won't install or enable firewalld beside it ([el-firewalld.md](../engine/el-firewalld.md)) |
-| `FIREWALLD_NO_CLEANUP` | 1 | firewalld's CleanupOnExit is off, so stopping it leaves its rules loaded and neither Disable nor Enable's undo would turn it off ([el-firewalld.md](../engine/el-firewalld.md)) |
-| `FIREWALLD_BOOT_BLOCKED` | 1 | firewalld's service is masked, so Enable can't start it, and Install leaves a mask it didn't make ([el-firewalld.md](../engine/el-firewalld.md)) |
-| `FIREWALLD_BOOT_UNKNOWN` | 1 | systemctl is-enabled firewalld.service says something other than enabled or disabled ([el-firewalld.md](../engine/el-firewalld.md)) |
-| `FIREWALLD_ZONE_NO_SSH` | 1 | a firewalld zone other than the default that will hold an interface or a source (a zone file's binding, NetworkManager's connection.zone) doesn't let an SSH port through ([el-firewalld.md](../engine/el-firewalld.md)) |
-| `FIREWALLD_NOT_READY` | 1 | firewalld didn't reach running within a minute of Enable's start; the change is rolled back ([el-firewalld.md](../engine/el-firewalld.md)) |
-| `FIREWALLD_NOT_INSTALLED` | 1 | Enable on a host without firewalld: install it first ([el-firewalld.md](../engine/el-firewalld.md)) |
-| `FIREWALLD_NOT_AT_BOOT` | 1 | firewalld runs and doesn't start at boot; hardn won't enable it at boot, since a confirmation can't test what its saved configuration starts after a restart: Disable, then Enable ([el-firewalld.md](../engine/el-firewalld.md)) |
+| `SELINUX_HARDN_NOT_RUNNABLE` | 1 | where SELinux enforces, hardn's binary is not of type `bin_t`, so systemd would not run it for the revert timer: install it in `/usr/local/bin` with `install`, or `restorecon -v` it there |
+| `SELINUX_MISLABELED` | 1 | on Rocky Linux, AlmaLinux, RHEL, CentOS Stream and Oracle Linux where SELinux enforces, a file sshd rereads, a file it links to, or a host key is labelled otherwise than its policy: `restorecon -v` puts the policy's label back |
+| `SELINUX_NO_SEMANAGE` | 1 | SELinux is on and `semanage` (policycoreutils-python-utils) isn't installed, so a new SSH port can't be labelled for sshd |
+| `SELINUX_PORT_TAKEN` | 1 | SELinux's policy gives the new SSH port to another service by name |
+| `FIREWALLD_NO_SSH_PATH` | 1 | firewalld runs and no zone lets the current SSH port through by its ports or services, so hardn can't plan the new one's way through |
+| `FIREWALLD_STOPPED` | 1 | firewalld is stopped and starts at boot, so hardn can't read what it will let through then: start it or disable it |
+| `FIREWALLD_NOT_LET_THROUGH` | 1 | after hardn's steps a zone still doesn't let an SSH port through: a port change's new port, or Enable's after the start |
+| `FIREWALLD_UNKNOWN` | 1 | firewalld's state, or what a zone lets through, is not established |
+| `FIREWALLD_FAILED` | 1 | firewalld.service failed, and its rules may still be loaded: see journalctl -u firewalld, fix it, then run systemctl reset-failed firewalld.service |
+| `FIREWALLD_OTHER_FIREWALL` | 1 | ufw is installed, or another firewall unit (iptables, ip6tables, ebtables, ipset, nftables, ufw) is active or starts at boot, so hardn won't install or enable firewalld beside it |
+| `FIREWALLD_NO_CLEANUP` | 1 | firewalld's CleanupOnExit is off, so stopping it leaves its rules loaded and neither Disable nor Enable's undo would turn it off |
+| `FIREWALLD_BOOT_BLOCKED` | 1 | firewalld's service is masked, so Enable can't start it, and Install leaves a mask it didn't make |
+| `FIREWALLD_BOOT_UNKNOWN` | 1 | systemctl is-enabled firewalld.service says something other than enabled or disabled |
+| `FIREWALLD_ZONE_NO_SSH` | 1 | a firewalld zone other than the default that will hold an interface or a source (a zone file's binding, NetworkManager's connection.zone) doesn't let an SSH port through |
+| `FIREWALLD_NOT_READY` | 1 | firewalld didn't reach running within a minute of Enable's start; the change is rolled back |
+| `FIREWALLD_NOT_INSTALLED` | 1 | Enable on a host without firewalld: install it first |
+| `FIREWALLD_NOT_AT_BOOT` | 1 | firewalld runs and doesn't start at boot; hardn won't enable it at boot, since a confirmation can't test what its saved configuration starts after a restart: Disable, then Enable |
 | `HARDN_EXECUTABLE_UNSAFE` | 1 | not safe to run as root from the timer |
 | `JOURNAL_CLAIM_RACE` | 1 | the journal changed while it was being claimed |
 | `ROLLBACK_INCOMPLETE` | 1 | the rollback did not finish |
@@ -387,7 +388,7 @@ The *Exit* column is the status an error of the code gives a run (§3).
 | `SSHD_INCLUDE_UNSUPPORTED` | 1 | an Include the validation copy cannot reproduce |
 | `SSHD_DROPIN_NOT_INCLUDED` | 1 | sshd_config does not Include sshd_config.d |
 | `SSHD_CONFIG_NOT_REGULAR` | 1 | an sshd configuration file is not a regular file |
-| `SSHD_LOGIN_NOT_LOGGED` | 1 | sshd's log has no login for this session (`sshd.ReadAccepted`; new in `next/s6-control`) |
+| `SSHD_LOGIN_NOT_LOGGED` | 1 | sshd's log has no login for this session (`sshd.ReadAccepted`) |
 | `SSH_MIGRATE_INCLUDE_OTHER` | 1 | sshd_config's first directive is not the stock Include, so hardn has no place for its settings |
 | `SSH_MIGRATE_NOT_ESTABLISHED` | 1 | the configuration's login paths are not established |
 | `SSH_MIGRATE_FEWER_LOGIN_PATHS` | 1 | fewer working login paths than the installed configuration |
@@ -409,7 +410,7 @@ The *Exit* column is the status an error of the code gives a run (§3).
 | `RELOAD_RESTORED_LISTENERS` | 1 | the restored ssh.socket drop-ins do not give the socket the listeners it had |
 | `RELOAD_NOT_IN_EFFECT` | 1 | the configured listeners are not the ones in effect |
 | `RELOAD_OPENRC_CONFD` | 1 | conf.d sets the sshd binary, configuration file or arguments |
-| `RELOAD_SYSCONFIG_OPTIONS` | 1 | sysconfig sets sshd's arguments: `/etc/sysconfig/sshd`'s `OPTIONS` on Rocky Linux, AlmaLinux, RHEL, CentOS Stream and Oracle Linux ([el-readonly.md](../engine/el-readonly.md)) |
+| `RELOAD_SYSCONFIG_OPTIONS` | 1 | sysconfig sets sshd's arguments: `/etc/sysconfig/sshd`'s `OPTIONS` on Rocky Linux, AlmaLinux, RHEL, CentOS Stream and Oracle Linux |
 | `FIREWALL_SS_NOT_INSTALLED` | 1 | ss is not installed, so which ports SSH uses is not established and the firewall is not enabled |
 | `FIREWALL_SS_FAILED` | 1 | ss failed, so which ports SSH uses is not established and the firewall is not enabled |
 | `FIREWALL_SSH_NOT_IN_EFFECT` | 1 | a listener sshd is configured for is not bound, so the firewall is not enabled |
@@ -418,8 +419,8 @@ The *Exit* column is the status an error of the code gives a run (§3).
 | `FIREWALL_BOOT_BLOCKED` | 1 | ufw's service is masked or missing |
 | `UFW_ROLLBACK_FAILED` | 1 | an undo of ufw's rules failed; those after it did not run |
 | `UFW_NOT_APPLICABLE` | 1 | ufw is not used on Proxmox VE: pve-firewall manages its packet filter |
-| `FIREWALL_EL_READ_ONLY` | 1 | on Rocky Linux, AlmaLinux, RHEL, CentOS Stream and Oracle Linux, which use firewalld (the refusal names the host's own): ufw's profiles and trusted interfaces aren't applied, and `-w` doesn't configure the firewall ([el-firewalld.md](../engine/el-firewalld.md)) |
-| `DNS_EL_READ_ONLY` | 1 | hardn doesn't change DNS on Rocky Linux, AlmaLinux, RHEL, CentOS Stream or Oracle Linux yet; the refusal names the host's own, what its read finds manages /etc/resolv.conf there, and how to set the nameservers by hand ([el-changes.md](../engine/el-changes.md), [el-rhel.md](../engine/el-rhel.md) §6) |
+| `FIREWALL_EL_READ_ONLY` | 1 | on Rocky Linux, AlmaLinux, RHEL, CentOS Stream and Oracle Linux, which use firewalld (the refusal names the host's own): ufw's profiles and trusted interfaces aren't applied, and `-w` doesn't configure the firewall |
+| `DNS_EL_READ_ONLY` | 1 | hardn doesn't change DNS on Rocky Linux, AlmaLinux, RHEL, CentOS Stream or Oracle Linux yet; the refusal names the host's own, what its read finds manages /etc/resolv.conf there, and how to set the nameservers by hand |
 | `UFW_PROXMOX_UNKNOWN` | 1 | ufw: whether the host runs Proxmox VE (no ufw there) is not established |
 | `UFW_NOT_INSTALLED` | 1 | ufw is not installed |
 | `UFW_LISTENERS_UNKNOWN` | 1 | the SSH listener set is not established |
@@ -433,10 +434,10 @@ The *Exit* column is the status an error of the code gives a run (§3).
 | `UFW_NO_PLAIN_ALLOW` | 1 | no SSH port has a plain ufw allow rule for a limit to replace |
 | `PACKAGE_NO_TOOL` | 1 | hardn can't install packages on this system |
 | `PACKAGE_NOT_IN_REPOS` | 1 | package not found in the repositories |
-| `PACKAGE_NO_REPOS` | 1 | dnf has no enabled repository to install from, as on an unregistered RHEL host: register it (subscription-manager or rhc) or enable a repository ([el-rhel.md](../engine/el-rhel.md)) |
+| `PACKAGE_NO_REPOS` | 1 | dnf has no enabled repository to install from, as on an unregistered RHEL host: register it (subscription-manager or rhc) or enable a repository |
 | `PACKAGE_OTHER_CHANGES` | 1 | installing it would change other packages |
 | `PACKAGE_VERIFY_FAILED` | 1 | package not installed after the install |
-| `PACKAGE_KERNEL` | 1 | dnf's transaction would install a kernel of another release than the running one: run dnf upgrade and restart first ([el-firewalld.md](../engine/el-firewalld.md)) |
+| `PACKAGE_KERNEL` | 1 | dnf's transaction would install a kernel of another release than the running one: run dnf upgrade and restart first |
 | `PACKAGE_LOCKED` | 1 | another dnf holds its lock (exit 200) |
 | `PVE_NOT_APPLICABLE` | 1 | not a Proxmox VE host |
 | `PVE_UNKNOWN` | 1 | whether the host runs Proxmox VE is not established, so its rules cannot be applied |
@@ -451,7 +452,7 @@ The *Exit* column is the status an error of the code gives a run (§3).
 | `PVE_NO_BACKUP` | 1 | Proxmox VE's keys edit needs a backup run |
 | `PVE_PLAN_MISMATCH` | 1 | the keys plan's new content does not follow from its edit |
 | `PVE_FIREWALL_UNKNOWN` | 1 | pve-firewall's state is not established |
-| `USERS_ELEVATION_NOT_READ` | 1 | the elevation tool's rules are not read, so no grant is planned (`users.Err*`, each a `steps.Refusal` in the words of [gallery-users.md](../engine/gallery-users.md) §6); new in `next/s5-control` |
+| `USERS_ELEVATION_NOT_READ` | 1 | the elevation tool's rules are not read, so no grant is planned (`users.Err*`, each a `steps.Refusal`) |
 | `USERS_NO_TOOL` | 1 | no elevation tool is installed, so no grant is planned |
 | `USERS_NOT_LISTED` | 1 | not a user the User Management screen lists |
 | `USERS_GRANT_EDITED` | 1 | hardn's file for the user holds a rule hardn did not write |
@@ -471,9 +472,9 @@ The *Exit* column is the status an error of the code gives a run (§3).
 | `USERS_NAME_FORM` | 1 | not a user name hardn creates |
 | `USERS_NAME_TAKEN` | 1 | a user or group of that name is there |
 | `USERS_HOME_THERE` | 1 | the new user's home is there already |
-| `USERS_PASSWORD_BYPASS` | 1 | Alpine: sshd lacks the fix for CVE-2026-123158, so anyone could log in as a new user, whose password field is `*`, with a long password: Create is refused ([control-users.md](../engine/control-users.md)) |
-| `USERS_NO_USERADD` | 1 | Alpine: useradd, which Create runs, isn't installed (busybox has adduser alone): Create is refused until `apk add shadow` ([control-users.md](../engine/control-users.md)) |
-| `AUTHKEYS_NOT_PLANNED` | 1 | authkeys: sshd does not read .ssh/authorized_keys (`authkeys.Err*`, [authkeys.md](../safety/authkeys.md)); new in `next/s5-control` |
+| `USERS_PASSWORD_BYPASS` | 1 | Alpine: sshd lacks the fix for CVE-2026-123158, so anyone could log in as a new user, whose password field is `*`, with a long password: Create is refused |
+| `USERS_NO_USERADD` | 1 | Alpine: useradd, which Create runs, isn't installed (busybox has adduser alone): Create is refused until `apk add shadow` |
+| `AUTHKEYS_NOT_PLANNED` | 1 | authkeys: sshd does not read .ssh/authorized_keys (`authkeys.Err*`) |
 | `AUTHKEYS_STRICT_MODES` | 1 | sshd's StrictModes would ignore the keys |
 | `AUTHKEYS_NOT_KEY` | 1 | authkeys: not a key |
 | `SUDOERS_INVALID_BEFORE` | 1 | the installed elevation configuration does not check, before anything is written |
@@ -491,7 +492,7 @@ The *Exit* column is the status an error of the code gives a run (§3).
 | `SUDOERS_PERMS` | 1 | a doas file is not root's, or group or others can write it |
 | `SUDOERS_CHANGED` | 1 | an elevation file changed since it was read |
 | `SUDOERS_NOT_RESTORED` | 1 | the files were not all put back, or do not check |
-| `SUDOERS_FILE_EDITED` | 1 | hardn's file holds a rule hardn did not write, so the user's rules are not read back from it (`sudoers.EditedError` names it); new in `next/s9-control` ([sudoers.md](../safety/sudoers.md) §2 item 13) |
+| `SUDOERS_FILE_EDITED` | 1 | hardn's file holds a rule hardn did not write, so the user's rules are not read back from it (`sudoers.EditedError` names it) |
 | `ALPINE_NOT_ALPINE` | 1 | not an Alpine host |
 | `ALPINE_UNKNOWN` | 1 | Alpine's updates: a fact the answer depends on is not established |
 | `ALPINE_NO_OPENRC` | 1 | OpenRC did not boot the host, so it runs no crond |
@@ -527,15 +528,15 @@ The *Exit* column is the status an error of the code gives a run (§3).
 | `BACKUP_MANIFEST_INVALID` | 1 | invalid backup manifest |
 | `BACKUP_CORRUPT` | 1 | backup copy does not match its manifest |
 | `BACKUP_CHANGED` | 1 | a file changed since its backup in a way restore does not undo |
-| `BACKUP_PATH_NOT_DIRECTORY` | 1 | a backup path, or a path above it, is a file, not a directory; it was `UNCLASSIFIED_ERROR` until `next/s3-control` |
-| `BACKUP_WRITE_FAILED` | 1 | a backup could not be written (its directory, its copy or its manifest), so the change did not go ahead; it was `UNCLASSIFIED_ERROR` for a read-only file system, and the seam's or the standard library's code otherwise (`PERMISSION_DENIED`, `WRITE_NOT_DURABLE`), until `next/s3-control` ([control-backup.md](../engine/control-backup.md)) |
+| `BACKUP_PATH_NOT_DIRECTORY` | 1 | a backup path, or a path above it, is a file, not a directory |
+| `BACKUP_WRITE_FAILED` | 1 | a backup could not be written (its directory, its copy or its manifest), so the change did not go ahead |
 | `DETECT_SIGNALS_DISAGREE` | 1 | detection: two signals for one fact disagree, so it is Unknown |
 | `DETECT_UNRECOGNISED` | 1 | detection: a file or a command's output is not in a form hardn knows |
 | `DETECT_NO_SIGNAL` | 1 | detection: no signal established the fact |
-| `ACCOUNTS_MALFORMED` | 1 | a line of /etc/passwd or /etc/group is not in a form hardn knows ([check-users.md](../engine/check-users.md)) |
-| `ACCOUNTS_TCB` | 1 | /etc/tcb exists, whose files getspnam may read before /etc/shadow: an account's lock is not established ([check-users.md](../engine/check-users.md) §7) |
-| `ACCOUNTS_NO_LOGIN_RECORD` | 1 | the host has neither /var/log/lastlog nor lastlog2's database, so no account's last login is read; Account Review says "This host keeps no login record" ([screen-accounts.md](../engine/screen-accounts.md)) |
-| `ACCOUNTS_LOGINS_MALFORMED` | 1 | lslogins' output is not in a form hardn knows, or lacks an account, so no account's last login is established ([screen-accounts.md](../engine/screen-accounts.md)) |
+| `ACCOUNTS_MALFORMED` | 1 | a line of /etc/passwd or /etc/group is not in a form hardn knows |
+| `ACCOUNTS_TCB` | 1 | /etc/tcb exists, whose files getspnam may read before /etc/shadow: an account's lock is not established |
+| `ACCOUNTS_NO_LOGIN_RECORD` | 1 | the host has neither /var/log/lastlog nor lastlog2's database, so no account's last login is read; Account Review says "This host keeps no login record" |
+| `ACCOUNTS_LOGINS_MALFORMED` | 1 | lslogins' output is not in a form hardn knows, or lacks an account, so no account's last login is established |
 | `SYMLINK_IN_UNSAFE_DIRECTORY` | 1 | refusing a symlink in a directory another user can change |
 | `SYMLINK_REFUSED` | 1 | refusing a symlink |
 | `HARD_LINK_REFUSED` | 1 | refusing a file with other hard links, in a directory another user can change |
@@ -555,7 +556,7 @@ The *Exit* column is the status an error of the code gives a run (§3).
 
 ### 2.2 Finding codes
 
-Each primitive's stable kind code, upper case under its prefix (`SSHD_`, `PVE_`, `UFW_`, `SUDOERS_`, `ALPINE_`, `DNS_`), as `pkg/engine/steps` derives it ([steps.md](../engine/steps.md) §2.23), and the configuration's.
+Each primitive's stable kind code, upper case under its prefix (`SSHD_`, `PVE_`, `UFW_`, `SUDOERS_`, `ALPINE_`, `DNS_`), as the `steps` package derives it, and the configuration's.
 
 | Code | Meaning |
 |---|---|
@@ -592,66 +593,64 @@ Each primitive's stable kind code, upper case under its prefix (`SSHD_`, `PVE_`,
 | `UFW_UNKNOWN` | ufw's verdict, or its status, could not be read |
 | `UFW_SSH_ALLOWED_EXCEPT` | ufw accepts an SSH listener from everywhere but some sources, addresses or interfaces |
 | `UFW_SSH_NOT_ALLOWED_AT_START` | ufw is inactive, and its saved rules would not let an SSH listener through once it starts |
-| `UFW_SSH_NEW_PORT_WIDER` | the plan lets a new port through from anywhere while a listener is restricted now (P-33), or a new port given the current port's ufw sources lets in more than they do |
+| `UFW_SSH_NEW_PORT_WIDER` | the plan lets a new port through from anywhere while a listener is restricted now, or a new port given the current port's ufw sources lets in more than they do |
 | `SUDOERS_LATER_FILE` | a file the tool reads after hardn's, whose matching rule wins |
 | `SUDOERS_AFTER_INCLUDE` | the main sudoers file has lines after its includedir |
-| `SUDOERS_LEGACY_FILE` | origin/main's /etc/sudoers.d/<user>, reported, not changed |
-| `ALPINE_LEGACY_SCRIPT` | origin/main's own apk-upgrade script, which a plan removes once apk-cron is in |
+| `SUDOERS_LEGACY_FILE` | an older hardn's /etc/sudoers.d/<user>, reported, not changed |
+| `ALPINE_LEGACY_SCRIPT` | an older hardn's own apk-upgrade script, which a plan removes once apk-cron is in |
 | `ALPINE_FOREIGN_SCRIPT` | something else at the legacy script's path, which hardn leaves alone |
 | `DNS_PER_LINK` | systemd-resolved queries per-link servers beside the global ones hardn sets |
 | `DNS_DHCP_CLIENT` | a DHCP client that may rewrite /etc/resolv.conf is installed |
 | `DNS_UDHCPC` | Alpine's udhcpc, the DHCP client in use, rewrites /etc/resolv.conf on each lease |
 | `DNS_PROXMOX_NODE` | Proxmox VE's node DNS settings rewrite /etc/resolv.conf |
-| `DNS_UDHCPC_UNKNOWN` | whether Alpine's udhcpc is the DHCP client is not established ([dns.md](../safety/dns.md) §3) |
-| `CONFIG_DEPRECATED_VALUE` | a configuration value in a form that is going away; it still works (§3.17) |
-| `PLATFORM_BEST_EFFORT` | a best-effort release: its vendor still supports it, and hardn changes it but makes no promises for it (P-41); in every plan made on one, as the plan's own finding (no `control` or `change`) |
-| `PLATFORM_CUSTOM` | Proxmox VE or Raspberry Pi OS, a custom distribution: a change that is safe on Debian can break it; in every plan made on one, as the plan's own finding. It refuses nothing ([design-custom-distros.md](../engine/design-custom-distros.md)) |
-| `PLATFORM_SUPPORT_ENDS` | the release's vendor support ends within 90 days, by the host's clock (`platform.supportEnds`); in every plan made then, as the plan's own finding. It refuses nothing ([screen-eol.md](../engine/screen-eol.md)) |
+| `DNS_UDHCPC_UNKNOWN` | whether Alpine's udhcpc is the DHCP client is not established |
+| `CONFIG_DEPRECATED_VALUE` | a configuration value in a form that is going away; it still works (§5) |
+| `PLATFORM_BEST_EFFORT` | a best-effort release: its vendor still supports it, and hardn changes it but makes no promises for it; in every plan made on one, as the plan's own finding (no `control` or `change`) |
+| `PLATFORM_CUSTOM` | Proxmox VE or Raspberry Pi OS, a custom distribution: a change that is safe on Debian can break it; in every plan made on one, as the plan's own finding. It refuses nothing |
+| `PLATFORM_SUPPORT_ENDS` | the release's vendor support ends within 90 days, by the host's clock (`platform.supportEnds`); in every plan made then, as the plan's own finding. It refuses nothing |
 | `PLATFORM_SUPPORT_ENDED` | the release's vendor support has ended, by the host's clock; in every plan made then, as the plan's own finding. It refuses nothing: hardn changes the release as before, unless it is out of scope |
-| `SSH_MATCH_ALLOWS_MORE` | a Match block lets in more than the global value does (root's login, a password), for the connections it matches ([check-ssh.md](../engine/check-ssh.md)) |
-| `SSH_PORT_NOT_IN_EFFECT` | a listener sshd's configuration names is not bound: the configuration is not in effect ([check-ssh.md](../engine/check-ssh.md)) |
-| `SSH_MATCH_VALUE_UNKNOWN` | a Match block sets a value hardn does not rank, so what it lets in is not established ([check-ssh.md](../engine/check-ssh.md)) |
-| `SSH_PORT_22_BOUND` | a socket on port 22 is bound while no configured SSH listener is on 22: sshd not reloaded, or another program ([check-ssh.md](../engine/check-ssh.md)) |
-| `SSH_PASSWORD_BYPASS` | Alpine: sshd lacks the fix for CVE-2026-123158 and checks passwords without PAM, so anyone can log in with a long password as an account whose password field is `*` ([check-ssh.md](../engine/check-ssh.md) §11, [alpine.md](../safety/alpine.md)) |
-| `SSH_SSHD_UNFIXED` | Alpine: sshd lacks the fix for CVE-2026-123158 and checks passwords without PAM, with no account exposed yet ([check-ssh.md](../engine/check-ssh.md) §11) |
-| `SSH_SSHD_UNFIXED_LATENT` | Alpine: sshd lacks the fix for CVE-2026-123158, with no password path to it established (password login off, sshd checking passwords through PAM, or either not established) ([check-ssh.md](../engine/check-ssh.md) §11) |
-| `SSH_FIX_UNKNOWN` | Alpine: whether the openssh package has the fix for CVE-2026-123158, or which accounts it would expose, is not established ([check-ssh.md](../engine/check-ssh.md) §11) |
-| `FIREWALL_SSH_BLOCKED` | an active firewall refuses new connections to an SSH listener, other than one refused on IPv6 alone while IPv4 gets in: lockout risk, scored critical ([check-firewall.md](../engine/check-firewall.md)) |
-| `FIREWALL_SSH_UNCHECKED` | the SSH listeners are not established, so whether the firewall lets them through is not either ([check-firewall.md](../engine/check-firewall.md)) |
-| `FIREWALL_BOOT_UNCHECKED` | whether an active ufw starts at the next boot is not read, so the row is not Configured ([check-firewall.md](../engine/check-firewall.md)) |
-| `FIREWALL_PORTS_BLOCKED` | Enable's firewall would block listening ports other than SSH's, which it lets through now: their ports, programs and how to keep one open; hardn adds no rule for them ([control-firewall.md](../engine/control-firewall.md)) |
-| `FIREWALL_PORTS_UNREAD` | the listening sockets were not all read, so which other ports Enable's firewall would block is not established ([control-firewall.md](../engine/control-firewall.md)) |
-| `FIREWALL_PVE_LOCAL_ONLY` | on Proxmox VE no management IP set is written: pve-firewall's management rule accepts SSH and the web UI from the local network only ([check-firewall.md](../engine/check-firewall.md)) |
-| `USERS_NOPASSWD` | a user account (uid 1000 or more) with a login shell becomes root without a password (sudo's NOPASSWD, doas's nopass) ([check-users.md](../engine/check-users.md)) |
-| `USERS_RULE_NOT_READ` | an elevation rule or sudo Defaults hardn does not read may decide whether a user account becomes root ([check-users.md](../engine/check-users.md)) |
-| `USERS_UID0` | an account other than root has uid 0, so it is root ([check-users.md](../engine/check-users.md)) |
-| `USERS_EMPTY_PASSWORD` | an account's password field is empty, so no password is asked of it where one would be; a locked field (`!`) and `*` are not empty ([screen-accounts.md](../engine/screen-accounts.md)) |
-| `APPARMOR_GLOBAL_MODE_UNKNOWN` | AppArmor's global mode is kill or unconfined, which hardn does not rank, so what the profiles enforce is not established ([check-apparmor.md](../engine/check-apparmor.md)) |
-| `APPARMOR_BOOT_UNKNOWN` | AppArmor's service is in a state that does not say whether it loads the profiles at the next boot ([check-apparmor.md](../engine/check-apparmor.md)) |
-| `UPDATES_APT_VALUE_UNKNOWN` | an APT::Periodic value in a form hardn does not rank, so whether apt's daily job runs is not established ([check-updates.md](../engine/check-updates.md)) |
-| `UPDATES_SCHEDULE_UNKNOWN` | whether anything starts the daily update job is not established: an apt timer in a state that does not say or that could not be read, a host systemd did not boot, or an Alpine OpenRC did not boot ([check-updates.md](../engine/check-updates.md)) |
-| `UPDATES_PROXMOX_NOT_UPGRADED` | Proxmox VE: no unattended-upgrades origin matches Proxmox VE's repository, so Proxmox VE's own packages are not upgraded ([check-updates.md](../engine/check-updates.md)) |
-| `UPDATES_RPI_NOT_UPGRADED` | Raspberry Pi OS: upgrades run, and the Pi's own packages (kernel, firmware) are not among them: Raspberry Pi has them upgraded with apt full-upgrade; on the row, and on turning updates on ([design-custom-distros.md](../engine/design-custom-distros.md)) |
-| `UPDATES_ORIGINS_UNKNOWN` | a distribution hardn does not list, built from Debian or Ubuntu: whether unattended-upgrades' origins match its own archives is not established ([check-updates.md](../engine/check-updates.md)) |
-| `UPDATES_CHANGED_SINCE_HARDN` | hardn's record of turning updates on names a file the host no longer holds as hardn left it, or a package hardn installed that is gone: "changed since hardn" ([control-updates.md](../engine/control-updates.md)) |
-| `UPDATES_LAST_RUN_FAILED` | updates are on, and the last automatic upgrade run ended in an error (on Ubuntu, or the last list refresh did): "last run failed", the main menu's line under Auto Updates, not a risk factor ([gallery-last-run.md](../engine/gallery-last-run.md)) |
-| `UPDATES_LAST_RUN_OVERDUE` | updates are on, and no automatic upgrade run has worked for longer than its interval plus one day (with none, since hardn's record): "no run in N days", the main menu's line, not a risk factor ([gallery-last-run.md](../engine/gallery-last-run.md)) |
-| `REBOOT_REQUIRED` | `/var/run/reboot-required` exists, or on Rocky Linux, AlmaLinux, RHEL, CentOS Stream and Oracle Linux `dnf needs-restarting -r` exits 1: a package asks for a reboot ([header.md](../engine/header.md)) |
-| `REBOOT_NEWER_KERNEL` | a kernel newer than the one running is installed in `/boot` ([header.md](../engine/header.md)) |
-| `REBOOT_MODULES_MISSING` | Alpine: the running kernel's own modules are not installed, while another kernel's are ([header.md](../engine/header.md)) |
-| `REBOOT_KERNEL_REPLACED` | a kernel Debian built runs, and dpkg has its release's package installed as another version than the build running ([header.md](../engine/header.md)) |
-| `UPTIME_NO_AUTO_UPDATES` | the host has been up 30 days or more and does not upgrade its packages by itself (on Proxmox VE, not Proxmox VE's own); the risk level's cross-check, with no `control` ([risk.md](../engine/risk.md)) |
-| `USERS_LOCKED` | a user account's password is locked (!) and sshd does not use PAM, so sshd refuses it, keys included: the User row does not count it ([check-users.md](../engine/check-users.md)) |
-| `USERS_NO_KEY` | a new user is planned with no key and no password, so it cannot log in ([control-users.md](../engine/control-users.md)) |
-| `USERS_PASSWORD_NOT_SET` | admin rights that ask a password are planned for a user who has none, so the user cannot use them until one is set ([control-users.md](../engine/control-users.md) §8) |
+| `SSH_MATCH_ALLOWS_MORE` | a Match block lets in more than the global value does (root's login, a password), for the connections it matches |
+| `SSH_PORT_NOT_IN_EFFECT` | a listener sshd's configuration names is not bound: the configuration is not in effect |
+| `SSH_MATCH_VALUE_UNKNOWN` | a Match block sets a value hardn does not rank, so what it lets in is not established |
+| `SSH_PORT_22_BOUND` | a socket on port 22 is bound while no configured SSH listener is on 22: sshd not reloaded, or another program |
+| `SSH_PASSWORD_BYPASS` | Alpine: sshd lacks the fix for CVE-2026-123158 and checks passwords without PAM, so anyone can log in with a long password as an account whose password field is `*` |
+| `SSH_SSHD_UNFIXED` | Alpine: sshd lacks the fix for CVE-2026-123158 and checks passwords without PAM, with no account exposed yet |
+| `SSH_SSHD_UNFIXED_LATENT` | Alpine: sshd lacks the fix for CVE-2026-123158, with no password path to it established (password login off, sshd checking passwords through PAM, or either not established) |
+| `SSH_FIX_UNKNOWN` | Alpine: whether the openssh package has the fix for CVE-2026-123158, or which accounts it would expose, is not established |
+| `FIREWALL_SSH_BLOCKED` | an active firewall refuses new connections to an SSH listener, other than one refused on IPv6 alone while IPv4 gets in: lockout risk, scored critical |
+| `FIREWALL_SSH_UNCHECKED` | the SSH listeners are not established, so whether the firewall lets them through is not either |
+| `FIREWALL_BOOT_UNCHECKED` | whether an active ufw starts at the next boot is not read, so the row is not Configured |
+| `FIREWALL_PORTS_BLOCKED` | Enable's firewall would block listening ports other than SSH's, which it lets through now: their ports, programs and how to keep one open; hardn adds no rule for them |
+| `FIREWALL_PORTS_UNREAD` | the listening sockets were not all read, so which other ports Enable's firewall would block is not established |
+| `FIREWALL_PVE_LOCAL_ONLY` | on Proxmox VE no management IP set is written: pve-firewall's management rule accepts SSH and the web UI from the local network only |
+| `USERS_NOPASSWD` | a user account (uid 1000 or more) with a login shell becomes root without a password (sudo's NOPASSWD, doas's nopass) |
+| `USERS_RULE_NOT_READ` | an elevation rule or sudo Defaults hardn does not read may decide whether a user account becomes root |
+| `USERS_UID0` | an account other than root has uid 0, so it is root |
+| `USERS_EMPTY_PASSWORD` | an account's password field is empty, so no password is asked of it where one would be; a locked field (`!`) and `*` are not empty |
+| `APPARMOR_GLOBAL_MODE_UNKNOWN` | AppArmor's global mode is kill or unconfined, which hardn does not rank, so what the profiles enforce is not established |
+| `APPARMOR_BOOT_UNKNOWN` | AppArmor's service is in a state that does not say whether it loads the profiles at the next boot |
+| `UPDATES_APT_VALUE_UNKNOWN` | an APT::Periodic value in a form hardn does not rank, so whether apt's daily job runs is not established |
+| `UPDATES_SCHEDULE_UNKNOWN` | whether anything starts the daily update job is not established: an apt timer in a state that does not say or that could not be read, a host systemd did not boot, or an Alpine OpenRC did not boot |
+| `UPDATES_PROXMOX_NOT_UPGRADED` | Proxmox VE: no unattended-upgrades origin matches Proxmox VE's repository, so Proxmox VE's own packages are not upgraded |
+| `UPDATES_RPI_NOT_UPGRADED` | Raspberry Pi OS: upgrades run, and the Pi's own packages (kernel, firmware) are not among them: Raspberry Pi has them upgraded with apt full-upgrade; on the row, and on turning updates on |
+| `UPDATES_ORIGINS_UNKNOWN` | a distribution hardn does not list, built from Debian or Ubuntu: whether unattended-upgrades' origins match its own archives is not established |
+| `UPDATES_CHANGED_SINCE_HARDN` | hardn's record of turning updates on names a file the host no longer holds as hardn left it, or a package hardn installed that is gone: "changed since hardn" |
+| `UPDATES_LAST_RUN_FAILED` | updates are on, and the last automatic upgrade run ended in an error (on Ubuntu, or the last list refresh did): "last run failed", the main menu's line under Auto Updates, not a risk factor |
+| `UPDATES_LAST_RUN_OVERDUE` | updates are on, and no automatic upgrade run has worked for longer than its interval plus one day (with none, since hardn's record): "no run in N days", the main menu's line, not a risk factor |
+| `REBOOT_REQUIRED` | `/var/run/reboot-required` exists, or on Rocky Linux, AlmaLinux, RHEL, CentOS Stream and Oracle Linux `dnf needs-restarting -r` exits 1: a package asks for a reboot |
+| `REBOOT_NEWER_KERNEL` | a kernel newer than the one running is installed in `/boot` |
+| `REBOOT_MODULES_MISSING` | Alpine: the running kernel's own modules are not installed, while another kernel's are |
+| `REBOOT_KERNEL_REPLACED` | a kernel Debian built runs, and dpkg has its release's package installed as another version than the build running |
+| `UPTIME_NO_AUTO_UPDATES` | the host has been up 30 days or more and does not upgrade its packages by itself (on Proxmox VE, not Proxmox VE's own); the risk level's cross-check, with no `control` |
+| `USERS_LOCKED` | a user account's password is locked (!) and sshd does not use PAM, so sshd refuses it, keys included: the User row does not count it |
+| `USERS_NO_KEY` | a new user is planned with no key and no password, so it cannot log in |
+| `USERS_PASSWORD_NOT_SET` | admin rights that ask a password are planned for a user who has none, so the user cannot use them until one is set |
 | `DETAILS_UNREADABLE` | a section of the System Details report, or a fact of it, was not read: `source` says what; the rest was read (§1.10) |
 | `CHECK_NOT_COMPARED` | hardn check left a fact out of its comparison: `source` names the fact, `detail` says why (the listening ports, on a host with no `ss`) (§1.11) |
 
-The save's finding that hardn.yml's comments would be lost (CONFIG_COMMENTS_LOST, added by `next/s2-control`) is gone: the save now edits the settings that changed and keeps every comment but those of a list item it replaces or removes, which its diff shows, and the maintainer dropped the warning (2026-10-22). It was never merged or released, so no released code went ([config-edit.md](../engine/config-edit.md)).
-
 ### 2.3 `hardn rollback --boot`'s codes
 
-What the boot unit's command did (`revert.BootAction`) and why (`revert.BootReason`), the stable values of [revert-boot.md](../safety/revert-boot.md) §5, so that no consumer reads its words. They are `result.revert.bootAction` and `bootReason` of `--boot`'s audit record (§4.1).
+What the boot unit's command did (`revert.BootAction`) and why (`revert.BootReason`), stable values, so that no consumer reads its words. They are `result.revert.bootAction` and `bootReason` of `--boot`'s audit record (§4.1).
 
 | Code | Meaning |
 |---|---|
@@ -683,30 +682,30 @@ What the boot unit's command did (`revert.BootAction`) and why (`revert.BootReas
 
 ## 3. Exit statuses
 
-A public interface (brief §2, decided): `0`, `1`, `2`, `3`, `130`, and no other. One function over a run's results and errors gives it (`output.ExitCode`), the same that writes `result.exitCode`; the first rule that holds wins:
+A public interface: `0`, `1`, `2`, `3`, `130`, and no other. One function over a run's results and errors gives it (`output.ExitCode`), the same that writes `result.exitCode`; the first rule that holds wins:
 
 | Status | When |
 |---|---|
-| `130` | anything in the run was interrupted (`CANCELLED`): Ctrl-C, or `SIGTERM` or a hangup, which hardn treats as Ctrl-C ([engine.md](../engine/engine.md) §2.14), or a prompt aborted (Ctrl-C, the end of the input). An apply interrupted is rolled back first; whether that finished is `result.rollback.finished`, never the outcome: an unfinished one is still `cancelled`, with `result.rollback.command` to finish it |
+| `130` | anything in the run was interrupted (`CANCELLED`): Ctrl-C, or `SIGTERM` or a hangup, which hardn treats as Ctrl-C, or a prompt aborted (Ctrl-C, the end of the input). An apply interrupted is rolled back first; whether that finished is `result.rollback.finished`, never the outcome: an unfinished one is still `cancelled`, with `result.rollback.command` to finish it |
 | `2` | a usage error: bad flags or configuration (an error whose code's *Exit* is 2: `USAGE`, `CONFIRM_TIMEOUT_INVALID`, `CHANGE_ID_INVALID`), and changes that would be applied without a terminal and without an explicit yes (`CONFIRMATION_REQUIRED`, §6; not for a plan with nothing to change, which is 0). Before anything runs, `cmd/hardn` exits 2 for: a command line cobra rejects; `-r` with `-c`, `-d`, `-w` or `-g` (`-r` runs alone); a bad `--confirm-timeout` or hardn.yml `confirmTimeout`; `hardn confirm` or `hardn rollback` under `-n`; a change id `hardn rollback` cannot take; `system-details`' refused flags; `hardn check` with an operation flag, `-n`, or an `--output` other than `json`; the root command's `--output` other than `json`, or with no operation flag, more than one, `-p` or `-v` |
-| `1` | an error. What this run applied, it rolled back (`result.rollback.finished` says whether that finished; `rollback-incomplete` when it did not, and `result.rollback.command` finishes it). **A refusal is 1 too**: the run did not do what was asked and changed nothing, as `hardn confirm`'s and `hardn rollback`'s refusals already exit 1 ([revert.md](../safety/revert.md) §2.21), and as `hardn rollback --boot` does when it leaves a change to the person (`BOOT_LEFT`: [revert-boot.md](../safety/revert-boot.md) §6 asked for this meaning to be registered or given a code; it is registered here) |
-| `3` | a check found a control not as asked (`not-configured`, `partial`, or `unknown`: a state not established is not taken as hardened, brief §3), a plan has changes to make, or the user declined them at the confirmation or quit (`q`) or went back (`0`) before they were applied (`declined`): so a script can tell when a host has drifted from its hardened state |
+| `1` | an error. What this run applied, it rolled back (`result.rollback.finished` says whether that finished; `rollback-incomplete` when it did not, and `result.rollback.command` finishes it). **A refusal is 1 too**: the run did not do what was asked and changed nothing, as `hardn confirm`'s and `hardn rollback`'s refusals do, and `hardn rollback --boot` when it leaves a change to the person (`BOOT_LEFT`) |
+| `3` | a check found a control not as asked (`not-configured`, `partial`, or `unknown`: a state not established is not taken as hardened), a plan has changes to make, or the user declined them at the confirmation or quit (`q`) or went back (`0`) before they were applied (`declined`): so a script can tell when a host has drifted from its hardened state |
 | `0` | success: nothing to change, or every change applied, a change waiting for confirmation included (it is rolled back at its deadline unless confirmed: `result.confirm`) |
 
-`pkg/ui/prompt`'s `ExitInterrupted` is the same 130 (`TestExitStatuses`).
+`pkg/ui/prompt`'s `ExitInterrupted` is the same 130.
 
-**Every operation flag** (`-g`, `-c`, `-d`, `-w`, `-r`) runs on the engine and exits with this function's status, its human report (§7) on stdout. **A dry run** (`-n`, or hardn.yml's `dryRun: true` with no `-n`/`--dry-run` given; `--dry-run=false` turns it off) makes each flag a plan (`mode` `plan`): 3 with changes to make, 0 with none, 1 refused ([dryrun-mode.md](../engine/dryrun-mode.md)). **Several flags in one invocation** run in order, `-c`, `-d`, `-w`, `-g`, then `-p`, and hardn's status is the worst of theirs: a 1 or a 2 over a 3, a 3 over a 0 (`runStatus`, `cmd/hardn/rootcheck.go`). Other statuses outside this function: not root, an OS hardn refuses, a hardn.yml that does not load, or `-c` with no user named or listed, is 1 before anything runs; `hardn confirm` exits 1 when it does not confirm, and `hardn rollback` 1 when it refuses.
+**Every operation flag** (`-g`, `-c`, `-d`, `-w`, `-r`) runs on the engine and exits with this function's status, its human report (§7) on stdout. **A dry run** (`-n`, or hardn.yml's `dryRun: true` with no `-n`/`--dry-run` given; `--dry-run=false` turns it off) makes each flag a plan (`mode` `plan`): 3 with changes to make, 0 with none, 1 refused. **Several flags in one invocation** run in order, `-c`, `-d`, `-w`, `-g`, then `-p`, and hardn's status is the worst of theirs: a 1 or a 2 over a 3, a 3 over a 0 (`runStatus`, `cmd/hardn/rootcheck.go`). Other statuses outside this function: not root, an OS hardn refuses, a hardn.yml that does not load, or `-c` with no user named or listed, is 1 before anything runs; `hardn confirm` exits 1 when it does not confirm, and `hardn rollback` 1 when it refuses.
 
 **`hardn check`** exits by the same statuses (`output.CheckExit`, §1.11): 0 with no difference from the baseline, and for `--accept` once the baseline is saved; 3 with a difference, in either direction; 1 on an error, with no baseline, with one that is not read or of another format, and for a user other than root; 2 for a refused flag; 130 interrupted.
 
-**Signals** (`cmd/hardn/dns.go`, `runControls`; [cmd-engine.md](../engine/cmd-engine.md) §2.5 and §2.6). Ctrl-C, `SIGTERM` or a hangup during a flag's apply cancels it, rolls it back, and ends hardn with 130 once reported. One that reaches the apply or its report without interrupting the apply ends hardn once the flag is reported, the flags after it not run: with the failure's status during the rollback of a failed apply, and with 130 for a change applied, not this function's 0, so that a script never reads 0 for an invocation whose later flags did not run. Before the apply, while it plans, a signal ends hardn by the signal. After a hangup during the apply or its report, the report is not written to a terminal or a pipe, so that a terminal nothing reads any more cannot hang hardn; to a regular file (`hardn -g > report.txt`) it is written. Ctrl-C at a typed-hostname question (`-w`, `-d`, `-r` on a terminal) ends hardn by the signal, its audit record written first; the end of the input there is 130.
+**Signals** (`cmd/hardn/dns.go`, `runControls`). Ctrl-C, `SIGTERM` or a hangup during a flag's apply cancels it, rolls it back, and ends hardn with 130 once reported. One that reaches the apply or its report without interrupting the apply ends hardn once the flag is reported, the flags after it not run: with the failure's status during the rollback of a failed apply, and with 130 for a change applied, not this function's 0, so that a script never reads 0 for an invocation whose later flags did not run. Before the apply, while it plans, a signal ends hardn by the signal. After a hangup during the apply or its report, the report is not written to a terminal or a pipe, so that a terminal nothing reads any more cannot hang hardn; to a regular file (`hardn -g > report.txt`) it is written. Ctrl-C at a typed-hostname question (`-w`, `-d`, `-r` on a terminal) ends hardn by the signal, its audit record written first; the end of the input there is 130.
 
 ## 4. The audit log
 
-- **Path:** `/var/log/hardn/audit.jsonl` (`output.AuditPath`, the path the refactor plan proposes, row `p3-output`). The directory is made `0750` when missing and must be a directory owned by root that neither its group nor others can write (`AUDIT_DIR_UNSAFE` otherwise), checked by its path and again on the directory the append opens, so that one put in its place in between is refused too; the file is created `0600`. A record holds the plan, its diffs included, so both are root's alone. A run ended by Ctrl-C, `SIGTERM` or a hangup still writes its record.
-- **Format:** one line per run, and per `hardn confirm` or `hardn rollback` (§4.1), appended: `{"time": "<RFC 3339, UTC>", ...the run's document (§1)...}`, the same nine fields as stdout's, so the plan, the results and any rollback (`result.rollback`) are there. Written with one `write(2)` on a descriptor opened with `O_APPEND`, so two runs never overwrite each other's lines. A write cut short (a crash, a full disk) leaves a line that is not valid JSON, and the next record is appended on that same line, so a reader skips any line that does not parse: at most that record and the next are lost. Never rewritten or truncated. **Rotated by hardn** ([design-log-rotation.md](../engine/design-log-rotation.md)): over 5 MiB (`output.AuditMaxSize`) it is renamed to `audit.jsonl.1` before the next record, the older copies moved up, nine kept (`.1` to `.9`), the oldest deleted; plain renames, each copy `0600` still. The directory's checks come first, so nothing is renamed in one that is not root's alone. A log that can't be rotated is one warning on stderr ("<path> was not rotated: <why>"), and the record is appended to the file as it is.
-- **The legacy log**, as the brief's [Verify] asked recorded (`output.LegacyLogPath`; [phase0-findings.md](../refactor/phase0-findings.md) §6, **[V]**): `/var/log/hardn.log`, opened before flags were parsed until `next/p3-startup` (V26); since then by the main menu, the operation flags once they run, never in a dry run, and by `confirm` and `rollback` (`<id>`, `--abandon`, `--boot`) once their refusals of `-n` and of a user other than root are past (`openStartLog`, `cmd/hardn/main.go`; `revertPreflight`, `cmd/hardn/revert.go`); `O_CREATE|O_APPEND`, `0644`, its directory made `0755`; each line Go's `log.LstdFlags` date and time (`2006/01/02 15:04:05`), then `ERROR: `, `WARNING: `, `INFO: `, `SUCCESS: ` or `INSTALLED: ` and the message. **Rotated by hardn** when a command that writes it opens it, before that command's first line: over 10 MiB (`output.LogMaxSize`) it is renamed to `hardn.log.1`, four older copies kept (`.1` to `.4`), each with its mode and owner; a log that can't be rotated is one warning, and is appended to as it is. The `logFile` key is only read (the Logs screen and `-p`), so the two differ when it is changed. It is unchanged: the audit log is new, beside it. **The run log** (`host.Real`'s record of each command's argv, output and exit status, [system.md](../safety/system.md) §2.6) goes where its caller says: `cmd/hardn`'s confirm and rollback commands send it to the legacy log (`revertLog`), and that stays the run log's path, a decision of `next/p3-output`, unchanged by `next/p3-startup`, which made the log's opening lazy: where the log is not opened (a dry run), the run log is written nowhere. **The release check** (hardn.yml's `checkReleases`; [screen-release-check.md](../engine/screen-release-check.md)) writes one `WARNING: Release check failed: <reason>` line here for a check that failed; it has no output code and no audit record, as it runs no engine change.
-- **Written by** `cmd/hardn` since `next/p3-startup` (`audit`, `cmd/hardn/output.go`): one record for each run of the engine, after its report, whatever its outcome: each operation flag's (`-g`, `-c`, `-w`, `-d`, `-r`), a plan alone (`-n`, `mode` `plan`: the one thing a dry run writes, which opens neither the legacy log nor `/etc/hardn/hardn.yml.example` and asks no first-run question), a refusal (`-r`'s by its planner before any plan, a change pending, among them: `outcome` `refused`, its code the refusal's), a confirmation declined, an apply, its rollback, one interrupted (written before hardn ends on the signal); each change a screen plans (DNS, Backup, Firewall, SSH, User Management, Environment, Auto Updates, Run All's Apply all), once its flow ends; and `hardn confirm`'s clean-up when it runs; `hardn confirm` and `hardn rollback` write their own (§4.1). **`hardn check --accept`** writes one, its document of §1.11, whatever its outcome: `check.baseline.user` and `saved` say who saved the baseline and when. **A plain `hardn check` writes none**, nor any other file: run every five minutes it would add 105,000 lines a year, and a check writes nothing, so it never rotates either log ([design-check.md](../engine/design-check.md), decision 7). Nothing is written before flags are parsed and an operation runs, so never for `--help`, `--version`, a usage error or the non-root refusal. A record that cannot be written (`AUDIT_DIR_UNSAFE`, a full disk) is a warning on stderr with its code: the run goes on, its exit status its own. **Not recorded yet:** a screen's change after which a hangup ends hardn before its flow is drawn.
+- **Path:** `/var/log/hardn/audit.jsonl` (`output.AuditPath`). The directory is made `0750` when missing and must be a directory owned by root that neither its group nor others can write (`AUDIT_DIR_UNSAFE` otherwise), checked by its path and again on the directory the append opens, so that one put in its place in between is refused too; the file is created `0600`. A record holds the plan, its diffs included, so both are root's alone. A run ended by Ctrl-C, `SIGTERM` or a hangup still writes its record.
+- **Format:** one line per run, and per `hardn confirm` or `hardn rollback` (§4.1), appended: `{"time": "<RFC 3339, UTC>", ...the run's document (§1)...}`, the same nine fields as stdout's, so the plan, the results and any rollback (`result.rollback`) are there. Written with one `write(2)` on a descriptor opened with `O_APPEND`, so two runs never overwrite each other's lines. A write cut short (a crash, a full disk) leaves a line that is not valid JSON, and the next record is appended on that same line, so a reader skips any line that does not parse: at most that record and the next are lost. Never rewritten or truncated. **Rotated by hardn**: over 5 MiB (`output.AuditMaxSize`) it is renamed to `audit.jsonl.1` before the next record, the older copies moved up, nine kept (`.1` to `.9`), the oldest deleted; plain renames, each copy `0600` still. The directory's checks come first, so nothing is renamed in one that is not root's alone. A log that can't be rotated is one warning on stderr ("<path> was not rotated: <why>"), and the record is appended to the file as it is.
+- **The legacy log** (`output.LegacyLogPath`): `/var/log/hardn.log`, opened by the main menu, the operation flags once they run, never in a dry run, and by `confirm` and `rollback` (`<id>`, `--abandon`, `--boot`) once their refusals of `-n` and of a user other than root are past (`openStartLog`, `cmd/hardn/main.go`; `revertPreflight`, `cmd/hardn/revert.go`); `O_CREATE|O_APPEND`, `0644`, its directory made `0755`; each line Go's `log.LstdFlags` date and time (`2006/01/02 15:04:05`), then `ERROR: `, `WARNING: `, `INFO: `, `SUCCESS: ` or `INSTALLED: ` and the message. **Rotated by hardn** when a command that writes it opens it, before that command's first line: over 10 MiB (`output.LogMaxSize`) it is renamed to `hardn.log.1`, four older copies kept (`.1` to `.4`), each with its mode and owner; a log that can't be rotated is one warning, and is appended to as it is. The `logFile` key is only read (the Logs screen and `-p`), so the two differ when it is changed. It is unchanged: the audit log is new, beside it. **The run log** (`host.Real`'s record of each command's argv, output and exit status) goes where its caller says: `cmd/hardn`'s confirm and rollback commands send it to the legacy log (`revertLog`); where the log is not opened (a dry run), the run log is written nowhere. **The release check** (hardn.yml's `checkReleases`) writes one `WARNING: Release check failed: <reason>` line here for a check that failed; it has no output code and no audit record, as it runs no engine change.
+- **Written by** `cmd/hardn` (`audit`, `cmd/hardn/output.go`): one record for each run of the engine, after its report, whatever its outcome: each operation flag's (`-g`, `-c`, `-w`, `-d`, `-r`), a plan alone (`-n`, `mode` `plan`: the one thing a dry run writes, which opens neither the legacy log nor `/etc/hardn/hardn.yml.example` and asks no first-run question), a refusal (`-r`'s by its planner before any plan, a change pending, among them: `outcome` `refused`, its code the refusal's), a confirmation declined, an apply, its rollback, one interrupted (written before hardn ends on the signal); each change a screen plans (DNS, Backup, Firewall, SSH, User Management, Environment, Auto Updates, Run All's Apply all), once its flow ends; and `hardn confirm`'s clean-up when it runs; `hardn confirm` and `hardn rollback` write their own (§4.1). **`hardn check --accept`** writes one, its document of §1.11, whatever its outcome: `check.baseline.user` and `saved` say who saved the baseline and when. **A plain `hardn check` writes none**, nor any other file: run every five minutes it would add 105,000 lines a year, and a check writes nothing, so it never rotates either log. Nothing is written before flags are parsed and an operation runs, so never for `--help`, `--version`, a usage error or the non-root refusal. A record that cannot be written (`AUDIT_DIR_UNSAFE`, a full disk) is a warning on stderr with its code: the run goes on, its exit status its own. **Not recorded yet:** a screen's change after which a hangup ends hardn before its flow is drawn.
 
 ### 4.1 `hardn confirm` and `hardn rollback`
 
@@ -728,7 +727,7 @@ The record has the nine fields, `changes`, `status` and `findings` empty; `host`
 | Field | Meaning |
 |---|---|
 | `user` | who ran it: the user who ran hardn through sudo or doas (`SUDO_USER`, `DOAS_USER`), `root` otherwise (a root login, the revert timer, the boot unit). A record, not a proof: it is the environment's word |
-| `session` | `ssh`, `console`, or `unknown` when not established: the revert timer and the boot unit, tmux, run0 ([revert.md](../safety/revert.md), `ReadSession`) |
+| `session` | `ssh`, `console`, or `unknown` when not established: the revert timer and the boot unit, tmux, run0 (`ReadSession`) |
 | `client` | the SSH connection's client end, `address:port`; `""` when not read |
 | `summary` | the change's one line; `""` when no change was read |
 | `reason` | why a rollback ran (open): `timeout` (not confirmed by its deadline: the timer's, or one run after it), `requested` (before the deadline, or of a change with none), `failed`; `""` when none ran |
@@ -768,13 +767,13 @@ The record has the nine fields, `changes`, `status` and `findings` empty; `host`
 
 ## 5. What `cmd/hardn` does with this today
 
-- **hardn.yml's warnings**, on **stderr**, once, as it loads, as one Warning callout: a value in a deprecated form, with the file and line and what to write instead (refactor plan §3.17's bool `permitRootLogin`: `true`, `false`, or YAML 1.1's `on`, `Off`, `Yes`; `permitRootLogin: "without-password"`, read as `"prohibit-password"`; `disableRootSSH: true` and v0.3.2's `disableRoot: true`, read as `permitRootLogin: "no"`; `username`, `sshKeys` and `adminNoPassword`, read as one entry of `users`), and each key set to a value nothing reads (such as `logFile` naming another path, `sudoNoPassword: false`, the ufw policies). For a bool `permitRootLogin` it says, after the file's path:
+- **hardn.yml's warnings**, on **stderr**, once, as it loads, as one Warning callout: a value in a deprecated form, with the file and line and what to write instead (a bool `permitRootLogin`: `true`, `false`, or YAML 1.1's `on`, `Off`, `Yes`; `permitRootLogin: "without-password"`, read as `"prohibit-password"`; `disableRootSSH: true` and v0.3.2's `disableRoot: true`, read as `permitRootLogin: "no"`; `username`, `sshKeys` and `adminNoPassword`, read as one entry of `users`), and each key set to a value nothing reads (such as `logFile` naming another path, `sudoNoPassword: false`, the ufw policies). For a bool `permitRootLogin` it says, after the file's path:
 
   ```text
   permitRootLogin: false (line 12) is deprecated; write "no", which means the same
   ```
 
-  For `disableRootSSH: true`, and for it beside a `permitRootLogin` line, which is the one used ([design-root-login-key.md](../engine/design-root-login-key.md), decision 2):
+  For `disableRootSSH: true`, and for it beside a `permitRootLogin` line, which is the one used:
 
   ```text
   disableRootSSH (line 79) is deprecated; write permitRootLogin: "no", which means the same
@@ -783,7 +782,7 @@ The record has the nine fields, `changes`, `status` and `findings` empty; `host`
 
   `disableRoot` is warned in the same words, with its own name.
 
-  For `username`, `sshKeys` and `adminNoPassword`, each one the file sets, and for one beside a `users` with an entry, which is the one used ([design-users-list.md](../engine/design-users-list.md), decision 1):
+  For `username`, `sshKeys` and `adminNoPassword`, each one the file sets, and for one beside a `users` with an entry, which is the one used:
 
   ```text
   username (line 6) is deprecated; write users, a list
@@ -791,7 +790,7 @@ The record has the nine fields, `changes`, `status` and `findings` empty; `host`
   ```
 
   In the JSON document a deprecated value is a finding, `CONFIG_DEPRECATED_VALUE`; nothing else repeats the warning. The value still works. The main menu does not clear the screen as it opens when hardn.yml warned, so the warning stays above it.
-- **Colour:** stdout and stderr are each styled by their own detection (`term.Detect`): a stream that is not a terminal is plain, as with `--plain` or `HARDN_PLAIN`: no animation, ASCII symbols, and no colour. `NO_COLOR` and `TERM=dumb` turn colour off too. `--color=always` colours a stream whatever else holds; `--color=never` (`--no-color`, deprecated) never does. Under the systemd timer `hardn rollback`'s streams are the journal, under the OpenRC sleeper the null device, so its lines there carry no escape codes ([vmtest.md](../safety/vmtest.md) §4.9).
+- **Colour:** stdout and stderr are each styled by their own detection (`term.Detect`): a stream that is not a terminal is plain, as with `--plain` or `HARDN_PLAIN`: no animation, ASCII symbols, and no colour. `NO_COLOR` and `TERM=dumb` turn colour off too. `--color=always` colours a stream whatever else holds; `--color=never` (`--no-color`, deprecated) never does. Under the systemd timer `hardn rollback`'s streams are the journal, under the OpenRC sleeper the null device, so its lines there carry no escape codes.
 - **The operation flags:** the human report of §7 on stdout and the exit statuses of §3; on a terminal a plan with no lockout risk applies without a question; off one, only with `--yes` (§6). With `--output json` and one of `-c`, `-d`, `-w`, `-g` or `-r`, stdout is the run's document alone, the one its audit record holds, and nothing is asked (§6). Refused, exit 2, nothing run: a format other than `json`, no operation flag, more than one, `-p` and `-v`. A refusal before the plan (not root, an OS hardn refuses, a hardn.yml that doesn't load, `-c` with no user named or listed, `-r`'s change pending or host not read) prints no document: stdout is empty and the refusal is on stderr. Goldens: `cmd/hardn/testdata/json/`.
 - **`hardn system-details --output json`** (§1.10), **`--output markdown`** (§8), and `-p`'s exit statuses.
 - **`hardn check`** and **`hardn check --accept`**, as text or with `--output json` (§1.11).
@@ -800,25 +799,27 @@ The record has the nine fields, `changes`, `status` and `findings` empty; `host`
 
 ## 6. Non-interactive use
 
-The policy (brief Phase 3), as a library function, `output.Confirmation`: **never prompt without a terminal on stdin; apply without asking only on an explicit yes.** Without a terminal, or with JSON output (stdout is a script's), a run without yes shows the plan, applies nothing, and exits 2 (`CONFIRMATION_REQUIRED`, naming `--yes`). It is about confirming changes: a plan with nothing to change asks nothing and exits 0, so a scheduled run on a hardened host is 0. With yes it applies without asking.
+`--yes` and `--confirm-timeout` are flags of `hardn`.
 
-How the operation flags use it (`gatePlan`, `cmd/hardn/dns.go`; refactor plan §3.11, adopted 2026-11-04):
+The policy, as a library function, `output.Confirmation`: **never prompt without a terminal on stdin; apply without asking only on an explicit yes.** Without a terminal, or with JSON output (stdout is a script's), a run without yes shows the plan, applies nothing, and exits 2 (`CONFIRMATION_REQUIRED`, naming `--yes`). It is about confirming changes: a plan with nothing to change asks nothing and exits 0, so a scheduled run on a hardened host is 0. With yes it applies without asking.
+
+How the operation flags use it (`gatePlan`, `cmd/hardn/dns.go`):
 
 - **`-g`, `-c`, and `-w`'s and `-d`'s plans with no lockout risk:** on a terminal they apply without a question, `--yes` or not. With stdin not a terminal, a plan with changes is applied with `--yes`; without it, shown and not applied (`CONFIRMATION_REQUIRED`, exit 2).
 - **`-w`'s and `-d`'s lockout-risk plans:** on a terminal (stdin and stdout), the hostname typed confirms them; off one they are refused (`PLAN_REFUSED`, exit 1), `--yes` or not. **`--yes` never applies a lockout-risk plan off a terminal.**
-- **`-r`:** on a terminal it asks for the hostname typed for any plan with changes, `--yes` or not. Off one, a plain plan is applied with `--yes`, and without it `CONFIRMATION_REQUIRED`, exit 2; a lockout-risk plan is refused, `PLAN_REFUSED`, exit 1, `--yes` or not (the maintainer, 2026-11-04: "Adopt, sign off", amending [gallery-runall.md](../engine/gallery-runall.md) §5 decision 8 (a)).
+- **`-r`:** on a terminal it asks for the hostname typed for any plan with changes, `--yes` or not. Off one, a plain plan is applied with `--yes`, and without it `CONFIRMATION_REQUIRED`, exit 2; a lockout-risk plan is refused, `PLAN_REFUSED`, exit 1, `--yes` or not.
 - **With `--output json`** nothing is asked, on a terminal too: a lockout-risk plan is refused (`PLAN_REFUSED`, exit 1) as off one, and any other plan with changes needs `--yes` (`CONFIRMATION_REQUIRED`, exit 2, a terminal on stdin or not).
 - **In a dry run** none of this applies: the plan is shown, nothing is asked, `--yes` plays no part.
 
-Whether `--yes` should let a lockout-risk plan apply off a terminal was the maintainer's open question. Answered 2026-11-18 ([design-ansible.md](../engine/design-ansible.md) §7, D6 (a)): not `--yes`. If it is ever wanted, a separate flag, with its own design page.
+If applying a lockout-risk plan off a terminal is ever wanted, it will be a separate flag, not `--yes`.
 
 ## 7. The human report
 
-The same run, for a person, through `pkg/ui`'s components only (design-system README §9.15): a check's status rows; a plan's changes with "No actual changes were made to your system."; an apply's steps, then "Operation Successful", the confirm countdown with when the change is rolled back ("at about …" when the deadline is approximate) and how to undo it now, or the error report naming what was rolled back (the change that failed too, when it had undone its own steps), how to finish a rollback that did not finish, and what undoes a change the journal did not cover; each finding as a warning with its code; each error with its code, a refusal by its why, and its fix as "To go on: …"; a step's failure that its change kind words (`steps.Failure`, DNS's reload without effect) by those words alone, its code on the step's line, and their next step. After the interactive flow, which draws the plan, the steps and "Operation Successful" itself, the countdown follows it. The flow lists the plan's findings before its confirmation, one line each, without their codes (since `next/s2-flow-review`); after it come only those it did not list, a refused plan's, as warnings with their codes. A finding two changes carry is said once; the document keeps one per change. Its words are provisional, as the Phase 2 pages' are; they are not part of this contract. As JSON, none of it is written to stdout.
+The same run, for a person, through `pkg/ui`'s components only: a check's status rows; a plan's changes with "No actual changes were made to your system."; an apply's steps, then "Operation Successful", the confirm countdown with when the change is rolled back ("at about …" when the deadline is approximate) and how to undo it now, or the error report naming what was rolled back (the change that failed too, when it had undone its own steps), how to finish a rollback that did not finish, and what undoes a change the journal did not cover; each finding as a warning with its code; each error with its code, a refusal by its why, and its fix as "To go on: …"; a step's failure that its change kind words (`steps.Failure`, DNS's reload without effect) by those words alone, its code on the step's line, and their next step. After the interactive flow, which draws the plan, the steps and "Operation Successful" itself, the countdown follows it. The flow lists the plan's findings before its confirmation, one line each, without their codes; after it come only those it did not list, a refused plan's, as warnings with their codes. A finding two changes carry is said once; the document keeps one per change. Its words may change; they are not part of this contract. As JSON, none of it is written to stdout.
 
 ## 8. The Markdown report
 
-**`hardn system-details --output markdown`** writes **exactly one Markdown document on stdout**, for a person: an auditor or a manager. `system-details` is the one command with `--output`, so it is the one that takes it; `-E` stays refused, and `> file` saves it. Any other value of `--output` is refused, exit status 2: `use --output json or --output markdown`. Built by `output.WriteMarkdown` (`pkg/output/markdown.go`) from the same run `Build` maps; goldens: `pkg/output/testdata/markdown/report.md` (a host read whole) and `report-not-read.md` (nothing read, as a user other than root).
+**`hardn system-details --output markdown`** writes **exactly one Markdown document on stdout**, for a person: an auditor or a manager. `system-details` is the one command with `--output markdown`; `-E` stays refused, and `> file` saves it. Any other value of `--output` is refused, exit status 2: `use --output json or --output markdown`. Built by `output.WriteMarkdown` (`pkg/output/markdown.go`) from the same run `Build` maps; goldens: `pkg/output/testdata/markdown/report.md` (a host read whole) and `report-not-read.md` (nothing read, as a user other than root).
 
 **It is not a contract for a script**: its headings, words and layout may change in any release. A script reads the JSON document.
 
@@ -837,7 +838,7 @@ What it reads, and so what it holds beyond `--output json`'s document: the main 
 
 **The exit status is 0** once the document is written, whatever the checks found: it reports and gates nothing. 1 for a hardn.yml that does not load or a failed write; 2 for a refused flag.
 
-**No colour, and nothing from the host is markup** (`TestMarkdownHostStringsAreText`). The document has no escape sequence, whatever `--color` says. Every string hardn did not write itself (a hostname, a file's line, a command's output, a user name, an error's text) is put on one line and written one of two ways:
+**No colour, and nothing from the host is markup.** The document has no escape sequence, whatever `--color` says. Every string hardn did not write itself (a hostname, a file's line, a command's output, a user name, an error's text) is put on one line and written one of two ways:
 
 - **as a code span**, for a value (a name, a path, an address, an evidence line): Markdown reads nothing inside one. Its backtick strings are longer than any run of backticks in it;
 - **as escaped text**, for a sentence (a status detail, a finding): a backslash before each of `` \ ` * _ [ ] < > & | ~ $ # ! ``. A sentence holding `://`, `www.`, `@` or `mailto:`, which GitHub's Markdown links with no markup at all, is written as a code span instead.

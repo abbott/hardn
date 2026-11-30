@@ -406,7 +406,7 @@ func (st sshState) noArtifacts() error {
 	for _, a := range st.found.Artifacts {
 		ps = append(ps, a.Path)
 	}
-	return fmt.Errorf("%s: %w (docs/safety/sshd-migrate.md)", strings.Join(slices.Compact(ps), ", "), ErrMigrateFirst)
+	return fmt.Errorf("%s: %w (docs/files.md#older-files)", strings.Join(slices.Compact(ps), ", "), ErrMigrateFirst)
 }
 
 // socketDropIns reads ssh.socket's drop-ins where the socket may listen.

@@ -27,7 +27,7 @@ origin/main: menu/firewall_item1_inactive_enable_runs_configure.golden (V9)
 new path: the Firewall screen, typed 1, host-01: the hostname typed; -w's plan and apply leave the same
   probes: sshd -T -f /etc/ssh/sshd_config; ss -Htln; ufw status verbose; systemctl is-enabled ufw.service; ss -Htlnp; ss -Hulnp
   write /etc/systemd/system/hardn-boot.service 0644, atomic
-    | # hardn's boot unit (P-34 (c); docs/safety/revert-boot.md). hardn installs
+    | # hardn's boot unit (docs/safeguards.md). hardn installs
     | # it before it arms the revert timer of a change that could lock you out, and
     | # removes it at a boot that finds no change journalled.
     | #
@@ -93,7 +93,7 @@ origin/main: menu/firewall_item2_allows_configured_port_not_sshds.golden (V9)
 new path: the Firewall screen, typed 1, host-01: the hostname typed; -w's plan and apply leave the same
   probes: sshd -T -f /etc/ssh/sshd_config; ss -Htln; ufw status verbose; systemctl is-enabled ufw.service; ss -Htlnp; ss -Hulnp
   write /etc/systemd/system/hardn-boot.service 0644, atomic
-    | # hardn's boot unit (P-34 (c); docs/safety/revert-boot.md). hardn installs
+    | # hardn's boot unit (docs/safeguards.md). hardn installs
     | # it before it arms the revert timer of a change that could lock you out, and
     | # removes it at a boot that finds no change journalled.
     | #
@@ -160,7 +160,7 @@ origin/main: menu/firewall_item2_active_rules_are_reset.golden (V9)
 new path: the Firewall screen, typed 1, host-01: the hostname typed; -w's plan and apply leave the same
   probes: sshd -T -f /etc/ssh/sshd_config; ss -Htln; ufw status verbose; systemctl is-enabled ufw.service; ss -Htlnp; ss -Hulnp
   write /etc/systemd/system/hardn-boot.service 0644, atomic
-    | # hardn's boot unit (P-34 (c); docs/safety/revert-boot.md). hardn installs
+    | # hardn's boot unit (docs/safeguards.md). hardn installs
     | # it before it arms the revert timer of a change that could lock you out, and
     | # removes it at a boot that finds no change journalled.
     | #
@@ -226,7 +226,7 @@ new path: the Firewall screen, typed 1, host-01: the hostname typed; -w's plan a
   probes: sshd -T -f /etc/ssh/sshd_config; ss -Htln; ufw status verbose; systemctl is-enabled ufw.service; ss -Htlnp; ss -Hulnp
   refused: failed: COMMAND_FAILED
   write /etc/systemd/system/hardn-boot.service 0644, atomic
-    | # hardn's boot unit (P-34 (c); docs/safety/revert-boot.md). hardn installs
+    | # hardn's boot unit (docs/safeguards.md). hardn installs
     | # it before it arms the revert timer of a change that could lock you out, and
     | # removes it at a boot that finds no change journalled.
     | #
@@ -303,7 +303,7 @@ origin/main: menu/firewall_item2_profiles.golden (V9)
 new path: the Firewall screen, typed 1, host-01: the hostname typed; then hardn confirm, from a console; then the Firewall screen, typed 2, 3, y
   probes: sshd -T -f /etc/ssh/sshd_config; ss -Htln; ufw status verbose; systemctl is-enabled ufw.service; ss -Htlnp; ss -Hulnp
   write /etc/systemd/system/hardn-boot.service 0644, atomic
-    | # hardn's boot unit (P-34 (c); docs/safety/revert-boot.md). hardn installs
+    | # hardn's boot unit (docs/safeguards.md). hardn installs
     | # it before it arms the revert timer of a change that could lock you out, and
     | # removes it at a boot that finds no change journalled.
     | #
@@ -1133,7 +1133,7 @@ origin/main: ops/configure_secure_firewall/debian.golden (V1, V9)
 new path: -w's new form: Incoming{ActionEnable} through the engine as runControls builds it, decision 4's question to come in unit (d); the screen's Enable leaves the same
   probes: sshd -T -f /etc/ssh/sshd_config; ss -Htln; ufw status verbose; systemctl is-enabled ufw.service; ss -Htlnp; ss -Hulnp
   write /etc/systemd/system/hardn-boot.service 0644, atomic
-    | # hardn's boot unit (P-34 (c); docs/safety/revert-boot.md). hardn installs
+    | # hardn's boot unit (docs/safeguards.md). hardn installs
     | # it before it arms the revert timer of a change that could lock you out, and
     | # removes it at a boot that finds no change journalled.
     | #
@@ -1202,7 +1202,7 @@ origin/main: ops/configure_secure_firewall/ubuntu.golden (V1, V9)
 new path: -w's new form: Incoming{ActionEnable} through the engine as runControls builds it, decision 4's question to come in unit (d); the screen's Enable leaves the same
   probes: sshd -T -f /etc/ssh/sshd_config; systemctl show -p Listen ssh.socket; ss -Htln; ufw status verbose; systemctl is-enabled ufw.service; ss -Htlnp; ss -Hulnp
   write /etc/systemd/system/hardn-boot.service 0644, atomic
-    | # hardn's boot unit (P-34 (c); docs/safety/revert-boot.md). hardn installs
+    | # hardn's boot unit (docs/safeguards.md). hardn installs
     | # it before it arms the revert timer of a change that could lock you out, and
     | # removes it at a boot that finds no change journalled.
     | #
@@ -1271,7 +1271,7 @@ new path: -w's new form: Incoming{ActionEnable} through the engine as runControl
   probes: /usr/sbin/sshd -T -f /etc/ssh/sshd_config; ss -Htln; ufw status verbose; ss -Htlnp; ss -Hulnp
   write /etc/init.d/hardn-boot 0755, atomic
     | #!/sbin/openrc-run
-    | # hardn's boot service (P-34 (c); docs/safety/revert-boot.md). hardn installs
+    | # hardn's boot service (docs/safeguards.md). hardn installs
     | # it before it arms the revert timer of a change that could lock you out, and
     | # removes it at a boot that finds no change journalled.
     | #
@@ -1372,7 +1372,7 @@ origin/main: ops/configure_secure_firewall_profiles/debian.golden (V9, V18)
 new path: the Firewall screen, typed 1, host-01: the hostname typed; then hardn confirm, from a console; then the Firewall screen, typed 2, 3, y
   probes: sshd -T -f /etc/ssh/sshd_config; ss -Htln; ufw status verbose; systemctl is-enabled ufw.service; ss -Htlnp; ss -Hulnp
   write /etc/systemd/system/hardn-boot.service 0644, atomic
-    | # hardn's boot unit (P-34 (c); docs/safety/revert-boot.md). hardn installs
+    | # hardn's boot unit (docs/safeguards.md). hardn installs
     | # it before it arms the revert timer of a change that could lock you out, and
     | # removes it at a boot that finds no change journalled.
     | #
@@ -1458,7 +1458,7 @@ origin/main: ops/configure_secure_firewall_profiles/ubuntu.golden (V9, V18)
 new path: the Firewall screen, typed 1, host-01: the hostname typed; then hardn confirm, from a console; then the Firewall screen, typed 2, 3, y
   probes: sshd -T -f /etc/ssh/sshd_config; systemctl show -p Listen ssh.socket; ss -Htln; ufw status verbose; systemctl is-enabled ufw.service; ss -Htlnp; ss -Hulnp
   write /etc/systemd/system/hardn-boot.service 0644, atomic
-    | # hardn's boot unit (P-34 (c); docs/safety/revert-boot.md). hardn installs
+    | # hardn's boot unit (docs/safeguards.md). hardn installs
     | # it before it arms the revert timer of a change that could lock you out, and
     | # removes it at a boot that finds no change journalled.
     | #
@@ -1544,7 +1544,7 @@ new path: the Firewall screen, typed 1, host-01: the hostname typed; then hardn 
   probes: /usr/sbin/sshd -T -f /etc/ssh/sshd_config; ss -Htln; ufw status verbose; ss -Htlnp; ss -Hulnp
   write /etc/init.d/hardn-boot 0755, atomic
     | #!/sbin/openrc-run
-    | # hardn's boot service (P-34 (c); docs/safety/revert-boot.md). hardn installs
+    | # hardn's boot service (docs/safeguards.md). hardn installs
     | # it before it arms the revert timer of a change that could lock you out, and
     | # removes it at a boot that finds no change journalled.
     | #

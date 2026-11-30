@@ -75,7 +75,7 @@ type BootUnit struct {
 // above Boot's own bounds together (bootStepTimeout, RollbackTimeout and
 // cleanupTimeout, 6m30s), as the backstop for a hardn that hangs outside a
 // command: sshd waits for this unit (TestBootUnitTimeout).
-const systemdBootUnit = `# hardn's boot unit (P-34 (c); docs/safety/revert-boot.md). hardn installs
+const systemdBootUnit = `# hardn's boot unit (docs/safeguards.md). hardn installs
 # it before it arms the revert timer of a change that could lock you out, and
 # removes it at a boot that finds no change journalled.
 #
@@ -104,7 +104,7 @@ WantedBy=multi-user.target
 // default runlevel, before sshd, after the local file systems and the
 // firewall; ordering only, as on systemd.
 const openRCBootUnit = `#!/sbin/openrc-run
-# hardn's boot service (P-34 (c); docs/safety/revert-boot.md). hardn installs
+# hardn's boot service (docs/safeguards.md). hardn installs
 # it before it arms the revert timer of a change that could lock you out, and
 # removes it at a boot that finds no change journalled.
 #
