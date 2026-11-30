@@ -34,6 +34,7 @@ const configReport = `# Configuration ##########################################
   SSH ----------------------------------------------------------
 
    -  sshPort              2020
+   -  sshListenAddress     None (default)
    -  permitRootLogin      no
    -  sshAllowedUsers      None (default)
    -  sshConfigFile        /etc/ssh/sshd_config.d/hardn.conf (default)

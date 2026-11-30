@@ -37,6 +37,13 @@ type Session struct {
 	Source string `json:"source,omitempty"`
 }
 
+// ConnNow reports whether Conn is the connection the session is on now:
+// its sshd is among the ancestors (SSHD). Without one, as inside tmux or
+// screen, Conn is the SSH_CONNECTION of the shell that started the pane,
+// whose connection may since have closed, the session reattached over
+// another address.
+func (s Session) ConnNow() bool { return s.Conn != "" && s.SSHD.known() }
+
 // Conn is a parsed SSH_CONNECTION: one TCP connection's two ends.
 type Conn struct {
 	Client, Server netip.AddrPort

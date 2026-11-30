@@ -188,6 +188,14 @@ func sshVariants() []sshHost {
 			h := usersOn(pve9Platform, false, a).rootLike("*").withLog("publickey", "root", 1)
 			return h.sshFile(sshd.HardnDropIn, sshAllowedHead+"AllowUsers alice root\n", 0o644).withHardnYML("sshAllowedUsers: [alice]\n")
 		}},
+		// Listen address (design-ssh-listen-address.md §3's mocks).
+		{name: "listen-one", note: "00-hardn.conf sets ListenAddress 192.0.2.20, the address the session came in through; hardn.yml's sshListenAddress names it.", env: sudo, host: func() *fakeHost {
+			h := sshDebian13().sshFile(sshd.HardnDropIn, sshAllowedHead+"ListenAddress 192.0.2.20\n", 0o644)
+			return h.withHardnYML(strings.Replace(sshYML, "sshListenAddress: 0.0.0.0", "sshListenAddress: 192.0.2.20", 1))
+		}},
+		{name: "listen-elsewhere", note: "sshd_config sets ListenAddress 0.0.0.0 itself.", env: sudo, host: func() *fakeHost {
+			return sshDebian13().sshFile(sshd.MainConfig, debianMain+"ListenAddress 0.0.0.0\n", 0o644)
+		}},
 	}
 }
 

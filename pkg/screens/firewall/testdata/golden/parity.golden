@@ -718,7 +718,6 @@ agree  directories: none
 agree  commands: none
 agree  findings: none
 agree  hardn.yml ufwAppProfiles: map[description:Internal service name:Api ports:[8080/tcp 8443/tcp] title:Internal API]
-agree  hardn.yml settings: as loaded
 agree  ufw after: inactive
 agree  rules after: none
 agree  SSH rule added: none
@@ -732,6 +731,8 @@ differ journal: none | journalled first
        decision 3 (a): no rollback; now journalled first
 differ hardn.yml: ./hardn.yml, in the working directory | /etc/hardn/hardn.yml, the file loaded
        defect 12: ./hardn.yml in the working directory; now the file loaded
+differ hardn.yml settings: not as loaded: sshListenAddress [0.0.0.0] | as loaded
+       design-ssh-listen-address.md, decision 3 (a): every setting written, sshListenAddress: 0.0.0.0 among them, which is read again, as IPv4 only; now the key alone, so none is added
 differ hardn.yml rest: 47 settings, written whole; no file was loaded | the ufwAppProfiles lines alone changed; the file's other 2 lines kept (3 settings, 0 comment lines)
        defect 12; decision 3 (a): the whole configuration written; now the key's lines alone (steps.PlanSave)
 differ asks: nothing | y/N
@@ -884,7 +885,6 @@ agree  directories: none
 agree  commands: none
 agree  findings: none
 agree  hardn.yml ufwAppProfiles: map[description:Node exporter name:Metrics ports:[9100/tcp] title:Metrics]
-agree  hardn.yml settings: as loaded
 agree  ufw after: inactive
 agree  rules after: none
 agree  SSH rule added: none
@@ -899,6 +899,8 @@ differ journal: none | journalled first
        decision 3 (a): no rollback; now journalled first
 differ hardn.yml: ./hardn.yml, in the working directory | /etc/hardn/hardn.yml, the file loaded
        defect 12: ./hardn.yml in the working directory; now the file loaded
+differ hardn.yml settings: not as loaded: sshListenAddress [0.0.0.0] | as loaded
+       design-ssh-listen-address.md, decision 3 (a): every setting written, sshListenAddress: 0.0.0.0 among them, which is read again, as IPv4 only; now the key alone, so none is added
 differ hardn.yml rest: 47 settings, written whole; no file was loaded | the ufwAppProfiles lines alone changed; the file's other 2 lines kept (3 settings, 0 comment lines)
        defect 12; decision 3 (a): the whole configuration written; now the key's lines alone (steps.PlanSave)
 v0.3.2: not compared: §4.4 records v0.3.2's configure alone

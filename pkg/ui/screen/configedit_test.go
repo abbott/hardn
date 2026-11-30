@@ -20,7 +20,7 @@ func TestConfigEdit(t *testing.T) {
 	sub := ConfigEdit{Values: values}.SubMenu()
 	out := strings.Join(drawn(sub.Render(plainAt(24, false))), "\n")
 	for _, want := range []string{"# Edit a setting ###", "   1) users                Not set\n", "   2) sshPort              2222\n",
-		"  11) enableAutoUpdates    false\n", "   0) Return", "[0-11 or q]:"} {
+		"  11) enableAutoUpdates    false\n", "  12) sshListenAddress     false\n", "   0) Return", "[0-12 or q]:"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("no %q in:\n%s", want, out)
 		}
@@ -71,6 +71,9 @@ func TestConfigList(t *testing.T) {
 	if got := labels(users); got != "1 Add user, 2 Remove user, 3 Add key, 4 Remove key" || users.SubMenu().Sections[0].Header.Title != "Users" ||
 		users.SubMenu().Sections[0].Rows.Items[0].Key != "User" {
 		t.Errorf("users: %s, %+v", got, users.SubMenu().Sections[0])
+	}
+	if got := labels(ConfigList{Key: "sshListenAddress", Entries: []string{"192.0.2.10"}}); got != "1 Add address, 2 Remove address" {
+		t.Errorf("sshListenAddress' items: %s", got)
 	}
 	if n := len((ConfigList{Key: "ntpServers", Entries: []string{"time.example.net"}}).SubMenu().Menu.Items); n != 2 {
 		t.Errorf("ntpServers has %d items, want Add and Remove alone", n)

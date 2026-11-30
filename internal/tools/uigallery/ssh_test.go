@@ -64,6 +64,12 @@ func TestPlaySSHGolden(t *testing.T) {
 		{"ssh-users-pattern", []string{"ssh/allowed-pattern"}, []string{"7", "0", "0"}, nil},
 		{"ssh-users-pve", []string{"ssh/allowed-pve"}, []string{"7", "1", "bob", hostName, "0", "0"}, nil},
 		{"ssh-users-root-session", []string{"ssh/root-session"}, []string{"7", "1", "george", hostName, "0", "0"}, nil},
+		// Listen address (design-ssh-listen-address.md §3's mocks).
+		{"ssh-listen", []string{"ssh/debian13"}, []string{"8", "192.0.2.21", "198.51.100.7", "192.0.2.20", hostName, "0"}, append(uitest.Core(), asciiColour)},
+		{"ssh-listen-all", []string{"ssh/listen-one"}, []string{"8", "all", hostName, "0"}, nil},
+		{"ssh-listen-plan-only", []string{"-sequence", "dry-run", "ssh/debian13"}, []string{"8", "", "0"}, nil},
+		{"ssh-listen-elsewhere", []string{"ssh/listen-elsewhere"}, []string{"8", "0"}, nil},
+		{"ssh-listen-pve", []string{"ssh/pve9"}, []string{"8", "0"}, nil},
 	}
 	for _, tt := range tests {
 		cells := tt.cells

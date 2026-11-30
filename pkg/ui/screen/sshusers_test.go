@@ -82,6 +82,12 @@ func TestSSHUsers(t *testing.T) {
 	if out := ansi.Strip((SSH{Users: "Now anyone", Keys: "3 keys"}).SubMenu().Render(c)); !strings.Contains(out, "6) SSH keys             3 keys\n   7) Allowed users        Now anyone\n") {
 		t.Errorf("item 7:\n%s", out)
 	}
+	if out := ansi.Strip((SSH{Users: "Now anyone", Listen: SSHListenNow(SSHListenAll)}).SubMenu().Render(c)); !strings.Contains(out, "7) Allowed users        Now anyone\n   8) Listen address       Now all\n") {
+		t.Errorf("the SSH screen's item 8:\n%s", out)
+	}
+	if out := ansi.Strip((SSH{}).SubMenu().Render(c)); strings.Contains(out, "Listen address") {
+		t.Errorf("no description, and the Listen address item is shown:\n%s", out)
+	}
 	if out := ansi.Strip((SSH{}).SubMenu().Render(c)); strings.Contains(out, "Allowed users") {
 		t.Errorf("item 7 with no description:\n%s", out)
 	}

@@ -227,12 +227,12 @@ permitRootLogin: "no"               # root's SSH login, which Run All sets: "no"
                                     # "forced-commands-only", or "yes" to leave it alone
 sshAllowedUsers:                    # who can log in over SSH; left out: anyone
   - "george"
-sshListenAddress: "0.0.0.0"         # not used
+sshListenAddress: "192.0.2.10"      # the address sshd listens on, or a list; left out: sshd's stay as they are
 sshKeyPath: ".ssh_%u"               # not used
 sshConfigFile: "/etc/ssh/sshd_config.d/hardn.conf"  # the old file Move old settings moves
 ```
 
-The main menu's SSH (2) shows root login, password login, the SSH port and who is allowed to log in, as sshd reads them, and changes each.
+The main menu's SSH (2) shows root login, password login, the SSH port, the listen address and who is allowed to log in, as sshd reads them, and changes each.
 
 - **It reads sshd, not hardn.yml.** Opening it changes nothing.
 - **Each change asks you to type the hostname**, since it could lock you out. Run `sudo hardn confirm` from a new session to keep it; if you don't, it is rolled back.
@@ -246,13 +246,31 @@ The main menu's SSH (2) shows root login, password login, the SSH port and who i
   - **On Proxmox VE root stays in the line**, for the cluster. It is not in hardn.yml.
   - **Use hardn.yml's list** is offered where `sshAllowedUsers` names users and sshd's list isn't those names plus the users in `users` found as asked. It isn't offered where `users` is not valid.
   - **Removing a user listed in `users` doesn't last** where Run All creates them or finds them as asked. Run All adds them again, and the review says so. Remove them from `users` too.
+- **Listen address (item 8) sets the addresses sshd listens on.** Type one or more, separated by spaces or commas, or `all` for every address. hardn keeps one `ListenAddress` line for each in `/etc/ssh/sshd_config.d/00-hardn.conf` and saves them to `sshListenAddress`.
+  - **sshd stops listening on the other addresses at once.** Your session stays open. Run `sudo hardn confirm` from a new session, which can only come in through an address in the list; if you don't, the old addresses are put back.
+  - **Refused before anything changes:** a list without the address you are logged in through; an address that is not one of the host's; `ListenAddress` set in `sshd_config`, another file or a `Match` block, which the screen names; an IPv6 address where `AddressFamily inet` is set.
+  - **The plan says one thing hardn can't check:** "If this address comes up late at boot, sshd may not start."
+  - **On Proxmox VE it is refused**: the cluster's nodes reach each other over SSH.
 - **Run All sets the list** where `sshAllowedUsers` names users: its names plus the users in `users` it creates or finds as asked. It adds names and never removes one. See [What Run All reads](#what-run-all-reads).
 - **A user hardn creates joins the list.** Where hardn's `AllowUsers` line is in force, Create User, `-c` and Run All add the new user to it in the same plan, and Create User and `-c` add the name to `sshAllowedUsers`. Adding a name locks no one out, so no hostname is typed and nothing waits for `hardn confirm`. Where the list is one hardn doesn't change, the user is created and the plan says "<name> isn't in Allowed Users".
 - **`sshAllowedUsers` is used again.** Earlier releases didn't use it, and a file may still hold an old list. Where hardn.yml sets it, hardn says so at start: "hardn.yml's sshAllowedUsers is used again". Check the list is the one you want before using it. A value that is no list of plain names isn't used, and hardn says why.
 - **`sshPort` is Change SSH port's default.** **`sshConfigFile` is read by Move old settings alone**, to find hardn's old file.
 - **`permitRootLogin` is what Run All sets root login to**, by sshd's own values. See [What Run All reads](#what-run-all-reads).
 - **`permitRootLogin` is used again.** Earlier releases didn't use it, and every hardn.yml hardn created says `permitRootLogin: false`. Run All's plan shows the change before you type the hostname. To keep root login as it is, write `permitRootLogin: "yes"`.
-- **`sshListenAddress` and `sshKeyPath` aren't used.** Where hardn.yml sets one to other than its default, hardn warns, such as "hardn.yml's sshListenAddress isn't used".
+- **`sshListenAddress` is the addresses sshd listens on**, which Run All narrows to. One address or a list:
+
+  ```yaml
+  sshListenAddress: "192.0.2.10"
+
+  sshListenAddress:
+    - "192.0.2.10"
+    - "2001:db8::10"
+  ```
+
+  - **Each is a bare IPv4 or IPv6 address.** A port (that is `sshPort`), a host name, a zone or an IPv6 link-local address stops hardn at start, with the line.
+  - **`"0.0.0.0"` is IPv4 only**, as sshd reads it. For every address write `"0.0.0.0"` and `"::"`, or leave the key out.
+  - **`sshListenAddress` is used again.** hardn v0.3.x wrote `sshListenAddress: 0.0.0.0` into every hardn.yml. On such a host Run All plans "Listen on 0.0.0.0 alone", which stops SSH over IPv6. Delete the line to leave sshd alone. See [What Run All reads](#what-run-all-reads).
+- **`sshKeyPath` isn't used.** Where hardn.yml sets it to other than its default, hardn warns: "hardn.yml's sshKeyPath isn't used".
 
 #### `confirmTimeout`: the time to confirm
 
@@ -371,6 +389,12 @@ The main menu's Run All (6) and `hardn -r` plan these keys' changes as one plan:
 - **`ntpServers`:** sets them on the host's time service, as NTP Settings' Set servers. With none the row is not listed. Run All never removes them.
 - **`kernel: true`:** sets the kernel settings below hardn's baseline, as Kernel Settings' Apply settings. When false the row is not listed, and in a container never. Run All never removes them.
 - **`sshPort`:** compared with the port sshd listens on; never changed. Saving it from the menu doesn't change sshd either.
+- **`sshListenAddress`:** narrows the addresses sshd listens on to its list. Without the key, or with none listed, the row is not listed.
+  - **It only narrows.** Where sshd listens on every address of the list and on others too, Run All sets the list: "Listen on 192.0.2.10 alone". Where the list has an address sshd doesn't listen on, nothing changes: "Left as it is: 192.0.2.10". Add an address under SSH, Listen address.
+  - **With root login or the allowed users in the same run**, all are one change of `00-hardn.conf`, with one confirm.
+  - **It waits for the next Run All** where the firewall is enabled or openssh upgraded in the same run.
+  - **Refused** as under SSH, Listen address: a list without the address you are logged in through, an address that is not the host's, `ListenAddress` set in another file.
+  - **On Proxmox VE it is never changed**: "Left as it is".
 - **`sshAllowedUsers`:** sets who can log in over SSH: its names plus the users in `users` that Run All creates or finds as asked. A listed user left to User Management is not added. With none the row is not listed.
   - **No list in sshd:** Run All sets it. **hardn's list there:** it adds the missing names.
   - **It never removes a name.** A name sshd's list has and hardn.yml lacks stays, and the row says "sshd also allows deploy". Remove it under SSH, Allowed users.

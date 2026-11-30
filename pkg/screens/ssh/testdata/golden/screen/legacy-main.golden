@@ -12,6 +12,7 @@ $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mRoot SSH Login␛[m       ␛[38;2;129;134;156mDisallowed␛[m ␛[38;2;129;134;156mby hardn.conf␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mPassword Login␛[m       ␛[38;2;129;134;156mOff␛[m ␛[38;2;129;134;156mby AuthenticationMethods␛[m$
    ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216mSSH Port␛[m             ␛[38;2;219;184;83m22␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mListen Address␛[m       ␛[38;2;129;134;156mAll␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mAllowed Users␛[m        ␛[38;2;129;134;156mAnyone␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mBrute-Force Limit␛[m    ␛[38;2;129;134;156mOn␛[m ␛[38;2;129;134;156msshd's default␛[m$
    ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216mOld Settings␛[m         ␛[38;2;219;184;83mhardn.conf␛[m$
@@ -25,10 +26,11 @@ $
    ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mMove old settings␛[m    ␛[38;2;129;134;156mInto 00-hardn.conf␛[m$
    ␛[1;38;2;192;196;216m6)␛[m ␛[38;2;192;196;216mSSH keys␛[m             ␛[38;2;129;134;156m3 keys, 2 to review␛[m$
    ␛[1;38;2;192;196;216m7)␛[m ␛[38;2;192;196;216mAllowed users␛[m        ␛[38;2;129;134;156mNow anyone␛[m$
+   ␛[1;38;2;192;196;216m8)␛[m ␛[38;2;192;196;216mListen address␛[m       ␛[38;2;129;134;156mNow all␛[m$
 $
    ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
 $
-    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-4, 6-7 or q]:␛[m 0$
+    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-4, 6-8 or q]:␛[m 0$
 $
 
 === plain-80: width 80, height 24, profile notty, dark, glyphs ascii, plain
@@ -41,6 +43,7 @@ $
    -  Root SSH Login       Disallowed by hardn.conf$
    -  Password Login       Off by AuthenticationMethods$
   [ ] SSH Port             22$
+   -  Listen Address       All$
    -  Allowed Users        Anyone$
    -  Brute-Force Limit    On sshd's default$
   [ ] Old Settings         hardn.conf$
@@ -54,10 +57,11 @@ $
    4) Move old settings    Into 00-hardn.conf$
    6) SSH keys             3 keys, 2 to review$
    7) Allowed users        Now anyone$
+   8) Listen address       Now all$
 $
    0) Return$
 $
-    > Option [0-4, 6-7 or q]: 0$
+    > Option [0-4, 6-8 or q]: 0$
 $
 
 === truecolor-dark-unicode-60: width 60, height 24, profile truecolor, dark, glyphs unicode
@@ -74,6 +78,8 @@ $
       ␛[38;2;129;134;156mOff␛[m ␛[38;2;129;134;156mby AuthenticationMethods␛[m$
    ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216mSSH Port␛[m$
       ␛[38;2;219;184;83m22␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mListen Address␛[m$
+      ␛[38;2;129;134;156mAll␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mAllowed Users␛[m$
       ␛[38;2;129;134;156mAnyone␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mBrute-Force Limit␛[m$
@@ -97,8 +103,10 @@ $
       ␛[38;2;129;134;156m3 keys, 2 to review␛[m$
    ␛[1;38;2;192;196;216m7)␛[m ␛[38;2;192;196;216mAllowed users␛[m$
       ␛[38;2;129;134;156mNow anyone␛[m$
+   ␛[1;38;2;192;196;216m8)␛[m ␛[38;2;192;196;216mListen address␛[m$
+      ␛[38;2;129;134;156mNow all␛[m$
 $
    ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
 $
-    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-4, 6-7 or q]:␛[m 0$
+    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-4, 6-8 or q]:␛[m 0$
 $

@@ -17,6 +17,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"net/netip"
 	"slices"
 	"strings"
 	"unicode"
@@ -96,6 +97,13 @@ const (
 	forcedOnly    = "Root forced commands only"
 	wordsStricter = "Stricter already: root login off"
 	wordsLeft     = "Left as it is: "
+
+	// The Listen Address row's words
+	// (docs/engine/design-ssh-listen-address.md §3): the change, "Listen
+	// on 192.0.2.10 alone"; and wordsLeft with sshd's addresses where
+	// Run All leaves them (listen).
+	wordsListen = "Listen on "
+	wordsAll    = "all addresses"
 )
 
 // rootWords are the SSH Login row's words for a value of sshd's
@@ -198,7 +206,9 @@ func IDs() []string {
 }
 
 // IDsFor are the rows' controls with cfg as hardn.yml: IDs, and, after
-// SSH Port, Allowed Users where sshAllowedUsers names anyone
+// SSH Port, Listen Address where the file has sshListenAddress with an
+// address (config.ListenAsked; design-ssh-listen-address.md §3), then
+// Allowed Users where sshAllowedUsers names anyone
 // (design-allowed-users.md, decision 4); and, before
 // Backup, Syslog Settings where syslogServers names a server, NTP Settings
 // where ntpServers names any, and Kernel Settings where kernel is
@@ -212,6 +222,9 @@ func IDsFor(cfg *config.Config) []string {
 	}
 	if len(cfg.SshAllowedUsers) > 0 {
 		ids = slices.Insert(ids, slices.Index(ids, ssh.Port{}.ID())+1, sshchange.UsersID)
+	}
+	if _, ok := cfg.ListenAsked(); ok {
+		ids = slices.Insert(ids, slices.Index(ids, ssh.Port{}.ID())+1, sshchange.ListenID)
 	}
 	var more []string
 	if len(cfg.SyslogServers) > 0 {
@@ -227,13 +240,18 @@ func IDsFor(cfg *config.Config) []string {
 }
 
 // Checked are the controls whose checks the rows show: IDs' but Backup's,
-// Syslog Settings', NTP Settings' and Kernel Settings' where hardn.yml asks
+// Allowed Users' and Listen Address', Syslog Settings', NTP Settings' and Kernel Settings' where hardn.yml asks
 // for them (IDsFor),
 // then Backup's.
 func Checked(cfg *config.Config) []engine.Control {
 	out := rows(cfg)
 	if cfg != nil && len(cfg.SshAllowedUsers) > 0 {
 		out = append(out, sshchange.Users{})
+	}
+	if cfg != nil {
+		if _, ok := cfg.ListenAsked(); ok {
+			out = append(out, sshchange.Listen{})
+		}
 	}
 	if cfg != nil && len(cfg.SyslogServers) > 0 {
 		out = append(out, logforward.Controls(cfg)...)
@@ -274,7 +292,10 @@ func (a Ask) Asked() bool { return a.Control != nil || a.Port != 0 }
 // disableRootSSH true is "no"), root login set to its value, "yes" asking
 // nothing, key-only on Proxmox VE whatever the value, never loosened
 // (sshchange.Disallow, as -d's; design-root-login-key.md, decisions 3 and
-// 4 (a)); sshPort, compared only; sshAllowedUsers, its names added to
+// 4 (a)); sshPort, compared only; sshListenAddress, where the file has
+// the line with an address (config.ListenAsked), sshd's listen addresses
+// narrowed to its list, never widened (sshchange.Listen, OnlyNarrows;
+// design-ssh-listen-address.md §4); sshAllowedUsers, its names added to
 // sshd's allowed users, none removed (sshchange.UsersInclude;
 // design-allowed-users.md, R4 and B3; Read adds the listed users it
 // creates or finds as asked: allowList);
@@ -317,6 +338,12 @@ func Asked(in Input, id string) Ask {
 			return Ask{}
 		}
 		return Ask{Port: uint16(cfg.SshPort)}
+	case sshchange.ListenID:
+		addrs, ok := cfg.ListenAsked()
+		if !ok {
+			return Ask{}
+		}
+		return Ask{Control: sshchange.Listen{To: addrs, OnlyNarrows: true}, Words: wordsListen + sshchange.ListenWords(addrs)}
 	case sshchange.UsersID:
 		// Names added, none removed (R4); the list is sshAllowedUsers'
 		// names (B3), and Read adds the listed users (allowList). A key
@@ -426,7 +453,9 @@ type Row struct {
 	Control engine.Control
 	// With is the row whose control plans this Planned row too: SSH
 	// Login's, for the allowed users, where both are planned
-	// (sshchange.LoginUsers, one write of 00-hardn.conf). "" elsewhere.
+	// (sshchange.LoginUsers, one write of 00-hardn.conf), and for the
+	// listen address, or Allowed Users' for it where root login is not
+	// planned (sshchange.OneWrite). "" elsewhere.
 	With string
 }
 
@@ -640,6 +669,8 @@ func (r Reading) pick(ctx context.Context, in Input, id string, rep engine.Repor
 		r.allowed(ctx, in, a, &rw)
 	case id == ssh.Login{}.ID():
 		r.rootLogin(ctx, in, a, &rw)
+	case id == sshchange.ListenID:
+		r.listen(ctx, in, a, &rw)
 	default:
 		r.alone(ctx, in, a, &rw)
 	}
@@ -678,6 +709,43 @@ func (r Reading) rootLogin(ctx context.Context, in Input, a Ask, rw *Row) {
 	case rootWords[have] != "":
 		rw.Words = wordsLeft + strings.ToLower(rootWords[have][:1]) + rootWords[have][1:]
 	}
+}
+
+// listen is the Listen Address row
+// (docs/engine/design-ssh-listen-address.md §3 and §4, "Run All only
+// narrows"), planned alone as any row: "Listen on 192.0.2.10 alone" where
+// sshd listens on an address outside the list and on every address of
+// it. Where nothing is planned and sshd's addresses are not the list, the
+// row says what they stay: "Left as it is: 192.0.2.10", where the list
+// has an address sshd does not listen on, which Run All never adds, or
+// the host is Proxmox VE, where the address is never changed (decision
+// 4 (a)).
+func (r Reading) listen(ctx context.Context, in Input, a Ask, rw *Row) {
+	r.alone(ctx, in, a, rw)
+	l, ok := a.Control.(sshchange.Listen)
+	if rw.Kind != AsAsked || !ok {
+		return
+	}
+	sr, err := sshchange.Read(ctx, in.System, in.Facts, in.Config, in.Session, in.Getenv)
+	if err != nil {
+		return
+	}
+	if u, err := sr.ListenNext(ctx, in.System, l); err == nil && u.Left {
+		rw.Words = wordsLeft + addrsWords(u.Now)
+	}
+}
+
+// addrsWords are sshd's listen addresses as a row names them:
+// "192.0.2.10, 2001:db8::10", and "all addresses" for 0.0.0.0 and ::.
+func addrsWords(addrs []netip.Addr) string {
+	if sshchange.ListenAll(addrs) {
+		return wordsAll
+	}
+	names := make([]string, len(addrs))
+	for i, a := range addrs {
+		names[i] = a.String()
+	}
+	return strings.Join(names, ", ")
 }
 
 // allowedErr is why hardn.yml's sshAllowedUsers is not used: an entry that
@@ -908,7 +976,7 @@ func (r *Reading) afterUpgrade() {
 	}
 	for i, rw := range r.Rows {
 		switch {
-		case rw.Kind == Planned && (rw.ID == fwctl.ID || rw.ID == (ssh.Login{}).ID() || rw.ID == sshchange.UsersID),
+		case rw.Kind == Planned && (rw.ID == fwctl.ID || rw.ID == (ssh.Login{}).ID() || rw.ID == sshchange.UsersID || rw.ID == sshchange.ListenID),
 			rw.Kind == Refused && rw.ID == users.ID && errors.Is(rw.Err, users.ErrPasswordBypass):
 			r.Rows[i].Kind, r.Rows[i].Words, r.Rows[i].Control, r.Rows[i].Refusal, r.Rows[i].Err = Later, WordsAfterUpgrade, nil, "", nil
 		}
@@ -925,7 +993,7 @@ func (r *Reading) afterFirewall() {
 		return
 	}
 	for i, rw := range r.Rows {
-		if rw.Kind == Planned && (rw.ID == (ssh.Login{}).ID() || rw.ID == sshchange.UsersID) {
+		if rw.Kind == Planned && (rw.ID == (ssh.Login{}).ID() || rw.ID == sshchange.UsersID || rw.ID == sshchange.ListenID) {
 			r.Rows[i].Kind, r.Rows[i].Words, r.Rows[i].Control = Later, WordsAfterFirewall, nil
 		}
 	}
@@ -975,20 +1043,50 @@ func (r *Reading) comingUser() {
 // claim sshd), so SSH Login's row plans both as one control
 // (sshchange.LoginUsers: one write, one reload, one check, the proof of
 // root login off run on the list as it will be), and the Allowed Users
-// row, still planned, names that row (Row.With).
+// row, still planned, names that row (Row.With). The listen address,
+// where it is planned with either or both, is in the same write
+// (design-ssh-listen-address.md §4; sshchange.OneWrite): the first of SSH
+// Login, Allowed Users and Listen Address planned has the control, and
+// the others name its row.
 func (r *Reading) oneSSHWrite() {
-	login := slices.IndexFunc(r.Rows, func(rw Row) bool { return rw.ID == (ssh.Login{}).ID() && rw.Kind == Planned })
-	list := slices.IndexFunc(r.Rows, func(rw Row) bool { return rw.ID == sshchange.UsersID && rw.Kind == Planned })
-	if login < 0 || list < 0 {
+	planned := func(id string) int {
+		return slices.IndexFunc(r.Rows, func(rw Row) bool { return rw.ID == id && rw.Kind == Planned })
+	}
+	login, list, listen := planned(ssh.Login{}.ID()), planned(sshchange.UsersID), planned(sshchange.ListenID)
+	var one sshchange.OneWrite
+	var at []int
+	if login >= 0 {
+		d, ok := r.Rows[login].Control.(sshchange.Disallow)
+		if !ok {
+			return
+		}
+		one.Disallow, at = &d, append(at, login)
+	}
+	if list >= 0 {
+		u, ok := r.Rows[list].Control.(sshchange.Users)
+		if !ok {
+			return
+		}
+		one.Users, at = &u, append(at, list)
+	}
+	if listen >= 0 {
+		l, ok := r.Rows[listen].Control.(sshchange.Listen)
+		if !ok {
+			return
+		}
+		one.Listen, at = &l, append(at, listen)
+	}
+	if len(at) < 2 {
 		return
 	}
-	d, ok := r.Rows[login].Control.(sshchange.Disallow)
-	u, ok2 := r.Rows[list].Control.(sshchange.Users)
-	if !ok || !ok2 {
-		return
+	if one.Listen == nil {
+		r.Rows[at[0]].Control = sshchange.LoginUsers{Disallow: *one.Disallow, Users: *one.Users}
+	} else {
+		r.Rows[at[0]].Control = one
 	}
-	r.Rows[login].Control = sshchange.LoginUsers{Disallow: d, Users: u}
-	r.Rows[list].Control, r.Rows[list].With = nil, r.Rows[login].ID
+	for _, i := range at[1:] {
+		r.Rows[i].Control, r.Rows[i].With = nil, r.Rows[at[0]].ID
+	}
 }
 
 // userAllowed is the User row's Create where hardn's list of allowed users
@@ -997,7 +1095,7 @@ func (r *Reading) oneSSHWrite() {
 // Else Create is sshchange.Create: the new user is added to hardn's list
 // in the same plan, hardn.yml not saved (Run All saves nothing); or, where
 // another planned row changes sshd (the firewall, root login off, the
-// openssh upgrade), which the engine would refuse beside it, the plan
+// listen address, the openssh upgrade), which the engine would refuse beside it, the plan
 // only says the user isn't in Allowed Users.
 func (r *Reading) userAllowed() {
 	user := slices.IndexFunc(r.Rows, func(rw Row) bool { return rw.ID == users.ID && rw.Kind == Planned })
@@ -1009,7 +1107,7 @@ func (r *Reading) userAllowed() {
 		return
 	}
 	sshd := slices.ContainsFunc(r.Rows, func(rw Row) bool {
-		return rw.Kind == Planned && (rw.ID == fwctl.ID || rw.ID == (ssh.Login{}).ID() || rw.ID == (ssh.Auth{}).ID())
+		return rw.Kind == Planned && (rw.ID == fwctl.ID || rw.ID == (ssh.Login{}).ID() || rw.ID == (ssh.Auth{}).ID() || rw.ID == sshchange.ListenID)
 	})
 	r.Rows[user].Control = sshchange.Create{Admin: a, WarnOnly: sshd}
 }

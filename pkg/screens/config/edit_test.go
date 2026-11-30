@@ -185,6 +185,13 @@ func TestEditSaves(t *testing.T) {
 			[]string{"6", "1", "192.0.2.50", "udp", "1514", "y", "1", "logs.example.net", "", "", "y", "2", "1", "y", "2", "1", "y"}, "username: george\nsyslogServers: []\n", 4,
 			[]string{"      +  - server: 192.0.2.50\n      +    port: 1514\n      +    protocol: udp\n", "      +  - server: logs.example.net\n\n",
 				"\n  Set them under Syslog Settings, or with Run All.\n", "   -  Server               192.0.2.50:1514 UDP\n   -  Server               logs.example.net:514 TCP\n", "   3. Enter port [514] [0 or q]: "}},
+		{"sshListenAddress: the one address made a list, one added, both removed", "sshListenAddress: 192.0.2.10 # lan\n",
+			[]string{"12", "1", "2001:db8::10", "y", "2", "1", "y", "2", "1", "y"}, "sshListenAddress: [] # lan\n", 3,
+			[]string{"  12) sshListenAddress     192.0.2.10\n", "      +sshListenAddress: [192.0.2.10, '2001:db8::10'] # lan\n",
+				"\n  Run All adds no address. Add it under SSH, Listen address.\n", "\n  Run All applies it.\n",
+				"   -  Address              192.0.2.10\n   -  Address              2001:db8::10\n", "  Select an address to remove\n", "   1) Add address\n\n   0) Return"}},
+		{"sshListenAddress: where the file has no line", "username: george\n", []string{"12", "1", "192.0.2.10", "y"}, "username: george\nsshListenAddress:\n  - 192.0.2.10\n", 1,
+			[]string{"   -  Address              None\n", "   1) Add address\n   2) Remove address\n"}},
 		{"syslogServers: tls", "username: george\n", []string{"6", "1", "logs.example.net", "tls", "", "/etc/ssl/ca.pem", "y"},
 			"username: george\nsyslogServers:\n  - server: logs.example.net\n    protocol: tls\n    caFile: /etc/ssl/ca.pem\n", 1,
 			[]string{"   3. Enter port [6514] [0 or q]: ", "   4. Enter CA file [0 or q]: /etc/ssl/ca.pem", "   -  Server               logs.example.net:6514 TLS\n"}},
@@ -203,6 +210,29 @@ func TestEditSaves(t *testing.T) {
 		has(t, tt.name, p.out, tt.want...)
 		if data := []byte(file(t, h)); !cfg.LoadedFrom(data) {
 			t.Errorf("%s: the screen does not hold the file as saved", tt.name)
+		}
+	}
+}
+
+// TestEditListenActs: what sshListenAddress's save says of Run All, which
+// only narrows sshd to the list: an address added is not Run All's to add;
+// one removed with another left, Run All applies; the last removed, nothing.
+func TestEditListenActs(t *testing.T) {
+	const add, applies = "Run All adds no address. Add it under SSH, Listen address.", "Run All applies it."
+	for _, tt := range []struct {
+		name, yml    string
+		lines        []string
+		adds, applys int
+	}{
+		{"one added", "sshListenAddress: 192.0.2.10\n", []string{"12", "1", "2001:db8::10", "y"}, 1, 0},
+		{"the first added", "username: george\n", []string{"12", "1", "192.0.2.10", "y"}, 1, 0},
+		{"one of two removed", "sshListenAddress: [192.0.2.10, 192.0.2.11]\n", []string{"12", "2", "1", "y"}, 0, 1},
+		{"the last removed", "sshListenAddress: 192.0.2.10\n", []string{"12", "2", "1", "y"}, 0, 0},
+	} {
+		h, cfg := site(t, tt.yml)
+		p := edit(h, cfg, nil, append(append([]string{"1"}, tt.lines...), "q")...)
+		if a, r := strings.Count(p.out, add), strings.Count(p.out, applies); a != tt.adds || r != tt.applys || strings.Count(p.out, done) != 1 {
+			t.Errorf("%s: %d of %q, %d of %q, want %d and %d, one save:\n%s", tt.name, a, add, r, applies, tt.adds, tt.applys, p.out)
 		}
 	}
 }
@@ -236,6 +266,9 @@ func TestEditRefused(t *testing.T) {
 		{"key twice", []string{"1", "3", key(1, "again")}, []string{"george has this key already"}},
 		{"ntp", []string{"7", "1", "2001:db8::1", "time_example", "", "TIME.example.net"},
 			[]string{"  (x) An IPv6 address, which hardn does not set yet\n  Enter NTP server [0 or q]: ", "  (x) Not an IPv4 address or a host name\n", "  (x) Server 2 is named twice\n"}},
+		{"listen address", []string{"12", "1", "web-01", "192.0.2.10:22", "fe80::1", ""},
+			[]string{"  (x) \"web-01\" is not an IPv4 or IPv6 address\n  Enter listen address [0 or q]: ", "  (x) \"192.0.2.10:22\" has a port, which is sshPort's\n",
+				"  (x) \"fe80::1\" is a link-local address, which needs a zone\n"}},
 		{"syslog server", []string{"6", "1", "2001:db8::1", "[::1]:514", ""}, []string{"  (x) An IPv6 address, which hardn does not set yet\n", "  (x) Not an IPv4 address or a host name\n"}},
 		{"syslog protocol", []string{"6", "1", "192.0.2.51", "relp", "TCP", "tls"}, []string{"  (x) Not udp, tcp or tls\n", "  (x) TLS needs the server's name, as its certificate has it\n"}},
 		{"syslog port", []string{"6", "1", "192.0.2.50", "udp", "70000", "x", ""}, []string{"  (x) Not a port between 1 and 65535\n", "  (x) The same address and port as server 1\n"}},

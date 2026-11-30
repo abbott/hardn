@@ -137,7 +137,8 @@ func raHosts() []raHost {
 
 // raVariants are hosts play opens by name ("runall/<host>") that the menu
 // does not list: Run All's Allowed Users row (design-allowed-users.md, R4,
-// B3 and B4), and two users listed (design-users-list.md §3).
+// B3 and B4), two users listed (design-users-list.md §3), and Run All's
+// Listen Address row (design-ssh-listen-address.md §3).
 func raVariants() []raHost {
 	const deb = hostFQDN + " runs Debian 13. "
 	return []raHost{
@@ -155,6 +156,16 @@ func raVariants() []raHost {
 		{name: "two-users", host: func() *fakeHost {
 			return raFresh().withHardnYML(raYMLUsers("users:\n"+raUser("george", 1, false)+raUser("carol", 3, true), 22))
 		}, note: deb + "fresh, with hardn.yml's users listing george and carol, each with a key, carol's adminNoPassword true: one row creates both, each user's changes in the plan."},
+		{name: "listen", host: func() *fakeHost {
+			return raPartial().withHardnYML(raYML(22) + "sshListenAddress: 192.0.2.20\n")
+		}, note: deb + "partial, with sshListenAddress: 192.0.2.20, the address george's session came in through: root login off and the address in one write of 00-hardn.conf, one confirmation."},
+		{name: "listen-old", host: func() *fakeHost {
+			return raResolved(withApt(sshDebian13(), autoOn).withHardnYML(strings.Replace(raYML(22), "permitRootLogin: \"no\"\n", "", 1) + "sshListenAddress: 0.0.0.0\n"))
+		}, note: deb + "partial, with no permitRootLogin line and sshListenAddress: 0.0.0.0, as hardn v0.3.x wrote it: IPv4 only, so sshd stops listening on IPv6."},
+		{name: "listen-left", host: func() *fakeHost {
+			h := raResolved(raDebian13()).sshFile(sshd.HardnDropIn, sshAllowedHead+"PermitRootLogin no\nListenAddress 192.0.2.20\n", 0o644)
+			return h.withHardnYML(raYML(22) + "sshListenAddress:\n  - 192.0.2.20\n  - 192.0.2.21\n")
+		}, note: deb + "partial with root login off and 00-hardn.conf's ListenAddress 192.0.2.20, hardn.yml asking 192.0.2.21 too: Run All only narrows, so the row is left as it is."},
 	}
 }
 

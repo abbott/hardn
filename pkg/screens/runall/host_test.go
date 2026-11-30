@@ -57,7 +57,7 @@ const (
 // The sessions: george's over SSH (applyConn), the same on 2020
 // (confirmConn).
 var (
-	applySession   = revert.Session{Remote: true, Conn: applyConn, Source: "SSH_CONNECTION"}
+	applySession   = revert.Session{Remote: true, Conn: applyConn, SSHD: revert.ProcStart{PID: 3970, Start: 397000}, Source: "SSH_CONNECTION"}
 	confirmSession = revert.Session{Remote: true, Conn: confirmConn, Source: "SSH_CONNECTION"}
 )
 

@@ -40,7 +40,7 @@ func TestConfigMocks(t *testing.T) {
 		{mock: "minimal", set: []string{"users", "nameservers"}},
 		{mock: "syslog", set: append(slices.Clone(typical), "syslogServers")},
 		{mock: "alpine-tcp", set: append(slices.Clone(typical), "syslogServers")},
-		{mock: "unused", set: typical, unused: []string{"logFile /srv/log/hardn.log", "sshListenAddress 192.0.2.10", "enableLynis true", "sudoNoPassword false"}},
+		{mock: "unused", set: typical, unused: []string{"logFile /srv/log/hardn.log", "sshKeyPath .ssh", "enableLynis true", "sudoNoPassword false"}},
 		{mock: "missing"},
 	}
 	mocks := configMocks()

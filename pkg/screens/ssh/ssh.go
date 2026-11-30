@@ -61,8 +61,9 @@ type Options struct {
 	Getenv func(string) string
 	// Config is hardn.yml as loaded: its sshPort the port form's default,
 	// where sshd does not listen on it already (decision 9 (a)), and its
-	// sshConfigFile the old file Move old settings moves; no other SSH
-	// setting is read. Nil has none. No change saves it.
+	// sshConfigFile the old file Move old settings moves; its
+	// sshAllowedUsers and sshListenAddress, which Allowed users and Listen
+	// address offer and save. Nil has none.
 	Config *config.Config
 	// NewEngine returns the engine a change plans and applies with, built as
 	// the caller builds it (engine.New over System with its options: its
@@ -100,7 +101,8 @@ type Options struct {
 // Password login on where passwords don't log in; item 3 Change SSH port;
 // item 4, with hardn's old files, Move old settings; item 5, where sshd lacks
 // the fix, Upgrade openssh; item 6 SSH keys, the read-only SSH Keys screen
-// (pkg/screens/sshkeys), which plans nothing. Each change is planned by the
+// (pkg/screens/sshkeys), which plans nothing; item 7 Allowed users
+// (users.go); item 8 Listen address (listen.go). Each change is planned by the
 // engine first, from a fresh reading, and its refusal (the control's, or
 // the engine's, such as a change waiting for hardn confirm) said before
 // anything is asked; Change SSH port plans the port sshd has for it, before

@@ -3,6 +3,7 @@ package ssh
 import (
 	"context"
 	"fmt"
+	"net/netip"
 	"path"
 	"slices"
 	"strconv"
@@ -12,6 +13,7 @@ import (
 
 	"github.com/abbott/hardn/pkg/engine"
 	sshctl "github.com/abbott/hardn/pkg/engine/controls/ssh"
+	"github.com/abbott/hardn/pkg/engine/controls/sshchange"
 	"github.com/abbott/hardn/pkg/engine/header"
 	"github.com/abbott/hardn/pkg/engine/logview"
 	"github.com/abbott/hardn/pkg/engine/risk"
@@ -96,8 +98,9 @@ type checked struct{ login, port engine.Status }
 // mainView is h as the screen draws it.
 func mainView(h reading) screen.SSH {
 	v := screen.SSH{Status: h.status, Rows: sectionRows(h), Ports: portWords(h), OldFiles: len(h.Found.Artifacts) > 0, NotRead: h.notRead(), Keys: h.keys,
-		Users: cantRead}
+		Users: cantRead, Listen: cantRead}
 	if !v.NotRead {
+		v.Listen = screen.SSHListenNow(listenValue(h.ListenNow()))
 		v.Users = screen.SSHUsersNow(usersValue(h.Effective), len(h.Effective.AllowUsers.Values) > 0)
 	}
 	switch {
@@ -155,7 +158,7 @@ func sectionRows(h reading) []component.KeyValue {
 			{Key: screen.SSHPasswordKey, Value: cantRead, State: component.ValueUnknown},
 			{Key: screen.SSHPortKey, Value: cantRead, State: component.ValueUnknown}}
 	}
-	rows := []component.KeyValue{rootRow(h), passwordRow(h), portRow(h), usersRow(h), limitRow(h)}
+	rows := []component.KeyValue{rootRow(h), passwordRow(h), portRow(h), listenRow(h), usersRow(h), limitRow(h)}
 	ms := slices.Concat(h.MatchMore("permitrootlogin", h.RootValue()), h.MatchMore("passwordauthentication", h.Effective.PasswordAuthentication.Value))
 	if h.Effective.UsePAM.Value == "yes" {
 		ms = append(ms, h.MatchMore("kbdinteractiveauthentication", h.Effective.KbdInteractiveAuthentication.Value)...)
@@ -347,6 +350,33 @@ func portRow(h reading) component.KeyValue {
 		row.Note = noteSocket
 	}
 	return row
+}
+
+// listenRow is Listen Address: the addresses sshd listens on now, All for
+// 0.0.0.0 and :: (docs/engine/design-ssh-listen-address.md §3).
+func listenRow(h reading) component.KeyValue {
+	row := component.KeyValue{Key: screen.SSHListenKey, Value: listenValue(h.ListenNow())}
+	if row.Value == cantRead {
+		row.State = component.ValueUnknown
+	}
+	return row
+}
+
+// listenValue is addrs as the Listen Address row says them: All for
+// 0.0.0.0 and ::, else each, "192.0.2.10, 2001:db8::10"; Can't read for
+// none.
+func listenValue(addrs []netip.Addr) string {
+	switch {
+	case len(addrs) == 0:
+		return cantRead
+	case sshchange.ListenAll(addrs):
+		return screen.SSHListenAll
+	}
+	names := make([]string, len(addrs))
+	for i, a := range addrs {
+		names[i] = a.String()
+	}
+	return strings.Join(names, ", ")
 }
 
 // youRow is Logged in as: the session's line in sshd's log, Not known

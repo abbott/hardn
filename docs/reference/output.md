@@ -247,6 +247,15 @@ The *Exit* column is the status an error of the code gives a run (§3).
 | `SSH_USER_DENIED` | 1 | the user is in DenyUsers |
 | `SSH_USERS_SESSION_LEFT_OUT` | 1 | the session's user would be left out of the allowed users |
 | `SSH_PVE_ROOT_KEPT` | 1 | root stays in the allowed users on Proxmox VE |
+| `SSH_LISTEN_SESSION_UNREAD` | 1 | the address this session came in through is not read, so sshd's listen address is not changed (`next/ssh-listen-address`) |
+| `SSH_LISTEN_SESSION_ADDRESS` | 1 | sshd would stop listening on the address this session came in through |
+| `SSH_LISTEN_ADDRESSES_UNREAD` | 1 | the host's addresses are not read, so sshd's listen address is not changed |
+| `SSH_LISTEN_NOT_ON_HOST` | 1 | an address sshd would listen on is not an address of this host |
+| `SSH_LISTEN_SET_ELSEWHERE` | 1 | ListenAddress is set in sshd_config, another drop-in or a Match block: hardn changes its own lines alone |
+| `SSH_LISTEN_OWN_PORT` | 1 | a ListenAddress line of 00-hardn.conf has a port of its own, and replacing it would change the ports sshd listens on |
+| `SSH_LISTEN_ADDRESS_FAMILY` | 1 | the address is of a family sshd's AddressFamily leaves out |
+| `SSH_PVE_LISTEN_KEPT` | 1 | sshd's listen address is not changed on Proxmox VE |
+| `SSH_LISTENERS_UNKNOWN` | 1 | the addresses sshd listens on are not established, so the listen address is not changed |
 | `SSH_UPGRADE_UNKNOWN` | 1 | whether openssh-server has the fix for CVE-2026-123158 is not established |
 | `SSH_PASSWORDS_UNFIXED` | 1 | password login would open sshd's unfixed CVE-2026-123158 |
 | `SSHD_NO_WRITE_STRATEGY` | 1 | no write strategy for this sshd_config |
@@ -390,6 +399,7 @@ The *Exit* column is the status an error of the code gives a run (§3).
 | `RELOAD_LISTENERS_UNKNOWN` | 1 | the listeners before or after the change are not established |
 | `RELOAD_DROPS_LISTENER` | 1 | the change drops a listener before it is confirmed |
 | `RELOAD_ADDS_LISTENER` | 1 | a confirmed change adds a listener |
+| `RELOAD_NOT_ADDRESSES` | 1 | a change that may drop addresses sets another listener keyword than ListenAddress, or moves a port |
 | `RELOAD_FLAVOUR_SWITCH` | 1 | the change may switch the sshd binary OpenRC runs |
 | `RELOAD_UNIT_STATE_UNKNOWN` | 1 | the unit's state is not established |
 | `RELOAD_UNIT_DOWN` | 1 | the unit is not up after the step |
@@ -565,6 +575,7 @@ Each primitive's stable kind code, upper case under its prefix (`SSHD_`, `PVE_`,
 | `SSH_USERS_ROOT_LEFT_OUT` | the allowed users leave root out, so root can no longer log in over SSH |
 | `SSH_USERS_ROOT_LOGIN_OFF` | root is in the allowed users while root login is off |
 | `SSH_USERS_USERNAME_RETURNS` | the user removed from the allowed users is one of hardn.yml's `users`, whom Run All adds again |
+| `SSH_LISTEN_ADDRESS_LATE` | sshd is set to listen on an address of the host's: where it comes up late at boot, sshd may not start |
 | `SSH_USERS_NEW_NOT_LISTED` | a user hardn creates isn't in the allowed users, and is not added to them: the list is one hardn doesn't change, or another change of the same Run All changes sshd |
 | `PVE_ROOT_KEY_ONLY` | PermitRootLogin set to prohibit-password: root key-only, as Proxmox VE clustering needs |
 | `PVE_ROOT_ALLOWED` | root added to AllowUsers, so that it stays reachable by key |

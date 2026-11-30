@@ -62,10 +62,13 @@ const (
 
 // configEditKeys are the keys Configuration edits, in the menu's order
 // (decision 1 (a)): the keys no other screen saves, checkReleases, and
-// enableAutoUpdates, which Auto Updates saves only as it changes the host.
+// enableAutoUpdates, which Auto Updates saves only as it changes the host;
+// then sshListenAddress (docs/engine/design-ssh-listen-address.md §4),
+// last, so that each item before it keeps its number.
 var configEditKeys = []string{
 	"users", "sshPort", "permitRootLogin", "enableUfwSshPolicy", "configureDns",
 	"syslogServers", "ntpServers", "kernel", "confirmTimeout", "checkReleases", "enableAutoUpdates",
+	"sshListenAddress",
 }
 
 // configListWords are a list key's words: its section, its rows' key, and
@@ -74,6 +77,8 @@ var configListWords = map[string]struct{ title, row, add, remove string }{
 	"users":         {"Users", "User", "Add user", "Remove user"},
 	"ntpServers":    {"Servers", "Server", "Add server", "Remove server"},
 	"syslogServers": {"Servers", "Server", "Add server", "Remove server"},
+
+	"sshListenAddress": {"Addresses", "Address", "Add address", "Remove address"},
 }
 
 // ConfigEditKeys returns the keys Configuration edits, in the menu's order:
@@ -115,7 +120,8 @@ func ConfigStep(key string) WorkflowStep {
 	return WorkflowStep{Title: trail(configTitle, configEditLabel, key)}
 }
 
-// ConfigList is a list key's screen: users, ntpServers or syslogServers.
+// ConfigList is a list key's screen: users, ntpServers, syslogServers or
+// sshListenAddress.
 type ConfigList struct {
 	// Key is the key as the file writes it.
 	Key string

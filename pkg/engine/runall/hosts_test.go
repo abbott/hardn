@@ -248,13 +248,13 @@ func confirmWindow(t *testing.T, h *runHost) {
 }
 
 // readOnlyRun reports whether argv only reads: sshd -T and -t, journalctl,
-// ss, ufw status, the tools' checks, systemctl's questions and the package
+// ss, ufw status, ip's addresses, the tools' checks, systemctl's questions and the package
 // tools' (apt-config dump, dpkg-query, apk info).
 func readOnlyRun(argv []string) bool {
 	cmd := strings.Join(argv, " ")
 	switch {
 	case path.Base(argv[0]) == "sshd" && (slices.Contains(argv, "-T") || slices.Contains(argv, "-t")), argv[0] == "journalctl", argv[0] == "ss",
-		cmd == "ufw status verbose", cmd == "visudo -c", strings.HasPrefix(cmd, "doas -C "), argv[0] == "dpkg-query",
+		cmd == "ufw status verbose", cmd == "ip -o addr show", cmd == "visudo -c", strings.HasPrefix(cmd, "doas -C "), argv[0] == "dpkg-query",
 		strings.HasPrefix(cmd, "apt-config dump "), strings.HasPrefix(cmd, "apk info "),
 		strings.HasPrefix(cmd, "systemctl is-"), strings.HasPrefix(cmd, "systemctl show "), strings.HasPrefix(cmd, "systemd-analyze verify "):
 		return true

@@ -102,10 +102,10 @@ Every cell's host is the harness's, as origin/main's run was the characterizatio
 | backupPath files | 16 | 56 |
 | backupPath after | 52 | 20 |
 | hardn.yml enableBackups | 8 | 0 |
-| hardn.yml settings | 12 | 0 |
 | write | 0 | 12 |
 | backup | 0 | 12 |
 | journal | 0 | 12 |
+| hardn.yml settings | 0 | 12 |
 | hardn.yml rest | 0 | 12 |
 | hardn.yml backupPath | 4 | 0 |
 
@@ -123,6 +123,7 @@ Every cell's host is the harness's, as origin/main's run was the characterizatio
 | toggle-off | all | backup | `none` | `/etc/hardn/hardn.yml (taken anyway: backups off)` | plan §3.16; decisions 7 (a), 8: nothing backed up; now hardn.yml first, taken anyway with backups off, and said |
 | toggle-off, path | all | journal | `none` | `journalled first` | control-backup.md §2.8: no rollback; now journalled first, naming the backup run |
 | toggle-off, toggle-on, path | all | hardn.yml | `./hardn.yml, in the working directory` | `/etc/hardn/hardn.yml, the file loaded` | side-effects row 29; plan §3.19: ./hardn.yml, last in hardn's search order; now the file loaded |
+| toggle-off, toggle-on, path | all | hardn.yml settings | `not as loaded: sshListenAddress [0.0.0.0]` | `as loaded` | design-ssh-listen-address.md, decision 3 (a): every setting written, sshListenAddress: 0.0.0.0 among them, which is read again, as IPv4 only; now the key alone, so none is added |
 | toggle-off, toggle-on | all | hardn.yml rest | `48 settings, written whole; no file was loaded` | `the enableBackups lines alone changed; the file's other 4 lines kept (4 settings, 1 comment lines)` | side-effects row 29; plan §3.19: every setting written whole; now the item's line alone |
 | toggle-on | all | backupPath dirs | `/var/backups/hardn 0755` | `/var/backups/hardn 0700, /var/backups/hardn/<run id> 0700` | plan §3.16; control-backup.md §2.3; side-effects row 30: made 0755 for the write test; now 0700 by the first backup, the change's run in it |
 | toggle-on | all | backupPath files | `write /var/backups/hardn/.write_test 0644, remove /var/backups/hardn/.write_test, write /var/backups/hardn/.write_test 0644 (screen), remove /var/backups/hardn/.write_test (screen)` | `write /var/backups/hardn/<run id>/0001-hardn.yml 0600, write /var/backups/hardn/<run id>/manifest.json 0600` | decision 3; plan §3.16; side-effects row 30: the repository's write test, then the screen's on its next draw; now the copy of hardn.yml and the run's manifest, 0600 |

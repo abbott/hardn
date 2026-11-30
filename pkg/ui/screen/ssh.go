@@ -58,6 +58,7 @@ const (
 	SSHRootKey     = "Root SSH Login"
 	SSHPasswordKey = "Password Login"
 	SSHPortKey     = "SSH Port"
+	SSHListenKey   = "Listen Address"
 	SSHUsersKey    = "Allowed Users"
 	SSHMatchKey    = "Match Block"
 	SSHOldKey      = "Old Settings"
@@ -126,7 +127,51 @@ const (
 	SSHUpgradeItem  = "5" // Upgrade openssh, where sshd lacks the fix
 	SSHKeysEntry    = "6" // SSH keys, where Keys is set (keys.go)
 	SSHUsersEntry   = "7" // Allowed users, where Users is set (sshusers.go)
+	SSHListenItem   = "8" // Listen address, where Listen is set
 )
+
+// The listen address's words (docs/engine/design-ssh-listen-address.md
+// §3, adopted 2026-11-30): the item, its field and the field's refusals.
+const (
+	sshListenLabel = "Listen address"
+	sshListenNow   = "Now %s"
+	// SSHListenAll is the Listen Address row's value where sshd listens
+	// on every address (0.0.0.0 and ::).
+	SSHListenAll = "All"
+	// SSHListenWord is what the field takes for every address.
+	SSHListenWord = "all"
+	// SSHListenField is the item's field, and SSHListenAbout its
+	// description where hardn.yml gives no default.
+	SSHListenField = "New listen address"
+	SSHListenAbout = "One or more addresses, or all"
+	// SSHListenNone refuses a field with no address.
+	SSHListenNone    = "Type an address, such as 192.0.2.10."
+	sshListenHave    = "sshd listens on %s already."
+	sshListenDefault = "Default: %s"
+)
+
+// SSHListenNow is the Listen address item's description for value, the
+// Listen Address row's: "Now all", "Now 192.0.2.10".
+func SSHListenNow(value string) string {
+	if value == SSHListenAll {
+		value = SSHListenWord
+	}
+	return fmt.Sprintf(sshListenNow, value)
+}
+
+// SSHListenHave refuses, at the field, the addresses sshd listens on
+// already, as the change's words name them ("192.0.2.10 alone").
+func SSHListenHave(words string) string { return fmt.Sprintf(sshListenHave, words) }
+
+// SSHListenDefault is the field's description of its default, hardn.yml's
+// sshListenAddress.
+func SSHListenDefault(value string) string { return fmt.Sprintf(sshListenDefault, value) }
+
+// SSHListenChange is Listen address: the Listen Address row's value as
+// the change leaves it.
+func SSHListenChange(value string) SSHChange {
+	return sshChange(sshListenLabel, "Change the listen address?", component.KeyValue{Key: SSHListenKey, Value: value})
+}
 
 // SSHRoot is what item 1 does.
 type SSHRoot uint8
@@ -172,6 +217,9 @@ type SSH struct {
 	// Users is the Allowed users item's description (SSHUsersNow), such as
 	// "Now anyone" or "Now george, alice"; "" shows no item.
 	Users string
+	// Listen is the Listen address item's description (SSHListenNow),
+	// such as "Now all" or "Now 192.0.2.10"; "" shows no item.
+	Listen string
 }
 
 // SubMenu returns the SSH screen (02-SSH_LOGIN): the title bar; the one
@@ -216,6 +264,9 @@ func (s SSH) SubMenu() SubMenu {
 	}
 	if s.Users != "" {
 		items = append(items, component.MenuItem{Key: SSHUsersEntry, Label: sshUsersEntryLabel, Description: s.Users})
+	}
+	if s.Listen != "" {
+		items = append(items, component.MenuItem{Key: SSHListenItem, Label: sshListenLabel, Description: s.Listen})
 	}
 	return SubMenu{
 		Title:    trail(sshTitle),

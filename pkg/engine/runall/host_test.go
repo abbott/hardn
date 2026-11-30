@@ -58,7 +58,7 @@ const (
 // The sessions: george's over SSH (applyConn), the same on 2020
 // (confirmConn).
 var (
-	applySession   = revert.Session{Remote: true, Conn: applyConn, Source: "SSH_CONNECTION"}
+	applySession   = revert.Session{Remote: true, Conn: applyConn, SSHD: revert.ProcStart{PID: 3970, Start: 397000}, Source: "SSH_CONNECTION"}
 	confirmSession = revert.Session{Remote: true, Conn: confirmConn, Source: "SSH_CONNECTION"}
 )
 
@@ -762,6 +762,16 @@ func (h *sshHost) saveRules() {
 	}
 }
 
+// hostAddrs are every host's addresses as ip -o addr show prints them
+// (iproute2's layout, not captured from a host; sshchange's host_test.go
+// has the same): the loopback ones, the address the session came in
+// through (applyConn's 192.0.2.20), a second IPv4 address and an IPv6 one.
+const hostAddrs = "1: lo    inet 127.0.0.1/8 scope host lo\\       valid_lft forever preferred_lft forever\n" +
+	"1: lo    inet6 ::1/128 scope host noprefixroute \\       valid_lft forever preferred_lft forever\n" +
+	"2: eth0    inet 192.0.2.20/24 brd 192.0.2.255 scope global eth0\\       valid_lft forever preferred_lft forever\n" +
+	"2: eth0    inet 192.0.2.21/24 brd 192.0.2.255 scope global secondary eth0\\       valid_lft forever preferred_lft forever\n" +
+	"2: eth0    inet6 2001:db8::20/64 scope global \\       valid_lft forever preferred_lft forever\n"
+
 // installed reports whether the platform ships the command name: an init
 // system's own tools on that init system alone, ufw unless it is not
 // installed, sudo's and doas where installed. A command that is not is not
@@ -829,6 +839,10 @@ func (h *sshHost) answer(argv []string, _ []byte) hostfake.Response {
 	case "ufw":
 		if r, ok := h.ufw(argv); ok {
 			return r
+		}
+	case "ip":
+		if cmd == "ip -o addr show" {
+			return hostfake.Response{Stdout: hostAddrs}
 		}
 	case "rpm", "dnf":
 		if r, ok := h.updates(argv); ok {

@@ -107,7 +107,7 @@ The region below is generated.
 | items offered | 0 | 1 |
 | ufw left active | 0 | 1 |
 | hardn.yml ufwAppProfiles | 2 | 0 |
-| hardn.yml settings | 2 | 0 |
+| hardn.yml settings | 0 | 2 |
 | hardn.yml rest | 0 | 2 |
 | plan names | 0 | 7 |
 | dry run | 0 | 5 |
@@ -160,6 +160,7 @@ The region below is generated.
 | add, remove | Debian 13 | backup | `none` | `/etc/hardn/hardn.yml` | defect 12; decision 3 (a): nothing backed up; now hardn.yml first |
 | add, remove | Debian 13 | journal | `none` | `journalled first` | decision 3 (a): no rollback; now journalled first |
 | add, remove | Debian 13 | hardn.yml | `./hardn.yml, in the working directory` | `/etc/hardn/hardn.yml, the file loaded` | defect 12: ./hardn.yml in the working directory; now the file loaded |
+| add, remove | Debian 13 | hardn.yml settings | `not as loaded: sshListenAddress [0.0.0.0]` | `as loaded` | design-ssh-listen-address.md, decision 3 (a): every setting written, sshListenAddress: 0.0.0.0 among them, which is read again, as IPv4 only; now the key alone, so none is added |
 | add, remove | Debian 13 | hardn.yml rest | `47 settings, written whole; no file was loaded` | `the ufwAppProfiles lines alone changed; the file's other 2 lines kept (3 settings, 0 comment lines)` | defect 12; decision 3 (a): the whole configuration written; now the key's lines alone (steps.PlanSave) |
 | add | Debian 13 | asks | `nothing` | `y/N` | decision 3 (a): saved on the fourth answer; now through the flow, y/N |
 | add-bad-port | Debian 13 | refusal | `refused: Invalid port format '8080'. Must include protocol (e.g., '80/tcp')` | `at the field: Ports` | defect 11; decision 3 (a); §6's words: refused after four answers, dropping them; now Add's form refuses the port at its field, nothing planned |

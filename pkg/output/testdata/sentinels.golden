@@ -163,6 +163,7 @@ reload.ErrInUse RELOAD_LISTENER_IN_USE
 reload.ErrListenersUnknown RELOAD_LISTENERS_UNKNOWN
 reload.ErrModeUnknown RELOAD_MODE_UNKNOWN
 reload.ErrNoGenerator RELOAD_NO_GENERATOR
+reload.ErrNotAddresses RELOAD_NOT_ADDRESSES
 reload.ErrNotBound RELOAD_NOT_BOUND
 reload.ErrNotInEffect RELOAD_NOT_IN_EFFECT
 reload.ErrRestoredListeners RELOAD_RESTORED_LISTENERS
@@ -197,6 +198,12 @@ selinux.ErrMislabeled SELINUX_MISLABELED
 selinux.ErrNoSemanage SELINUX_NO_SEMANAGE
 selinux.ErrNotRunnable SELINUX_HARDN_NOT_RUNNABLE
 selinux.ErrPortTaken SELINUX_PORT_TAKEN
+sshchange.ErrListenAddrsUnread SSH_LISTEN_ADDRESSES_UNREAD
+sshchange.ErrListenElsewhere SSH_LISTEN_SET_ELSEWHERE
+sshchange.ErrListenFamily SSH_LISTEN_ADDRESS_FAMILY
+sshchange.ErrListenOwnPort SSH_LISTEN_OWN_PORT
+sshchange.ErrListenSessionUnread SSH_LISTEN_SESSION_UNREAD
+sshchange.ErrListenUnknown SSH_LISTENERS_UNKNOWN
 sshchange.ErrMatchMore SSH_MATCH_LETS_MORE
 sshchange.ErrNoAdmin SSH_NO_ADMIN_LOGIN
 sshchange.ErrNoSession SSH_SESSION_NOT_LOGGED
@@ -231,6 +238,9 @@ steps.ErrChanged SSHD_FILE_CHANGED
 steps.ErrConfigChanged CONFIG_CHANGED
 steps.ErrELFirewall FIREWALL_EL_READ_ONLY
 steps.ErrListenConfNotInEffect SSH_LISTEN_CONF_NOT_IN_EFFECT
+steps.ErrListenNotOnHost SSH_LISTEN_NOT_ON_HOST
+steps.ErrListenProxmox SSH_PVE_LISTEN_KEPT
+steps.ErrListenSession SSH_LISTEN_SESSION_ADDRESS
 steps.ErrMigrateFirst SSH_MIGRATE_FIRST
 steps.ErrNoHostKeys SSHD_ENV_NO_HOSTKEYS
 steps.ErrNoNewListener SSH_PORT_NO_NEW_LISTENER
