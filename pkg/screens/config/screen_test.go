@@ -31,7 +31,7 @@ const etc = "/etc/hardn/hardn.yml"
 
 // typical is a hardn.yml that sets some keys and leaves the rest out.
 const typical = "username: george\nsshKeys:\n  - \"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAISYNTHETICKEY george@laptop-1\"\n" +
-	"sshPort: 2222\ndisableRootSSH: true\nconfigureDns: true\nnameservers:\n  - 192.0.2.53\n  - 192.0.2.54\nenableAutoUpdates: true\n"
+	"sshPort: 2222\npermitRootLogin: \"no\"\nconfigureDns: true\nnameservers:\n  - 192.0.2.53\n  - 192.0.2.54\nenableAutoUpdates: true\n"
 
 // read is yml at path as hardn loads it.
 func read(t *testing.T, path, yml string) *config.Config {
@@ -150,13 +150,14 @@ func TestNoFile(t *testing.T) {
 }
 
 // TestDefaultsMarked: a key the file sets shows its value alone, a key it leaves out
-// or leaves null "(default)"; an empty confirmTimeout is the default; disableRoot
-// sets disableRootSSH; sshKeys is a count, never a key.
+// or leaves null "(default)"; an empty confirmTimeout is the default; permitRootLogin
+// is what the file asks, the deprecated disableRoot: true as "no", and Not set where
+// it asks nothing; sshKeys is a count, never a key.
 func TestDefaultsMarked(t *testing.T) {
 	p := play(read(t, etc, typical), found(etc, config.FoundSearch), "0")
 	has(t, "typical", p.out,
 		"   -  username             george\n", "   -  adminNoPassword      false (default)\n", "   -  sshKeys              1 key\n",
-		"   -  sshPort              2222\n", "   -  disableRootSSH       true\n",
+		"   -  sshPort              2222\n", "   -  permitRootLogin      no\n",
 		"   -  enableUfwSshPolicy   false (default)\n", "   -  ufwAppProfiles       None (default)\n", "   -  ufwTrustedInterfaces None (default)\n",
 		"   -  configureDns         true\n", "   -  nameservers          2: 192.0.2.53, 192.0.2.54\n",
 		"   -  enableAutoUpdates    true\n",
@@ -168,8 +169,23 @@ func TestDefaultsMarked(t *testing.T) {
 	p = play(read(t, etc, "sshPort:\nnameservers: ~\nconfirmTimeout: \"\"\ndisableRoot: true\nsshKeys: [a, b]\nenableBackups: true\nufwTrustedInterfaces: [tailscale0]\n"+
 		"ufwAppProfiles:\n  - name: tailscale\n    ports: [\"41641/udp\"]\n  - name: web\n    ports: [\"443/tcp\"]\n"), found(etc, config.FoundSearch), "0")
 	has(t, "as the loader reads", p.out, "   -  sshPort              22 (default)\n", "   -  nameservers          None (default)\n",
-		"   -  confirmTimeout       3m (default)\n", "   -  disableRootSSH       true\n", "   -  sshKeys              2 keys\n",
+		"   -  confirmTimeout       3m (default)\n", "   -  permitRootLogin      no\n", "   -  sshKeys              2 keys\n",
 		"   -  enableBackups        true\n", "   -  ufwTrustedInterfaces 1: tailscale0\n", "   -  ufwAppProfiles       tailscale, web\n")
+	for yml, row := range map[string]string{
+		"username: george\n":                               "   -  permitRootLogin      Not set (default)\n",
+		"permitRootLogin: false\n":                         "   -  permitRootLogin      no\n",
+		"permitRootLogin: true\n":                          "   -  permitRootLogin      yes\n",
+		"permitRootLogin: prohibit-password\n":             "   -  permitRootLogin      prohibit-password\n",
+		"permitRootLogin: \"forced-commands-only\"\n":      "   -  permitRootLogin      forced-commands-only\n",
+		"disableRootSSH: true\npermitRootLogin: \"yes\"\n": "   -  permitRootLogin      yes\n",
+		"disableRootSSH: false\n":                          "   -  permitRootLogin      Not set (default)\n",
+	} {
+		p = play(read(t, etc, yml), found(etc, config.FoundSearch), "0")
+		has(t, yml, p.out, row)
+		if strings.Contains(p.out, "disableRoot") {
+			t.Errorf("%q: disableRootSSH has a row:\n%s", yml, p.out)
+		}
+	}
 }
 
 // TestLongValueKeepsItsNote: a value too wide to sit beside its key with its note
@@ -211,23 +227,26 @@ func TestSyslogServersRow(t *testing.T) {
 }
 
 // TestNotUsed: the keys the file sets that nothing reads, in the start-up warning's
-// order: logFile where it names another path, permitRootLogin where it is not the
-// default, then the retired keys, each with its value where that is one word or
-// number; a retired key at its old default, and a mistyped key, are not listed.
+// order: logFile where it names another path, then the retired keys, each with its
+// value where that is one word or number; a retired key at its old default, and a
+// mistyped key, are not listed. permitRootLogin, which Run All reads, is never
+// listed, whatever its value (docs/engine/design-root-login-key.md §7).
 func TestNotUsed(t *testing.T) {
 	yml := typical + "sudoNoPassword: false\nenableLynis: true\nsshListenAddress: 192.0.2.10\nsshAllowedUsers: [bob]\n" +
-		"logFile: /srv/log/hardn.log\npermitRootLogin: \"yes\"\nenableAppArmor: false\nusernme: typo\n"
+		"logFile: /srv/log/hardn.log\nenableAppArmor: false\nusernme: typo\n"
+	yml = strings.Replace(yml, "permitRootLogin: \"no\"", "permitRootLogin: \"yes\"", 1)
 	p := play(read(t, etc, yml), found(etc, config.FoundSearch), "0")
 	_, section, ok := strings.Cut(p.out, "  Not used ---")
 	if !ok {
 		t.Fatalf("no Not used section:\n%s", p.out)
 	}
 	rows, _, _ := strings.Cut(strings.TrimLeft(section, "-\n"), "\n\n")
-	want := "  [ ] logFile              /srv/log/hardn.log\n  [ ] permitRootLogin      yes\n" +
+	want := "  [ ] logFile              /srv/log/hardn.log\n" +
 		"  [ ] sshListenAddress     192.0.2.10\n  [ ] enableLynis          true\n  [ ] sudoNoPassword       false"
 	if rows != want {
 		t.Errorf("Not used:\n%s\nwant:\n%s", rows, want)
 	}
+	has(t, "permitRootLogin's row", p.out, "   -  permitRootLogin      yes\n")
 	if strings.Contains(p.out, "enableAppArmor") || strings.Contains(p.out, "usernme") {
 		t.Errorf("a key at its old default, or a mistyped one, is listed:\n%s", p.out)
 	}
@@ -376,10 +395,11 @@ func TestViewHasEveryKey(t *testing.T) {
 }
 
 // TestEveryConfigKeyHasARow: every top-level yaml key of config.Config has a row,
-// but for the two shown under "Not used" alone (TestNotUsed), and every row is a key
+// but for logFile, shown under "Not used" alone (TestNotUsed), and disableRootSSH,
+// deprecated and read as permitRootLogin's row; and every row is a key
 // of Config's: a new key cannot go without a row unseen.
 func TestEveryConfigKeyHasARow(t *testing.T) {
-	notUsed := []string{"logFile", "permitRootLogin"}
+	notUsed := []string{"logFile", "disableRootSSH"}
 	rows := screen.ConfigKeys()
 	var keys []string
 	for f := range reflect.TypeFor[config.Config]().Fields() {

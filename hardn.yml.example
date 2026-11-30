@@ -22,8 +22,8 @@ nameservers:                      # DNS servers to configure
 sshPort: 22                       # SSH port (this is the authoritative SSH port used throughout the configuration)
                                   # Consider using a non-standard port (e.g., 2208) as a security measure
 
-permitRootLogin: "no"             # Root SSH login: "no" or "yes"
-                                  # (true and false still work but are deprecated: write "no" or "yes")
+permitRootLogin: "no"             # Root's SSH login, which Run All sets: "no", "prohibit-password" (key only),
+                                  # "forced-commands-only", or "yes" to leave it alone
 sshConfigFile: "/etc/ssh/sshd_config.d/hardn.conf"  # SSH config file location
 
 #################################################
@@ -76,4 +76,3 @@ ufwAppProfiles:
 #################################################
 enableUfwSshPolicy: false         # Configure UFW with SSH rules
 configureDns: false               # Configure DNS settings
-disableRootSSH: false             # Disable root SSH access

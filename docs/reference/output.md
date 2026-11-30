@@ -236,6 +236,7 @@ The *Exit* column is the status an error of the code gives a run (§3).
 | `SSH_MATCH_LETS_MORE` | 1 | a Match block lets more in than hardn's setting |
 | `SSH_PVE_ROOT_KEY_ONLY` | 1 | root stays key-only on Proxmox VE |
 | `SSH_PVE_ROOT_PASSWORD_SESSION` | 1 | the session is root's own SSH login, by password |
+| `SSH_ROOT_PASSWORD_SESSION` | 1 | the session is root's own SSH login, by password or where root can't log in by key alone, which root key-only would close |
 | `SSH_PVE_NO_ROOT_KEY` | 1 | root could not log in by key afterwards |
 | `SSH_PORT_SOURCE_RESTRICTED` | 1 | ufw lets the SSH port in from some sources alone, by a rule hardn can't copy to a new port |
 | `SSH_PORT_SESSION_SOURCE` | 1 | ufw's rules for the SSH port, carried to a new port, would not let this session's address in, or it is not read |
@@ -756,11 +757,20 @@ The record has the nine fields, `changes`, `status` and `findings` empty; `host`
 
 ## 5. What `cmd/hardn` does with this today
 
-- **hardn.yml's warnings**, on **stderr**, once, as it loads, as one Warning callout: a value in a deprecated form, with the file and line and what to write instead (refactor plan §3.17's bool `permitRootLogin`: `true`, `false`, or YAML 1.1's `on`, `Off`, `Yes`; v0.3.2's `disableRoot`, read as `disableRootSSH`), and each key set to a value nothing reads (such as `logFile` naming another path, `sudoNoPassword: false`, the ufw policies). For a bool `permitRootLogin` it says, after the file's path:
+- **hardn.yml's warnings**, on **stderr**, once, as it loads, as one Warning callout: a value in a deprecated form, with the file and line and what to write instead (refactor plan §3.17's bool `permitRootLogin`: `true`, `false`, or YAML 1.1's `on`, `Off`, `Yes`; `permitRootLogin: "without-password"`, read as `"prohibit-password"`; `disableRootSSH: true` and v0.3.2's `disableRoot: true`, read as `permitRootLogin: "no"`), and each key set to a value nothing reads (such as `logFile` naming another path, `sudoNoPassword: false`, the ufw policies). For a bool `permitRootLogin` it says, after the file's path:
 
   ```text
   permitRootLogin: false (line 12) is deprecated; write "no", which means the same
   ```
+
+  For `disableRootSSH: true`, and for it beside a `permitRootLogin` line, which is the one used ([design-root-login-key.md](../engine/design-root-login-key.md), decision 2):
+
+  ```text
+  disableRootSSH (line 79) is deprecated; write permitRootLogin: "no", which means the same
+  disableRootSSH (line 79) is deprecated; permitRootLogin, which this file sets too, is used
+  ```
+
+  `disableRoot` is warned in the same words, with its own name.
 
   In the JSON document a deprecated value is a finding, `CONFIG_DEPRECATED_VALUE`; nothing else repeats the warning. The value still works. The main menu does not clear the screen as it opens when hardn.yml warned, so the warning stays above it.
 - **Colour:** stdout and stderr are each styled by their own detection (`term.Detect`): a stream that is not a terminal is plain, as with `--plain` or `HARDN_PLAIN`: no animation, ASCII symbols, and no colour. `NO_COLOR` and `TERM=dumb` turn colour off too. `--color=always` colours a stream whatever else holds; `--color=never` (`--no-color`, deprecated) never does. Under the systemd timer `hardn rollback`'s streams are the journal, under the OpenRC sleeper the null device, so its lines there carry no escape codes ([vmtest.md](../safety/vmtest.md) §4.9).

@@ -213,7 +213,10 @@ func (c LoginUsers) Plan(ctx context.Context, sys host.System, in engine.Input) 
 	if len(u.Line) == 0 {
 		return nil, fmt.Errorf("sshchange: Run All never removes the allowed users list: %w", fs.ErrInvalid)
 	}
-	want, err := r.withAllow(u.Line).disallow(ctx, sys)
+	if err := c.valid(); err != nil {
+		return nil, err
+	}
+	want, err := r.withAllow(u.Line).disallow(ctx, sys, c.Want)
 	if err != nil {
 		return nil, err
 	}
@@ -221,10 +224,8 @@ func (c LoginUsers) Plan(ctx context.Context, sys host.System, in engine.Input) 
 	title := usersTitle(c.Users, u)
 	if want != "" {
 		set = append(set, directive("PermitRootLogin", want))
-		title = engine.FitTitle(title+", root login off", "Set allowed users, root login off")
-		if r.PVE {
-			title = engine.FitTitle(usersTitle(c.Users, u)+", root key-only", "Set allowed users, root key-only")
-		}
+		words := rootTitles[want]
+		title = engine.FitTitle(title+", "+words, "Set allowed users, "+words)
 	}
 	cs, err := r.planSSH(ctx, sys, in, c.ID(), steps.SSH{Set: set})
 	if err != nil {
@@ -239,21 +240,28 @@ func (c LoginUsers) Plan(ctx context.Context, sys host.System, in engine.Input) 
 	return cs, nil
 }
 
-// disallow is what Disallow would set PermitRootLogin to on r: "" where
-// there is nothing to change (root login off already; on Proxmox VE root
-// key-only already), "no", or on Proxmox VE prohibit-password; and why it
-// refuses (rootRefusal), as Disallow's Plan.
-func (r Reading) disallow(ctx context.Context, sys host.System) (string, error) {
-	if r.common(false) == nil && r.RootValue() == "no" {
+// rootTitles are what a PermitRootLogin value written with the allowed
+// users adds to the change's title, each short enough for
+// engine.TitleMax after "Set allowed users, ".
+var rootTitles = map[string]string{"no": "root login off", pve.RootLogin: "root key-only", ForcedCommandsOnly: "root forced commands"}
+
+// disallow is what Disallow, asked want, would set PermitRootLogin to on
+// r: "" where there is nothing to change (root login off already, or
+// already what Disallow leaves alone for want, tight; on Proxmox VE root
+// key-only already), the value asked, or on Proxmox VE prohibit-password;
+// and why it refuses (rootRefusal), as Disallow's Plan.
+func (r Reading) disallow(ctx context.Context, sys host.System, want string) (string, error) {
+	if r.PVE {
+		want = pve.RootLogin
+	}
+	if r.common(false) == nil && (r.tight(want) || r.RootValue() == want) {
 		return "", nil
 	}
-	switch err := r.rootRefusal(ctx, sys); {
+	switch err := r.rootRefusal(ctx, sys, want); {
 	case errors.Is(err, ErrPVEKeyOnly):
 		return "", nil
 	case err != nil:
 		return "", err
-	case r.PVE:
-		return pve.RootLogin, nil
 	}
-	return "no", nil
+	return want, nil
 }

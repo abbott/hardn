@@ -66,20 +66,19 @@ type configMock struct {
 	alpine bool
 }
 
-// configTypical is a typical hardn.yml: a user and a key, SSH moved, ufw's SSH
+// configTypical is a typical hardn.yml: a user and a key, SSH moved, root login off, ufw's SSH
 // policy and one profile, DNS and auto updates on; the rest left out.
 func configTypical() string {
 	return "username: george\nsshKeys:\n  - \"" + synthKey(1, "george@laptop-1") + "\"\n" +
-		"sshPort: 2222\ndisableRootSSH: true\n" +
+		"sshPort: 2222\npermitRootLogin: \"no\"\n" +
 		"enableUfwSshPolicy: true\nufwAppProfiles:\n  - name: tailscale\n    title: Tailscale\n    description: Mesh VPN\n    ports: [\"41641/udp\"]\n" +
 		"configureDns: true\nnameservers:\n  - 1.1.1.1\n  - 1.0.0.1\nenableAutoUpdates: true\n"
 }
 
 // configUnusedYML is configTypical with keys nothing reads. permitRootLogin is
-// "yes": hardn says the key isn't used only where it differs from the default
-// (cmd/hardn/output.go, notUsed), and its bool is no Deprecation (rootlogin.go).
+// not one: Run All reads it (docs/engine/design-root-login-key.md).
 const configUnusedYML = "sudoNoPassword: false\nenableLynis: true\nsshListenAddress: 192.0.2.10\n" +
-	"logFile: /srv/log/hardn.log\npermitRootLogin: \"yes\"\n"
+	"logFile: /srv/log/hardn.log\n"
 
 // configMocks are the mocks, in the listing's order.
 func configMocks() []configMock {
@@ -99,7 +98,7 @@ func configMocks() []configMock {
 		{name: "alpine-tcp", label: "Alpine, TCP syslog", about: "The logger can't use it", path: hardnYML, by: config.FoundSearch, yml: configTypical() + lfYMLTCP, alpine: true,
 			note: "The typical file with a TCP syslog server, on Alpine 3.23, whose busybox syslogd forwards over UDP only: a line under syslogServers says so."},
 		{name: "unused", label: "Not used", about: "Keys nothing reads", path: hardnYML, by: config.FoundSearch, yml: configTypical() + configUnusedYML,
-			note: "The file also sets sudoNoPassword, enableLynis, sshListenAddress, logFile and permitRootLogin, which nothing reads: the Not used section."},
+			note: "The file also sets sudoNoPassword, enableLynis, sshListenAddress and logFile, which nothing reads: the Not used section."},
 		{name: "missing", label: "Missing", about: "HARDN_CONFIG's file is not there", path: "/home/george/hardn.yml", by: config.FoundEnv, missing: true,
 			note: "HARDN_CONFIG names a file that is not there: hardn looks nowhere else."},
 	}
@@ -249,6 +248,7 @@ var configEdits = []struct {
 }{
 	{"edit", "etc", "Edit a setting: the keys Configuration edits, numbered, each with its value. The keys another screen saves, and dryRun, adminNoPassword and sshConfigFile, are not here.", []string{"1"}},
 	{"edit-port", "etc", "sshPort: 99999 refused under the field and asked again; then the save's plan, the line that changes, and the question.", []string{"1", "3", "99999", "2022"}},
+	{"edit-rootlogin", "etc", "permitRootLogin: typed, one of sshd's four values. Another is refused under the field and asked again; then the plan.", []string{"1", "4", "without-password", "prohibit-password"}},
 	{"edit-yesno", "etc", "A yes/no key: nothing typed. The plan with the key turned over, and the question naming the value.", []string{"1", "9"}},
 	{"edit-username", "etc", "username: a name useradd would refuse is refused and asked again; then the plan. Whether the user exists is not asked.", []string{"1", "1", "George", "bob"}},
 	{"edit-timeout", "etc", "confirmTimeout: under the 60 s floor refused.", []string{"1", "10", "30s", "5m"}},

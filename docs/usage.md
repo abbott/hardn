@@ -276,7 +276,7 @@ Output off a terminal is plain: no colour, no animation, ASCII symbols. `--color
 
 ## hardn.yml
 
-hardn reads `username`, `sshKeys`, `adminNoPassword`, `dryRun`, `enableBackups`, `backupPath`, `nameservers`, `sshPort` (the default for Change SSH port), `sshAllowedUsers` (who can log in over SSH), `sshConfigFile` (where hardn's old settings are), `confirmTimeout`, `checkReleases`, `ufwAppProfiles`, `ufwTrustedInterfaces`, `syslogServers`, `ntpServers`, `kernel`, and Run All's switches: `enableAutoUpdates`, `enableUfwSshPolicy`, `configureDns` and `disableRootSSH`.
+hardn reads `username`, `sshKeys`, `adminNoPassword`, `dryRun`, `enableBackups`, `backupPath`, `nameservers`, `sshPort` (the default for Change SSH port), `sshAllowedUsers` (who can log in over SSH), `sshConfigFile` (where hardn's old settings are), `confirmTimeout`, `checkReleases`, `ufwAppProfiles`, `ufwTrustedInterfaces`, `syslogServers`, `ntpServers`, `kernel`, `permitRootLogin` (what Run All sets root login to), and Run All's switches: `enableAutoUpdates`, `enableUfwSshPolicy` and `configureDns`.
 
 ```yaml
 username: "george"
@@ -285,7 +285,7 @@ sshKeys:
 nameservers: ["192.0.2.53", "192.0.2.54"]
 enableUfwSshPolicy: true
 configureDns: true
-disableRootSSH: true
+permitRootLogin: "no"
 confirmTimeout: "5m"
 ```
 

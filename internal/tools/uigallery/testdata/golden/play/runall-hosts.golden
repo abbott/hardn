@@ -25,7 +25,7 @@ $
    ␛[1;38;2;192;196;216m7)␛[m ␛[38;2;192;196;216mPort asked␛[m           ␛[38;2;129;134;156msshPort 2020␛[m$
    ␛[1;38;2;192;196;216m8)␛[m ␛[38;2;192;196;216mProxmox VE 9␛[m         ␛[38;2;129;134;156mRoot key-only␛[m$
    ␛[1;38;2;192;196;216m9)␛[m ␛[38;2;192;196;216mLXC container␛[m        ␛[38;2;129;134;156mDNS N/A␛[m$
-  ␛[1;38;2;192;196;216m10)␛[m ␛[38;2;192;196;216mDefault hardn.yml␛[m    ␛[38;2;129;134;156mNothing asked␛[m$
+  ␛[1;38;2;192;196;216m10)␛[m ␛[38;2;192;196;216mNothing asked␛[m        ␛[38;2;129;134;156mNo key asks␛[m$
   ␛[1;38;2;192;196;216m11)␛[m ␛[38;2;192;196;216mOne refuses␛[m          ␛[38;2;129;134;156mAuto Updates refuses␛[m$
   ␛[1;38;2;192;196;216m12)␛[m ␛[38;2;192;196;216mConfirm pending␛[m      ␛[38;2;129;134;156mA change waits␛[m$
   ␛[1;38;2;192;196;216m13)␛[m ␛[38;2;192;196;216mufw inactive␛[m         ␛[38;2;129;134;156mFirewall and root login␛[m$
@@ -40,8 +40,8 @@ $
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mweb-01.example.net runs Debian 13. Root alone, logged in by␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mkey; no ufw, no unattended-upgrades. hardn.yml: george with a␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mkey, port 22, two nameservers, backups on, and␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156menableAutoUpdates, enableUfwSshPolicy, configureDns and␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mdisableRootSSH true. The design problem: george doesn't exist␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156menableAutoUpdates, enableUfwSshPolicy and configureDns true,␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mpermitRootLogin "no". The design problem: george doesn't exist␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mwhen root login is planned.␛[m$
 $
 ␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mRun All␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
@@ -79,7 +79,7 @@ $
    ␛[1;38;2;192;196;216m7)␛[m ␛[38;2;192;196;216mPort asked␛[m           ␛[38;2;129;134;156msshPort 2020␛[m$
    ␛[1;38;2;192;196;216m8)␛[m ␛[38;2;192;196;216mProxmox VE 9␛[m         ␛[38;2;129;134;156mRoot key-only␛[m$
    ␛[1;38;2;192;196;216m9)␛[m ␛[38;2;192;196;216mLXC container␛[m        ␛[38;2;129;134;156mDNS N/A␛[m$
-  ␛[1;38;2;192;196;216m10)␛[m ␛[38;2;192;196;216mDefault hardn.yml␛[m    ␛[38;2;129;134;156mNothing asked␛[m$
+  ␛[1;38;2;192;196;216m10)␛[m ␛[38;2;192;196;216mNothing asked␛[m        ␛[38;2;129;134;156mNo key asks␛[m$
   ␛[1;38;2;192;196;216m11)␛[m ␛[38;2;192;196;216mOne refuses␛[m          ␛[38;2;129;134;156mAuto Updates refuses␛[m$
   ␛[1;38;2;192;196;216m12)␛[m ␛[38;2;192;196;216mConfirm pending␛[m      ␛[38;2;129;134;156mA change waits␛[m$
   ␛[1;38;2;192;196;216m13)␛[m ␛[38;2;192;196;216mufw inactive␛[m         ␛[38;2;129;134;156mFirewall and root login␛[m$
@@ -119,7 +119,7 @@ $
    7) Port asked           sshPort 2020$
    8) Proxmox VE 9         Root key-only$
    9) LXC container        DNS N/A$
-  10) Default hardn.yml    Nothing asked$
+  10) Nothing asked        No key asks$
   11) One refuses          Auto Updates refuses$
   12) Confirm pending      A change waits$
   13) ufw inactive         Firewall and root login$
@@ -134,8 +134,8 @@ $
 # web-01.example.net runs Debian 13. Root alone, logged in by$
 # key; no ufw, no unattended-upgrades. hardn.yml: george with a$
 # key, port 22, two nameservers, backups on, and$
-# enableAutoUpdates, enableUfwSshPolicy, configureDns and$
-# disableRootSSH true. The design problem: george doesn't exist$
+# enableAutoUpdates, enableUfwSshPolicy and configureDns true,$
+# permitRootLogin "no". The design problem: george doesn't exist$
 # when root login is planned.$
 $
 # Run All ######################################################$
@@ -173,7 +173,7 @@ $
    7) Port asked           sshPort 2020$
    8) Proxmox VE 9         Root key-only$
    9) LXC container        DNS N/A$
-  10) Default hardn.yml    Nothing asked$
+  10) Nothing asked        No key asks$
   11) One refuses          Auto Updates refuses$
   12) Confirm pending      A change waits$
   13) ufw inactive         Firewall and root login$
@@ -223,8 +223,8 @@ $
       ␛[38;2;129;134;156mRoot key-only␛[m$
    ␛[1;38;2;192;196;216m9)␛[m ␛[38;2;192;196;216mLXC container␛[m$
       ␛[38;2;129;134;156mDNS N/A␛[m$
-  ␛[1;38;2;192;196;216m10)␛[m ␛[38;2;192;196;216mDefault hardn.yml␛[m$
-      ␛[38;2;129;134;156mNothing asked␛[m$
+  ␛[1;38;2;192;196;216m10)␛[m ␛[38;2;192;196;216mNothing asked␛[m$
+      ␛[38;2;129;134;156mNo key asks␛[m$
   ␛[1;38;2;192;196;216m11)␛[m ␛[38;2;192;196;216mOne refuses␛[m$
       ␛[38;2;129;134;156mAuto Updates refuses␛[m$
   ␛[1;38;2;192;196;216m12)␛[m ␛[38;2;192;196;216mConfirm pending␛[m$
@@ -244,9 +244,9 @@ $
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mweb-01.example.net runs Debian 13. Root alone, logged in␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mby key; no ufw, no unattended-upgrades. hardn.yml: george␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mwith a key, port 22, two nameservers, backups on, and␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156menableAutoUpdates, enableUfwSshPolicy, configureDns and␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mdisableRootSSH true. The design problem: george doesn't␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mexist when root login is planned.␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156menableAutoUpdates, enableUfwSshPolicy and configureDns␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mtrue, permitRootLogin "no". The design problem: george␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mdoesn't exist when root login is planned.␛[m$
 $
 ␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mRun All␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
 $
@@ -302,8 +302,8 @@ $
       ␛[38;2;129;134;156mRoot key-only␛[m$
    ␛[1;38;2;192;196;216m9)␛[m ␛[38;2;192;196;216mLXC container␛[m$
       ␛[38;2;129;134;156mDNS N/A␛[m$
-  ␛[1;38;2;192;196;216m10)␛[m ␛[38;2;192;196;216mDefault hardn.yml␛[m$
-      ␛[38;2;129;134;156mNothing asked␛[m$
+  ␛[1;38;2;192;196;216m10)␛[m ␛[38;2;192;196;216mNothing asked␛[m$
+      ␛[38;2;129;134;156mNo key asks␛[m$
   ␛[1;38;2;192;196;216m11)␛[m ␛[38;2;192;196;216mOne refuses␛[m$
       ␛[38;2;129;134;156mAuto Updates refuses␛[m$
   ␛[1;38;2;192;196;216m12)␛[m ␛[38;2;192;196;216mConfirm pending␛[m$

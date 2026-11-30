@@ -384,13 +384,12 @@ func TestAllowedUsersNote(t *testing.T) {
 
 // TestUnusedKeysWarning: where hardn.yml loads, each key nothing reads
 // warns once, in slice 6's decision 9 (a) and slice 8's decision 4 (a)
-// words, where its value is not config.DefaultConfig's: permitRootLogin,
-// as RootLogin reads it ("yes", prohibit-password, which loads since the
-// legacy-left unit's decision 6 (a), or the bool true, no deprecation since
-// 2026-11-07; false and "no", the default, nothing), sshListenAddress, sshKeyPath,
+// words, where its value is not config.DefaultConfig's: sshListenAddress, sshKeyPath,
 // ufwAllowedPorts, enableAppArmor, enableLynis and logsconfig; set to the default, as
-// origin/main's SaveConfig writes it, none warns. disableRootSSH, which
-// Run All reads, sshPort and sshConfigFile never warn. Through hardn,
+// origin/main's SaveConfig writes it, none warns. permitRootLogin, which
+// Run All reads (docs/engine/design-root-login-key.md), never warns that
+// it isn't used, whatever its value; nor do sshPort and sshConfigFile.
+// disableRootSSH true is a deprecation. Through hardn,
 // the warning is on stderr, once.
 func TestUnusedKeysWarning(t *testing.T) {
 	const deprecated = "is deprecated"
@@ -406,9 +405,11 @@ func TestUnusedKeysWarning(t *testing.T) {
 		{"the defaults, as SaveConfig writes them", "username: alice\npermitRootLogin: \"no\"\nsshAllowedUsers: []\nsshListenAddress: 0.0.0.0\n" +
 			"disableRootSSH: false\nsshKeyPath: .ssh_%u\nsshPort: 22\nsshConfigFile: /etc/ssh/sshd_config.d/hardn.conf\n" +
 			"ufwAllowedPorts: []\nenableAppArmor: false\nenableLynis: false\n", nil, false},
-		{"permitRootLogin yes", "username: alice\npermitRootLogin: \"yes\"\n", []string{"permitRootLogin"}, false},
-		{"permitRootLogin prohibit-password, loaded (decision 6 (a))", "username: alice\npermitRootLogin: prohibit-password\n", []string{"permitRootLogin"}, false},
-		{"permitRootLogin true, the bool", "username: alice\npermitRootLogin: true\n", []string{"permitRootLogin"}, false},
+		{"permitRootLogin yes", "username: alice\npermitRootLogin: \"yes\"\n", nil, false},
+		{"permitRootLogin prohibit-password, loaded (decision 6 (a))", "username: alice\npermitRootLogin: prohibit-password\n", nil, false},
+		{"permitRootLogin forced-commands-only", "username: alice\npermitRootLogin: forced-commands-only\n", nil, false},
+		{"permitRootLogin without-password, a deprecation", "username: alice\npermitRootLogin: without-password\n", nil, true},
+		{"permitRootLogin true, the bool", "username: alice\npermitRootLogin: true\n", nil, false},
 		{"permitRootLogin false, as hardn writes it", "username: alice\npermitRootLogin: false\n", nil, false},
 		{"sshAllowedUsers, used again: its own note", "username: alice\nsshAllowedUsers:\n  - george\n", nil, false},
 		{"sshListenAddress", "username: alice\nsshListenAddress: 192.0.2.10\n", []string{"sshListenAddress"}, false},
@@ -418,10 +419,11 @@ func TestUnusedKeysWarning(t *testing.T) {
 		{"ufwAllowedPorts", "username: alice\nufwAllowedPorts: [22, 443]\n", []string{"ufwAllowedPorts"}, false},
 		{"enableAppArmor", "username: alice\nenableAppArmor: true\n", []string{"enableAppArmor"}, false},
 		{"enableLynis", "username: alice\nenableLynis: true\n", []string{"enableLynis"}, false},
-		{"disableRootSSH, read by Run All", "username: alice\ndisableRootSSH: true\n", nil, false},
+		{"disableRootSSH true, deprecated", "username: alice\ndisableRootSSH: true\n", nil, true},
+		{"disableRootSSH false", "username: alice\ndisableRootSSH: false\n", nil, false},
 		{"sshPort and sshConfigFile", "username: alice\nsshPort: 2020\nsshConfigFile: /etc/ssh/sshd_config.d/old.conf\n", nil, false},
 		{"all six", "username: alice\npermitRootLogin: \"yes\"\nsshAllowedUsers: [george]\nsshListenAddress: 192.0.2.10\n" +
-			"sshKeyPath: .ssh/authorized_keys\nufwAllowedPorts: [22]\nenableAppArmor: true\nenableLynis: true\n", keys[:6], false},
+			"sshKeyPath: .ssh/authorized_keys\nufwAllowedPorts: [22]\nenableAppArmor: true\nenableLynis: true\n", keys[1:6], false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			const path = "/etc/hardn/hardn.yml"
@@ -457,6 +459,36 @@ func TestUnusedKeysWarning(t *testing.T) {
 	flat := strings.ReplaceAll(r.stderr, "\n# ", " ")
 	if r.ended || strings.Count(flat, words("enableLynis")) != 1 || strings.Contains(r.stdout, "isn't used") {
 		t.Errorf("ended %v with %d; stderr:\n%s\nstdout:\n%s", r.ended, r.code, r.stderr, r.stdout)
+	}
+}
+
+// TestNoRootLoginStartLine is §5: the file's permitRootLogin has no line
+// at start, whatever it asks. hardn reads no sshd at start, so a line
+// would show on hosts already at the value; Run All's plan is the notice.
+func TestNoRootLoginStartLine(t *testing.T) {
+	for _, tc := range []struct{ name, yml string }{
+		{"left out", "username: alice\n"},
+		{"null", "username: alice\npermitRootLogin:\n"},
+		{"no", "permitRootLogin: \"no\"\n"},
+		{"false, as hardn writes it", "permitRootLogin: false\n"},
+		{"prohibit-password", "permitRootLogin: prohibit-password\n"},
+		{"forced-commands-only", "permitRootLogin: \"forced-commands-only\"\n"},
+		{"yes", "permitRootLogin: \"yes\"\n"},
+		{"true", "permitRootLogin: true\n"},
+		{"no beside disableRootSSH false", "disableRootSSH: false\npermitRootLogin: false\n"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			const path = "/etc/hardn/hardn.yml"
+			f := hostfake.New(host.Options{})
+			f.AddFile(path, []byte(tc.yml), 0o644, 0, 0)
+			c, err := config.Read(context.Background(), f, path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if w := strings.ReplaceAll(loadWarnings(c), "\n# ", " "); strings.Contains(w, "permitRootLogin") {
+				t.Errorf("permitRootLogin said at start:\n%s", w)
+			}
+		})
 	}
 }
 

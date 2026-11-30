@@ -7,8 +7,8 @@
 $
 ␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mNote␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mProposed: no Figma frame. The file also sets sudoNoPassword,␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156menableLynis, sshListenAddress, logFile and permitRootLogin,␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mwhich nothing reads: the Not used section.␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156menableLynis, sshListenAddress and logFile, which nothing␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mreads: the Not used section.␛[m$
 $
 ␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mConfiguration␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
 $
@@ -26,7 +26,7 @@ $
   ␛[1;38;2;129;134;156mSSH␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216msshPort␛[m              ␛[38;2;129;134;156m2222␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mdisableRootSSH␛[m       ␛[38;2;129;134;156mtrue␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mpermitRootLogin␛[m      ␛[38;2;129;134;156mno␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216msshAllowedUsers␛[m      ␛[38;2;129;134;156mNone␛[m ␛[38;2;129;134;156m(default)␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216msshConfigFile␛[m$
       ␛[38;2;129;134;156m/etc/ssh/sshd_config.d/hardn.conf␛[m ␛[38;2;129;134;156m(default)␛[m$
@@ -72,7 +72,6 @@ $
   ␛[1;38;2;129;134;156mNot used␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
 $
    ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216mlogFile␛[m              ␛[38;2;219;184;83m/srv/log/hardn.log␛[m$
-   ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216mpermitRootLogin␛[m      ␛[38;2;219;184;83myes␛[m$
    ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216msshListenAddress␛[m     ␛[38;2;219;184;83m192.0.2.10␛[m$
    ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216menableLynis␛[m          ␛[38;2;219;184;83mtrue␛[m$
    ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216msudoNoPassword␛[m       ␛[38;2;219;184;83mfalse␛[m$
@@ -92,8 +91,8 @@ $
 $
 # Note$
 # Proposed: no Figma frame. The file also sets sudoNoPassword,$
-# enableLynis, sshListenAddress, logFile and permitRootLogin,$
-# which nothing reads: the Not used section.$
+# enableLynis, sshListenAddress and logFile, which nothing$
+# reads: the Not used section.$
 $
 # Configuration ################################################$
 $
@@ -111,7 +110,7 @@ $
   SSH ----------------------------------------------------------$
 $
    -  sshPort              2222$
-   -  disableRootSSH       true$
+   -  permitRootLogin      no$
    -  sshAllowedUsers      None (default)$
    -  sshConfigFile$
       /etc/ssh/sshd_config.d/hardn.conf (default)$
@@ -157,7 +156,6 @@ $
   Not used -----------------------------------------------------$
 $
   [ ] logFile              /srv/log/hardn.log$
-  [ ] permitRootLogin      yes$
   [ ] sshListenAddress     192.0.2.10$
   [ ] enableLynis          true$
   [ ] sudoNoPassword       false$
@@ -177,9 +175,8 @@ $
 $
 ␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mNote␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mProposed: no Figma frame. The file also sets␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156msudoNoPassword, enableLynis, sshListenAddress, logFile and␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mpermitRootLogin, which nothing reads: the Not used␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156msection.␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156msudoNoPassword, enableLynis, sshListenAddress and logFile,␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mwhich nothing reads: the Not used section.␛[m$
 $
 ␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mConfiguration␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
 $
@@ -203,8 +200,8 @@ $
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216msshPort␛[m$
       ␛[38;2;129;134;156m2222␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mdisableRootSSH␛[m$
-      ␛[38;2;129;134;156mtrue␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mpermitRootLogin␛[m$
+      ␛[38;2;129;134;156mno␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216msshAllowedUsers␛[m$
       ␛[38;2;129;134;156mNone␛[m ␛[38;2;129;134;156m(default)␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216msshConfigFile␛[m$
@@ -266,8 +263,6 @@ $
 $
    ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216mlogFile␛[m$
       ␛[38;2;219;184;83m/srv/log/hardn.log␛[m$
-   ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216mpermitRootLogin␛[m$
-      ␛[38;2;219;184;83myes␛[m$
    ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216msshListenAddress␛[m$
       ␛[38;2;219;184;83m192.0.2.10␛[m$
    ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216menableLynis␛[m$
@@ -291,8 +286,8 @@ $
 $
 ␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mNote␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mProposed: no Figma frame. The file also sets sudoNoPassword,␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156menableLynis, sshListenAddress, logFile and permitRootLogin,␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mwhich nothing reads: the Not used section.␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156menableLynis, sshListenAddress and logFile, which nothing␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mreads: the Not used section.␛[m$
 $
 ␛[38;2;43;47;59m#␛[m ␛[1;38;2;192;196;216mConfiguration␛[m ␛[38;2;43;47;59m################################################␛[m$
 $
@@ -310,7 +305,7 @@ $
   ␛[1;38;2;129;134;156mSSH␛[m ␛[38;2;22;24;29m----------------------------------------------------------␛[m$
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216msshPort␛[m              ␛[38;2;129;134;156m2222␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mdisableRootSSH␛[m       ␛[38;2;129;134;156mtrue␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mpermitRootLogin␛[m      ␛[38;2;129;134;156mno␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216msshAllowedUsers␛[m      ␛[38;2;129;134;156mNone␛[m ␛[38;2;129;134;156m(default)␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216msshConfigFile␛[m$
       ␛[38;2;129;134;156m/etc/ssh/sshd_config.d/hardn.conf␛[m ␛[38;2;129;134;156m(default)␛[m$
@@ -356,7 +351,6 @@ $
   ␛[1;38;2;129;134;156mNot used␛[m ␛[38;2;22;24;29m-----------------------------------------------------␛[m$
 $
   ␛[38;2;219;184;83m[ ]␛[m ␛[38;2;192;196;216mlogFile␛[m              ␛[38;2;219;184;83m/srv/log/hardn.log␛[m$
-  ␛[38;2;219;184;83m[ ]␛[m ␛[38;2;192;196;216mpermitRootLogin␛[m      ␛[38;2;219;184;83myes␛[m$
   ␛[38;2;219;184;83m[ ]␛[m ␛[38;2;192;196;216msshListenAddress␛[m     ␛[38;2;219;184;83m192.0.2.10␛[m$
   ␛[38;2;219;184;83m[ ]␛[m ␛[38;2;192;196;216menableLynis␛[m          ␛[38;2;219;184;83mtrue␛[m$
   ␛[38;2;219;184;83m[ ]␛[m ␛[38;2;192;196;216msudoNoPassword␛[m       ␛[38;2;219;184;83mfalse␛[m$

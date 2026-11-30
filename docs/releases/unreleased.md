@@ -11,9 +11,20 @@
 - **Run All sets the list** where `sshAllowedUsers` names users: its names plus `username`. It adds names and never removes one; a name it leaves is said, "sshd also allows deploy".
 - **Run All turns root login off and sets the list in one change**, with one confirm.
 - **A user hardn creates joins the list**, where hardn's list is in force: Create User, `-c` and Run All. No hostname to type for it.
+- **`permitRootLogin` takes sshd's four values**: `"no"`, `"prohibit-password"`, `"forced-commands-only"` and `"yes"`. Run All sets root login to it, and only tightens: `"yes"` leaves root login as it is.
+- **Edit a setting edits `permitRootLogin`**, typed.
 
 ## Changed
 
+- **`permitRootLogin` is used again, and every hardn.yml hardn created says `permitRootLogin: false`.** On such a host Run All now plans "Root login off" ("Root key-only" on Proxmox VE) where sshd lets root in. It is in the plan shown, and asks you to type the hostname.
+- **To keep root login as it is, write `permitRootLogin: "yes"`**, or take the line out.
+- **`hardn -r` off a terminal applies nothing while that row is planned.** Cron and Ansible runs stop until root login is off or the file says `"yes"`.
+- **`disableRootSSH` is deprecated.** `true` still turns root login off where the file has no `permitRootLogin`, with a warning: write `permitRootLogin: "no"`. Where the file has both, `permitRootLogin` is used: `disableRootSSH: true` beside `permitRootLogin: "yes"` no longer turns root login off. hardn no longer writes the key.
+- **Root key-only is planned from root's own session by key**, off Proxmox VE too. It was refused as root login off is.
+- **A `Match` block's `PermitRootLogin` refuses a change only where it lets in more than the value asked.** It was compared with `no`.
+- **Run All's SSH Login row is skipped for such a `Match` block where nothing would change too.** It said "Already as asked".
+- **`permitRootLogin: "without-password"` is read as `"prohibit-password"`**, with a warning. It stopped hardn at start.
+- **Edit a setting no longer toggles `disableRootSSH`.**
 - **`sshAllowedUsers` is used again.** Earlier releases ignored it, and your hardn.yml may hold an old list. hardn says so at start where the file sets it. Check the list before Run All.
 - **The SSH screen's Allowed Users row names every list**: "george, alice", "Group ssh-users", "Anyone but bob". It said "Anyone" where only a group or deny list was set.
 - **`hardn -r` says what it leaves to the next run**, such as "Allowed Users: After the user: run Run All again". It said nothing of these.

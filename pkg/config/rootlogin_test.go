@@ -15,17 +15,26 @@ import (
 	"github.com/abbott/hardn/pkg/host/hostfake"
 )
 
-// TestPermitRootLogin reads each form of the key: the three strings, the
-// old bool with a deprecation, YAML 1.1's spellings the bool field took,
-// and the errors the bool field gave.
+// TestPermitRootLogin reads each form of the key: the four strings, the
+// bool, YAML 1.1's spellings the bool field took, sshd's old
+// without-password as prohibit-password with a deprecation, and the errors
+// the bool field gave. asked: the file has the line (RootLoginAsked); a
+// file without it, or with a null, asks nothing.
 func TestPermitRootLogin(t *testing.T) {
 	tests := []struct {
 		yaml string
 		want RootLogin
 		dep  string // Found, "" for no deprecation
 		err  string
+		none bool // nothing asked
 	}{
-		{yaml: "username: alice\n", want: RootLoginNo},
+		{yaml: "username: alice\n", want: RootLoginNo, none: true},
+		{yaml: "permitRootLogin: forced-commands-only\n", want: RootLoginForcedCommandsOnly},
+		{yaml: "permitRootLogin: \"forced-commands-only\"\n", want: RootLoginForcedCommandsOnly},
+		{yaml: "permitRootLogin: without-password\n", want: RootLoginProhibitPassword, dep: "without-password"},
+		{yaml: "permitRootLogin: \"without-password\"\n", want: RootLoginProhibitPassword, dep: "without-password"},
+		{yaml: "permitRootLogin: Prohibit-Password\n", err: "line 1: cannot unmarshal !!str `Prohibi...` into bool"},
+		{yaml: "permitRootLogin: sometimes\n", err: "line 1: cannot unmarshal !!str `sometimes` into bool"},
 		{yaml: "permitRootLogin: no\n", want: RootLoginNo},
 		{yaml: "permitRootLogin: yes\n", want: RootLoginYes},
 		{yaml: "permitRootLogin: prohibit-password\n", want: RootLoginProhibitPassword},
@@ -35,9 +44,8 @@ func TestPermitRootLogin(t *testing.T) {
 		{yaml: "permitRootLogin: on\n", want: RootLoginYes},
 		{yaml: "permitRootLogin: Off\n", want: RootLoginNo},
 		{yaml: "permitRootLogin: Yes\n", want: RootLoginYes},
-		{yaml: "permitRootLogin: ~\n", want: RootLoginNo},
+		{yaml: "permitRootLogin: ~\n", want: RootLoginNo, none: true},
 		{yaml: "x: &a yes\npermitRootLogin: *a\n", want: RootLoginYes},
-		{yaml: "permitRootLogin: without-password\n", err: "line 1: cannot unmarshal !!str `without...` into bool"},
 		{yaml: "permitRootLogin: [no]\n", err: "line 1: cannot unmarshal !!seq into bool"},
 		{yaml: "permitRootLogin: no\npermitRootLogin: yes\n", err: "line 2: field permitRootLogin already set in type config.Config"},
 		{yaml: "- a\n", err: "line 1: cannot unmarshal !!seq into config.Config"},
@@ -58,6 +66,9 @@ func TestPermitRootLogin(t *testing.T) {
 			if c.RootLogin() != tt.want || c.PermitRootLogin != (tt.want == RootLoginYes) {
 				t.Errorf("RootLogin() = %q, PermitRootLogin %v; want %q", c.RootLogin(), c.PermitRootLogin, tt.want)
 			}
+			if r, ok := c.RootLoginAsked(); ok == tt.none || (ok && r != tt.want) {
+				t.Errorf("RootLoginAsked = %q, %t; want %q, asked %t", r, ok, tt.want, !tt.none)
+			}
 			deps := c.Deprecations()
 			switch {
 			case tt.dep == "" && len(deps) > 0:
@@ -65,8 +76,8 @@ func TestPermitRootLogin(t *testing.T) {
 			case tt.dep != "" && (len(deps) != 1 || deps[0].Found != tt.dep || deps[0].Use != string(tt.want) || deps[0].Line != 1 || deps[0].Key != "permitRootLogin"):
 				t.Errorf("deprecations %+v, want %s → %q on line 1", deps, tt.dep, tt.want)
 			}
-			if tt.dep != "" && !strings.Contains(deps[0].String(), "deprecated") {
-				t.Errorf("deprecation text %q", deps[0])
+			if want := `permitRootLogin: without-password (line 1) is deprecated; write "prohibit-password", which means the same`; tt.dep != "" && deps[0].String() != want {
+				t.Errorf("deprecation text %q, want %q", deps[0], want)
 			}
 		})
 	}
@@ -126,6 +137,80 @@ func TestSaveConfigUnchanged(t *testing.T) {
 	}
 	if err := c.SetRootLogin("without-password"); err == nil {
 		t.Error("SetRootLogin accepted without-password")
+	}
+	// forced-commands-only is kept as its string too.
+	if err := c.SetRootLogin(RootLoginForcedCommandsOnly); err != nil {
+		t.Fatal(err)
+	}
+	if out, err = yaml.Marshal(c); err != nil || !bytes.Contains(out, []byte("permitRootLogin: forced-commands-only\n")) {
+		t.Errorf("forced-commands-only not kept: %v\n%s", err, out)
+	}
+	back = DefaultConfig()
+	if err := yaml.Unmarshal(out, back); err != nil || back.RootLogin() != RootLoginForcedCommandsOnly || len(back.Deprecations()) > 0 {
+		t.Errorf("read back: %v, %q, %v", err, back.RootLogin(), back.Deprecations())
+	}
+}
+
+// TestRootLoginAsked: no permitRootLogin line, nothing asked (decision 3);
+// SetRootLogin asks; and Save writes the value given, "no" too, into a
+// file that has no line, where Edit writes no other default. A
+// configuration that gives the key no value takes no line out.
+func TestRootLoginAsked(t *testing.T) {
+	if r, ok := DefaultConfig().RootLoginAsked(); ok || r != "" {
+		t.Errorf("the defaults ask %q, %t", r, ok)
+	}
+	var none *Config
+	if _, ok := none.RootLoginAsked(); ok {
+		t.Error("a nil Config asks")
+	}
+	for _, v := range RootLogins() {
+		const file = "username: alice\n"
+		c := load(t, file)
+		if _, ok := c.RootLoginAsked(); ok {
+			t.Fatal("a file with no line asks")
+		}
+		if err := c.SetRootLogin(v); err != nil {
+			t.Fatal(err)
+		}
+		if r, ok := c.RootLoginAsked(); !ok || r != v {
+			t.Errorf("after SetRootLogin(%q): %q, %t", v, r, ok)
+		}
+		out, err := Edit([]byte(file), c, RootLoginKey)
+		if err != nil {
+			t.Fatal(err)
+		}
+		back := load(t, string(out))
+		if r, ok := back.RootLoginAsked(); !ok || r != v || !strings.Contains(string(out), "permitRootLogin: ") {
+			t.Errorf("Edit to %q wrote %q, which asks %q, %t", v, out, r, ok)
+		}
+		// The string form is kept by a save of another key.
+		back.SshPort = 2020
+		again, err := Edit(out, back)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if kept := load(t, string(again)); kept.RootLogin() != v || kept.SshPort != 2020 || !bytes.Contains(again, bytes.TrimSpace(out[len(file):])) {
+			t.Errorf("a save of sshPort changed permitRootLogin %q:\n%s", v, again)
+		}
+	}
+	// A configuration with no value for the key leaves the file's line.
+	const file = "permitRootLogin: \"forced-commands-only\"\n"
+	c := DefaultConfig()
+	c.SshPort = 2020
+	out, err := Edit([]byte(file), c)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if back := load(t, string(out)); back.RootLogin() != RootLoginForcedCommandsOnly || back.SshPort != 2020 {
+		t.Errorf("Edit took the line out:\n%s", out)
+	}
+	// disableRootSSH: true alone asks "no"; "no" given then is written.
+	old := load(t, "disableRootSSH: true\n")
+	if err := old.SetRootLogin(RootLoginNo); err != nil {
+		t.Fatal(err)
+	}
+	if out, err = Edit([]byte("disableRootSSH: true\n"), old, RootLoginKey); err != nil || !strings.Contains(string(out), `permitRootLogin: "no"`) {
+		t.Errorf("Edit = %q, %v; want permitRootLogin written", out, err)
 	}
 }
 

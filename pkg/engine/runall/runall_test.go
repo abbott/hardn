@@ -197,8 +197,19 @@ func rowIDs(r runall.Reading) []string {
 func TestAsked(t *testing.T) {
 	key := synthKey(1, "george@laptop-1")
 	full := func() *config.Config {
-		return &config.Config{Username: "george", SshKeys: []string{key}, SshPort: 2020, EnableUfwSshPolicy: true, ConfigureDns: true,
-			Nameservers: nameservers, DisableRootSSH: true, EnableAutoUpdates: true}
+		c := &config.Config{Username: "george", SshKeys: []string{key}, SshPort: 2020, EnableUfwSshPolicy: true, ConfigureDns: true,
+			Nameservers: nameservers, EnableAutoUpdates: true}
+		if err := c.SetRootLogin(config.RootLoginNo); err != nil {
+			t.Fatal(err)
+		}
+		return c
+	}
+	root := func(v config.RootLogin) func(*config.Config) {
+		return func(c *config.Config) {
+			if err := c.SetRootLogin(v); err != nil {
+				t.Fatal(err)
+			}
+		}
 	}
 	debian := detect.Facts{Platform: detect.Platform{Distro: detect.DistroDebian}}
 	pve := detect.Facts{Platform: detect.Platform{Distro: detect.DistroProxmox}}
@@ -218,7 +229,12 @@ func TestAsked(t *testing.T) {
 		{"adminNoPassword true", users.ID, debian, func(c *config.Config) { c.AdminNoPassword = true }, users.Admin{Action: users.ActionCreate, New: users.New{Name: "george", Admin: true, NoPassword: true, Keys: []string{key}}}, "Create george, 1 key", 0},
 		{"root login off", login, debian, nil, sshchange.Disallow{Root: sshchange.Root{Want: "no"}}, "Root login off", 0},
 		{"root key-only", login, pve, nil, sshchange.Disallow{Root: sshchange.Root{Want: "no"}}, "Root key-only", 0},
-		{"disableRootSSH false", login, debian, func(c *config.Config) { c.DisableRootSSH = false }, nil, "", 0},
+		{"root key-only asked", login, debian, root(config.RootLoginProhibitPassword), sshchange.Disallow{Root: sshchange.Root{Want: "prohibit-password"}}, "Root key-only", 0},
+		{"root forced commands only", login, debian, root(config.RootLoginForcedCommandsOnly), sshchange.Disallow{Root: sshchange.Root{Want: "forced-commands-only"}}, "Root forced commands only", 0},
+		{"forced commands only on Proxmox VE", login, pve, root(config.RootLoginForcedCommandsOnly), sshchange.Disallow{Root: sshchange.Root{Want: "forced-commands-only"}}, "Root key-only", 0},
+		{"permitRootLogin yes", login, debian, root(config.RootLoginYes), nil, "", 0},
+		{"permitRootLogin yes on Proxmox VE", login, pve, root(config.RootLoginYes), nil, "", 0},
+		{"no permitRootLogin line", login, debian, func(c *config.Config) { *c = config.Config{DisableRootSSH: true} }, nil, "", 0},
 		{"port", port, debian, nil, nil, "", 2020},
 		{"port 0", port, debian, func(c *config.Config) { c.SshPort = 0 }, nil, "", 0},
 		{"port out of range", port, debian, func(c *config.Config) { c.SshPort = 65536 }, nil, "", 0},

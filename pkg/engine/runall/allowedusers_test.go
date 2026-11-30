@@ -280,7 +280,7 @@ func TestAllowedUsersPVE(t *testing.T) {
 		h.sshFile(sshd.HardnDropIn, dropIn, 0o644)
 		data, _ := h.ReadFile(context.Background(), yml)
 		s := strings.Replace(string(data), "enableUfwSshPolicy: true", "enableUfwSshPolicy: false", 1)
-		s = strings.Replace(s, "disableRootSSH: true", "disableRootSSH: false", 1)
+		s = strings.Replace(s, rootNoYML, "", 1)
 		s = strings.Replace(s, "username: george\n", "username: \"\"\n", 1)
 		h = withYML(t, h.sshHost, s+"sshAllowedUsers: ["+key+"]\n")
 		return h, h.read(t, "pve9")

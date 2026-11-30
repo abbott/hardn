@@ -27,7 +27,7 @@ func TestConfigGolden(t *testing.T) { goldenListing(t, configListing) }
 // TestConfigMocks holds each mock to what its note says: which keys the file sets,
 // every other key a default, and the keys nothing reads.
 func TestConfigMocks(t *testing.T) {
-	typical := []string{"username", "sshKeys", "sshPort", "disableRootSSH", "enableUfwSshPolicy", "ufwAppProfiles", "configureDns", "nameservers", "enableAutoUpdates"}
+	typical := []string{"username", "sshKeys", "sshPort", "permitRootLogin", "enableUfwSshPolicy", "ufwAppProfiles", "configureDns", "nameservers", "enableAutoUpdates"}
 	tests := []struct {
 		mock   string
 		set    []string
@@ -40,7 +40,7 @@ func TestConfigMocks(t *testing.T) {
 		{mock: "minimal", set: []string{"username", "nameservers"}},
 		{mock: "syslog", set: append(slices.Clone(typical), "syslogServers")},
 		{mock: "alpine-tcp", set: append(slices.Clone(typical), "syslogServers")},
-		{mock: "unused", set: typical, unused: []string{"logFile /srv/log/hardn.log", "permitRootLogin yes", "sshListenAddress 192.0.2.10", "enableLynis true", "sudoNoPassword false"}},
+		{mock: "unused", set: typical, unused: []string{"logFile /srv/log/hardn.log", "sshListenAddress 192.0.2.10", "enableLynis true", "sudoNoPassword false"}},
 		{mock: "missing"},
 	}
 	mocks := configMocks()
@@ -102,7 +102,8 @@ func TestConfigShowsNoKey(t *testing.T) {
 
 // TestConfigViewReadsAsTheLoader: a value is the file's only where the file
 // gives it one. A null keeps the default, as the loader reads it, and so does
-// an empty confirmTimeout; disableRoot, disableRootSSH's old name, sets it. A
+// an empty confirmTimeout; disableRoot, the deprecated disableRootSSH's old
+// name, is read as permitRootLogin "no". A
 // control character in a value never reaches the screen.
 func TestConfigViewReadsAsTheLoader(t *testing.T) {
 	m := configMock{name: "probe", path: "/etc/hardn/hardn.yml", by: config.FoundSearch,
@@ -111,7 +112,7 @@ func TestConfigViewReadsAsTheLoader(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for k, set := range map[string]bool{"username": true, "sshPort": false, "nameservers": false, "confirmTimeout": false, "disableRootSSH": true} {
+	for k, set := range map[string]bool{"username": true, "sshPort": false, "nameservers": false, "confirmTimeout": false, "permitRootLogin": true} {
 		if v.Values[k].Set != set {
 			t.Errorf("%s: set %v, want %v (%q)", k, v.Values[k].Set, set, v.Values[k].Text)
 		}
@@ -119,8 +120,8 @@ func TestConfigViewReadsAsTheLoader(t *testing.T) {
 	if u := v.Values["username"].Text; strings.ContainsRune(u, 0x1b) {
 		t.Errorf("username drawn raw: %q", u)
 	}
-	if got := v.Values["disableRootSSH"].Text; got != "true" {
-		t.Errorf("disableRootSSH %q", got)
+	if got := v.Values["permitRootLogin"].Text; got != "no" {
+		t.Errorf("permitRootLogin %q", got)
 	}
 }
 
