@@ -29,19 +29,21 @@ import (
 // sshWords* constants, decision 10, 2026-11-03), each a *steps.Refusal's
 // Why and Fix as screenkit.RefusalWords joins them.
 const (
-	wordsNotRead    = "hardn can't read sshd's settings: %s. Nothing can change until it can."
-	wordsNoRunDir   = "/run/sshd isn't there yet, so sshd -T can't run. Open one SSH connection, then try again."
-	wordsRootOwn    = "You're logged in as root over SSH. Turning root login off would close the way you came in. Log in as an admin and run hardn through sudo."
-	wordsNoSession  = "hardn can't tell how you logged in: sshd's log has no line for this connection. Nothing that closes a way in can change."
-	wordsNoAdmin    = "No admin could log in over SSH afterwards: %s. Fix that first."
-	wordsByPassword = "You logged in with a password. Turning passwords off would close the way you came in. Log in with a key first."
-	wordsPassNoKey  = "%s would lose SSH login: %s a password and no key. Add a key in User Management first."
-	wordsMatch      = "%s, in %s, lets more in for some connections, and hardn's setting wouldn't change that. Change it there first."
-	wordsPVEKeyOnly = "Root stays key-only on Proxmox VE: the cluster's nodes log in to each other as root by key."
-	wordsPVEByPass  = "You logged in as root with a password. Making root key-only would close the way you came in. Log in as root with a key first."
-	wordsPVENoKey   = "Root would lose SSH login: %s. Add a key for root first."
-	wordsListenConf = "hardn v0.3.x's listen.conf (port %s for ssh.socket) never took effect: ssh.socket listens on %s. Moving it now couldn't be undone. Let %s through the firewall, run systemctl daemon-reload and systemctl restart ssh.socket, check a new connection to %s works, then try again."
-	wordsPVEPort    = "The SSH port stays 22 on Proxmox VE: the cluster and pve-firewall use it."
+	wordsNotRead      = "hardn can't read sshd's settings: %s. Nothing can change until it can."
+	wordsNoRunDir     = "/run/sshd isn't there yet, so sshd -T can't run. Open one SSH connection, then try again."
+	wordsRootOwn      = "You're logged in as root over SSH. Turning root login off would close the way you came in. Log in as an admin and run hardn through sudo."
+	wordsNoSession    = "hardn can't tell how you logged in: sshd's log has no line for this connection. Nothing that closes a way in can change."
+	wordsNoAdmin      = "No admin could log in over SSH afterwards: %s. Fix that first."
+	wordsByPassword   = "You logged in with a password. Turning passwords off would close the way you came in. Log in with a key first."
+	wordsPassNoKey    = "%s would lose SSH login: %s a password and no key. Add a key in User Management first."
+	wordsMatch        = "%s, in %s, lets more in for some connections, and hardn's setting wouldn't change that. Change it there first."
+	wordsPVEKeyOnly   = "Root stays key-only on Proxmox VE: the cluster's nodes log in to each other as root by key."
+	wordsPVEByPass    = "You logged in as root with a password. Making root key-only would close the way you came in. Log in as root with a key first."
+	wordsRootByPass   = wordsPVEByPass // off Proxmox VE too, where root key-only is asked
+	wordsRootNotByKey = "You logged in as root, and root can't log in by key alone: %s. Making root key-only would close the way you came in."
+	wordsPVENoKey     = "Root would lose SSH login: %s. Add a key for root first."
+	wordsListenConf   = "hardn v0.3.x's listen.conf (port %s for ssh.socket) never took effect: ssh.socket listens on %s. Moving it now couldn't be undone. Let %s through the firewall, run systemctl daemon-reload and systemctl restart ssh.socket, check a new connection to %s works, then try again."
+	wordsPVEPort      = "The SSH port stays 22 on Proxmox VE: the cluster and pve-firewall use it."
 	// Adopted by the maintainer, 2026-11-15 (design-ssh-port-sources.md §7,
 	// decision 8 (a)): the port's ufw sources are carried to the new port,
 	// and these are what still refuses.
@@ -83,6 +85,9 @@ var (
 	ErrPVEKeyOnly = errors.New("root stays key-only on Proxmox VE")
 	// ErrPVEPasswordSession: on Proxmox VE, the session is root's, by password.
 	ErrPVEPasswordSession = errors.New("the session is root's own SSH login, by password")
+	// ErrRootPasswordSession: off Proxmox VE, root key-only is asked and the
+	// session is root's, by password.
+	ErrRootPasswordSession = errors.New("the session is root's own SSH login, by password, which root key-only would close")
 	// ErrPVENoRootKey: on Proxmox VE, root could not log in by key afterwards.
 	ErrPVENoRootKey = errors.New("root could not log in by key afterwards")
 	// ErrPortRestricted: ufw lets the port sshd listens on in from some
@@ -108,6 +113,7 @@ const (
 	codeMatchMore          = "SSH_MATCH_LETS_MORE"
 	codePVEKeyOnly         = "SSH_PVE_ROOT_KEY_ONLY"
 	codePVEPasswordSession = "SSH_PVE_ROOT_PASSWORD_SESSION"
+	codeRootPassSession    = "SSH_ROOT_PASSWORD_SESSION"
 	codePVENoRootKey       = "SSH_PVE_NO_ROOT_KEY"
 	codePortRestricted     = "SSH_PORT_SOURCE_RESTRICTED"
 	codePortSession        = "SSH_PORT_SESSION_SOURCE"
@@ -195,8 +201,9 @@ func (r Reading) legacyNames() string {
 
 // session is why a change that closes a way in refuses for the session,
 // before the admins are weighed: none from a console; the session's line
-// not in sshd's log; root's own login, where root (not Proxmox VE's, which
-// stays key-only) is what closes.
+// not in sshd's log; root's own login, where root's login is what closes
+// (rootClosing: not Proxmox VE's, nor root key-only asked elsewhere, each
+// of which keeps root's key).
 func (r Reading) session(rootClosing bool) error {
 	switch {
 	case r.Console():
@@ -216,6 +223,18 @@ func (r Reading) matchMore(keyword, global string) error {
 		return nil
 	}
 	return refuse(codeMatchMore, ErrMatchMore, nil, fmt.Sprintf(wordsMatch, strings.TrimSpace(ms[0].Match.Text), path.Base(ms[0].File)))
+}
+
+// RootMatchMore is matchMore for PermitRootLogin want, on Proxmox VE for
+// prohibit-password, as rootRefusal compares a planned change: Run All's
+// refusal of its SSH Login row where nothing is planned
+// (docs/engine/design-root-login-key.md §9). Disallow's Plan, -d's, does
+// not read it.
+func (r Reading) RootMatchMore(want string) error {
+	if r.PVE {
+		want = pve.RootLogin
+	}
+	return r.matchMore("permitrootlogin", want)
 }
 
 // noAdmin refuses where no admin could log in afterwards, by key alone
@@ -239,9 +258,16 @@ func noAdmin(admins []Admin, keyOnly bool) error {
 // mock's order (gallery-ssh.md §5 decisions 2, 3): the common refusals;
 // on Proxmox VE root key-only already; then, but where root's login only
 // opens (from no) and no admin is weighed, the session, a Match block
-// letting root in more, and on Proxmox VE root's own key, elsewhere an
-// admin able to log in and become root.
-func (r Reading) rootRefusal(ctx context.Context, sys host.System) error {
+// letting root in more than want, and then the way in kept
+// (docs/engine/design-root-login-key.md §7). For "no" and
+// "forced-commands-only", which close root's shell login: a root session
+// refuses, and an admin must be able to log in and become root. For
+// prohibit-password, root key-only, on Proxmox VE and off it: a root
+// session by password refuses, and root's own key is the way in kept; with
+// none, Proxmox VE refuses (root is its way in), a root session refuses
+// (it was let in by more than a key, and would not get back in), and
+// elsewhere an admin must be able to log in and become root.
+func (r Reading) rootRefusal(ctx context.Context, sys host.System, want string) error {
 	if err := r.common(false); err != nil {
 		return err
 	}
@@ -251,23 +277,32 @@ func (r Reading) rootRefusal(ctx context.Context, sys host.System) error {
 	case r.RootValue() == "no": // root key-only opens a way in: no check of the admins
 		return nil
 	}
-	if err := r.session(true); err != nil {
+	keyOnly := r.PVE || want == pve.RootLogin // root's key stays a way in
+	if err := r.session(!keyOnly); err != nil {
 		return err
 	}
-	if err := r.matchMore("permitrootlogin", "no"); err != nil {
+	if err := r.matchMore("permitrootlogin", want); err != nil {
 		return err
 	}
-	if r.PVE { // root key-only: root's own key is the way in kept
+	if keyOnly {
 		if r.RootOwn() && !r.ByKey() {
-			return refuse(codePVEPasswordSession, ErrPVEPasswordSession, nil, wordsPVEByPass)
+			if r.PVE {
+				return refuse(codePVEPasswordSession, ErrPVEPasswordSession, nil, wordsPVEByPass)
+			}
+			return refuse(codeRootPassSession, ErrRootPasswordSession, nil, wordsRootByPass)
 		}
-		if a := r.RootPath(ctx, sys); !a.Key {
+		a := r.RootPath(ctx, sys)
+		switch {
+		case a.Key:
+			return nil
+		case r.PVE:
 			return refuse(codePVENoRootKey, ErrPVENoRootKey, nil, fmt.Sprintf(wordsPVENoKey, a.Why))
+		case r.RootOwn(): // let in by more than a key, or the key is gone: root would not get back in
+			return refuse(codeRootPassSession, ErrRootPasswordSession, nil, fmt.Sprintf(wordsRootNotByKey, a.Why))
 		}
-		return nil
 	}
-	keyOnly := !r.PasswordsOn()
-	return noAdmin(r.LoginPaths(ctx, sys, keyOnly), keyOnly)
+	passOff := !r.PasswordsOn()
+	return noAdmin(r.LoginPaths(ctx, sys, passOff), passOff)
 }
 
 // passwordRefusal is why Key-only login refuses (gallery-ssh.md §5
@@ -374,8 +409,11 @@ func directive(k, v string) migrate.Directive {
 }
 
 // Root sets PermitRootLogin: Want "no" is Disallow root login,
-// "prohibit-password" Allow root key-only; on Proxmox VE either is Root
-// key-only, prohibit-password (pve.RootLogin), which root keeps. Getenv
+// "prohibit-password" Allow root key-only, "forced-commands-only" root by
+// a key with a forced command only, checked as "no" is
+// (docs/engine/design-root-login-key.md, decision 5 (a)); on Proxmox VE
+// each is Root key-only, prohibit-password (pve.RootLogin), which root
+// keeps. Getenv
 // looks up hardn's environment for the session user (users.Read). Its zero
 // value (Want "") plans nothing: engine.ErrNotMigrated.
 type Root struct {
@@ -384,16 +422,27 @@ type Root struct {
 	Getenv func(string) string
 }
 
+// ForcedCommandsOnly is sshd's PermitRootLogin forced-commands-only.
+const ForcedCommandsOnly = "forced-commands-only"
+
+// valid is whether Want is a value Root sets; fs.ErrInvalid otherwise,
+// engine.ErrNotMigrated for none.
+func (c Root) valid() error {
+	switch c.Want {
+	case "":
+		return engine.ErrNotMigrated
+	case "no", pve.RootLogin, ForcedCommandsOnly:
+		return nil
+	}
+	return fmt.Errorf("sshchange: PermitRootLogin %q: %w", c.Want, fs.ErrInvalid)
+}
+
 // Plan reads the host (Read, with in.Session), refuses as rootRefusal
 // does, and plans PermitRootLogin through steps.PlanSSH; nothing where
 // sshd -T shows it already (off Proxmox VE).
 func (c Root) Plan(ctx context.Context, sys host.System, in engine.Input) ([]engine.Change, error) {
-	switch c.Want {
-	case "":
-		return nil, engine.ErrNotMigrated
-	case "no", pve.RootLogin:
-	default:
-		return nil, fmt.Errorf("sshchange: PermitRootLogin %q: %w", c.Want, fs.ErrInvalid)
+	if err := c.valid(); err != nil {
+		return nil, err
 	}
 	r, err := Read(ctx, sys, in.Facts, in.Config, in.Session, c.Getenv)
 	if err != nil {
@@ -405,19 +454,25 @@ func (c Root) Plan(ctx context.Context, sys host.System, in engine.Input) ([]eng
 	} else if r.common(false) == nil && r.RootValue() == want {
 		return nil, nil
 	}
-	if err := r.rootRefusal(ctx, sys); err != nil {
+	if err := r.rootRefusal(ctx, sys, want); err != nil {
 		return nil, err
 	}
 	return r.planSSH(ctx, sys, in, c.ID(), steps.SSH{Set: []migrate.Directive{directive("PermitRootLogin", want)}})
 }
 
-// Disallow is Disallow root login as -d and Run All plan it: Root, with
-// Want "no", never loosening root's login. Root login already off (sshd
+// Disallow is root login tightened as -d and Run All plan it: Root, never
+// loosening root's login (docs/engine/design-root-login-key.md, decision 4
+// (a)). Want "no", -d's, and Run All's for permitRootLogin "no": root
+// login already off (sshd
 // -T's PermitRootLogin no) is nothing to change, on Proxmox VE as
 // elsewhere, though there Root would plan root key-only
 // (prohibit-password), which only the screen's Root key-only item offers;
 // root key-only already there (ErrPVEKeyOnly, SSH_PVE_ROOT_KEY_ONLY) is
-// nothing to change too, as a flag and Run All are idempotent.
+// nothing to change too, as a flag and Run All are idempotent. Want
+// "prohibit-password" or "forced-commands-only", Run All's for those
+// values: planned from "yes" alone, off Proxmox VE; from "no" or the other
+// of the two nothing is planned, as neither is the stricter in every
+// case. On Proxmox VE every Want is root key-only, as "no" is.
 type Disallow struct{ Root }
 
 // Plan is Root's, with Proxmox VE's root key-only already, and root's
@@ -427,11 +482,14 @@ type Disallow struct{ Root }
 // VE's check of the candidate may refuse (an AllowUsers leaving root out),
 // is not planned at all.
 func (c Disallow) Plan(ctx context.Context, sys host.System, in engine.Input) ([]engine.Change, error) {
+	if err := c.valid(); err != nil {
+		return nil, err
+	}
 	r, err := Read(ctx, sys, in.Facts, in.Config, in.Session, c.Getenv)
 	if err != nil {
 		return nil, err
 	}
-	if r.PVE && r.common(false) == nil && r.RootValue() == "no" { // root key-only would loosen it: the screen's item
+	if r.common(false) == nil && r.tight(c.Want) {
 		return nil, nil
 	}
 	cs, err := c.Root.Plan(ctx, sys, in)
@@ -439,6 +497,15 @@ func (c Disallow) Plan(ctx context.Context, sys host.System, in engine.Input) ([
 		return nil, nil
 	}
 	return cs, err
+}
+
+// tight reports whether sshd's PermitRootLogin, read, is already what
+// Disallow leaves alone for want: "no" anywhere (root key-only would
+// loosen it on Proxmox VE: the screen's item); and, off Proxmox VE with
+// want prohibit-password or forced-commands-only, any value but "yes".
+func (r Reading) tight(want string) bool {
+	v := r.RootValue()
+	return v == "no" || (!r.PVE && want != "no" && v != "yes")
 }
 
 // AuthAction is what Auth's Plan does.

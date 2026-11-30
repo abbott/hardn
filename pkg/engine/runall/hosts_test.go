@@ -41,19 +41,23 @@ var clock = func() time.Time { return time.Date(2026, 11, 4, 12, 0, 0, 0, time.U
 var nameservers = []string{"192.0.2.54", "2001:db8::54"}
 
 // askYML is hardn.yml asking user with the key of seed, sshPort port, the
-// two nameservers, backups on, and enableUfwSshPolicy, configureDns and
-// disableRootSSH true; enableAutoUpdates as updates says.
+// two nameservers, backups on, enableUfwSshPolicy and configureDns true,
+// and permitRootLogin "no"; enableAutoUpdates as updates says.
 func askYML(user string, seed byte, port int, updates bool) string {
 	return "username: " + user + "\nsshKeys:\n  - \"" + synthKey(seed, user+"@laptop-1") + "\"\n" +
 		fmt.Sprintf("sshPort: %d\n", port) +
 		"nameservers:\n  - \"" + nameservers[0] + "\"\n  - \"" + nameservers[1] + "\"\n" +
 		"enableBackups: true\nbackupPath: /var/backups/hardn\n" +
 		fmt.Sprintf("enableAutoUpdates: %v\n", updates) +
-		"enableUfwSshPolicy: true\nconfigureDns: true\ndisableRootSSH: true\n"
+		"enableUfwSshPolicy: true\nconfigureDns: true\n" + rootNoYML
 }
 
-// defaultYML is hardn.yml as origin/main's SaveConfig writes it with no
-// answer given: it asks Run All for nothing.
+// rootNoYML is askYML's line for root login.
+const rootNoYML = "permitRootLogin: \"no\"\n"
+
+// defaultYML is a hardn.yml that asks Run All for nothing: every key at
+// its default and no permitRootLogin line. Not the file hardn creates,
+// whose permitRootLogin: false asks for root login off.
 const defaultYML = "username: \"\"\nsshKeys: []\nsshPort: 22\nnameservers: []\nenableBackups: true\nbackupPath: /var/backups/hardn\n" +
 	"enableAutoUpdates: false\nenableUfwSshPolicy: false\nconfigureDns: false\ndisableRootSSH: false\n"
 

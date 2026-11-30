@@ -17,7 +17,8 @@ $
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mkeys and no sudo rule, alice the admin; hardn through su from␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mgeorge's session. hardn.yml: george with a key, port 22, two␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mnameservers, backups on, and enableAutoUpdates,␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156menableUfwSshPolicy, configureDns and disableRootSSH true.␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156menableUfwSshPolicy and configureDns true, permitRootLogin␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156m"no".␛[m$
 $
 ␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mRun All␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
 $
@@ -120,7 +121,8 @@ $
 # keys and no sudo rule, alice the admin; hardn through su from$
 # george's session. hardn.yml: george with a key, port 22, two$
 # nameservers, backups on, and enableAutoUpdates,$
-# enableUfwSshPolicy, configureDns and disableRootSSH true.$
+# enableUfwSshPolicy and configureDns true, permitRootLogin$
+# "no".$
 $
 # Run All ######################################################$
 $
@@ -224,8 +226,8 @@ $
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mhas keys and no sudo rule, alice the admin; hardn through␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156msu from george's session. hardn.yml: george with a key,␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mport 22, two nameservers, backups on, and␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156menableAutoUpdates, enableUfwSshPolicy, configureDns and␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mdisableRootSSH true.␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156menableAutoUpdates, enableUfwSshPolicy and configureDns␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mtrue, permitRootLogin "no".␛[m$
 $
 ␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mRun All␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
 $

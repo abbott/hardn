@@ -34,7 +34,7 @@ const runAllTestVersion = "0.4.0"
 // nameservers and the firewall (which the host, without ufw, refuses):
 // one lockout-risk plan of root login off and the nameservers, the
 // firewall skipped.
-const runAllYML = "disableRootSSH: true\nenableUfwSshPolicy: true\nconfigureDns: true\nnameservers:\n  - 192.0.2.53\n  - 192.0.2.54\n"
+const runAllYML = "permitRootLogin: \"no\"\nenableUfwSshPolicy: true\nconfigureDns: true\nnameservers:\n  - 192.0.2.53\n  - 192.0.2.54\n"
 
 // newRunAllHost is newSSHHost's host name with hardn.yml yml, as hardn
 // reads it there, and the commands Auto Updates' check runs on Debian

@@ -42,6 +42,8 @@ const (
 	askPort     = "Enter SSH port [%d]"
 	askUsername = "Enter username (Enter for none)"
 	askTimeout  = "Enter confirm timeout (Enter for %s)"
+	askRoot     = "Enter root login, as sshd's PermitRootLogin"
+	askRootNow  = "Enter root login [%s]"
 	askKey      = "Enter SSH public key"
 	askNTP      = "Enter NTP server"
 	askSyslog   = "Enter syslog server"
@@ -63,6 +65,7 @@ const (
 	badIPv6    = "An IPv6 address, which hardn does not set yet"
 	badHost    = "Not an IPv4 address or a host name"
 	badProto   = "Not udp, tcp or tls"
+	badRoot    = "Not no, prohibit-password, forced-commands-only or yes"
 	// Where a saved key acts (decision 5 (a)).
 	actsRunAll = "Run All applies it."
 	actsNTP    = "Set them under NTP Settings, or with Run All."
@@ -78,14 +81,13 @@ const (
 // acts is the line after a key's save; a key with none says nothing:
 // confirmTimeout acts at once.
 var acts = map[string]string{
-	"username": actsRunAll, "sshKeys": actsRunAll, "disableRootSSH": actsRunAll, "enableUfwSshPolicy": actsRunAll,
+	"username": actsRunAll, "sshKeys": actsRunAll, config.RootLoginKey: actsRunAll, "enableUfwSshPolicy": actsRunAll,
 	"configureDns": actsRunAll, "kernel": actsRunAll, "enableAutoUpdates": actsRunAll,
 	"ntpServers": actsNTP, "syslogServers": actsSyslog, "sshPort": actsPort, "checkReleases": actsStart,
 }
 
 // toggles are the yes/no keys, each with its field of the configuration.
 var toggles = map[string]func(*config.Config) *bool{
-	"disableRootSSH":     func(c *config.Config) *bool { return &c.DisableRootSSH },
 	"enableUfwSshPolicy": func(c *config.Config) *bool { return &c.EnableUfwSshPolicy },
 	"configureDns":       func(c *config.Config) *bool { return &c.ConfigureDns },
 	"kernel":             func(c *config.Config) *bool { return &c.KernelSettings },
@@ -196,6 +198,20 @@ func (r *runner) edit(ctx context.Context, key string) error {
 			return nil
 		}}
 		return r.save(ctx, key, one(f), fmt.Sprintf(askSave, key), func(c *config.Config) { c.Username = entry })
+	case config.RootLoginKey:
+		// Typed, and checked against sshd's four values, as a syslog
+		// server's protocol is (design-root-login-key.md, decision 7 (a)).
+		// Enter keeps the value hardn.yml asks; with none, a value is typed.
+		f := &form.Text{Title: askRoot, Value: &entry, Validate: func(s string) error {
+			if !config.RootLogin(s).Valid() {
+				return errors.New(badRoot)
+			}
+			return nil
+		}}
+		if now, ok := cfg.RootLoginAsked(); ok {
+			f.Title, f.Default = fmt.Sprintf(askRootNow, now), string(now)
+		}
+		return r.save(ctx, key, one(f), fmt.Sprintf(askSave, key), func(c *config.Config) { _ = c.SetRootLogin(config.RootLogin(entry)) })
 	case "confirmTimeout":
 		f := &form.Text{Title: fmt.Sprintf(askTimeout, short(revert.DefaultTimeout.String())), Value: &entry, Validate: func(s string) error {
 			if s == "" {

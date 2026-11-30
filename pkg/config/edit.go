@@ -132,6 +132,26 @@ func edit(original []byte, to *Config, write bool, settings []string) ([]byte, e
 			return nil, err
 		}
 	}
+	if slices.Contains(settings, rootLoginKey) && from.oldRootSpelling() {
+		// sshd's old spelling reads as the new one. It is the file's
+		// value all the same: a save of the key writes the new one over
+		// it, so that its warning stops.
+		was = &yaml.Node{Kind: yaml.MappingNode, Tag: "!!map", Content: slices.Clone(was.Content)}
+		for i := 0; i+1 < len(was.Content); i += 2 {
+			if was.Content[i].Value == rootLoginKey {
+				was.Content[i+1] = &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!str", Value: withoutPassword}
+			}
+		}
+	}
+	// A configuration that gives permitRootLogin no value takes no line
+	// out of the file: the file's value stays.
+	for i := 0; i+1 < len(want.Content); i += 2 {
+		if v := want.Content[i+1]; want.Content[i].Value == rootLoginKey && v.Kind == yaml.ScalarNode && v.Tag == "!!null" {
+			if w := valueOf(was, rootLoginKey); w != nil {
+				want.Content[i+1] = w
+			}
+		}
+	}
 	if write {
 		// A named setting the file gives no value has no value before
 		// the edit, so that it differs from any, its default too.
@@ -177,7 +197,8 @@ func edit(original []byte, to *Config, write bool, settings []string) ([]byte, e
 }
 
 // tree is c as a YAML mapping, setting by setting, in the configuration's
-// order (canonical: permitRootLogin as its string), and with a setting yaml.v3 leaves out when empty
+// order (canonical: permitRootLogin as its string, or null where the
+// configuration gives it no value), and with a setting yaml.v3 leaves out when empty
 // (omitempty, confirmTimeout) given its empty value, at the end.
 func tree(c *Config) (*yaml.Node, error) {
 	n, err := c.canonical()
@@ -185,6 +206,15 @@ func tree(c *Config) (*yaml.Node, error) {
 		return nil, fmt.Errorf("config: %w", err)
 	}
 	out := &yaml.Node{Kind: yaml.MappingNode, Tag: "!!map", Content: n.Content}
+	if !c.hasRootLine() && !c.PermitRootLogin {
+		// No permitRootLogin line (decision 3): no value, which differs
+		// from a "no" given, so that SetRootLogin's "no" is written.
+		for i := 0; i+1 < len(out.Content); i += 2 {
+			if out.Content[i].Value == rootLoginKey {
+				out.Content[i+1] = &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!null", Value: "null"}
+			}
+		}
+	}
 	t := reflect.TypeFor[plain]()
 	for i := range t.NumField() {
 		f := t.Field(i)

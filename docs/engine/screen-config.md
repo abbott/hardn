@@ -53,7 +53,7 @@ Main menu 8 opens a menu, not this screen (the maintainer, 2026-11-14):
 - **"Path" and "From" are the file hardn read**, not what is there now: `Config.Path()` and how the file was found at load. A file the first run's offer created says "Search path" where it is on it, and has no "From" otherwise.
 - **`dryRun` and `username` are the file's, not the session's.** `-n` sets `Config.DryRun` and `-u` sets `Config.Username` for the session; the screen shows `FileDryRun()` and `FileUsername()`, the string the loader read (`0755`, not 493).
 - **A configuration loaded from no file reads as none read**: "None found", or "not found" for a path `-f` or `HARDN_CONFIG` named at load.
-- **As the loader reads it:** a null keeps the default, an empty `confirmTimeout` is the default, `disableRoot` sets `disableRootSSH` unless the file has `disableRootSSH` too. "Not used" is in the start-up warning's order; a mistyped key is not listed.
+- **As the loader reads it:** a null keeps the default, an empty `confirmTimeout` is the default, `disableRoot` sets `disableRootSSH` unless the file has `disableRootSSH` too (*since `next/root-login-key`, 2026-11-29: the row is `permitRootLogin`, what the file asks, and `disableRootSSH` has none: [design-root-login-key.md](design-root-login-key.md) §9*). "Not used" is in the start-up warning's order; a mistyped key is not listed.
 - **Every string from the file, and the path, goes through `logview.Safe`.** `sshKeys` is a count, never a key.
 - `Options.Found` is `config.Found` itself, not a second struct. The main menu's field is `Configuration`: `Options.Config` is the configuration.
 

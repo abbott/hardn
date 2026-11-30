@@ -210,6 +210,7 @@ sshchange.ErrPasswordSession SSH_PASSWORD_SESSION
 sshchange.ErrPasswordsUnfixed SSH_PASSWORDS_UNFIXED
 sshchange.ErrPortRestricted SSH_PORT_SOURCE_RESTRICTED
 sshchange.ErrPortSession SSH_PORT_SESSION_SOURCE
+sshchange.ErrRootPasswordSession SSH_ROOT_PASSWORD_SESSION
 sshchange.ErrRootSession SSH_ROOT_SESSION
 sshchange.ErrUpgradeUnknown SSH_UPGRADE_UNKNOWN
 sshchange.ErrUserDenied SSH_USER_DENIED

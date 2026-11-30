@@ -17,7 +17,8 @@ $
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mand inactive, no rule, and the nameservers set: Enable and␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mroot login off in one plan. hardn.yml: george with a key, port␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156m22, two nameservers, backups on, and enableAutoUpdates,␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156menableUfwSshPolicy, configureDns and disableRootSSH true.␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156menableUfwSshPolicy and configureDns true, permitRootLogin␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156m"no".␛[m$
 $
 ␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mRun All␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
 $
@@ -176,7 +177,8 @@ $
 # and inactive, no rule, and the nameservers set: Enable and$
 # root login off in one plan. hardn.yml: george with a key, port$
 # 22, two nameservers, backups on, and enableAutoUpdates,$
-# enableUfwSshPolicy, configureDns and disableRootSSH true.$
+# enableUfwSshPolicy and configureDns true, permitRootLogin$
+# "no".$
 $
 # Run All ######################################################$
 $
@@ -336,8 +338,8 @@ $
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156minstalled and inactive, no rule, and the nameservers set:␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mEnable and root login off in one plan. hardn.yml: george␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mwith a key, port 22, two nameservers, backups on, and␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156menableAutoUpdates, enableUfwSshPolicy, configureDns and␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mdisableRootSSH true.␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156menableAutoUpdates, enableUfwSshPolicy and configureDns␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mtrue, permitRootLogin "no".␛[m$
 $
 ␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mRun All␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
 $

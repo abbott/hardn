@@ -16,8 +16,8 @@ $
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mweb-01.example.net runs Debian 13. Root alone, logged in by␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mkey; no ufw, no unattended-upgrades. hardn.yml: george with a␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mkey, port 22, two nameservers, backups on, and␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156menableAutoUpdates, enableUfwSshPolicy, configureDns and␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mdisableRootSSH true. The design problem: george doesn't exist␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156menableAutoUpdates, enableUfwSshPolicy and configureDns true,␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mpermitRootLogin "no". The design problem: george doesn't exist␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mwhen root login is planned.␛[m$
 $
 ␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mRun All␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
@@ -220,8 +220,8 @@ $
 # web-01.example.net runs Debian 13. Root alone, logged in by$
 # key; no ufw, no unattended-upgrades. hardn.yml: george with a$
 # key, port 22, two nameservers, backups on, and$
-# enableAutoUpdates, enableUfwSshPolicy, configureDns and$
-# disableRootSSH true. The design problem: george doesn't exist$
+# enableAutoUpdates, enableUfwSshPolicy and configureDns true,$
+# permitRootLogin "no". The design problem: george doesn't exist$
 # when root login is planned.$
 $
 # Run All ######################################################$
@@ -425,9 +425,9 @@ $
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mweb-01.example.net runs Debian 13. Root alone, logged in␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mby key; no ufw, no unattended-upgrades. hardn.yml: george␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mwith a key, port 22, two nameservers, backups on, and␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156menableAutoUpdates, enableUfwSshPolicy, configureDns and␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mdisableRootSSH true. The design problem: george doesn't␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mexist when root login is planned.␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156menableAutoUpdates, enableUfwSshPolicy and configureDns␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mtrue, permitRootLogin "no". The design problem: george␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mdoesn't exist when root login is planned.␛[m$
 $
 ␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mRun All␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
 $
@@ -661,8 +661,8 @@ $
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mweb-01.example.net runs Debian 13. Root alone, logged in by␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mkey; no ufw, no unattended-upgrades. hardn.yml: george with a␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mkey, port 22, two nameservers, backups on, and␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156menableAutoUpdates, enableUfwSshPolicy, configureDns and␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mdisableRootSSH true. The design problem: george doesn't exist␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156menableAutoUpdates, enableUfwSshPolicy and configureDns true,␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mpermitRootLogin "no". The design problem: george doesn't exist␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mwhen root login is planned.␛[m$
 $
 ␛[38;2;43;47;59m#␛[m ␛[1;38;2;192;196;216mRun All␛[m ␛[38;2;43;47;59m######################################################␛[m$
@@ -865,8 +865,8 @@ $
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mweb-01.example.net runs Debian 13. Root alone, logged in by␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mkey; no ufw, no unattended-upgrades. hardn.yml: george with a␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mkey, port 22, two nameservers, backups on, and␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156menableAutoUpdates, enableUfwSshPolicy, configureDns and␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mdisableRootSSH true. The design problem: george doesn't exist␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156menableAutoUpdates, enableUfwSshPolicy and configureDns true,␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mpermitRootLogin "no". The design problem: george doesn't exist␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mwhen root login is planned.␛[m$
 $
 ␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mRun All␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
@@ -1069,8 +1069,8 @@ $
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mweb-01.example.net runs Debian 13. Root alone, logged in by␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mkey; no ufw, no unattended-upgrades. hardn.yml: george with a␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mkey, port 22, two nameservers, backups on, and␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156menableAutoUpdates, enableUfwSshPolicy, configureDns and␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mdisableRootSSH true. The design problem: george doesn't exist␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156menableAutoUpdates, enableUfwSshPolicy and configureDns true,␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mpermitRootLogin "no". The design problem: george doesn't exist␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mwhen root login is planned.␛[m$
 $
 ␛[38;2;43;47;59m#␛[m ␛[1;38;2;192;196;216mRun All␛[m ␛[38;2;43;47;59m######################################################␛[m$

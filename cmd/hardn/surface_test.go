@@ -17,16 +17,23 @@ import (
 	"github.com/abbott/hardn/pkg/ui/term"
 )
 
-// TestDisableRootWarning: hardn.yml's disableRoot, v0.3.2's name, is read
-// as disableRootSSH and warned about on stderr where the configuration
-// loads, with the file and line, naming disableRootSSH; with both set,
-// disableRootSSH wins, and the warning says so.
+// TestDisableRootWarning: hardn.yml's disableRootSSH, deprecated for
+// permitRootLogin (docs/engine/design-root-login-key.md, decision 2 (a)),
+// and disableRoot, its v0.3.2 name, are warned about on stderr where the
+// configuration loads, with the file and line, in §3's words; with
+// permitRootLogin set too, the warning says that key is used; with both
+// old names set, disableRootSSH wins, and the warning says so.
 func TestDisableRootWarning(t *testing.T) {
 	for _, tc := range []struct {
 		name, file, words string
 		want              bool
 	}{
-		{"disableRoot alone", "username: alice\ndisableRoot: true\n", "hardn.yml: disableRoot (line 2) is now disableRootSSH", true},
+		{"disableRootSSH alone", "username: alice\ndisableRootSSH: true\n",
+			`hardn.yml: disableRootSSH (line 2) is deprecated; write permitRootLogin: "no", which means the same`, true},
+		{"disableRootSSH and permitRootLogin", "permitRootLogin: \"yes\"\ndisableRootSSH: true\n",
+			"hardn.yml: disableRootSSH (line 2) is deprecated; permitRootLogin, which this file sets too, is used", true},
+		{"disableRoot alone", "username: alice\ndisableRoot: true\n",
+			`hardn.yml: disableRoot (line 2) is deprecated; write permitRootLogin: "no", which means the same`, true},
 		{"both", "disableRoot: true\ndisableRootSSH: false\n",
 			"hardn.yml: disableRoot (line 1) is now disableRootSSH, which this file sets too; disableRootSSH is used", false},
 	} {
@@ -48,7 +55,7 @@ func TestDisableRootWarning(t *testing.T) {
 			}, "-n", "-r")
 			// Compared without white space: the warning opens with the
 			// temporary file's full path, which the wrap cuts (nospace).
-			if got := nospace(flat(r.stderr)); !strings.Contains(got, nospace(tc.words)) || strings.Count(got, "disableRoot(line") != 1 {
+			if got := nospace(flat(r.stderr)); !strings.Contains(got, nospace(tc.words)) || strings.Count(got, "(line") != 1 {
 				t.Errorf("stderr lacks %q once:\n%s", tc.words, r.stderr)
 			}
 			if cfg == nil || cfg.DisableRootSSH != tc.want {

@@ -49,7 +49,7 @@ Each row is Run All's outcome alone (decision 10 (a)); the states are the main m
 | port | `sshPort: 2020`: the SSH Port row says "SSH Login's: 2020"; the rest as debian13 |
 | pve9 | Root key-only and the nameservers. User refused (no sudo on Proxmox VE), Firewall refused (pve-firewall is read only), Auto Updates Not Applicable |
 | container | LXC: root login off alone. DNS Not Applicable; the firewall applies and is on |
-| nothing-asked | A default hardn.yml: every row "Nothing asked", the item unavailable |
+| nothing-asked | A hardn.yml that asks nothing, with no `permitRootLogin` line: every row "Nothing asked", the item unavailable. Not the file hardn creates, which asks for root login off |
 | refused | Auto Updates refuses (timer off): its row says so, the warning repeats it in full before the plan, the rest is planned |
 | pending | A port change waits for `hardn confirm`: every row asked of and the item say "Change pending", choosing it says SSH Login's words, nothing planned |
 | ufw-inactive | ufw installed and inactive, `ss` there, george's session, the nameservers set: Enable planned, root login off "After the firewall: run Run All again" (decision 5 (a)); the two in one plan the engine refuses whole (§7) |

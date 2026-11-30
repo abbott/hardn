@@ -137,7 +137,9 @@ func Print(o PrintOptions) error {
 //
 // A value is the file's where the file gives its key a value (Config.FileSets): a
 // null keeps the default, as the loader reads it, and so does an empty
-// confirmTimeout; disableRoot sets disableRootSSH. sshKeys is a count, never a key.
+// confirmTimeout; permitRootLogin's is what hardn.yml asks (Config.RootLoginAsked),
+// the deprecated disableRootSSH: true as "no", and "Not set" where it asks nothing.
+// sshKeys is a count, never a key.
 // Every string of the file's is made safe to show (logview.Safe).
 func View(cfg *config.Config, found config.Found) screen.Config {
 	v := screen.Config{Values: map[string]screen.ConfigValue{}}
@@ -155,6 +157,9 @@ func View(cfg *config.Config, found config.Found) screen.Config {
 	v.Path = logview.Safe(v.Path)
 	for k, t := range texts(cfg) {
 		set := cfg.FileSets(k) && (k != "confirmTimeout" || cfg.ConfirmTimeout != "")
+		if k == config.RootLoginKey {
+			_, set = cfg.RootLoginAsked()
+		}
 		v.Values[k] = screen.ConfigValue{Text: logview.Safe(t), Set: set}
 	}
 	v.Unused = unused(cfg)
@@ -192,7 +197,7 @@ func texts(cfg *config.Config) map[string]string {
 	}
 	return map[string]string{
 		"username": cfg.FileUsername(), "adminNoPassword": strconv.FormatBool(cfg.AdminNoPassword), "sshKeys": sshKeys,
-		"sshPort": strconv.Itoa(cfg.SshPort), "disableRootSSH": strconv.FormatBool(cfg.DisableRootSSH), "sshConfigFile": cfg.SshConfigFile,
+		"sshPort": strconv.Itoa(cfg.SshPort), config.RootLoginKey: rootLogin(cfg), "sshConfigFile": cfg.SshConfigFile,
 		"sshAllowedUsers":    allowedUsers(cfg),
 		"enableUfwSshPolicy": strconv.FormatBool(cfg.EnableUfwSshPolicy), "ufwAppProfiles": profiles, "ufwTrustedInterfaces": list(cfg.UfwTrustedInterfaces),
 		"configureDns": strconv.FormatBool(cfg.ConfigureDns), "nameservers": list(cfg.Nameservers),
@@ -203,6 +208,13 @@ func texts(cfg *config.Config) map[string]string {
 		"enableBackups":     strconv.FormatBool(cfg.EnableBackups), "backupPath": cfg.BackupPath,
 		"dryRun": strconv.FormatBool(cfg.FileDryRun()), "confirmTimeout": timeout, "checkReleases": strconv.FormatBool(cfg.CheckReleases),
 	}
+}
+
+// rootLogin is permitRootLogin as hardn.yml asks it, one of sshd's four
+// values; "" where it asks nothing (no line: Not set).
+func rootLogin(cfg *config.Config) string {
+	r, _ := cfg.RootLoginAsked()
+	return string(r)
 }
 
 // logServers is syslogServers as its row says the servers, addresses
@@ -253,15 +265,12 @@ func timeServers(cfg *config.Config) string {
 
 // unused are the keys of cfg's file that nothing reads, in the order of hardn's
 // start-up warning (cmd/hardn's loadWarnings): logFile where it names another path
-// (logview.Elsewhere), permitRootLogin where it is not the default, then the retired
+// (logview.Elsewhere), then the retired
 // keys (Config.Retired), each with its value where that is one word or number.
 func unused(cfg *config.Config) []screen.ConfigUnused {
 	var out []screen.ConfigUnused
 	if p := logview.Elsewhere(cfg.LogFile); p != "" {
 		out = append(out, screen.ConfigUnused{Key: "logFile", Value: logview.Safe(p)})
-	}
-	if r := cfg.RootLogin(); r != config.DefaultConfig().RootLogin() {
-		out = append(out, screen.ConfigUnused{Key: "permitRootLogin", Value: string(r)})
 	}
 	for _, k := range cfg.Retired() {
 		out = append(out, screen.ConfigUnused{Key: k, Value: logview.Safe(cfg.FileWord(k))})

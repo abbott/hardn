@@ -16,7 +16,7 @@ import (
 )
 
 // configYML is a typical hardn.yml, with one key nothing reads.
-const configYML = "username: alice\nsshPort: 2020\ndisableRootSSH: true\nconfigureDns: true\nnameservers:\n  - 192.0.2.53\n  - 192.0.2.54\nenableLynis: true\n"
+const configYML = "username: alice\nsshPort: 2020\npermitRootLogin: \"no\"\nconfigureDns: true\nnameservers:\n  - 192.0.2.53\n  - 192.0.2.54\nenableLynis: true\n"
 
 // configReport is hardn config off a terminal for configYML at PATH, found on the
 // search path.
@@ -36,7 +36,7 @@ const configReport = `# Configuration ##########################################
   SSH ----------------------------------------------------------
 
    -  sshPort              2020
-   -  disableRootSSH       true
+   -  permitRootLogin      no
    -  sshAllowedUsers      None (default)
    -  sshConfigFile        /etc/ssh/sshd_config.d/hardn.conf (default)
 

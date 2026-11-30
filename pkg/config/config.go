@@ -110,7 +110,12 @@ type Config struct {
 	EnableAutoUpdates  bool `yaml:"enableAutoUpdates"`
 	EnableUfwSshPolicy bool `yaml:"enableUfwSshPolicy"`
 	ConfigureDns       bool `yaml:"configureDns"`
-	DisableRootSSH     bool `yaml:"disableRootSSH"`
+	// DisableRootSSH is deprecated for permitRootLogin
+	// (docs/engine/design-root-login-key.md, decision 2 (a)): still read,
+	// true as permitRootLogin: "no" where the file has no permitRootLogin
+	// line (RootLoginAsked), and not written when false, so a hardn.yml
+	// hardn creates holds none.
+	DisableRootSSH bool `yaml:"disableRootSSH,omitempty"`
 
 	// loaded is what the YAML said beyond the fields: permitRootLogin's
 	// string value and the deprecated forms read, and the path LoadConfig

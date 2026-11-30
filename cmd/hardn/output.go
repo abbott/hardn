@@ -255,6 +255,11 @@ func allowedUsersNote(c *config.Config) string {
 	return allowedUsersUsed
 }
 
+// permitRootLogin has no note of its own at start
+// (docs/engine/design-root-login-key.md §5): hardn reads no sshd at start,
+// so it could not tell a host already at the file's value. Run All's plan
+// is the notice.
+
 // logFileNotUsed is decision 6 (a)'s warning, and the Logs screen's row.
 const logFileNotUsed = "hardn.yml's logFile, %s, isn't used"
 
@@ -269,34 +274,19 @@ const logFileNotUsed = "hardn.yml's logFile, %s, isn't used"
 const keyNotUsed = "hardn.yml's %s isn't used"
 
 // notUsed are the keys of c that nothing in hardn reads and that hold a
-// value other than config.DefaultConfig's: permitRootLogin (as RootLogin
-// reads it, so that the bool of §3.17, which loadWarnings already says is
-// deprecated, warns here only where it is true), then the keys Config has
+// value other than the old default: the keys Config has
 // no field for (config.Retired, read from the file's own keys):
 // sshListenAddress, sshKeyPath, the ufw policies,
 // ufwAllowedPorts, enableAppArmor, enableLynis, the keys the legacy
 // package, sources and localization code read, logsconfig, and
 // sudoNoPassword. A value equal to the
 // default never warns: origin/main's SaveConfig writes the defaults into
-// every file it saves, so it is hardn's, not the file's. disableRootSSH is read:
-// true, Run All turns root login off (decision 4 (a)), so it warns no more.
+// every file it saves, so it is hardn's, not the file's. permitRootLogin
+// is read: Run All sets root login to its value
+// (docs/engine/design-root-login-key.md, decision 1), so it warns no more.
 // sshPort and sshConfigFile, SSH Login's port form's default and Move old
 // settings' old file, and sshPort Run All's too, never warn.
-func notUsed(c *config.Config) []string {
-	d := config.DefaultConfig()
-	var keys []string
-	for _, k := range []struct {
-		key string
-		set bool
-	}{
-		{"permitRootLogin", c.RootLogin() != d.RootLogin()},
-	} {
-		if k.set {
-			keys = append(keys, k.key)
-		}
-	}
-	return append(keys, c.Retired()...)
-}
+func notUsed(c *config.Config) []string { return c.Retired() }
 
 // deprecationWarnings renders deps as one Warning callout, a line for each
 // after the file path it was read from (component.Messages: a run of

@@ -32,7 +32,7 @@ $
   ␛[1;38;2;129;134;156mSSH␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216msshPort␛[m              ␛[38;2;129;134;156m2222␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mdisableRootSSH␛[m       ␛[38;2;129;134;156mtrue␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mpermitRootLogin␛[m      ␛[38;2;129;134;156mno␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216msshAllowedUsers␛[m      ␛[38;2;129;134;156mNone␛[m ␛[38;2;129;134;156m(default)␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216msshConfigFile␛[m$
       ␛[38;2;129;134;156m/etc/ssh/sshd_config.d/hardn.conf␛[m ␛[38;2;129;134;156m(default)␛[m$
@@ -89,7 +89,7 @@ $
    ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216musername␛[m             ␛[38;2;129;134;156mgeorge␛[m$
    ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216msshKeys␛[m              ␛[38;2;129;134;156m1 key␛[m$
    ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216msshPort␛[m              ␛[38;2;129;134;156m2222␛[m$
-   ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mdisableRootSSH␛[m       ␛[38;2;129;134;156mtrue␛[m$
+   ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mpermitRootLogin␛[m      ␛[38;2;129;134;156mno␛[m$
    ␛[1;38;2;192;196;216m5)␛[m ␛[38;2;192;196;216menableUfwSshPolicy␛[m   ␛[38;2;129;134;156mtrue␛[m$
    ␛[1;38;2;192;196;216m6)␛[m ␛[38;2;192;196;216mconfigureDns␛[m         ␛[38;2;129;134;156mtrue␛[m$
    ␛[1;38;2;192;196;216m7)␛[m ␛[38;2;192;196;216msyslogServers␛[m        ␛[38;2;129;134;156mNone␛[m$
@@ -119,7 +119,7 @@ $
       ␛[38;2;129;134;156m↪AQEBAQEBAQEB george@laptop-1"␛[m$
       ␛[38;2;231;70;105m-sshPort: 2222␛[m$
       ␛[38;2;112;212;127m+sshPort: 2022␛[m$
-      ␛[38;2;129;134;156m disableRootSSH: true␛[m$
+      ␛[38;2;129;134;156m permitRootLogin: "no"␛[m$
       ␛[38;2;129;134;156m enableUfwSshPolicy: true␛[m$
       ␛[38;2;129;134;156m ufwAppProfiles:␛[m$
 $
@@ -139,7 +139,7 @@ $
    ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216musername␛[m             ␛[38;2;129;134;156mgeorge␛[m$
    ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216msshKeys␛[m              ␛[38;2;129;134;156m1 key␛[m$
    ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216msshPort␛[m              ␛[38;2;129;134;156m2022␛[m$
-   ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mdisableRootSSH␛[m       ␛[38;2;129;134;156mtrue␛[m$
+   ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mpermitRootLogin␛[m      ␛[38;2;129;134;156mno␛[m$
    ␛[1;38;2;192;196;216m5)␛[m ␛[38;2;192;196;216menableUfwSshPolicy␛[m   ␛[38;2;129;134;156mtrue␛[m$
    ␛[1;38;2;192;196;216m6)␛[m ␛[38;2;192;196;216mconfigureDns␛[m         ␛[38;2;129;134;156mtrue␛[m$
    ␛[1;38;2;192;196;216m7)␛[m ␛[38;2;192;196;216msyslogServers␛[m        ␛[38;2;129;134;156mNone␛[m$
@@ -179,7 +179,7 @@ $
    ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216musername␛[m             ␛[38;2;129;134;156mgeorge␛[m$
    ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216msshKeys␛[m              ␛[38;2;129;134;156m1 key␛[m$
    ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216msshPort␛[m              ␛[38;2;129;134;156m2022␛[m$
-   ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mdisableRootSSH␛[m       ␛[38;2;129;134;156mtrue␛[m$
+   ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mpermitRootLogin␛[m      ␛[38;2;129;134;156mno␛[m$
    ␛[1;38;2;192;196;216m5)␛[m ␛[38;2;192;196;216menableUfwSshPolicy␛[m   ␛[38;2;129;134;156mtrue␛[m$
    ␛[1;38;2;192;196;216m6)␛[m ␛[38;2;192;196;216mconfigureDns␛[m         ␛[38;2;129;134;156mtrue␛[m$
    ␛[1;38;2;192;196;216m7)␛[m ␛[38;2;192;196;216msyslogServers␛[m        ␛[38;2;129;134;156mNone␛[m$
@@ -291,7 +291,7 @@ $
    ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216musername␛[m             ␛[38;2;129;134;156mgeorge␛[m$
    ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216msshKeys␛[m              ␛[38;2;129;134;156m1 key␛[m$
    ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216msshPort␛[m              ␛[38;2;129;134;156m2022␛[m$
-   ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mdisableRootSSH␛[m       ␛[38;2;129;134;156mtrue␛[m$
+   ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mpermitRootLogin␛[m      ␛[38;2;129;134;156mno␛[m$
    ␛[1;38;2;192;196;216m5)␛[m ␛[38;2;192;196;216menableUfwSshPolicy␛[m   ␛[38;2;129;134;156mtrue␛[m$
    ␛[1;38;2;192;196;216m6)␛[m ␛[38;2;192;196;216mconfigureDns␛[m         ␛[38;2;129;134;156mtrue␛[m$
    ␛[1;38;2;192;196;216m7)␛[m ␛[38;2;192;196;216msyslogServers␛[m        ␛[38;2;129;134;156mNone␛[m$
@@ -322,7 +322,7 @@ $
   ␛[1;38;2;129;134;156mSSH␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216msshPort␛[m              ␛[38;2;129;134;156m2022␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mdisableRootSSH␛[m       ␛[38;2;129;134;156mtrue␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mpermitRootLogin␛[m      ␛[38;2;129;134;156mno␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216msshAllowedUsers␛[m      ␛[38;2;129;134;156mNone␛[m ␛[38;2;129;134;156m(default)␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216msshConfigFile␛[m$
       ␛[38;2;129;134;156m/etc/ssh/sshd_config.d/hardn.conf␛[m ␛[38;2;129;134;156m(default)␛[m$
@@ -438,7 +438,7 @@ $
   SSH ----------------------------------------------------------$
 $
    -  sshPort              2222$
-   -  disableRootSSH       true$
+   -  permitRootLogin      no$
    -  sshAllowedUsers      None (default)$
    -  sshConfigFile$
       /etc/ssh/sshd_config.d/hardn.conf (default)$
@@ -494,7 +494,7 @@ $
    1) username             george$
    2) sshKeys              1 key$
    3) sshPort              2222$
-   4) disableRootSSH       true$
+   4) permitRootLogin      no$
    5) enableUfwSshPolicy   true$
    6) configureDns         true$
    7) syslogServers        None$
@@ -524,7 +524,7 @@ $
       |AQEBAQEBAQEB george@laptop-1"$
       -sshPort: 2222$
       +sshPort: 2022$
-       disableRootSSH: true$
+       permitRootLogin: "no"$
        enableUfwSshPolicy: true$
        ufwAppProfiles:$
 $
@@ -544,7 +544,7 @@ $
    1) username             george$
    2) sshKeys              1 key$
    3) sshPort              2022$
-   4) disableRootSSH       true$
+   4) permitRootLogin      no$
    5) enableUfwSshPolicy   true$
    6) configureDns         true$
    7) syslogServers        None$
@@ -584,7 +584,7 @@ $
    1) username             george$
    2) sshKeys              1 key$
    3) sshPort              2022$
-   4) disableRootSSH       true$
+   4) permitRootLogin      no$
    5) enableUfwSshPolicy   true$
    6) configureDns         true$
    7) syslogServers        None$
@@ -694,7 +694,7 @@ $
    1) username             george$
    2) sshKeys              1 key$
    3) sshPort              2022$
-   4) disableRootSSH       true$
+   4) permitRootLogin      no$
    5) enableUfwSshPolicy   true$
    6) configureDns         true$
    7) syslogServers        None$
@@ -724,7 +724,7 @@ $
   SSH ----------------------------------------------------------$
 $
    -  sshPort              2022$
-   -  disableRootSSH       true$
+   -  permitRootLogin      no$
    -  sshAllowedUsers      None (default)$
    -  sshConfigFile$
       /etc/ssh/sshd_config.d/hardn.conf (default)$
@@ -847,8 +847,8 @@ $
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216msshPort␛[m$
       ␛[38;2;129;134;156m2222␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mdisableRootSSH␛[m$
-      ␛[38;2;129;134;156mtrue␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mpermitRootLogin␛[m$
+      ␛[38;2;129;134;156mno␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216msshAllowedUsers␛[m$
       ␛[38;2;129;134;156mNone␛[m ␛[38;2;129;134;156m(default)␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216msshConfigFile␛[m$
@@ -924,8 +924,8 @@ $
       ␛[38;2;129;134;156m1 key␛[m$
    ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216msshPort␛[m$
       ␛[38;2;129;134;156m2222␛[m$
-   ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mdisableRootSSH␛[m$
-      ␛[38;2;129;134;156mtrue␛[m$
+   ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mpermitRootLogin␛[m$
+      ␛[38;2;129;134;156mno␛[m$
    ␛[1;38;2;192;196;216m5)␛[m ␛[38;2;192;196;216menableUfwSshPolicy␛[m$
       ␛[38;2;129;134;156mtrue␛[m$
    ␛[1;38;2;192;196;216m6)␛[m ␛[38;2;192;196;216mconfigureDns␛[m$
@@ -963,7 +963,7 @@ $
       ␛[38;2;129;134;156m↪AQEBAQEBAQEBAQEB george@laptop-1"␛[m$
       ␛[38;2;231;70;105m-sshPort: 2222␛[m$
       ␛[38;2;112;212;127m+sshPort: 2022␛[m$
-      ␛[38;2;129;134;156m disableRootSSH: true␛[m$
+      ␛[38;2;129;134;156m permitRootLogin: "no"␛[m$
       ␛[38;2;129;134;156m enableUfwSshPolicy: true␛[m$
       ␛[38;2;129;134;156m ufwAppProfiles:␛[m$
 $
@@ -987,8 +987,8 @@ $
       ␛[38;2;129;134;156m1 key␛[m$
    ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216msshPort␛[m$
       ␛[38;2;129;134;156m2022␛[m$
-   ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mdisableRootSSH␛[m$
-      ␛[38;2;129;134;156mtrue␛[m$
+   ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mpermitRootLogin␛[m$
+      ␛[38;2;129;134;156mno␛[m$
    ␛[1;38;2;192;196;216m5)␛[m ␛[38;2;192;196;216menableUfwSshPolicy␛[m$
       ␛[38;2;129;134;156mtrue␛[m$
    ␛[1;38;2;192;196;216m6)␛[m ␛[38;2;192;196;216mconfigureDns␛[m$
@@ -1040,8 +1040,8 @@ $
       ␛[38;2;129;134;156m1 key␛[m$
    ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216msshPort␛[m$
       ␛[38;2;129;134;156m2022␛[m$
-   ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mdisableRootSSH␛[m$
-      ␛[38;2;129;134;156mtrue␛[m$
+   ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mpermitRootLogin␛[m$
+      ␛[38;2;129;134;156mno␛[m$
    ␛[1;38;2;192;196;216m5)␛[m ␛[38;2;192;196;216menableUfwSshPolicy␛[m$
       ␛[38;2;129;134;156mtrue␛[m$
    ␛[1;38;2;192;196;216m6)␛[m ␛[38;2;192;196;216mconfigureDns␛[m$
@@ -1169,8 +1169,8 @@ $
       ␛[38;2;129;134;156m1 key␛[m$
    ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216msshPort␛[m$
       ␛[38;2;129;134;156m2022␛[m$
-   ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mdisableRootSSH␛[m$
-      ␛[38;2;129;134;156mtrue␛[m$
+   ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mpermitRootLogin␛[m$
+      ␛[38;2;129;134;156mno␛[m$
    ␛[1;38;2;192;196;216m5)␛[m ␛[38;2;192;196;216menableUfwSshPolicy␛[m$
       ␛[38;2;129;134;156mtrue␛[m$
    ␛[1;38;2;192;196;216m6)␛[m ␛[38;2;192;196;216mconfigureDns␛[m$
@@ -1215,8 +1215,8 @@ $
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216msshPort␛[m$
       ␛[38;2;129;134;156m2022␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mdisableRootSSH␛[m$
-      ␛[38;2;129;134;156mtrue␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mpermitRootLogin␛[m$
+      ␛[38;2;129;134;156mno␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216msshAllowedUsers␛[m$
       ␛[38;2;129;134;156mNone␛[m ␛[38;2;129;134;156m(default)␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216msshConfigFile␛[m$

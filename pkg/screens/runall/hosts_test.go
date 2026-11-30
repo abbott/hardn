@@ -53,8 +53,9 @@ func askYML(user string, seed byte, port int, updates bool) string {
 		"enableUfwSshPolicy: true\nconfigureDns: true\ndisableRootSSH: true\n"
 }
 
-// defaultYML is hardn.yml as origin/main's SaveConfig writes it with no
-// answer given: it asks Run All for nothing.
+// defaultYML is a hardn.yml that asks Run All for nothing: every key at
+// its default and no permitRootLogin line. Not the file hardn creates,
+// whose permitRootLogin: false asks for root login off.
 const defaultYML = "username: \"\"\nsshKeys: []\nsshPort: 22\nnameservers: []\nenableBackups: true\nbackupPath: /var/backups/hardn\n" +
 	"enableAutoUpdates: false\nenableUfwSshPolicy: false\nconfigureDns: false\ndisableRootSSH: false\n"
 

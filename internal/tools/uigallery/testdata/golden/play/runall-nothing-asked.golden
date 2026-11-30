@@ -13,9 +13,10 @@ $
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mfile is the fake's, and its record is shown when play ends.␛[m$
 $
 ␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mInfo: runall/nothing-asked␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mweb-01.example.net runs Debian 13. debian13 with hardn.yml as␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156morigin/main writes it with no answer: no username, no␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mnameserver, every Run All key false.␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mweb-01.example.net runs Debian 13. debian13 with a hardn.yml␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mthat asks nothing: no username, no nameserver, every Run All␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mkey false, no permitRootLogin line. The file hardn creates has␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mthat line, and asks for root login off.␛[m$
 $
 ␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mRun All␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
 $
@@ -57,9 +58,10 @@ $
 # file is the fake's, and its record is shown when play ends.$
 $
 # Info: runall/nothing-asked$
-# web-01.example.net runs Debian 13. debian13 with hardn.yml as$
-# origin/main writes it with no answer: no username, no$
-# nameserver, every Run All key false.$
+# web-01.example.net runs Debian 13. debian13 with a hardn.yml$
+# that asks nothing: no username, no nameserver, every Run All$
+# key false, no permitRootLogin line. The file hardn creates has$
+# that line, and asks for root login off.$
 $
 # Run All ######################################################$
 $
@@ -102,9 +104,10 @@ $
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mends.␛[m$
 $
 ␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mInfo: runall/nothing-asked␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mweb-01.example.net runs Debian 13. debian13 with hardn.yml␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mas origin/main writes it with no answer: no username, no␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mnameserver, every Run All key false.␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mweb-01.example.net runs Debian 13. debian13 with a␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mhardn.yml that asks nothing: no username, no nameserver,␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mevery Run All key false, no permitRootLogin line. The file␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mhardn creates has that line, and asks for root login off.␛[m$
 $
 ␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mRun All␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
 $

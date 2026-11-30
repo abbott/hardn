@@ -167,6 +167,7 @@ var errorCodes = []Entry{
 	is("SSH_MATCH_LETS_MORE", sshchange.ErrMatchMore),
 	is("SSH_PVE_ROOT_KEY_ONLY", sshchange.ErrPVEKeyOnly),
 	is("SSH_PVE_ROOT_PASSWORD_SESSION", sshchange.ErrPVEPasswordSession),
+	is("SSH_ROOT_PASSWORD_SESSION", sshchange.ErrRootPasswordSession),
 	is("SSH_PVE_NO_ROOT_KEY", sshchange.ErrPVENoRootKey),
 	is("SSH_PORT_SOURCE_RESTRICTED", sshchange.ErrPortRestricted, ufw.ErrCantCopy).what("ufw lets the SSH port in from some sources alone, by a rule hardn can't copy to a new port"),
 	is("SSH_PORT_SESSION_SOURCE", sshchange.ErrPortSession, ufw.ErrSessionSource).what("ufw's rules for the SSH port, carried to a new port, would not let this session's address in, or it is not read"),

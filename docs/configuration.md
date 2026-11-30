@@ -52,7 +52,8 @@ If you decline, hardn goes on with its defaults and writes no hardn.yml. A live 
 
 `8) Configuration`, then `1) hardn.yml`, then `1) Edit a setting` changes one key at a time. hardn checks what you type and asks again if it can't be used, shows the lines that would change, and asks before saving. The rest of the file and its comments stay, and the file is backed up first.
 
-- **It edits** `username`, `sshKeys`, `sshPort`, `disableRootSSH`, `enableUfwSshPolicy`, `configureDns`, `syslogServers`, `ntpServers`, `kernel`, `confirmTimeout`, `checkReleases` and `enableAutoUpdates`.
+- **It edits** `username`, `sshKeys`, `sshPort`, `permitRootLogin`, `enableUfwSshPolicy`, `configureDns`, `syslogServers`, `ntpServers`, `kernel`, `confirmTimeout`, `checkReleases` and `enableAutoUpdates`.
+- **`permitRootLogin` is typed:** `no`, `prohibit-password`, `forced-commands-only` or `yes`.
 - **Lists take one entry a save:** Add or Remove. An SSH key is shown by type, comment and fingerprint. A syslog server asks its address, protocol, port and, for TLS, its CA file.
 - **Change protocol** changes one syslog server's protocol. A port left at the default follows the new protocol's; another port is kept.
 - **It only saves.** A line after the save says where the key acts: Run All, NTP Settings or Syslog Settings. Saving `sshPort` never changes sshd: change the port under `2) SSH`.
@@ -211,8 +212,8 @@ nameservers:                        # DNS servers to configure
 
 ```yaml
 sshPort: 22                         # SSH's default for Change SSH port
-permitRootLogin: "no"               # not used
-                                    # true and false still work but are deprecated: write "no" or "yes"
+permitRootLogin: "no"               # root's SSH login, which Run All sets: "no", "prohibit-password",
+                                    # "forced-commands-only", or "yes" to leave it alone
 sshAllowedUsers:                    # who can log in over SSH; left out: anyone
   - "george"
 sshListenAddress: "0.0.0.0"         # not used
@@ -238,7 +239,9 @@ The main menu's SSH (2) shows root login, password login, the SSH port and who i
 - **A user hardn creates joins the list.** Where hardn's `AllowUsers` line is in force, Create User, `-c` and Run All add the new user to it in the same plan, and Create User and `-c` add the name to `sshAllowedUsers`. Adding a name locks no one out, so no hostname is typed and nothing waits for `hardn confirm`. Where the list is one hardn doesn't change, the user is created and the plan says "<name> isn't in Allowed Users".
 - **`sshAllowedUsers` is used again.** Earlier releases didn't use it, and a file may still hold an old list. Where hardn.yml sets it, hardn says so at start: "hardn.yml's sshAllowedUsers is used again". Check the list is the one you want before using it. A value that is no list of plain names isn't used, and hardn says why.
 - **`sshPort` is Change SSH port's default.** **`sshConfigFile` is read by Move old settings alone**, to find hardn's old file.
-- **`permitRootLogin`, `sshListenAddress` and `sshKeyPath` aren't used.** Where hardn.yml sets one to other than its default, hardn warns, such as "hardn.yml's sshListenAddress isn't used". `permitRootLogin: "prohibit-password"` is warned too, as `"yes"` is; it is no longer refused.
+- **`permitRootLogin` is what Run All sets root login to**, by sshd's own values. See [What Run All reads](#what-run-all-reads).
+- **`permitRootLogin` is used again.** Earlier releases didn't use it, and every hardn.yml hardn created says `permitRootLogin: false`. Run All's plan shows the change before you type the hostname. To keep root login as it is, write `permitRootLogin: "yes"`.
+- **`sshListenAddress` and `sshKeyPath` aren't used.** Where hardn.yml sets one to other than its default, hardn warns, such as "hardn.yml's sshListenAddress isn't used".
 
 #### `confirmTimeout`: the time to confirm
 
@@ -333,7 +336,6 @@ What differs by distribution: [platforms.md](platforms.md#kernel).
 enableAutoUpdates: false            # Run All: true turns automatic updates on
 enableUfwSshPolicy: false           # Run All: true enables the firewall
 configureDns: false                 # Run All: true sets the nameservers
-disableRootSSH: false               # Run All: true turns root login off
 ```
 
 #### What Run All reads
@@ -341,8 +343,15 @@ disableRootSSH: false               # Run All: true turns root login off
 The main menu's Run All (6) and `hardn -r` plan these keys' changes as one plan:
 
 - **`username` and `sshKeys`:** creates the user with admin rights and the keys, as `-c`. A user already there is left to User Management unless they are an admin with every key.
-- **`disableRootSSH: true`:** turns root login off; on Proxmox VE, root key-only. Skipped while you are logged in as root, and when the firewall is enabled in the same run: run Run All again.
-- **`disableRoot`**, its old name, is read as `disableRootSSH`, with a warning that it is deprecated. Rename it.
+- **`permitRootLogin`:** sets sshd's `PermitRootLogin`, and only tightens it.
+  - `"no"` (or `false`): turns root login off.
+  - `"prohibit-password"`: root by key only. `"forced-commands-only"`: root by a key with a forced command only. Each is set where sshd has `yes`. Where sshd has `no` or the other of the two, nothing changes, and the row says so: "Stricter already: root login off", "Left as it is: root key-only".
+  - `"yes"` (or `true`): leaves root login as it is. So does a file without the key.
+  - `"without-password"`, sshd's old spelling, is read as `"prohibit-password"`, with a warning. Any other value stops hardn at start.
+  - On Proxmox VE every value but `"yes"` makes root key-only, which the cluster needs; root login already off is left alone.
+  - `"no"` and `"forced-commands-only"` are skipped while you are logged in as root. `"prohibit-password"` is skipped only where root logged in with a password. Each is skipped when the firewall is enabled in the same run: run Run All again.
+  - A `Match` block that lets root in more than the value asked skips the row, also where nothing would change. Change the block first.
+- **`disableRootSSH`** is deprecated. `true` is read as `permitRootLogin: "no"` where the file has no `permitRootLogin`, with a warning: rename it. Where the file has both, `permitRootLogin` is used. `false` does nothing. **`disableRoot`**, its older name, is read the same way.
 - **`enableUfwSshPolicy: true`:** enables the firewall. On Rocky Linux, AlmaLinux, RHEL, CentOS Stream and Oracle Linux the firewall is left to the Firewall screen.
 - **`configureDns: true`** with **`nameservers`:** sets the nameservers.
 - **`enableAutoUpdates: true`:** turns automatic updates on; false changes nothing. hardn's first-run setup asks "Enable automatic security updates? [y/N]" and sets it.

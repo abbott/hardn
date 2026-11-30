@@ -305,6 +305,7 @@ var sentinels = map[string]error{
 	"sshchange.ErrMatchMore":            sshchange.ErrMatchMore,
 	"sshchange.ErrPVEKeyOnly":           sshchange.ErrPVEKeyOnly,
 	"sshchange.ErrPVEPasswordSession":   sshchange.ErrPVEPasswordSession,
+	"sshchange.ErrRootPasswordSession":  sshchange.ErrRootPasswordSession,
 	"sshchange.ErrPVENoRootKey":         sshchange.ErrPVENoRootKey,
 	"sshchange.ErrPortRestricted":       sshchange.ErrPortRestricted,
 	"sshchange.ErrPortSession":          sshchange.ErrPortSession,

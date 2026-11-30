@@ -37,6 +37,7 @@ import (
 	"github.com/abbott/hardn/pkg/engine/steps"
 	"github.com/abbott/hardn/pkg/host"
 	"github.com/abbott/hardn/pkg/host/detect"
+	"github.com/abbott/hardn/pkg/host/pve"
 	"github.com/abbott/hardn/pkg/host/revert"
 )
 
@@ -83,8 +84,22 @@ const (
 
 	userMgmt = "User Management's: "
 	sshLogin = "SSH's: "
-	keyOnly  = "Root key-only"
+
+	// The SSH Login row's words (docs/engine/design-root-login-key.md §3):
+	// the change, by the value sshd is set to; and, where nothing is
+	// planned and sshd's value is not the one asked, why: root login off,
+	// stricter than either middle value, or the other middle value, which
+	// Run All never moves between (decision 4 (a)).
+	rootOff       = "Root login off"
+	keyOnly       = "Root key-only"
+	forcedOnly    = "Root forced commands only"
+	wordsStricter = "Stricter already: root login off"
+	wordsLeft     = "Left as it is: "
 )
+
+// rootWords are the SSH Login row's words for a value of sshd's
+// PermitRootLogin.
+var rootWords = map[string]string{"no": rootOff, pve.RootLogin: keyOnly, sshchange.ForcedCommandsOnly: forcedOnly}
 
 // Kind is a row's outcome.
 type Kind uint8
@@ -252,9 +267,12 @@ func (a Ask) Asked() bool { return a.Control != nil || a.Port != 0 }
 // Asked is the mapping, hardn.yml's keys to the controls, key by key
 // (decision 4 (a)): username and sshKeys, Create with admin rights and the
 // keys, its grant asking the user's password, or none with
-// adminNoPassword true, as -c's; disableRootSSH true, root
-// login off, key-only on Proxmox VE, never loosened (sshchange.Disallow,
-// as -d's); sshPort, compared only; sshAllowedUsers, its names and
+// adminNoPassword true, as -c's; permitRootLogin, where the file has the
+// line (config.RootLoginAsked: no line, nothing asked; the deprecated
+// disableRootSSH true is "no"), root login set to its value, "yes" asking
+// nothing, key-only on Proxmox VE whatever the value, never loosened
+// (sshchange.Disallow, as -d's; design-root-login-key.md, decisions 3 and
+// 4 (a)); sshPort, compared only; sshAllowedUsers, its names and
 // username added to sshd's allowed users, none removed
 // (sshchange.UsersInclude; design-allowed-users.md, R4 and B3);
 // enableUfwSshPolicy true, Enable; configureDns true with nameservers, the
@@ -275,14 +293,15 @@ func Asked(in Input, id string) Ask {
 		return Ask{Control: users.Admin{Action: users.ActionCreate, New: users.New{Name: cfg.Username, Admin: true, NoPassword: cfg.AdminNoPassword, Keys: cfg.SshKeys}, Getenv: in.getenv},
 			Words: fmt.Sprintf("Create %s, %s", cfg.Username, keys(len(cfg.SshKeys)))}
 	case ssh.Login{}.ID():
-		if !cfg.DisableRootSSH {
-			return Ask{}
+		want, ok := cfg.RootLoginAsked()
+		if !ok || want == config.RootLoginYes {
+			return Ask{} // no line, or "yes": root login left as it is
 		}
-		words := "Root login off"
+		words := rootWords[string(want)]
 		if in.Facts.Platform.Distro == detect.DistroProxmox {
 			words = keyOnly
 		}
-		return Ask{Control: sshchange.Disallow{Root: sshchange.Root{Want: "no", Getenv: in.getenv}}, Words: words}
+		return Ask{Control: sshchange.Disallow{Root: sshchange.Root{Want: string(want), Getenv: in.getenv}}, Words: words}
 	case ssh.Auth{}.ID():
 		if in.Facts.Platform.Distro != detect.DistroAlpine {
 			return Ask{}
@@ -565,10 +584,46 @@ func (r Reading) pick(ctx context.Context, in Input, id string, rep engine.Repor
 		pending(&rw, &revert.PendingError{State: r.state})
 	case id == sshchange.UsersID:
 		r.allowed(ctx, in, a, &rw)
+	case id == ssh.Login{}.ID():
+		r.rootLogin(ctx, in, a, &rw)
 	default:
 		r.alone(ctx, in, a, &rw)
 	}
 	return rw
+}
+
+// rootLogin is the SSH Login row (docs/engine/design-root-login-key.md
+// §3), planned alone as any row. Where nothing is planned and sshd's
+// PermitRootLogin is not the value asked, the row says why it stays:
+// "Stricter already: root login off" where sshd has no and a middle value
+// is asked; "Left as it is: root key-only", or "root forced commands
+// only", where sshd has the other middle value. On Proxmox VE, where every
+// value asked is root key-only, key-only is as asked. Before any of these
+// words, and "Already as asked", the Match blocks are read as a planned
+// change reads them: one that lets root in more than the value asked
+// refuses the row, in that change's code and words
+// (sshchange.RootMatchMore, SSH_MATCH_LETS_MORE; §9).
+func (r Reading) rootLogin(ctx context.Context, in Input, a Ask, rw *Row) {
+	r.alone(ctx, in, a, rw)
+	d, ok := a.Control.(sshchange.Disallow)
+	if rw.Kind != AsAsked || !ok {
+		return
+	}
+	sr, err := sshchange.Read(ctx, in.System, in.Facts, in.Config, in.Session, in.Getenv)
+	if err != nil || sr.EffErr != nil {
+		return
+	}
+	if err := sr.RootMatchMore(d.Want); err != nil {
+		refused(rw, err)
+		return
+	}
+	switch have := sr.RootValue(); {
+	case have == d.Want || (sr.PVE && have == pve.RootLogin):
+	case have == "no":
+		rw.Words = wordsStricter
+	case rootWords[have] != "":
+		rw.Words = wordsLeft + strings.ToLower(rootWords[have][:1]) + rootWords[have][1:]
+	}
 }
 
 // allowedErr is why hardn.yml's sshAllowedUsers is not used: an entry that
@@ -803,7 +858,7 @@ func (r *Reading) comingUser() {
 	}
 }
 
-// oneSSHWrite is root login off and the allowed users where both are
+// oneSSHWrite is root login, set to the value asked, and the allowed users where both are
 // planned (design-allowed-users.md, B4): as two controls the engine
 // refuses them (engine.ErrConflict: both back up 00-hardn.conf, and both
 // claim sshd), so SSH Login's row plans both as one control

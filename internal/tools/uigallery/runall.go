@@ -62,11 +62,12 @@ func raYMLFor(user string, seed byte, port int) string {
 		fmt.Sprintf("sshPort: %d\n", port) +
 		"nameservers:\n  - \"" + dnsList[0] + "\"\n  - \"" + dnsList[1] + "\"\n" +
 		"enableBackups: true\nbackupPath: /var/backups/hardn\n" +
-		"enableAutoUpdates: true\nenableUfwSshPolicy: true\nconfigureDns: true\ndisableRootSSH: true\n"
+		"enableAutoUpdates: true\nenableUfwSshPolicy: true\nconfigureDns: true\npermitRootLogin: \"no\"\n"
 }
 
-// raDefaultYML is hardn.yml as origin/main's SaveConfig writes it with no
-// answer given: the defaults, which ask Run All for nothing.
+// raDefaultYML is a hardn.yml that asks Run All for nothing: every key at
+// its default and no permitRootLogin line. Not the file hardn creates,
+// whose permitRootLogin: false asks for root login off.
 const raDefaultYML = "username: \"\"\nsshKeys: []\nsshPort: 22\nnameservers: []\nenableBackups: true\nbackupPath: /var/backups/hardn\n" +
 	"enableAutoUpdates: false\nenableUfwSshPolicy: false\nconfigureDns: false\ndisableRootSSH: false\n"
 
@@ -83,7 +84,7 @@ func raHosts() []raHost {
 		deb = hostFQDN + " runs Debian 13. "
 		ubu = hostFQDN + " runs Ubuntu 26.04. "
 		alp = hostFQDN + " runs Alpine 3.23 (OpenRC). "
-		yml = "hardn.yml: george with a key, port 22, two nameservers, backups on, and enableAutoUpdates, enableUfwSshPolicy, configureDns and disableRootSSH true. "
+		yml = "hardn.yml: george with a key, port 22, two nameservers, backups on, and enableAutoUpdates, enableUfwSshPolicy and configureDns true, permitRootLogin \"no\". "
 	)
 	return []raHost{
 		{name: "debian13", label: "Debian 13", about: "The VM's shape", host: raDebian13,
@@ -104,8 +105,8 @@ func raHosts() []raHost {
 			note: hostFQDN + " is a Proxmox VE 9 node: root alone, by key, PermitRootLogin yes; no ufw. " + yml + "hardn runs from root's login."},
 		{name: "container", label: "LXC container", about: "DNS N/A", host: raContainer,
 			note: deb + "debian13 in an LXC container: DNS is the host's; the firewall is checked here. " + yml},
-		{name: "nothing-asked", label: "Default hardn.yml", about: "Nothing asked", host: raNothingAsked,
-			note: deb + "debian13 with hardn.yml as origin/main writes it with no answer: no username, no nameserver, every Run All key false."},
+		{name: "nothing-asked", label: "Nothing asked", about: "No key asks", host: raNothingAsked,
+			note: deb + "debian13 with a hardn.yml that asks nothing: no username, no nameserver, every Run All key false, no permitRootLogin line. The file hardn creates has that line, and asks for root login off."},
 		{name: "refused", label: "One refuses", about: "Auto Updates refuses", host: raRefusedHost,
 			note: deb + "debian13 with apt-daily-upgrade.timer disabled by the administrator: Auto Updates refuses; Run All plans the rest (decision 2)."},
 		{name: "pending", label: "Confirm pending", about: "A change waits", host: raPendingHost,
