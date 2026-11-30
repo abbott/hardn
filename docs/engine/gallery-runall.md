@@ -1,5 +1,7 @@
 # Run All mock (slice 8, unit (a))
 
+*Since `next/ssh-listen-address` (2026-11-30; [design-ssh-listen-address.md](design-ssh-listen-address.md) §9): where hardn.yml has `sshListenAddress`, Run All has a row "Listen Address" after SSH Port. Decision 4 (a)'s "unused: `sshListenAddress`" is revised. Variants, not in the hosts' menu: `listen` (root login off and the address in one write of 00-hardn.conf), `listen-old` (v0.3.x's `0.0.0.0`: IPv4 only), `listen-left` (sshd on fewer addresses than asked: left as it is). Goldens `play/runall-listen*`. The fake answers `ip -o addr show`, in iproute2's layout, not captured from a host.*
+
 *Since `next/allowed-users` (2026-11-28; [design-allowed-users.md](design-allowed-users.md) §7): where hardn.yml's `sshAllowedUsers` names users, Run All has a row "Allowed Users" after SSH Port. Decision 4 (a)'s "unused: `sshAllowedUsers`" is revised. Variants, not in the hosts' menu: `allowed-admin` (Create carol, the list and root login off in one plan, one write of 00-hardn.conf), `allowed-fresh` (root alone: the row waits, "After the user: run Run All again") and `allowed-more` ("Add alice; sshd also allows deploy"); goldens `play/runall-allowed-*`. The other hosts' rows and goldens are unchanged. With the row the screen is one line taller.*
 
 *Since `next/ssh-row` (2026-11-15; [gallery-menu-layout.md](gallery-menu-layout.md) §7): Run All's rows are unchanged, SSH Login, SSH Auth and SSH Port each its own. The port left to the screen reads "SSH's: 2020", the screen now being "SSH"; it read "SSH Login's: 2020".*

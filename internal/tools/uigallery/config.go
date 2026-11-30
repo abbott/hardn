@@ -76,8 +76,11 @@ func configTypical() string {
 }
 
 // configUnusedYML is configTypical with keys nothing reads. permitRootLogin is
-// not one: Run All reads it (docs/engine/design-root-login-key.md).
-const configUnusedYML = "sudoNoPassword: false\nenableLynis: true\nsshListenAddress: 192.0.2.10\n" +
+// not one: Run All reads it (docs/engine/design-root-login-key.md); nor,
+// since 2026-11-30, sshListenAddress
+// (docs/engine/design-ssh-listen-address.md), which sshKeyPath replaces
+// here.
+const configUnusedYML = "sudoNoPassword: false\nenableLynis: true\nsshKeyPath: .ssh\n" +
 	"logFile: /srv/log/hardn.log\n"
 
 // configMocks are the mocks, in the listing's order.
@@ -98,7 +101,7 @@ func configMocks() []configMock {
 		{name: "alpine-tcp", label: "Alpine, TCP syslog", about: "The logger can't use it", path: hardnYML, by: config.FoundSearch, yml: configTypical() + lfYMLTCP, alpine: true,
 			note: "The typical file with a TCP syslog server, on Alpine 3.23, whose busybox syslogd forwards over UDP only: a line under syslogServers says so."},
 		{name: "unused", label: "Not used", about: "Keys nothing reads", path: hardnYML, by: config.FoundSearch, yml: configTypical() + configUnusedYML,
-			note: "The file also sets sudoNoPassword, enableLynis, sshListenAddress and logFile, which nothing reads: the Not used section."},
+			note: "The file also sets sudoNoPassword, enableLynis, sshKeyPath and logFile, which nothing reads: the Not used section."},
 		{name: "missing", label: "Missing", about: "HARDN_CONFIG's file is not there", path: "/home/george/hardn.yml", by: config.FoundEnv, missing: true,
 			note: "HARDN_CONFIG names a file that is not there: hardn looks nowhere else."},
 	}
@@ -255,6 +258,7 @@ var configEdits = []struct {
 	{"edit-ntp", "etc", "ntpServers: none yet, so Add alone. An IPv6 address refused, then the plan.", []string{"1", "7", "1", "2001:db8::1", "192.0.2.10"}},
 	{"edit-syslog", "syslog", "syslogServers: three servers. Add asks the address, the protocol, the port and, for tls, the CA file; the same address and port again is refused by the whole list's check.", []string{"1", "6", "1", "192.0.2.51", "udp", "", "1514"}},
 	{"edit-syslog-remove", "syslog", "syslogServers: Remove by number, then the plan.", []string{"1", "6", "2", "2"}},
+	{"edit-listen", "etc", "sshListenAddress: none yet, so Add alone. A host name and an address with a port are refused, then the plan.", []string{"1", "12", "1", "web-01", "192.0.2.10:22", "192.0.2.10"}},
 	{"edit-changed", "etc", "A save refused: the file changed since hardn read it. Nothing is saved.", []string{"1", "2", "2022"}},
 }
 

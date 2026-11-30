@@ -236,7 +236,9 @@ func TestSyslogServersRow(t *testing.T) {
 // order: logFile where it names another path, then the retired keys, each with its
 // value where that is one word or number; a retired key at its old default, and a
 // mistyped key, are not listed. permitRootLogin, which Run All reads, is never
-// listed, whatever its value (docs/engine/design-root-login-key.md §7).
+// listed, whatever its value (docs/engine/design-root-login-key.md §7); nor
+// is sshListenAddress, used again and a row of SSH's
+// (docs/engine/design-ssh-listen-address.md).
 func TestNotUsed(t *testing.T) {
 	yml := typical + "sudoNoPassword: false\nenableLynis: true\nsshListenAddress: 192.0.2.10\nsshAllowedUsers: [bob]\n" +
 		"logFile: /srv/log/hardn.log\nenableAppArmor: false\nusernme: typo\n"
@@ -248,11 +250,12 @@ func TestNotUsed(t *testing.T) {
 	}
 	rows, _, _ := strings.Cut(strings.TrimLeft(section, "-\n"), "\n\n")
 	want := "  [ ] logFile              /srv/log/hardn.log\n" +
-		"  [ ] sshListenAddress     192.0.2.10\n  [ ] enableLynis          true\n  [ ] sudoNoPassword       false"
+		"  [ ] enableLynis          true\n  [ ] sudoNoPassword       false"
 	if rows != want {
 		t.Errorf("Not used:\n%s\nwant:\n%s", rows, want)
 	}
 	has(t, "permitRootLogin's row", p.out, "   -  permitRootLogin      yes\n")
+	has(t, "sshListenAddress' row", p.out, "   -  sshListenAddress     192.0.2.10\n")
 	if strings.Contains(p.out, "enableAppArmor") || strings.Contains(p.out, "usernme") {
 		t.Errorf("a key at its old default, or a mistyped one, is listed:\n%s", p.out)
 	}
@@ -262,7 +265,7 @@ func TestNotUsed(t *testing.T) {
 // reaches the terminal.
 func TestSafe(t *testing.T) {
 	yml := "username: \"a\\e[2Jb\"\nbackupPath: \"/var/\\u202Ebackups\"\nnameservers: [\"192.0.2.53\\a\"]\nufwTrustedInterfaces: [\"t\\e]0;x\\a\"]\n" +
-		"confirmTimeout: \"3m\\e[1m\"\nsshConfigFile: \"/etc/ssh/\\r\\nx\"\nlogFile: \"/srv/\\e[31mlog\"\nsshListenAddress: \"192.0.2.10\\e[0m\"\n" +
+		"confirmTimeout: \"3m\\e[1m\"\nsshConfigFile: \"/etc/ssh/\\r\\nx\"\nlogFile: \"/srv/\\e[31mlog\"\nsshKeyPath: \".ssh\\e[0m\"\n" +
 		"ufwAppProfiles:\n  - name: \"web\\e[5m\"\n    ports: [\"443/tcp\"]\n"
 	const odd = "/etc/hardn/\x1b[2Jhardn.yml"
 	p := play(read(t, odd, yml), found(odd, config.FoundFlag), "0")
@@ -274,7 +277,7 @@ func TestSafe(t *testing.T) {
 			t.Fatalf("%U reaches the terminal:\n%q", r, p.out)
 		}
 	}
-	has(t, "safe", p.out, "users                Not valid\n", "/var/<U+202E>backups\n", "/etc/hardn/^[[2Jhardn.yml\n", "192.0.2.10^[[0m\n")
+	has(t, "safe", p.out, "users                Not valid\n", "/var/<U+202E>backups\n", "/etc/hardn/^[[2Jhardn.yml\n", ".ssh^[[0m\n")
 }
 
 // TestTheFilesOwn: dryRun is the file's, not the session's: -n makes the session

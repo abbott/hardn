@@ -72,6 +72,11 @@ type Config struct {
 	// anyone. The SSH screen's Allowed users saves it. Not written when
 	// unset.
 	SshAllowedUsers AllowedUsers `yaml:"sshAllowedUsers,omitempty"`
+	// SshListenAddress are the addresses sshd listens on: hardn's
+	// ListenAddress lines (listenaddress.go). None, the default: nothing
+	// asked. Run All narrows sshd to them; the SSH screen's Listen address
+	// saves it. Not written when unset. Read it through ListenAsked.
+	SshListenAddress ListenAddresses `yaml:"sshListenAddress,omitempty"`
 
 	// User Configuration
 	// Users are the admins Run All and -c create, each with their own keys

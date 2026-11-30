@@ -297,7 +297,6 @@ agree  directories: none
 agree  commands: none
 agree  findings: none
 agree  hardn.yml enableBackups: false
-agree  hardn.yml settings: as loaded
 differ backupPath dirs: none | /var/backups/hardn/<run id> 0700
        plan §3.16; control-backup.md §2.3: nothing made; now the change's run directory, 0700
 differ backupPath files: write /var/backups/hardn/.write_test 0644 (screen), remove /var/backups/hardn/.write_test (screen) | write /var/backups/hardn/<run id>/0001-hardn.yml 0600, write /var/backups/hardn/<run id>/manifest.json 0600
@@ -312,6 +311,8 @@ differ journal: none | journalled first
        control-backup.md §2.8: no rollback; now journalled first, naming the backup run
 differ hardn.yml: ./hardn.yml, in the working directory | /etc/hardn/hardn.yml, the file loaded
        side-effects row 29; plan §3.19: ./hardn.yml, last in hardn's search order; now the file loaded
+differ hardn.yml settings: not as loaded: sshListenAddress [0.0.0.0] | as loaded
+       design-ssh-listen-address.md, decision 3 (a): every setting written, sshListenAddress: 0.0.0.0 among them, which is read again, as IPv4 only; now the key alone, so none is added
 differ hardn.yml rest: 48 settings, written whole; no file was loaded | the enableBackups lines alone changed; the file's other 4 lines kept (4 settings, 1 comment lines)
        side-effects row 29; plan §3.19: every setting written whole; now the item's line alone
 v0.3.2: ./hardn.yml saved whole, dryRun included (§4.13, menu 10), nothing checked or made (read: menu.go:728-743); BackupFile then backed up before its 15 writes, unless enableBackups was false (§3; §5.1, V18: regressed)
@@ -341,7 +342,6 @@ agree  directories: none
 agree  commands: none
 agree  findings: none
 agree  hardn.yml enableBackups: false
-agree  hardn.yml settings: as loaded
 differ backupPath dirs: none | /var/backups/hardn/<run id> 0700
        plan §3.16; control-backup.md §2.3: nothing made; now the change's run directory, 0700
 differ backupPath files: write /var/backups/hardn/.write_test 0644 (screen), remove /var/backups/hardn/.write_test (screen) | write /var/backups/hardn/<run id>/0001-hardn.yml 0600, write /var/backups/hardn/<run id>/manifest.json 0600
@@ -356,6 +356,8 @@ differ journal: none | journalled first
        control-backup.md §2.8: no rollback; now journalled first, naming the backup run
 differ hardn.yml: ./hardn.yml, in the working directory | /etc/hardn/hardn.yml, the file loaded
        side-effects row 29; plan §3.19: ./hardn.yml, last in hardn's search order; now the file loaded
+differ hardn.yml settings: not as loaded: sshListenAddress [0.0.0.0] | as loaded
+       design-ssh-listen-address.md, decision 3 (a): every setting written, sshListenAddress: 0.0.0.0 among them, which is read again, as IPv4 only; now the key alone, so none is added
 differ hardn.yml rest: 48 settings, written whole; no file was loaded | the enableBackups lines alone changed; the file's other 4 lines kept (4 settings, 1 comment lines)
        side-effects row 29; plan §3.19: every setting written whole; now the item's line alone
 v0.3.2: ./hardn.yml saved whole, dryRun included (§4.13, menu 10), nothing checked or made (read: menu.go:728-743); BackupFile then backed up before its 15 writes, unless enableBackups was false (§3; §5.1, V18: regressed)
@@ -385,7 +387,6 @@ agree  directories: none
 agree  commands: none
 agree  findings: none
 agree  hardn.yml enableBackups: false
-agree  hardn.yml settings: as loaded
 differ backupPath dirs: none | /var/backups/hardn/<run id> 0700
        plan §3.16; control-backup.md §2.3: nothing made; now the change's run directory, 0700
 differ backupPath files: write /var/backups/hardn/.write_test 0644 (screen), remove /var/backups/hardn/.write_test (screen) | write /var/backups/hardn/<run id>/0001-hardn.yml 0600, write /var/backups/hardn/<run id>/manifest.json 0600
@@ -400,6 +401,8 @@ differ journal: none | journalled first
        control-backup.md §2.8: no rollback; now journalled first, naming the backup run
 differ hardn.yml: ./hardn.yml, in the working directory | /etc/hardn/hardn.yml, the file loaded
        side-effects row 29; plan §3.19: ./hardn.yml, last in hardn's search order; now the file loaded
+differ hardn.yml settings: not as loaded: sshListenAddress [0.0.0.0] | as loaded
+       design-ssh-listen-address.md, decision 3 (a): every setting written, sshListenAddress: 0.0.0.0 among them, which is read again, as IPv4 only; now the key alone, so none is added
 differ hardn.yml rest: 48 settings, written whole; no file was loaded | the enableBackups lines alone changed; the file's other 4 lines kept (4 settings, 1 comment lines)
        side-effects row 29; plan §3.19: every setting written whole; now the item's line alone
 v0.3.2: ./hardn.yml saved whole, dryRun included (§4.13, menu 10), nothing checked or made (read: menu.go:728-743); BackupFile then backed up before its 15 writes, unless enableBackups was false (§3; §5.1, V18: regressed)
@@ -429,7 +432,6 @@ agree  directories: none
 agree  commands: none
 agree  findings: none
 agree  hardn.yml enableBackups: false
-agree  hardn.yml settings: as loaded
 differ backupPath dirs: none | /var/backups/hardn/<run id> 0700
        plan §3.16; control-backup.md §2.3: nothing made; now the change's run directory, 0700
 differ backupPath files: write /var/backups/hardn/.write_test 0644 (screen), remove /var/backups/hardn/.write_test (screen) | write /var/backups/hardn/<run id>/0001-hardn.yml 0600, write /var/backups/hardn/<run id>/manifest.json 0600
@@ -444,6 +446,8 @@ differ journal: none | journalled first
        control-backup.md §2.8: no rollback; now journalled first, naming the backup run
 differ hardn.yml: ./hardn.yml, in the working directory | /etc/hardn/hardn.yml, the file loaded
        side-effects row 29; plan §3.19: ./hardn.yml, last in hardn's search order; now the file loaded
+differ hardn.yml settings: not as loaded: sshListenAddress [0.0.0.0] | as loaded
+       design-ssh-listen-address.md, decision 3 (a): every setting written, sshListenAddress: 0.0.0.0 among them, which is read again, as IPv4 only; now the key alone, so none is added
 differ hardn.yml rest: 48 settings, written whole; no file was loaded | the enableBackups lines alone changed; the file's other 4 lines kept (4 settings, 1 comment lines)
        side-effects row 29; plan §3.19: every setting written whole; now the item's line alone
 v0.3.2: ./hardn.yml saved whole, dryRun included (§4.13, menu 10), nothing checked or made (read: menu.go:728-743); BackupFile then backed up before its 15 writes, unless enableBackups was false (§3; §5.1, V18: regressed)
@@ -477,7 +481,6 @@ agree  directories: none
 agree  commands: none
 agree  findings: none
 agree  hardn.yml enableBackups: true
-agree  hardn.yml settings: as loaded
 differ backupPath dirs: /var/backups/hardn 0755 | /var/backups/hardn 0700, /var/backups/hardn/<run id> 0700
        plan §3.16; control-backup.md §2.3; side-effects row 30: made 0755 for the write test; now 0700 by the first backup, the change's run in it
 differ backupPath files: write /var/backups/hardn/.write_test 0644, remove /var/backups/hardn/.write_test, write /var/backups/hardn/.write_test 0644 (screen), remove /var/backups/hardn/.write_test (screen) | write /var/backups/hardn/<run id>/0001-hardn.yml 0600, write /var/backups/hardn/<run id>/manifest.json 0600
@@ -492,6 +495,8 @@ differ journal: none | journalled first
        V18; control-backup.md §2.8: no rollback; now journalled first, naming the backup run
 differ hardn.yml: ./hardn.yml, in the working directory | /etc/hardn/hardn.yml, the file loaded
        side-effects row 29; plan §3.19: ./hardn.yml, last in hardn's search order; now the file loaded
+differ hardn.yml settings: not as loaded: sshListenAddress [0.0.0.0] | as loaded
+       design-ssh-listen-address.md, decision 3 (a): every setting written, sshListenAddress: 0.0.0.0 among them, which is read again, as IPv4 only; now the key alone, so none is added
 differ hardn.yml rest: 48 settings, written whole; no file was loaded | the enableBackups lines alone changed; the file's other 4 lines kept (4 settings, 1 comment lines)
        side-effects row 29; plan §3.19: every setting written whole; now the item's line alone
 v0.3.2: ./hardn.yml saved whole, dryRun included (§4.13, menu 10), nothing checked or made (read: menu.go:728-743); BackupFile then backed up before its 15 writes, unless enableBackups was false (§3; §5.1, V18: regressed)
@@ -525,7 +530,6 @@ agree  directories: none
 agree  commands: none
 agree  findings: none
 agree  hardn.yml enableBackups: true
-agree  hardn.yml settings: as loaded
 differ backupPath dirs: /var/backups/hardn 0755 | /var/backups/hardn 0700, /var/backups/hardn/<run id> 0700
        plan §3.16; control-backup.md §2.3; side-effects row 30: made 0755 for the write test; now 0700 by the first backup, the change's run in it
 differ backupPath files: write /var/backups/hardn/.write_test 0644, remove /var/backups/hardn/.write_test, write /var/backups/hardn/.write_test 0644 (screen), remove /var/backups/hardn/.write_test (screen) | write /var/backups/hardn/<run id>/0001-hardn.yml 0600, write /var/backups/hardn/<run id>/manifest.json 0600
@@ -540,6 +544,8 @@ differ journal: none | journalled first
        V18; control-backup.md §2.8: no rollback; now journalled first, naming the backup run
 differ hardn.yml: ./hardn.yml, in the working directory | /etc/hardn/hardn.yml, the file loaded
        side-effects row 29; plan §3.19: ./hardn.yml, last in hardn's search order; now the file loaded
+differ hardn.yml settings: not as loaded: sshListenAddress [0.0.0.0] | as loaded
+       design-ssh-listen-address.md, decision 3 (a): every setting written, sshListenAddress: 0.0.0.0 among them, which is read again, as IPv4 only; now the key alone, so none is added
 differ hardn.yml rest: 48 settings, written whole; no file was loaded | the enableBackups lines alone changed; the file's other 4 lines kept (4 settings, 1 comment lines)
        side-effects row 29; plan §3.19: every setting written whole; now the item's line alone
 v0.3.2: ./hardn.yml saved whole, dryRun included (§4.13, menu 10), nothing checked or made (read: menu.go:728-743); BackupFile then backed up before its 15 writes, unless enableBackups was false (§3; §5.1, V18: regressed)
@@ -573,7 +579,6 @@ agree  directories: none
 agree  commands: none
 agree  findings: none
 agree  hardn.yml enableBackups: true
-agree  hardn.yml settings: as loaded
 differ backupPath dirs: /var/backups/hardn 0755 | /var/backups/hardn 0700, /var/backups/hardn/<run id> 0700
        plan §3.16; control-backup.md §2.3; side-effects row 30: made 0755 for the write test; now 0700 by the first backup, the change's run in it
 differ backupPath files: write /var/backups/hardn/.write_test 0644, remove /var/backups/hardn/.write_test, write /var/backups/hardn/.write_test 0644 (screen), remove /var/backups/hardn/.write_test (screen) | write /var/backups/hardn/<run id>/0001-hardn.yml 0600, write /var/backups/hardn/<run id>/manifest.json 0600
@@ -588,6 +593,8 @@ differ journal: none | journalled first
        V18; control-backup.md §2.8: no rollback; now journalled first, naming the backup run
 differ hardn.yml: ./hardn.yml, in the working directory | /etc/hardn/hardn.yml, the file loaded
        side-effects row 29; plan §3.19: ./hardn.yml, last in hardn's search order; now the file loaded
+differ hardn.yml settings: not as loaded: sshListenAddress [0.0.0.0] | as loaded
+       design-ssh-listen-address.md, decision 3 (a): every setting written, sshListenAddress: 0.0.0.0 among them, which is read again, as IPv4 only; now the key alone, so none is added
 differ hardn.yml rest: 48 settings, written whole; no file was loaded | the enableBackups lines alone changed; the file's other 4 lines kept (4 settings, 1 comment lines)
        side-effects row 29; plan §3.19: every setting written whole; now the item's line alone
 v0.3.2: ./hardn.yml saved whole, dryRun included (§4.13, menu 10), nothing checked or made (read: menu.go:728-743); BackupFile then backed up before its 15 writes, unless enableBackups was false (§3; §5.1, V18: regressed)
@@ -621,7 +628,6 @@ agree  directories: none
 agree  commands: none
 agree  findings: none
 agree  hardn.yml enableBackups: true
-agree  hardn.yml settings: as loaded
 differ backupPath dirs: /var/backups/hardn 0755 | /var/backups/hardn 0700, /var/backups/hardn/<run id> 0700
        plan §3.16; control-backup.md §2.3; side-effects row 30: made 0755 for the write test; now 0700 by the first backup, the change's run in it
 differ backupPath files: write /var/backups/hardn/.write_test 0644, remove /var/backups/hardn/.write_test, write /var/backups/hardn/.write_test 0644 (screen), remove /var/backups/hardn/.write_test (screen) | write /var/backups/hardn/<run id>/0001-hardn.yml 0600, write /var/backups/hardn/<run id>/manifest.json 0600
@@ -636,6 +642,8 @@ differ journal: none | journalled first
        V18; control-backup.md §2.8: no rollback; now journalled first, naming the backup run
 differ hardn.yml: ./hardn.yml, in the working directory | /etc/hardn/hardn.yml, the file loaded
        side-effects row 29; plan §3.19: ./hardn.yml, last in hardn's search order; now the file loaded
+differ hardn.yml settings: not as loaded: sshListenAddress [0.0.0.0] | as loaded
+       design-ssh-listen-address.md, decision 3 (a): every setting written, sshListenAddress: 0.0.0.0 among them, which is read again, as IPv4 only; now the key alone, so none is added
 differ hardn.yml rest: 48 settings, written whole; no file was loaded | the enableBackups lines alone changed; the file's other 4 lines kept (4 settings, 1 comment lines)
        side-effects row 29; plan §3.19: every setting written whole; now the item's line alone
 v0.3.2: ./hardn.yml saved whole, dryRun included (§4.13, menu 10), nothing checked or made (read: menu.go:728-743); BackupFile then backed up before its 15 writes, unless enableBackups was false (§3; §5.1, V18: regressed)
@@ -764,7 +772,6 @@ agree  commands: none
 agree  backupPath after: /var/backups/hardn: a directory, empty
 agree  findings: none
 agree  hardn.yml backupPath: /other
-agree  hardn.yml settings: as loaded
 differ backupPath dirs: /other 0755 | /other 0700, /other/<run id> 0700
        decisions 6, 7 (a); plan §3.16; side-effects row 30: made 0755 for the write test; now 0700 by the change's backup, its run in it
 differ backupPath files: write /var/backups/hardn/.write_test 0644 (screen), remove /var/backups/hardn/.write_test (screen), write /other/.write_test 0644, remove /other/.write_test, write /other/.write_test 0644 (screen), remove /other/.write_test (screen) | write /other/<run id>/0001-hardn.yml 0600, write /other/<run id>/manifest.json 0600
@@ -777,6 +784,8 @@ differ journal: none | journalled first
        control-backup.md §2.8: no rollback; now journalled first, naming the backup run
 differ hardn.yml: ./hardn.yml, in the working directory | /etc/hardn/hardn.yml, the file loaded
        side-effects row 29; plan §3.19: ./hardn.yml, last in hardn's search order; now the file loaded
+differ hardn.yml settings: not as loaded: sshListenAddress [0.0.0.0] | as loaded
+       design-ssh-listen-address.md, decision 3 (a): every setting written, sshListenAddress: 0.0.0.0 among them, which is read again, as IPv4 only; now the key alone, so none is added
 differ hardn.yml rest: 48 settings, written whole; no file was loaded | the backupPath lines alone changed; the file's other 4 lines kept (4 settings, 1 comment lines)
        side-effects row 29; plan §3.19: every setting written whole; now the item's line alone
 v0.3.2: the path saved as typed to ./hardn.yml (§4.13, menu 10), nothing checked or made, ~ not expanded (read: menu.go:744-761)
@@ -813,7 +822,6 @@ agree  commands: none
 agree  backupPath after: /var/backups/hardn: a directory, empty
 agree  findings: none
 agree  hardn.yml backupPath: /other
-agree  hardn.yml settings: as loaded
 differ backupPath dirs: /other 0755 | /other 0700, /other/<run id> 0700
        decisions 6, 7 (a); plan §3.16; side-effects row 30: made 0755 for the write test; now 0700 by the change's backup, its run in it
 differ backupPath files: write /var/backups/hardn/.write_test 0644 (screen), remove /var/backups/hardn/.write_test (screen), write /other/.write_test 0644, remove /other/.write_test, write /other/.write_test 0644 (screen), remove /other/.write_test (screen) | write /other/<run id>/0001-hardn.yml 0600, write /other/<run id>/manifest.json 0600
@@ -826,6 +834,8 @@ differ journal: none | journalled first
        control-backup.md §2.8: no rollback; now journalled first, naming the backup run
 differ hardn.yml: ./hardn.yml, in the working directory | /etc/hardn/hardn.yml, the file loaded
        side-effects row 29; plan §3.19: ./hardn.yml, last in hardn's search order; now the file loaded
+differ hardn.yml settings: not as loaded: sshListenAddress [0.0.0.0] | as loaded
+       design-ssh-listen-address.md, decision 3 (a): every setting written, sshListenAddress: 0.0.0.0 among them, which is read again, as IPv4 only; now the key alone, so none is added
 differ hardn.yml rest: 48 settings, written whole; no file was loaded | the backupPath lines alone changed; the file's other 4 lines kept (4 settings, 1 comment lines)
        side-effects row 29; plan §3.19: every setting written whole; now the item's line alone
 v0.3.2: the path saved as typed to ./hardn.yml (§4.13, menu 10), nothing checked or made, ~ not expanded (read: menu.go:744-761)
@@ -862,7 +872,6 @@ agree  commands: none
 agree  backupPath after: /var/backups/hardn: a directory, empty
 agree  findings: none
 agree  hardn.yml backupPath: /other
-agree  hardn.yml settings: as loaded
 differ backupPath dirs: /other 0755 | /other 0700, /other/<run id> 0700
        decisions 6, 7 (a); plan §3.16; side-effects row 30: made 0755 for the write test; now 0700 by the change's backup, its run in it
 differ backupPath files: write /var/backups/hardn/.write_test 0644 (screen), remove /var/backups/hardn/.write_test (screen), write /other/.write_test 0644, remove /other/.write_test, write /other/.write_test 0644 (screen), remove /other/.write_test (screen) | write /other/<run id>/0001-hardn.yml 0600, write /other/<run id>/manifest.json 0600
@@ -875,6 +884,8 @@ differ journal: none | journalled first
        control-backup.md §2.8: no rollback; now journalled first, naming the backup run
 differ hardn.yml: ./hardn.yml, in the working directory | /etc/hardn/hardn.yml, the file loaded
        side-effects row 29; plan §3.19: ./hardn.yml, last in hardn's search order; now the file loaded
+differ hardn.yml settings: not as loaded: sshListenAddress [0.0.0.0] | as loaded
+       design-ssh-listen-address.md, decision 3 (a): every setting written, sshListenAddress: 0.0.0.0 among them, which is read again, as IPv4 only; now the key alone, so none is added
 differ hardn.yml rest: 48 settings, written whole; no file was loaded | the backupPath lines alone changed; the file's other 4 lines kept (4 settings, 1 comment lines)
        side-effects row 29; plan §3.19: every setting written whole; now the item's line alone
 v0.3.2: the path saved as typed to ./hardn.yml (§4.13, menu 10), nothing checked or made, ~ not expanded (read: menu.go:744-761)
@@ -911,7 +922,6 @@ agree  commands: none
 agree  backupPath after: /var/backups/hardn: a directory, empty
 agree  findings: none
 agree  hardn.yml backupPath: /other
-agree  hardn.yml settings: as loaded
 differ backupPath dirs: /other 0755 | /other 0700, /other/<run id> 0700
        decisions 6, 7 (a); plan §3.16; side-effects row 30: made 0755 for the write test; now 0700 by the change's backup, its run in it
 differ backupPath files: write /var/backups/hardn/.write_test 0644 (screen), remove /var/backups/hardn/.write_test (screen), write /other/.write_test 0644, remove /other/.write_test, write /other/.write_test 0644 (screen), remove /other/.write_test (screen) | write /other/<run id>/0001-hardn.yml 0600, write /other/<run id>/manifest.json 0600
@@ -924,6 +934,8 @@ differ journal: none | journalled first
        control-backup.md §2.8: no rollback; now journalled first, naming the backup run
 differ hardn.yml: ./hardn.yml, in the working directory | /etc/hardn/hardn.yml, the file loaded
        side-effects row 29; plan §3.19: ./hardn.yml, last in hardn's search order; now the file loaded
+differ hardn.yml settings: not as loaded: sshListenAddress [0.0.0.0] | as loaded
+       design-ssh-listen-address.md, decision 3 (a): every setting written, sshListenAddress: 0.0.0.0 among them, which is read again, as IPv4 only; now the key alone, so none is added
 differ hardn.yml rest: 48 settings, written whole; no file was loaded | the backupPath lines alone changed; the file's other 4 lines kept (4 settings, 1 comment lines)
        side-effects row 29; plan §3.19: every setting written whole; now the item's line alone
 v0.3.2: the path saved as typed to ./hardn.yml (§4.13, menu 10), nothing checked or made, ~ not expanded (read: menu.go:744-761)

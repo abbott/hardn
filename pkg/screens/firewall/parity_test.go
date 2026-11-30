@@ -1027,6 +1027,7 @@ var fwTable = []tie{
 	// hardn.yml.
 	{[]string{"add", "remove"}, deb, "hardn.yml", "defect 12", "./hardn.yml in the working directory; now the file loaded", false},
 	{[]string{"add", "remove"}, deb, "hardn.yml rest", "defect 12; decision 3 (a)", "the whole configuration written; now the key's lines alone (steps.PlanSave)", false},
+	{[]string{"add", "remove"}, deb, "hardn.yml settings", "design-ssh-listen-address.md, decision 3 (a)", "every setting written, sshListenAddress: 0.0.0.0 among them, which is read again, as IPv4 only; now the key alone, so none is added", false},
 	{[]string{"add-slash"}, deb, "hardn.yml", "defect 11; defect 12", "saved with a port that is none; now refused, nothing saved", false},
 
 	// Add's name, held in another case: no source says it.

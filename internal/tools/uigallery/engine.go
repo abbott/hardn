@@ -679,8 +679,8 @@ func reads(argv []string) bool {
 		return slices.Contains([]string{"is-active", "is-enabled", "show", "list-timers"}, argv[1])
 	case "sh":
 		return len(argv) > 1 && argv[1] == "-n"
-	case "ip": // the route back to the session's client (ufw.RouteDev)
-		return len(argv) == 4 && argv[1] == "route" && argv[2] == "get"
+	case "ip": // the route back to the session's client (ufw.RouteDev); the host's addresses (reload.ReadAddrs)
+		return len(argv) == 4 && argv[1] == "route" && argv[2] == "get" || strings.Join(argv, " ") == "ip -o addr show"
 	case "apt-get":
 		return len(argv) > 2 && argv[1] == "install" && argv[2] == "-s"
 	case "apk":

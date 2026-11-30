@@ -245,6 +245,16 @@ const (
 
 // applySession is the session that applies a change: alice's connection
 // to port 22, whose sshd process is applySSHDPID.
+// hostAddrs are every host's addresses as ip -o addr show prints them
+// (iproute2's layout, not captured from a host): the loopback ones, the
+// address the sessions come in through (applyConn's 192.0.2.20), a second
+// IPv4 address and an IPv6 one.
+const hostAddrs = "1: lo    inet 127.0.0.1/8 scope host lo\\       valid_lft forever preferred_lft forever\n" +
+	"1: lo    inet6 ::1/128 scope host noprefixroute \\       valid_lft forever preferred_lft forever\n" +
+	"2: eth0    inet 192.0.2.20/24 brd 192.0.2.255 scope global eth0\\       valid_lft forever preferred_lft forever\n" +
+	"2: eth0    inet 192.0.2.21/24 brd 192.0.2.255 scope global secondary eth0\\       valid_lft forever preferred_lft forever\n" +
+	"2: eth0    inet6 2001:db8::20/64 scope global \\       valid_lft forever preferred_lft forever\n"
+
 var applySession = revert.Session{Remote: true, Conn: applyConn, SSHD: revert.ProcStart{PID: applySSHDPID, Start: applySSHDStart}, Source: "SSH_CONNECTION"}
 
 // The new connection that confirms a change (fakeHost.connect): its sshd
@@ -681,7 +691,10 @@ func (h *fakeHost) run(argv []string, _ []byte) hostfake.Response {
 		if r, ok := h.ufw(argv); ok {
 			return r
 		}
-	case "ip": // the route back to the session's client (ufw.RouteDev), in iproute2's form, not run on a host
+	case "ip": // the host's addresses (reload.ReadAddrs), and the route back to the session's client (ufw.RouteDev), in iproute2's form, not run on a host
+		if cmd == "ip -o addr show" {
+			return hostfake.Response{Stdout: hostAddrs}
+		}
 		if len(argv) == 4 && argv[1] == "route" && argv[2] == "get" {
 			return hostfake.Response{Stdout: argv[3] + " via 192.0.2.1 dev eth0 src 192.0.2.20 uid 0 \n    cache \n"}
 		}

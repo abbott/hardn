@@ -384,11 +384,13 @@ func TestAllowedUsersNote(t *testing.T) {
 
 // TestUnusedKeysWarning: where hardn.yml loads, each key nothing reads
 // warns once, in slice 6's decision 9 (a) and slice 8's decision 4 (a)
-// words, where its value is not config.DefaultConfig's: sshListenAddress, sshKeyPath,
+// words, where its value is not config.DefaultConfig's: sshKeyPath,
 // ufwAllowedPorts, enableAppArmor, enableLynis and logsconfig; set to the default, as
 // origin/main's SaveConfig writes it, none warns. permitRootLogin, which
 // Run All reads (docs/engine/design-root-login-key.md), never warns that
-// it isn't used, whatever its value; nor do sshPort and sshConfigFile.
+// it isn't used, whatever its value; nor do sshPort and sshConfigFile, nor
+// sshListenAddress, which Run All reads again and has no line at start
+// (docs/engine/design-ssh-listen-address.md §4).
 // disableRootSSH true is a deprecation. Through hardn,
 // the warning is on stderr, once.
 func TestUnusedKeysWarning(t *testing.T) {
@@ -412,7 +414,7 @@ func TestUnusedKeysWarning(t *testing.T) {
 		{"permitRootLogin true, the bool", "users: [{name: alice}]\npermitRootLogin: true\n", nil, false},
 		{"permitRootLogin false, as hardn writes it", "users: [{name: alice}]\npermitRootLogin: false\n", nil, false},
 		{"sshAllowedUsers, used again: its own note", "users: [{name: alice}]\nsshAllowedUsers:\n  - george\n", nil, false},
-		{"sshListenAddress", "users: [{name: alice}]\nsshListenAddress: 192.0.2.10\n", []string{"sshListenAddress"}, false},
+		{"sshListenAddress, used again: no line", "users: [{name: alice}]\nsshListenAddress: 192.0.2.10\n", nil, false},
 		{"sshKeyPath", "users: [{name: alice}]\nsshKeyPath: .ssh/authorized_keys\n", []string{"sshKeyPath"}, false},
 		{"logsconfig, origin/main's as its save wrote it", "users: [{name: alice}]\nlogsconfig:\n  logfilepath: /var/log/hardn.log\n", nil, false},
 		{"logsconfig", "users: [{name: alice}]\nlogsconfig:\n  logfilepath: /srv/log/hardn.log\n", []string{"logsconfig"}, false},
@@ -422,8 +424,8 @@ func TestUnusedKeysWarning(t *testing.T) {
 		{"disableRootSSH true, deprecated", "users: [{name: alice}]\ndisableRootSSH: true\n", nil, true},
 		{"disableRootSSH false", "users: [{name: alice}]\ndisableRootSSH: false\n", nil, false},
 		{"sshPort and sshConfigFile", "users: [{name: alice}]\nsshPort: 2020\nsshConfigFile: /etc/ssh/sshd_config.d/old.conf\n", nil, false},
-		{"all six", "users: [{name: alice}]\npermitRootLogin: \"yes\"\nsshAllowedUsers: [george]\nsshListenAddress: 192.0.2.10\n" +
-			"sshKeyPath: .ssh/authorized_keys\nufwAllowedPorts: [22]\nenableAppArmor: true\nenableLynis: true\n", keys[1:6], false},
+		{"all four", "users: [{name: alice}]\npermitRootLogin: \"yes\"\nsshAllowedUsers: [george]\nsshListenAddress: 192.0.2.10\n" +
+			"sshKeyPath: .ssh/authorized_keys\nufwAllowedPorts: [22]\nenableAppArmor: true\nenableLynis: true\n", keys[2:6], false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			const path = "/etc/hardn/hardn.yml"

@@ -199,8 +199,9 @@ func texts(cfg *config.Config) map[string]string {
 	return map[string]string{
 		config.UsersKey: users(cfg),
 		"sshPort":       strconv.Itoa(cfg.SshPort), config.RootLoginKey: rootLogin(cfg), "sshConfigFile": cfg.SshConfigFile,
-		"sshAllowedUsers":    allowedUsers(cfg),
-		"enableUfwSshPolicy": strconv.FormatBool(cfg.EnableUfwSshPolicy), "ufwAppProfiles": profiles, "ufwTrustedInterfaces": list(cfg.UfwTrustedInterfaces),
+		"sshAllowedUsers":       allowedUsers(cfg),
+		config.ListenAddressKey: listenAddress(cfg),
+		"enableUfwSshPolicy":    strconv.FormatBool(cfg.EnableUfwSshPolicy), "ufwAppProfiles": profiles, "ufwTrustedInterfaces": list(cfg.UfwTrustedInterfaces),
 		"configureDns": strconv.FormatBool(cfg.ConfigureDns), "nameservers": list(cfg.Nameservers),
 		"enableAutoUpdates": strconv.FormatBool(cfg.EnableAutoUpdates),
 		"syslogServers":     logServers(cfg),
@@ -282,6 +283,15 @@ func allowedUsers(cfg *config.Config) string {
 		return none
 	}
 	return strings.Join(names, ", ")
+}
+
+// listenAddress is sshListenAddress as the SSH screen's Listen Address
+// says the addresses, "192.0.2.10, 2001:db8::10"; None with none.
+func listenAddress(cfg *config.Config) string {
+	if len(cfg.SshListenAddress) == 0 {
+		return none
+	}
+	return strings.Join(cfg.SshListenAddress, ", ")
 }
 
 // timeServers is ntpServers as the NTP Settings screen says the servers,

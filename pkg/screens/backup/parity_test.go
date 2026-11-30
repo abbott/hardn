@@ -322,6 +322,7 @@ var backupTable = []tie{
 	// saves (decision 7 (a)).
 	{saved, every, "hardn.yml", "side-effects row 29; plan §3.19", "./hardn.yml, last in hardn's search order; now the file loaded"},
 	{saved, every, "hardn.yml rest", "side-effects row 29; plan §3.19", "every setting written whole; now the item's line alone"},
+	{saved, every, "hardn.yml settings", "design-ssh-listen-address.md, decision 3 (a)", "every setting written, sshListenAddress: 0.0.0.0 among them, which is read again, as IPv4 only; now the key alone, so none is added"},
 	{offOrPath, every, "write", "plan §3.19", "written in place; now replaced whole by a rename"},
 	{[]string{"toggle-on"}, every, "write", "V18; plan §3.19", "written in place; now replaced whole by a rename"},
 	{[]string{"toggle-off"}, every, "backup", "plan §3.16; decisions 7 (a), 8", "nothing backed up; now hardn.yml first, taken anyway with backups off, and said"},

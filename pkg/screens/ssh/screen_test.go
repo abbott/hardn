@@ -633,10 +633,13 @@ func TestHeights(t *testing.T) {
 	// (2026-11-15) and, on most hosts, one line under it: the port on 22, or
 	// "Counted as not configured", which not-read's three parts share. A
 	// host with no line is a line shorter. With item 7, Allowed users
-	// (design-allowed-users.md, 2026-11-28), each is a line longer: 25 on
-	// most hosts, so at 80x24 the title bar scrolls off.
-	want := map[string]int{"match-allows": 26, "legacy-main": 26, "legacy-v032": 27, "not-read": 22,
-		"alpine323": 24, "hardened": 24, "pve9": 24, "nopam-locked": 24}
+	// (design-allowed-users.md, 2026-11-28), each is a line longer, and
+	// with the Listen Address row and item 8, Listen address
+	// (design-ssh-listen-address.md, 2026-11-30), two more, one on
+	// not-read, which has no such row: 27 on most hosts, so at 80x24 the
+	// title bar scrolls off.
+	want := map[string]int{"match-allows": 28, "legacy-main": 28, "legacy-v032": 29, "not-read": 23,
+		"alpine323": 26, "hardened": 26, "pve9": 26, "nopam-locked": 26}
 
 	for _, rows := range []int{24, 40} {
 		for _, unicode := range []bool{true, false} {
@@ -651,7 +654,7 @@ func TestHeights(t *testing.T) {
 				plain := escapes.ReplaceAllString(out.String(), "")
 				w, ok := want[name]
 				if !ok {
-					w = 25 // the SSH row and the line under it
+					w = 27 // the SSH row and the line under it
 				}
 				if got := drawn(plain); len(got) != 1 || got[0] != w {
 					t.Errorf("%s at 80x%d, unicode %v: %v lines, want %d", name, rows, unicode, got, w)

@@ -165,7 +165,23 @@ type vm struct {
 	fw *fwModel
 	// downAt, when set, runs between the apply and the rollback.
 	downAt func()
+	// addrs is ip -o addr show's answer, hostAddrs where ""; noIP: ip is
+	// not installed.
+	addrs string
+	noIP  bool
+	// openRC: sshd is OpenRC's (Alpine): rc-service reloads and starts it.
+	openRC bool
 }
+
+// hostAddrs are the VM's addresses as ip -o addr show prints them
+// (iproute2's layout, not captured from a host): the loopback ones, the
+// address the session came in through (applyConn's 192.0.2.20), a second
+// IPv4 address and an IPv6 one.
+const hostAddrs = "1: lo    inet 127.0.0.1/8 scope host lo\\       valid_lft forever preferred_lft forever\n" +
+	"1: lo    inet6 ::1/128 scope host noprefixroute \\       valid_lft forever preferred_lft forever\n" +
+	"2: eth0    inet 192.0.2.20/24 brd 192.0.2.255 scope global eth0\\       valid_lft forever preferred_lft forever\n" +
+	"2: eth0    inet 192.0.2.21/24 brd 192.0.2.255 scope global secondary eth0\\       valid_lft forever preferred_lft forever\n" +
+	"2: eth0    inet6 2001:db8::20/64 scope global \\       valid_lft forever preferred_lft forever\n"
 
 // fwModel is firewalld running with one zone, public, the default and
 // active one, its services and ports at runtime and in the permanent
@@ -310,7 +326,7 @@ var (
 // from 192.0.2.10.
 func newVM(t *testing.T, facts detect.Facts, cloud bool, as ...account) *vm {
 	v := &vm{t: t, f: hostfake.New(host.Options{}), facts: facts, rules: []ufwRule{{port: 22}},
-		session: revert.Session{Remote: true, Conn: applyConn, Source: "SSH_CONNECTION"}}
+		session: revert.Session{Remote: true, Conn: applyConn, SSHD: revert.ProcStart{PID: 3970, Start: 397000}, Source: "SSH_CONNECTION"}}
 	f := v.f
 	for _, d := range []string{"/etc", "/bin", "/usr/bin", "/usr/sbin", "/home", "/var/lib", "/var/backups", "/var/log", "/run", "/usr/local/bin",
 		"/usr/lib/systemd/system", "/etc/systemd/system", "/etc/init.d", "/etc/runlevels/default", "/etc/ssh", sshd.DropInDir, "/run/sshd",
@@ -757,7 +773,26 @@ func (v *vm) run(argv []string, _ []byte) hostfake.Response {
 		return hostfake.Response{}
 	case "ufw":
 		return v.ufw(argv)
+	case "rc-update":
+		if v.openRC && len(argv) == 4 && argv[1] == "add" { // the boot unit, into its runlevel
+			v.f.AddSymlink("/etc/runlevels/"+argv[3]+"/"+argv[2], "/etc/init.d/"+argv[2])
+			return hostfake.Response{}
+		}
+	case "rc-service":
+		if v.openRC && (cmd == "rc-service sshd reload" || cmd == "rc-service sshd start") {
+			v.bound = v.listening()
+			return hostfake.Response{}
+		}
 	case "ip":
+		if cmd == "ip -o addr show" {
+			switch {
+			case v.noIP:
+				return hostfake.Response{Err: host.ErrNotFound}
+			case v.addrs != "":
+				return hostfake.Response{Stdout: v.addrs}
+			}
+			return hostfake.Response{Stdout: hostAddrs}
+		}
 		if len(argv) == 4 && argv[1] == "route" && argv[2] == "get" { // the route back to the session's client
 			dev := v.dev
 			if dev == "" {

@@ -276,7 +276,7 @@ const keyNotUsed = "hardn.yml's %s isn't used"
 // notUsed are the keys of c that nothing in hardn reads and that hold a
 // value other than the old default: the keys Config has
 // no field for (config.Retired, read from the file's own keys):
-// sshListenAddress, sshKeyPath, the ufw policies,
+// sshKeyPath, the ufw policies,
 // ufwAllowedPorts, enableAppArmor, enableLynis, the keys the legacy
 // package, sources and localization code read, logsconfig, and
 // sudoNoPassword. A value equal to the
@@ -284,6 +284,8 @@ const keyNotUsed = "hardn.yml's %s isn't used"
 // every file it saves, so it is hardn's, not the file's. permitRootLogin
 // is read: Run All sets root login to its value
 // (docs/engine/design-root-login-key.md, decision 1), so it warns no more.
+// sshListenAddress is read again too
+// (docs/engine/design-ssh-listen-address.md), with no line at start.
 // sshPort and sshConfigFile, SSH Login's port form's default and Move old
 // settings' old file, and sshPort Run All's too, never warn.
 func notUsed(c *config.Config) []string { return c.Retired() }

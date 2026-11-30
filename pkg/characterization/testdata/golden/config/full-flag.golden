@@ -25,6 +25,9 @@
   "SshAllowedUsers": [
     "alice"
   ],
+  "SshListenAddress": [
+    "192.0.2.10"
+  ],
   "Users": [],
   "AdminNoPassword": false,
   "SshKeys": [

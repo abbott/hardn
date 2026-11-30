@@ -162,7 +162,7 @@ func CheckFree(ctx context.Context, sys host.System, p Plan) error {
 // free refuses a change whose added listeners may already be taken: a
 // socket ss shows on one of their ports, at an equal or unspecified address
 // on either side, whatever the family (fail closed), unless it is one of
-// Hold's, which the running sshd or ssh.socket holds. On a socket host a
+// Hold's or Drops', which the running sshd or ssh.socket holds. On a socket host a
 // port that cannot be bound fails the restart and closes every listener of
 // the socket; elsewhere sshd skips it. So ss missing refuses only there.
 func free(ctx context.Context, sys host.System, p Plan, rep *Report) error {
@@ -176,7 +176,7 @@ func free(ctx context.Context, sys host.System, p Plan, rep *Report) error {
 	rep.Bound = bound
 	var taken []string
 	for _, b := range bound {
-		own := slices.ContainsFunc(p.Hold, func(h sshd.Listener) bool {
+		own := slices.ContainsFunc(slices.Concat(p.Hold, p.Drops), func(h sshd.Listener) bool {
 			return b.Port == h.Port && (b.Addr.Unmap() == h.Addr.Unmap() || b.Addr.IsUnspecified() && h.Addr.IsUnspecified())
 		})
 		if !own && slices.ContainsFunc(p.Adds, func(w sshd.Listener) bool {

@@ -86,6 +86,10 @@ func TestPlayRunAllGolden(t *testing.T) {
 		{"runall-allowed-more", []string{"runall/allowed-more"}, []string{"1", hostName, "0"}, nil},
 		// Two users listed (design-users-list.md §3).
 		{"runall-two-users", []string{"runall/two-users"}, []string{"1", hostName, "0"}, nil},
+		// The Listen Address row (design-ssh-listen-address.md §3).
+		{"runall-listen", []string{"runall/listen"}, []string{"1", hostName, "0"}, raCells()},
+		{"runall-listen-old", []string{"runall/listen-old"}, []string{"1", hostName, "0"}, nil},
+		{"runall-listen-left", []string{"runall/listen-left"}, []string{"0"}, nil},
 		{"runall-main-menu", nil, []string{"6", "0", "0"}, nil},
 	}
 	for _, tt := range tests {

@@ -54,7 +54,7 @@ const (
 // The sessions: george's over SSH (applyConn), the same on 2020
 // (confirmConn), and root's on the console.
 var (
-	applySession   = revert.Session{Remote: true, Conn: applyConn, Source: "SSH_CONNECTION"}
+	applySession   = revert.Session{Remote: true, Conn: applyConn, SSHD: revert.ProcStart{PID: 3970, Start: 397000}, Source: "SSH_CONNECTION"}
 	confirmSession = revert.Session{Remote: true, Conn: confirmConn, Source: "SSH_CONNECTION"}
 	consoleSession = revert.Session{Source: "a console login (/proc/4990 is login)"}
 )
@@ -848,6 +848,16 @@ func (h *sshHost) installed(name string) bool {
 	return true
 }
 
+// hostAddrs are every host's addresses as ip -o addr show prints them
+// (iproute2's layout, not captured from a host; sshchange's host_test.go
+// has the same): the loopback ones, the address the session came in
+// through (192.0.2.20), a second IPv4 address and an IPv6 one.
+const hostAddrs = "1: lo    inet 127.0.0.1/8 scope host lo\\       valid_lft forever preferred_lft forever\n" +
+	"1: lo    inet6 ::1/128 scope host noprefixroute \\       valid_lft forever preferred_lft forever\n" +
+	"2: eth0    inet 192.0.2.20/24 brd 192.0.2.255 scope global eth0\\       valid_lft forever preferred_lft forever\n" +
+	"2: eth0    inet 192.0.2.21/24 brd 192.0.2.255 scope global secondary eth0\\       valid_lft forever preferred_lft forever\n" +
+	"2: eth0    inet6 2001:db8::20/64 scope global \\       valid_lft forever preferred_lft forever\n"
+
 // answer is the host's answer to argv, changing the model as the host
 // would change. A command it does not know is recorded (unanswered), which
 // the tests fail on.
@@ -895,7 +905,10 @@ func (h *sshHost) answer(argv []string, _ []byte) hostfake.Response {
 		if r, ok := h.ufw(argv); ok {
 			return r
 		}
-	case "ip": // the route back to the session's client (ufw.RouteDev)
+	case "ip": // the host's addresses (reload.ReadAddrs); the route back to the session's client (ufw.RouteDev)
+		if cmd == "ip -o addr show" {
+			return hostfake.Response{Stdout: hostAddrs}
+		}
 		if len(argv) == 4 && argv[1] == "route" && argv[2] == "get" {
 			return hostfake.Response{Stdout: argv[3] + " via 192.0.2.1 dev eth0 src 192.0.2.20 uid 0 \n    cache \n"}
 		}

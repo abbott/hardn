@@ -1,5 +1,12 @@
 # Run All's planner (slice 8, unit (b))
 
+*Since `next/ssh-listen-address` (2026-11-30; [design-ssh-listen-address.md](design-ssh-listen-address.md) §9): the Listen Address row.*
+
+- *Listed after SSH Port, before Allowed Users, where hardn.yml has `sshListenAddress` with an address (`config.ListenAsked`; `IDsFor`, `Checked`). Its control is `sshchange.Listen` with `OnlyNarrows`.*
+- *Words: "Listen on 192.0.2.10 alone" where sshd listens on an address outside the list and on every address of it; "Already as asked"; "Left as it is: 192.0.2.10" (sshd's addresses, "all addresses" for `0.0.0.0` and `::`) where the list has an address sshd does not listen on (Run All never adds one, also beside one it would drop), or on Proxmox VE. A refusal is the control's.*
+- *One write: where two or more of SSH Login, Allowed Users and Listen Address are planned, the first of them, in that order, has the control and the others name its row (`Row.With`). With the address among them the control is `sshchange.OneWrite`; root login and the list alone are `sshchange.LoginUsers`, as before.*
+- *Later: after the firewall and after the openssh upgrade, as root login off. Beside a planned Create, the user is only warned of (`sshchange.Create`, `WarnOnly`).*
+
 *Since `next/allowed-users` (2026-11-28; [design-allowed-users.md](design-allowed-users.md) §7): the Allowed Users row.*
 
 - *Listed after SSH Port where `sshAllowedUsers` names users (`IDsFor`); its control is `sshchange.Users` with `UsersInclude`, its list the key's names and `username` (`config.AllowedUsersAsked`). Names are added, none removed.*

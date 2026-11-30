@@ -69,8 +69,8 @@ What each distribution's stock install has ([dns.md](../safety/dns.md) §3, with
 | dry run | 0 | 19 |
 | mode | 4 | 0 |
 | hardn.yml nameservers | 20 | 0 |
-| hardn.yml settings | 20 | 0 |
 | hardn.yml mode | 20 | 0 |
+| hardn.yml settings | 0 | 20 |
 | hardn.yml rest | 0 | 20 |
 
 **Differences** (§4): each with its source; every cell, both end states whole, is in [parity.golden](../../pkg/screens/dns/testdata/golden/parity.golden).
@@ -111,6 +111,7 @@ What each distribution's stock install has ([dns.md](../safety/dns.md) §3, with
 | add, remove, cloudflare, google, quad9 | all | journal | `none` | `journalled first` | V18; decision 1 (iii): no rollback; now journalled, so a failed save rolls the host back too |
 | add, add-ipv6, remove, cloudflare, google, quad9, add-dry-run | Debian 13 | findings | `none` | `DNS_DHCP_CLIENT` | decision 5: dhcpcd may rewrite the file on a lease: reported |
 | add, remove, cloudflare, google, quad9 | all | hardn.yml | `./hardn.yml, in the working directory` | `/etc/hardn/hardn.yml, the file loaded` | side-effects row 29; plan §3.19; interaction.md §10: ./hardn.yml, last in hardn's search order; now the file loaded |
+| add, remove, cloudflare, google, quad9 | all | hardn.yml settings | `not as loaded: sshListenAddress [0.0.0.0]` | `as loaded` | design-ssh-listen-address.md, decision 3 (a): every setting written, sshListenAddress: 0.0.0.0 among them, which is read again, as IPv4 only; now the key alone, so none is added |
 | add, remove, cloudflare, google, quad9 | all | hardn.yml rest | `48 settings, written whole; the file's 4 comment lines dropped` | `the nameservers lines alone changed; the file's other 18 lines kept (8 settings, 4 comment lines)` | side-effects row 29; plan §3.19: every setting written, comments dropped; now the list's lines alone |
 | add, remove, cloudflare, google, quad9 | Ubuntu 24.04 | files | `none` | `/etc/systemd/resolved.conf.d/zz-hardn.conf 0644` | decision 1: hardn.yml alone; now the host's nameservers too, then hardn.yml |
 | add, remove, cloudflare, google, quad9 | Ubuntu 24.04 | directories | `none` | `/etc/systemd/resolved.conf.d 0755, chmod /etc/systemd/resolved.conf.d 0755` | decision 1: nothing on the host; now resolved's drop-in directory |

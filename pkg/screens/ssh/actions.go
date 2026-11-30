@@ -54,6 +54,7 @@ func (r *runner) draw(ctx context.Context) nav.Screen {
 		screen.SSHUpgradeItem:  func() error { return r.upgrade(ctx, h) },
 		screen.SSHKeysEntry:    func() error { return r.keysScreen(ctx) },
 		screen.SSHUsersEntry:   func() error { return r.usersScreen(ctx) },
+		screen.SSHListenItem:   func() error { return r.listen(ctx, h) },
 	}
 	menu := nav.Menu{Exit: sub.Menu.Exit}
 	for _, it := range sub.Menu.Items {

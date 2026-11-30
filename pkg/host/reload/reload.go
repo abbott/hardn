@@ -58,6 +58,10 @@ var (
 	ErrInUse            = errors.New("a listener the change adds is already bound")
 	ErrSocketConfig     = errors.New("ssh.socket is not configured for every listener")
 	ErrNotBound         = errors.New("not every listener is bound")
+	// ErrNotAddresses: a change that says it may drop addresses
+	// (Change.DropAddresses) sets another listener keyword than
+	// ListenAddress, or moves a port.
+	ErrNotAddresses = errors.New("a change that drops addresses sets ListenAddress alone and moves no port")
 	// ErrRestoredListeners: a rollback's restored ssh.socket drop-ins
 	// (Change.RestoredDropIns) would not give the socket exactly the
 	// listeners it had (Change.After) once daemon-reload reads them.
@@ -84,6 +88,21 @@ type Change struct {
 	// one (ErrAddsListener). Otherwise After must keep every listener of
 	// Before.
 	Confirmed bool
+	// DropAddresses: the change sets the addresses sshd listens on
+	// (ListenAddress) and may drop listeners before it is confirmed: the
+	// one exception to the hold (docs/safety/reload.md §2.5, the
+	// maintainer's decision 1 (a) of 2026-11-30,
+	// docs/engine/design-ssh-listen-address.md). An address cannot be
+	// held as a port is: 192.0.2.10:22 is not bound while 0.0.0.0:22
+	// listens. Its only listener keyword must be ListenAddress and
+	// After's ports must be Before's, each of them (ErrNotAddresses):
+	// a Port or AddressFamily change keeps the hold. The listeners
+	// dropped are Plan.Drops, and the caller's part is the guards: the
+	// applying session's own address among After, every address of After
+	// on the host, and a confirmation that reaches a listener of After
+	// (Plan.Verify as ConfirmVia). Not with Confirmed, Rollback or Binary
+	// (fs.ErrInvalid).
+	DropAddresses bool
 	// Rollback: the change restores the files of one that failed or was not
 	// confirmed (p2-revert). It may drop listeners, Before is not used, and
 	// a unit that is not up is started (ssh.socket is restarted), so set it
@@ -192,6 +211,12 @@ type Plan struct {
 	// refuses (ErrInUse) before any step when a socket other than Hold's is
 	// bound on one of their ports.
 	Adds []sshd.Listener
+	// Drops is the listeners of Before that After does not cover, which a
+	// change with DropAddresses stops listening on unconfirmed; Hold is
+	// then the listeners it keeps. Empty for every other change. Execute's
+	// check of the added ports takes a bound socket of Drops for sshd's
+	// own, as one of Hold's.
+	Drops []sshd.Listener
 	// DropIns are ssh.socket's pre-existing drop-ins, to report; hardn
 	// never edits them here.
 	DropIns []SocketDropIn
@@ -203,8 +228,11 @@ type Plan struct {
 // moves no listener. Errors: ErrModeUnknown;
 // fs.ErrInvalid for Confirmed with Rollback, for RestoredDropIns
 // without Rollback, and for a Binary change with keywords, Confirmed or
-// RestoredDropIns; for a listener change ErrListenersUnknown, a
-// *HoldError (ErrDropsListener), ErrAddsListener, and on a socket host
+// RestoredDropIns, and for DropAddresses with Confirmed, Rollback or
+// Binary; for a listener change ErrListenersUnknown, a
+// *HoldError (ErrDropsListener), ErrAddsListener, ErrNotAddresses (a
+// DropAddresses change that sets Port or AddressFamily, or moves a
+// port), and on a socket host
 // ErrNoGenerator, ErrSocketDropIn (a drop-in with ListenStream that is not
 // one of a Rollback's RestoredDropIns), ErrRestoredListeners (those do not
 // give the socket exactly After), or fs.ErrInvalid when the drop-ins were
@@ -219,6 +247,8 @@ func PlanFor(in Input) (Plan, error) {
 	switch {
 	case c.Binary && (len(kws) > 0 || c.Confirmed || len(c.RestoredDropIns) > 0):
 		return base, fmt.Errorf("reload: a Binary change has no keywords, is not Confirmed and restores no drop-ins: %w", fs.ErrInvalid)
+	case c.DropAddresses && (c.Confirmed || c.Rollback || c.Binary):
+		return base, fmt.Errorf("reload: only a forward, unconfirmed change drops addresses: %w", fs.ErrInvalid)
 	case len(kws) == 0 && !c.Binary:
 		return base, nil
 	case c.Confirmed && c.Rollback:
@@ -235,6 +265,9 @@ func PlanFor(in Input) (Plan, error) {
 	p := base
 	p.Listen = slices.ContainsFunc(kws, func(k string) bool { return slices.Contains(listenKeywords, k) })
 	if p.Listen {
+		if c.DropAddresses && slices.ContainsFunc(kws, func(k string) bool { return k != "listenaddress" && slices.Contains(listenKeywords, k) }) {
+			return base, fmt.Errorf("reload: %s: %w", strings.Join(c.Keywords, ", "), ErrNotAddresses)
+		}
 		if err := planListeners(&p, c); err != nil {
 			return base, err
 		}
@@ -291,9 +324,10 @@ func PlanFor(in Input) (Plan, error) {
 	return p, nil
 }
 
-// planListeners sets p's Verify, Hold and Adds for a listener change: a
-// forward change keeps Before, a confirmed one only drops, and a rollback
-// restores After whatever Before was.
+// planListeners sets p's Verify, Hold, Adds and Drops for a listener
+// change: a forward change keeps Before, but the addresses a DropAddresses
+// change drops, on the ports Before has; a confirmed one only drops; and a
+// rollback restores After whatever Before was.
 func planListeners(p *Plan, c Change) error {
 	before := c.Before.All
 	switch {
@@ -305,14 +339,29 @@ func planListeners(p *Plan, c Change) error {
 			return fmt.Errorf("reload: %v: plan a change that adds listeners unconfirmed, holding the old ones: %w", extra, ErrAddsListener)
 		}
 	default:
-		if missing := uncovered(before, c.After, false); len(missing) > 0 {
+		missing := uncovered(before, c.After, false)
+		switch {
+		case len(missing) > 0 && !c.DropAddresses:
 			return &HoldError{Missing: missing}
+		case c.DropAddresses && !slices.Equal(ports(before), ports(c.After)):
+			return fmt.Errorf("reload: ports %v before, %v after: %w", ports(before), ports(c.After), ErrNotAddresses)
 		}
-		p.Hold = slices.Clone(before)
+		p.Drops = missing
+		p.Hold = slices.DeleteFunc(slices.Clone(before), func(l sshd.Listener) bool { return slices.Contains(missing, l) })
 		p.Adds = uncovered(c.After, before, false)
 	}
 	p.Verify = slices.Clone(c.After)
 	return nil
+}
+
+// ports are ls's ports, each once, ascending.
+func ports(ls []sshd.Listener) []uint16 {
+	var ps []uint16
+	for _, l := range ls {
+		ps = append(ps, l.Port)
+	}
+	slices.Sort(ps)
+	return slices.Compact(ps)
 }
 
 // reloadService reloads the unit detect found running sshd: Debian's

@@ -652,8 +652,10 @@ func TestPlayTouchesNothing(t *testing.T) {
 	// play may name them; and ResolveHost, which checks a server's name
 	// and reads nothing, for the Configuration screen's fields
 	// (pkg/screens/config/edit.go); and PlainUser, which checks an allowed
-	// user's name and reads nothing (sshchange.Users).
-	for _, name := range []string{"Read", "Save", "Edit", "DefaultConfig", "ResolveHost", "PlainUser"} {
+	// user's name and reads nothing (sshchange.Users); and
+	// ParseListenAddress, which checks a listen address and reads nothing
+	// (the SSH screen's field and the Configuration screen's).
+	for _, name := range []string{"Read", "Save", "Edit", "DefaultConfig", "ResolveHost", "PlainUser", "ParseListenAddress"} {
 		if !unreached[module+"pkg/config"][name] {
 			t.Fatalf("pkg/config has no function %s", name)
 		}

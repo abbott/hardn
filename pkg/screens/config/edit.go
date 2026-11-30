@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net/netip"
 	"slices"
 	"strconv"
 	"strings"
@@ -52,6 +53,8 @@ const (
 	pickKey     = "Select a key to remove"
 	pickUser    = "Select a user to remove"
 	pickKeyUser = "Select a user"
+	askListen   = "Enter listen address"
+	pickListen  = "Select an address to remove"
 	pickServer  = "Select a server to remove"
 	pickChange  = "Select a server"
 	askNewProto = "Enter protocol [%s]"
@@ -75,6 +78,11 @@ const (
 	actsSyslog = "Set them under Syslog Settings, or with Run All."
 	actsPort   = "sshd's port is not changed. Change it under " + screen.SSHTitle + " (2)."
 	actsStart  = "From the next start."
+	// actsListenAdd is sshListenAddress's line where the save adds an
+	// address: Run All only narrows sshd to the list
+	// (docs/engine/design-ssh-listen-address.md §4), and the SSH screen's
+	// Listen address adds one.
+	actsListenAdd = "Run All adds no address. Add it under " + screen.SSHTitle + ", Listen address."
 	// udpOnly is decision 13's line: Syslog Settings' words for busybox
 	// syslogd's refusal of a TCP or TLS server, then where and how to change
 	// it: Change protocol, under Edit a setting (2026-11-16).
@@ -82,7 +90,7 @@ const (
 )
 
 // acts is the line after a key's save; a key with none says nothing:
-// confirmTimeout acts at once.
+// confirmTimeout acts at once. sshListenAddress's is listenActs'.
 var acts = map[string]string{
 	config.UsersKey: actsRunAll, config.RootLoginKey: actsRunAll, "enableUfwSshPolicy": actsRunAll,
 	"configureDns": actsRunAll, "kernel": actsRunAll, "enableAutoUpdates": actsRunAll,
@@ -96,6 +104,20 @@ var toggles = map[string]func(*config.Config) *bool{
 	"kernel":             func(c *config.Config) *bool { return &c.KernelSettings },
 	"checkReleases":      func(c *config.Config) *bool { return &c.CheckReleases },
 	"enableAutoUpdates":  func(c *config.Config) *bool { return &c.EnableAutoUpdates },
+}
+
+// listenActs is the line after sshListenAddress's save, from the list
+// before and after it: an address added, actsListenAdd; one removed with
+// some left, actsRunAll, which narrows sshd to them; the last removed,
+// nothing, since Run All has no list to narrow to.
+func listenActs(before, after []netip.Addr) string {
+	switch {
+	case slices.ContainsFunc(after, func(a netip.Addr) bool { return !slices.Contains(before, a) }):
+		return actsListenAdd
+	case len(after) == 0:
+		return ""
+	}
+	return actsRunAll
 }
 
 // saveID is the save's change, and saveControl the control that plans it:
@@ -256,11 +278,14 @@ func (r *runner) save(ctx context.Context, key string, f form.Form, question str
 		keys = append(keys, oldUserKeys(cfg)...)
 	}
 	r.saved = false
+	listenWas, _ := cfg.ListenAsked()
+	var listenNow []netip.Addr
 	err := r.s.Change(ctx, screenkit.Change{
 		Step: screen.ConfigStep(key),
 		Flow: flow.Flow{Form: f, Confirm: func(flow.Plan) flow.Confirm { return flow.Confirm{Question: question} }},
 		Controls: func(edited *config.Config) []engine.Control {
 			set(edited)
+			listenNow, _ = edited.ListenAsked()
 			return []engine.Control{saveControl{keys: keys}}
 		},
 	})
@@ -273,7 +298,11 @@ func (r *runner) save(ctx context.Context, key string, f form.Form, question str
 		_ = (&version.Asker{System: r.o.System, Now: r.o.Now}).Forget(ctx)
 	}
 	var msgs component.Messages
-	if line := acts[key]; line != "" {
+	line := acts[key]
+	if key == config.ListenAddressKey {
+		line = listenActs(listenWas, listenNow)
+	}
+	if line != "" {
 		msgs = append(msgs, component.Message{Text: line})
 	}
 	if key == "syslogServers" {
@@ -345,6 +374,10 @@ func entries(cfg *config.Config, key string) []string {
 		for _, s := range cfg.NTPServers {
 			out = append(out, logview.Safe(s))
 		}
+	case config.ListenAddressKey:
+		for _, s := range cfg.SshListenAddress {
+			out = append(out, logview.Safe(s))
+		}
 	case "syslogServers":
 		for _, s := range cfg.SyslogServers {
 			proto, port := s.Protocol, s.Port
@@ -371,8 +404,11 @@ func defaultPort(proto string) int {
 // remove is a list's Remove: the entry picked by number, then the save.
 func (r *runner) remove(ctx context.Context, key string, shown []string) error {
 	title := pickServer
-	if key == config.UsersKey {
+	switch key {
+	case config.UsersKey:
 		title = pickUser
+	case config.ListenAddressKey:
+		title = pickListen
 	}
 	opts := make([]form.Option[int], len(shown))
 	for i, e := range shown {
@@ -388,6 +424,9 @@ func (r *runner) remove(ctx context.Context, key string, shown []string) error {
 			c.NTPServers = slices.Delete(slices.Clone(c.NTPServers), gone, gone+1)
 		case "syslogServers":
 			c.SyslogServers = slices.Delete(slices.Clone(c.SyslogServers), gone, gone+1)
+		case config.ListenAddressKey:
+			// The last one removed leaves the key with none: nothing asked.
+			_ = c.SetListen(slices.Delete(c.SshListenAddress.Addrs(), gone, gone+1))
 		}
 	})
 }
@@ -421,6 +460,30 @@ func (r *runner) add(ctx context.Context, key string) error {
 			return words(err, config.ErrNTPServers, len(cfg.NTPServers)+1)
 		}}
 		return r.save(ctx, key, one(f), question, func(c *config.Config) { c.NTPServers = append(slices.Clone(c.NTPServers), entry) })
+	case config.ListenAddressKey:
+		// One bare address, as the key takes it (config.ParseListenAddress),
+		// and the list with it by the key's own check: none twice, none
+		// beside the 0.0.0.0 or :: that holds it.
+		with := func(s string) ([]netip.Addr, error) {
+			a, err := config.ParseListenAddress(strings.TrimSpace(s))
+			if err != nil {
+				return nil, err
+			}
+			list := append(cfg.SshListenAddress.Addrs(), a)
+			return list, new(config.Config).SetListen(list)
+		}
+		f := &form.Text{Title: askListen, Value: &entry, Validate: func(s string) error {
+			if _, err := with(s); err != nil {
+				why := strings.TrimSuffix(err.Error(), ": "+config.ErrListenAddress.Error())
+				return errors.New(strings.TrimPrefix(why, "config: "+config.ListenAddressKey+": "))
+			}
+			return nil
+		}}
+		return r.save(ctx, key, one(f), question, func(c *config.Config) {
+			if list, err := with(entry); err == nil {
+				_ = c.SetListen(list)
+			}
+		})
 	}
 	return r.addSyslog(ctx)
 }

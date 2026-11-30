@@ -316,6 +316,16 @@ var sentinels = map[string]error{
 	"sshchange.ErrUserDenied":           sshchange.ErrUserDenied,
 	"sshchange.ErrUsersSession":         sshchange.ErrUsersSession,
 	"sshchange.ErrPVERootKept":          sshchange.ErrPVERootKept,
+	"sshchange.ErrListenSessionUnread":  sshchange.ErrListenSessionUnread,
+	"sshchange.ErrListenAddrsUnread":    sshchange.ErrListenAddrsUnread,
+	"sshchange.ErrListenElsewhere":      sshchange.ErrListenElsewhere,
+	"sshchange.ErrListenOwnPort":        sshchange.ErrListenOwnPort,
+	"sshchange.ErrListenFamily":         sshchange.ErrListenFamily,
+	"sshchange.ErrListenUnknown":        sshchange.ErrListenUnknown,
+	"steps.ErrListenSession":            steps.ErrListenSession,
+	"steps.ErrListenNotOnHost":          steps.ErrListenNotOnHost,
+	"steps.ErrListenProxmox":            steps.ErrListenProxmox,
+	"reload.ErrNotAddresses":            reload.ErrNotAddresses,
 	"ufw.ErrCantCopy":                   ufw.ErrCantCopy,
 	"ufw.ErrSessionSource":              ufw.ErrSessionSource,
 	"updates.ErrNotRead":                updates.ErrNotRead,
@@ -791,6 +801,7 @@ func TestFindingCodes(t *testing.T) {
 	// Allowed Users' warnings (docs/engine/design-allowed-users.md, R5)
 	want = append(want, sshchange.CodeUsersKeysOut, sshchange.CodeUsersNoAccount, sshchange.CodeUsersRootOut, sshchange.CodeUsersRootOff, sshchange.CodeUsersUsername)
 	want = append(want, sshchange.CodeCreateNotListed) // a user hardn creates (B5)
+	want = append(want, steps.CodeListenLate)          // sshd's listen address: what hardn can't check
 	for prefix, words := range map[string][]string{
 		"SSHD":    kinds(func(k int) string { return sshd.FindingKind(k).String() }),
 		"PVE":     kinds(func(k int) string { return pve.FindingKind(k).String() }),

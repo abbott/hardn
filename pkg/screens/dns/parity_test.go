@@ -269,6 +269,7 @@ var dnsTable = []tie{
 	{menuSaves, everyDistro, "journal", "V18; decision 1 (iii)", "no rollback; now journalled, so a failed save rolls the host back too"},
 	{menuSaves, everyDistro, "hardn.yml", "side-effects row 29; plan §3.19; interaction.md §10", "./hardn.yml, last in hardn's search order; now the file loaded"},
 	{menuSaves, everyDistro, "hardn.yml rest", "side-effects row 29; plan §3.19", "every setting written, comments dropped; now the list's lines alone"},
+	{menuSaves, everyDistro, "hardn.yml settings", "design-ssh-listen-address.md, decision 3 (a)", "every setting written, sshListenAddress: 0.0.0.0 among them, which is read again, as IPv4 only; now the key alone, so none is added"},
 	{[]string{"add-unusable"}, everyDistro, "refusal", "decision 9", "999.1.1.1 passed the four-part check; dns.Validate refuses it"},
 	{[]string{"add-unusable"}, everyDistro, "hardn.yml", "decision 9", "saved with 999.1.1.1; now nothing saved"},
 	{[]string{"add-ipv6"}, everyDistro, "refusal", "decision 9", "the four-part check refused IPv6; dns.Validate takes it"},

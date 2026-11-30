@@ -649,7 +649,6 @@ agree  refusal: none
 agree  directories: none
 agree  commands: none
 agree  hardn.yml nameservers: 192.0.2.53, 192.0.2.54, 192.0.2.55
-agree  hardn.yml settings: as loaded
 agree  hardn.yml mode: 0644
 differ files: none | /etc/resolv.conf 0644
        decision 1: hardn.yml alone; now the host's nameservers too, then hardn.yml
@@ -663,6 +662,8 @@ differ findings: none | DNS_DHCP_CLIENT
        decision 5: dhcpcd may rewrite the file on a lease: reported
 differ hardn.yml: ./hardn.yml, in the working directory | /etc/hardn/hardn.yml, the file loaded
        side-effects row 29; plan §3.19; interaction.md §10: ./hardn.yml, last in hardn's search order; now the file loaded
+differ hardn.yml settings: not as loaded: sshListenAddress [0.0.0.0] | as loaded
+       design-ssh-listen-address.md, decision 3 (a): every setting written, sshListenAddress: 0.0.0.0 among them, which is read again, as IPv4 only; now the key alone, so none is added
 differ hardn.yml rest: 48 settings, written whole; the file's 4 comment lines dropped | the nameservers lines alone changed; the file's other 18 lines kept (8 settings, 4 comment lines)
        side-effects row 29; plan §3.19: every setting written, comments dropped; now the list's lines alone
 v0.3.2: no such item: v0.3.2 had no DNS screen (gallery-dns.md §7)
@@ -687,7 +688,6 @@ new path: the DNS screen, typed 2, 192.0.2.55, y
   backup: /etc/systemd/resolved.conf.d/zz-hardn.conf (absent before: the rollback removes it), /etc/hardn/hardn.yml; journal: journalled first; findings: DNS_PER_LINK
 agree  refusal: none
 agree  hardn.yml nameservers: 192.0.2.53, 192.0.2.54, 192.0.2.55
-agree  hardn.yml settings: as loaded
 agree  hardn.yml mode: 0644
 differ files: none | /etc/systemd/resolved.conf.d/zz-hardn.conf 0644
        decision 1: hardn.yml alone; now the host's nameservers too, then hardn.yml
@@ -705,6 +705,8 @@ differ findings: none | DNS_PER_LINK
        P-37 (a); decision 5: eth0's own DHCP server, which resolved still queries, reported
 differ hardn.yml: ./hardn.yml, in the working directory | /etc/hardn/hardn.yml, the file loaded
        side-effects row 29; plan §3.19; interaction.md §10: ./hardn.yml, last in hardn's search order; now the file loaded
+differ hardn.yml settings: not as loaded: sshListenAddress [0.0.0.0] | as loaded
+       design-ssh-listen-address.md, decision 3 (a): every setting written, sshListenAddress: 0.0.0.0 among them, which is read again, as IPv4 only; now the key alone, so none is added
 differ hardn.yml rest: 48 settings, written whole; the file's 4 comment lines dropped | the nameservers lines alone changed; the file's other 18 lines kept (8 settings, 4 comment lines)
        side-effects row 29; plan §3.19: every setting written, comments dropped; now the list's lines alone
 v0.3.2: no such item: v0.3.2 had no DNS screen (gallery-dns.md §7)
@@ -726,7 +728,6 @@ agree  refusal: none
 agree  directories: none
 agree  commands: none
 agree  hardn.yml nameservers: 192.0.2.53, 192.0.2.54, 192.0.2.55
-agree  hardn.yml settings: as loaded
 agree  hardn.yml mode: 0644
 differ files: none | /etc/resolv.conf 0644
        decision 1: hardn.yml alone; now the host's nameservers too, then hardn.yml
@@ -740,6 +741,8 @@ differ findings: none | DNS_UDHCPC
        decisions 5, 6: udhcpc rewrites the file on each lease: reported, not stopped (n)
 differ hardn.yml: ./hardn.yml, in the working directory | /etc/hardn/hardn.yml, the file loaded
        side-effects row 29; plan §3.19; interaction.md §10: ./hardn.yml, last in hardn's search order; now the file loaded
+differ hardn.yml settings: not as loaded: sshListenAddress [0.0.0.0] | as loaded
+       design-ssh-listen-address.md, decision 3 (a): every setting written, sshListenAddress: 0.0.0.0 among them, which is read again, as IPv4 only; now the key alone, so none is added
 differ hardn.yml rest: 48 settings, written whole; the file's 4 comment lines dropped | the nameservers lines alone changed; the file's other 18 lines kept (8 settings, 4 comment lines)
        side-effects row 29; plan §3.19: every setting written, comments dropped; now the list's lines alone
 v0.3.2: no such item: v0.3.2 had no DNS screen (gallery-dns.md §7)
@@ -762,7 +765,6 @@ agree  refusal: none
 agree  directories: none
 agree  commands: none
 agree  hardn.yml nameservers: 192.0.2.53, 192.0.2.54, 192.0.2.55
-agree  hardn.yml settings: as loaded
 agree  hardn.yml mode: 0644
 differ files: none | /etc/resolv.conf 0644
        decision 1: hardn.yml alone; now the host's nameservers too, then hardn.yml
@@ -776,6 +778,8 @@ differ findings: none | DNS_PROXMOX_NODE
        decision 5: Proxmox VE's DNS settings rewrite the file when saved: reported
 differ hardn.yml: ./hardn.yml, in the working directory | /etc/hardn/hardn.yml, the file loaded
        side-effects row 29; plan §3.19; interaction.md §10: ./hardn.yml, last in hardn's search order; now the file loaded
+differ hardn.yml settings: not as loaded: sshListenAddress [0.0.0.0] | as loaded
+       design-ssh-listen-address.md, decision 3 (a): every setting written, sshListenAddress: 0.0.0.0 among them, which is read again, as IPv4 only; now the key alone, so none is added
 differ hardn.yml rest: 48 settings, written whole; the file's 4 comment lines dropped | the nameservers lines alone changed; the file's other 18 lines kept (8 settings, 4 comment lines)
        side-effects row 29; plan §3.19: every setting written, comments dropped; now the list's lines alone
 v0.3.2: no such item: v0.3.2 had no DNS screen (gallery-dns.md §7)
@@ -974,7 +978,6 @@ agree  refusal: none
 agree  directories: none
 agree  commands: none
 agree  hardn.yml nameservers: 192.0.2.53
-agree  hardn.yml settings: as loaded
 agree  hardn.yml mode: 0644
 differ files: none | /etc/resolv.conf 0644
        decision 1: hardn.yml alone; now the host's nameservers too, then hardn.yml
@@ -988,6 +991,8 @@ differ findings: none | DNS_DHCP_CLIENT
        decision 5: dhcpcd may rewrite the file on a lease: reported
 differ hardn.yml: ./hardn.yml, in the working directory | /etc/hardn/hardn.yml, the file loaded
        side-effects row 29; plan §3.19; interaction.md §10: ./hardn.yml, last in hardn's search order; now the file loaded
+differ hardn.yml settings: not as loaded: sshListenAddress [0.0.0.0] | as loaded
+       design-ssh-listen-address.md, decision 3 (a): every setting written, sshListenAddress: 0.0.0.0 among them, which is read again, as IPv4 only; now the key alone, so none is added
 differ hardn.yml rest: 48 settings, written whole; the file's 4 comment lines dropped | the nameservers lines alone changed; the file's other 18 lines kept (8 settings, 4 comment lines)
        side-effects row 29; plan §3.19: every setting written, comments dropped; now the list's lines alone
 v0.3.2: no such item: v0.3.2 had no DNS screen (gallery-dns.md §7)
@@ -1012,7 +1017,6 @@ new path: the DNS screen, typed 3, 2, y
   backup: /etc/systemd/resolved.conf.d/zz-hardn.conf (absent before: the rollback removes it), /etc/hardn/hardn.yml; journal: journalled first; findings: DNS_PER_LINK
 agree  refusal: none
 agree  hardn.yml nameservers: 192.0.2.53
-agree  hardn.yml settings: as loaded
 agree  hardn.yml mode: 0644
 differ files: none | /etc/systemd/resolved.conf.d/zz-hardn.conf 0644
        decision 1: hardn.yml alone; now the host's nameservers too, then hardn.yml
@@ -1030,6 +1034,8 @@ differ findings: none | DNS_PER_LINK
        P-37 (a); decision 5: eth0's own DHCP server, which resolved still queries, reported
 differ hardn.yml: ./hardn.yml, in the working directory | /etc/hardn/hardn.yml, the file loaded
        side-effects row 29; plan §3.19; interaction.md §10: ./hardn.yml, last in hardn's search order; now the file loaded
+differ hardn.yml settings: not as loaded: sshListenAddress [0.0.0.0] | as loaded
+       design-ssh-listen-address.md, decision 3 (a): every setting written, sshListenAddress: 0.0.0.0 among them, which is read again, as IPv4 only; now the key alone, so none is added
 differ hardn.yml rest: 48 settings, written whole; the file's 4 comment lines dropped | the nameservers lines alone changed; the file's other 18 lines kept (8 settings, 4 comment lines)
        side-effects row 29; plan §3.19: every setting written, comments dropped; now the list's lines alone
 v0.3.2: no such item: v0.3.2 had no DNS screen (gallery-dns.md §7)
@@ -1049,7 +1055,6 @@ agree  refusal: none
 agree  directories: none
 agree  commands: none
 agree  hardn.yml nameservers: 192.0.2.53
-agree  hardn.yml settings: as loaded
 agree  hardn.yml mode: 0644
 differ files: none | /etc/resolv.conf 0644
        decision 1: hardn.yml alone; now the host's nameservers too, then hardn.yml
@@ -1063,6 +1068,8 @@ differ findings: none | DNS_UDHCPC
        decisions 5, 6: udhcpc rewrites the file on each lease: reported, not stopped (n)
 differ hardn.yml: ./hardn.yml, in the working directory | /etc/hardn/hardn.yml, the file loaded
        side-effects row 29; plan §3.19; interaction.md §10: ./hardn.yml, last in hardn's search order; now the file loaded
+differ hardn.yml settings: not as loaded: sshListenAddress [0.0.0.0] | as loaded
+       design-ssh-listen-address.md, decision 3 (a): every setting written, sshListenAddress: 0.0.0.0 among them, which is read again, as IPv4 only; now the key alone, so none is added
 differ hardn.yml rest: 48 settings, written whole; the file's 4 comment lines dropped | the nameservers lines alone changed; the file's other 18 lines kept (8 settings, 4 comment lines)
        side-effects row 29; plan §3.19: every setting written, comments dropped; now the list's lines alone
 v0.3.2: no such item: v0.3.2 had no DNS screen (gallery-dns.md §7)
@@ -1083,7 +1090,6 @@ agree  refusal: none
 agree  directories: none
 agree  commands: none
 agree  hardn.yml nameservers: 192.0.2.53
-agree  hardn.yml settings: as loaded
 agree  hardn.yml mode: 0644
 differ files: none | /etc/resolv.conf 0644
        decision 1: hardn.yml alone; now the host's nameservers too, then hardn.yml
@@ -1097,6 +1103,8 @@ differ findings: none | DNS_PROXMOX_NODE
        decision 5: Proxmox VE's DNS settings rewrite the file when saved: reported
 differ hardn.yml: ./hardn.yml, in the working directory | /etc/hardn/hardn.yml, the file loaded
        side-effects row 29; plan §3.19; interaction.md §10: ./hardn.yml, last in hardn's search order; now the file loaded
+differ hardn.yml settings: not as loaded: sshListenAddress [0.0.0.0] | as loaded
+       design-ssh-listen-address.md, decision 3 (a): every setting written, sshListenAddress: 0.0.0.0 among them, which is read again, as IPv4 only; now the key alone, so none is added
 differ hardn.yml rest: 48 settings, written whole; the file's 4 comment lines dropped | the nameservers lines alone changed; the file's other 18 lines kept (8 settings, 4 comment lines)
        side-effects row 29; plan §3.19: every setting written, comments dropped; now the list's lines alone
 v0.3.2: no such item: v0.3.2 had no DNS screen (gallery-dns.md §7)
@@ -1189,7 +1197,6 @@ agree  refusal: none
 agree  directories: none
 agree  commands: none
 agree  hardn.yml nameservers: 1.1.1.1, 1.0.0.1
-agree  hardn.yml settings: as loaded
 agree  hardn.yml mode: 0644
 differ files: none | /etc/resolv.conf 0644
        decision 1: hardn.yml alone; now the host's nameservers too, then hardn.yml
@@ -1203,6 +1210,8 @@ differ findings: none | DNS_DHCP_CLIENT
        decision 5: dhcpcd may rewrite the file on a lease: reported
 differ hardn.yml: ./hardn.yml, in the working directory | /etc/hardn/hardn.yml, the file loaded
        side-effects row 29; plan §3.19; interaction.md §10: ./hardn.yml, last in hardn's search order; now the file loaded
+differ hardn.yml settings: not as loaded: sshListenAddress [0.0.0.0] | as loaded
+       design-ssh-listen-address.md, decision 3 (a): every setting written, sshListenAddress: 0.0.0.0 among them, which is read again, as IPv4 only; now the key alone, so none is added
 differ hardn.yml rest: 48 settings, written whole; the file's 4 comment lines dropped | the nameservers lines alone changed; the file's other 18 lines kept (8 settings, 4 comment lines)
        side-effects row 29; plan §3.19: every setting written, comments dropped; now the list's lines alone
 v0.3.2: no such item: v0.3.2 had no DNS screen (gallery-dns.md §7)
@@ -1230,7 +1239,6 @@ new path: the DNS screen, typed 4, y
   backup: /etc/systemd/resolved.conf.d/zz-hardn.conf (absent before: the rollback removes it), /etc/hardn/hardn.yml; journal: journalled first; findings: DNS_PER_LINK
 agree  refusal: none
 agree  hardn.yml nameservers: 1.1.1.1, 1.0.0.1
-agree  hardn.yml settings: as loaded
 agree  hardn.yml mode: 0644
 differ files: none | /etc/systemd/resolved.conf.d/zz-hardn.conf 0644
        decision 1: hardn.yml alone; now the host's nameservers too, then hardn.yml
@@ -1248,6 +1256,8 @@ differ findings: none | DNS_PER_LINK
        P-37 (a); decision 5: eth0's own DHCP server, which resolved still queries, reported
 differ hardn.yml: ./hardn.yml, in the working directory | /etc/hardn/hardn.yml, the file loaded
        side-effects row 29; plan §3.19; interaction.md §10: ./hardn.yml, last in hardn's search order; now the file loaded
+differ hardn.yml settings: not as loaded: sshListenAddress [0.0.0.0] | as loaded
+       design-ssh-listen-address.md, decision 3 (a): every setting written, sshListenAddress: 0.0.0.0 among them, which is read again, as IPv4 only; now the key alone, so none is added
 differ hardn.yml rest: 48 settings, written whole; the file's 4 comment lines dropped | the nameservers lines alone changed; the file's other 18 lines kept (8 settings, 4 comment lines)
        side-effects row 29; plan §3.19: every setting written, comments dropped; now the list's lines alone
 v0.3.2: no such item: v0.3.2 had no DNS screen (gallery-dns.md §7)
@@ -1271,7 +1281,6 @@ agree  refusal: none
 agree  directories: none
 agree  commands: none
 agree  hardn.yml nameservers: 1.1.1.1, 1.0.0.1
-agree  hardn.yml settings: as loaded
 agree  hardn.yml mode: 0644
 differ files: none | /etc/resolv.conf 0644
        decision 1: hardn.yml alone; now the host's nameservers too, then hardn.yml
@@ -1285,6 +1294,8 @@ differ findings: none | DNS_UDHCPC
        decisions 5, 6: udhcpc rewrites the file on each lease: reported, not stopped (n)
 differ hardn.yml: ./hardn.yml, in the working directory | /etc/hardn/hardn.yml, the file loaded
        side-effects row 29; plan §3.19; interaction.md §10: ./hardn.yml, last in hardn's search order; now the file loaded
+differ hardn.yml settings: not as loaded: sshListenAddress [0.0.0.0] | as loaded
+       design-ssh-listen-address.md, decision 3 (a): every setting written, sshListenAddress: 0.0.0.0 among them, which is read again, as IPv4 only; now the key alone, so none is added
 differ hardn.yml rest: 48 settings, written whole; the file's 4 comment lines dropped | the nameservers lines alone changed; the file's other 18 lines kept (8 settings, 4 comment lines)
        side-effects row 29; plan §3.19: every setting written, comments dropped; now the list's lines alone
 v0.3.2: no such item: v0.3.2 had no DNS screen (gallery-dns.md §7)
@@ -1309,7 +1320,6 @@ agree  refusal: none
 agree  directories: none
 agree  commands: none
 agree  hardn.yml nameservers: 1.1.1.1, 1.0.0.1
-agree  hardn.yml settings: as loaded
 agree  hardn.yml mode: 0644
 differ files: none | /etc/resolv.conf 0644
        decision 1: hardn.yml alone; now the host's nameservers too, then hardn.yml
@@ -1323,6 +1333,8 @@ differ findings: none | DNS_PROXMOX_NODE
        decision 5: Proxmox VE's DNS settings rewrite the file when saved: reported
 differ hardn.yml: ./hardn.yml, in the working directory | /etc/hardn/hardn.yml, the file loaded
        side-effects row 29; plan §3.19; interaction.md §10: ./hardn.yml, last in hardn's search order; now the file loaded
+differ hardn.yml settings: not as loaded: sshListenAddress [0.0.0.0] | as loaded
+       design-ssh-listen-address.md, decision 3 (a): every setting written, sshListenAddress: 0.0.0.0 among them, which is read again, as IPv4 only; now the key alone, so none is added
 differ hardn.yml rest: 48 settings, written whole; the file's 4 comment lines dropped | the nameservers lines alone changed; the file's other 18 lines kept (8 settings, 4 comment lines)
        side-effects row 29; plan §3.19: every setting written, comments dropped; now the list's lines alone
 v0.3.2: no such item: v0.3.2 had no DNS screen (gallery-dns.md §7)
@@ -1348,7 +1360,6 @@ agree  refusal: none
 agree  directories: none
 agree  commands: none
 agree  hardn.yml nameservers: 8.8.8.8, 8.8.4.4
-agree  hardn.yml settings: as loaded
 agree  hardn.yml mode: 0644
 differ files: none | /etc/resolv.conf 0644
        decision 1: hardn.yml alone; now the host's nameservers too, then hardn.yml
@@ -1362,6 +1373,8 @@ differ findings: none | DNS_DHCP_CLIENT
        decision 5: dhcpcd may rewrite the file on a lease: reported
 differ hardn.yml: ./hardn.yml, in the working directory | /etc/hardn/hardn.yml, the file loaded
        side-effects row 29; plan §3.19; interaction.md §10: ./hardn.yml, last in hardn's search order; now the file loaded
+differ hardn.yml settings: not as loaded: sshListenAddress [0.0.0.0] | as loaded
+       design-ssh-listen-address.md, decision 3 (a): every setting written, sshListenAddress: 0.0.0.0 among them, which is read again, as IPv4 only; now the key alone, so none is added
 differ hardn.yml rest: 48 settings, written whole; the file's 4 comment lines dropped | the nameservers lines alone changed; the file's other 18 lines kept (8 settings, 4 comment lines)
        side-effects row 29; plan §3.19: every setting written, comments dropped; now the list's lines alone
 v0.3.2: no such item: v0.3.2 had no DNS screen (gallery-dns.md §7)
@@ -1389,7 +1402,6 @@ new path: the DNS screen, typed 5, y
   backup: /etc/systemd/resolved.conf.d/zz-hardn.conf (absent before: the rollback removes it), /etc/hardn/hardn.yml; journal: journalled first; findings: DNS_PER_LINK
 agree  refusal: none
 agree  hardn.yml nameservers: 8.8.8.8, 8.8.4.4
-agree  hardn.yml settings: as loaded
 agree  hardn.yml mode: 0644
 differ files: none | /etc/systemd/resolved.conf.d/zz-hardn.conf 0644
        decision 1: hardn.yml alone; now the host's nameservers too, then hardn.yml
@@ -1407,6 +1419,8 @@ differ findings: none | DNS_PER_LINK
        P-37 (a); decision 5: eth0's own DHCP server, which resolved still queries, reported
 differ hardn.yml: ./hardn.yml, in the working directory | /etc/hardn/hardn.yml, the file loaded
        side-effects row 29; plan §3.19; interaction.md §10: ./hardn.yml, last in hardn's search order; now the file loaded
+differ hardn.yml settings: not as loaded: sshListenAddress [0.0.0.0] | as loaded
+       design-ssh-listen-address.md, decision 3 (a): every setting written, sshListenAddress: 0.0.0.0 among them, which is read again, as IPv4 only; now the key alone, so none is added
 differ hardn.yml rest: 48 settings, written whole; the file's 4 comment lines dropped | the nameservers lines alone changed; the file's other 18 lines kept (8 settings, 4 comment lines)
        side-effects row 29; plan §3.19: every setting written, comments dropped; now the list's lines alone
 v0.3.2: no such item: v0.3.2 had no DNS screen (gallery-dns.md §7)
@@ -1430,7 +1444,6 @@ agree  refusal: none
 agree  directories: none
 agree  commands: none
 agree  hardn.yml nameservers: 8.8.8.8, 8.8.4.4
-agree  hardn.yml settings: as loaded
 agree  hardn.yml mode: 0644
 differ files: none | /etc/resolv.conf 0644
        decision 1: hardn.yml alone; now the host's nameservers too, then hardn.yml
@@ -1444,6 +1457,8 @@ differ findings: none | DNS_UDHCPC
        decisions 5, 6: udhcpc rewrites the file on each lease: reported, not stopped (n)
 differ hardn.yml: ./hardn.yml, in the working directory | /etc/hardn/hardn.yml, the file loaded
        side-effects row 29; plan §3.19; interaction.md §10: ./hardn.yml, last in hardn's search order; now the file loaded
+differ hardn.yml settings: not as loaded: sshListenAddress [0.0.0.0] | as loaded
+       design-ssh-listen-address.md, decision 3 (a): every setting written, sshListenAddress: 0.0.0.0 among them, which is read again, as IPv4 only; now the key alone, so none is added
 differ hardn.yml rest: 48 settings, written whole; the file's 4 comment lines dropped | the nameservers lines alone changed; the file's other 18 lines kept (8 settings, 4 comment lines)
        side-effects row 29; plan §3.19: every setting written, comments dropped; now the list's lines alone
 v0.3.2: no such item: v0.3.2 had no DNS screen (gallery-dns.md §7)
@@ -1468,7 +1483,6 @@ agree  refusal: none
 agree  directories: none
 agree  commands: none
 agree  hardn.yml nameservers: 8.8.8.8, 8.8.4.4
-agree  hardn.yml settings: as loaded
 agree  hardn.yml mode: 0644
 differ files: none | /etc/resolv.conf 0644
        decision 1: hardn.yml alone; now the host's nameservers too, then hardn.yml
@@ -1482,6 +1496,8 @@ differ findings: none | DNS_PROXMOX_NODE
        decision 5: Proxmox VE's DNS settings rewrite the file when saved: reported
 differ hardn.yml: ./hardn.yml, in the working directory | /etc/hardn/hardn.yml, the file loaded
        side-effects row 29; plan §3.19; interaction.md §10: ./hardn.yml, last in hardn's search order; now the file loaded
+differ hardn.yml settings: not as loaded: sshListenAddress [0.0.0.0] | as loaded
+       design-ssh-listen-address.md, decision 3 (a): every setting written, sshListenAddress: 0.0.0.0 among them, which is read again, as IPv4 only; now the key alone, so none is added
 differ hardn.yml rest: 48 settings, written whole; the file's 4 comment lines dropped | the nameservers lines alone changed; the file's other 18 lines kept (8 settings, 4 comment lines)
        side-effects row 29; plan §3.19: every setting written, comments dropped; now the list's lines alone
 v0.3.2: no such item: v0.3.2 had no DNS screen (gallery-dns.md §7)
@@ -1507,7 +1523,6 @@ agree  refusal: none
 agree  directories: none
 agree  commands: none
 agree  hardn.yml nameservers: 9.9.9.9, 149.112.112.112
-agree  hardn.yml settings: as loaded
 agree  hardn.yml mode: 0644
 differ files: none | /etc/resolv.conf 0644
        decision 1: hardn.yml alone; now the host's nameservers too, then hardn.yml
@@ -1521,6 +1536,8 @@ differ findings: none | DNS_DHCP_CLIENT
        decision 5: dhcpcd may rewrite the file on a lease: reported
 differ hardn.yml: ./hardn.yml, in the working directory | /etc/hardn/hardn.yml, the file loaded
        side-effects row 29; plan §3.19; interaction.md §10: ./hardn.yml, last in hardn's search order; now the file loaded
+differ hardn.yml settings: not as loaded: sshListenAddress [0.0.0.0] | as loaded
+       design-ssh-listen-address.md, decision 3 (a): every setting written, sshListenAddress: 0.0.0.0 among them, which is read again, as IPv4 only; now the key alone, so none is added
 differ hardn.yml rest: 48 settings, written whole; the file's 4 comment lines dropped | the nameservers lines alone changed; the file's other 18 lines kept (8 settings, 4 comment lines)
        side-effects row 29; plan §3.19: every setting written, comments dropped; now the list's lines alone
 v0.3.2: no such item: v0.3.2 had no DNS screen (gallery-dns.md §7)
@@ -1548,7 +1565,6 @@ new path: the DNS screen, typed 6, y
   backup: /etc/systemd/resolved.conf.d/zz-hardn.conf (absent before: the rollback removes it), /etc/hardn/hardn.yml; journal: journalled first; findings: DNS_PER_LINK
 agree  refusal: none
 agree  hardn.yml nameservers: 9.9.9.9, 149.112.112.112
-agree  hardn.yml settings: as loaded
 agree  hardn.yml mode: 0644
 differ files: none | /etc/systemd/resolved.conf.d/zz-hardn.conf 0644
        decision 1: hardn.yml alone; now the host's nameservers too, then hardn.yml
@@ -1566,6 +1582,8 @@ differ findings: none | DNS_PER_LINK
        P-37 (a); decision 5: eth0's own DHCP server, which resolved still queries, reported
 differ hardn.yml: ./hardn.yml, in the working directory | /etc/hardn/hardn.yml, the file loaded
        side-effects row 29; plan §3.19; interaction.md §10: ./hardn.yml, last in hardn's search order; now the file loaded
+differ hardn.yml settings: not as loaded: sshListenAddress [0.0.0.0] | as loaded
+       design-ssh-listen-address.md, decision 3 (a): every setting written, sshListenAddress: 0.0.0.0 among them, which is read again, as IPv4 only; now the key alone, so none is added
 differ hardn.yml rest: 48 settings, written whole; the file's 4 comment lines dropped | the nameservers lines alone changed; the file's other 18 lines kept (8 settings, 4 comment lines)
        side-effects row 29; plan §3.19: every setting written, comments dropped; now the list's lines alone
 v0.3.2: no such item: v0.3.2 had no DNS screen (gallery-dns.md §7)
@@ -1589,7 +1607,6 @@ agree  refusal: none
 agree  directories: none
 agree  commands: none
 agree  hardn.yml nameservers: 9.9.9.9, 149.112.112.112
-agree  hardn.yml settings: as loaded
 agree  hardn.yml mode: 0644
 differ files: none | /etc/resolv.conf 0644
        decision 1: hardn.yml alone; now the host's nameservers too, then hardn.yml
@@ -1603,6 +1620,8 @@ differ findings: none | DNS_UDHCPC
        decisions 5, 6: udhcpc rewrites the file on each lease: reported, not stopped (n)
 differ hardn.yml: ./hardn.yml, in the working directory | /etc/hardn/hardn.yml, the file loaded
        side-effects row 29; plan §3.19; interaction.md §10: ./hardn.yml, last in hardn's search order; now the file loaded
+differ hardn.yml settings: not as loaded: sshListenAddress [0.0.0.0] | as loaded
+       design-ssh-listen-address.md, decision 3 (a): every setting written, sshListenAddress: 0.0.0.0 among them, which is read again, as IPv4 only; now the key alone, so none is added
 differ hardn.yml rest: 48 settings, written whole; the file's 4 comment lines dropped | the nameservers lines alone changed; the file's other 18 lines kept (8 settings, 4 comment lines)
        side-effects row 29; plan §3.19: every setting written, comments dropped; now the list's lines alone
 v0.3.2: no such item: v0.3.2 had no DNS screen (gallery-dns.md §7)
@@ -1627,7 +1646,6 @@ agree  refusal: none
 agree  directories: none
 agree  commands: none
 agree  hardn.yml nameservers: 9.9.9.9, 149.112.112.112
-agree  hardn.yml settings: as loaded
 agree  hardn.yml mode: 0644
 differ files: none | /etc/resolv.conf 0644
        decision 1: hardn.yml alone; now the host's nameservers too, then hardn.yml
@@ -1641,6 +1659,8 @@ differ findings: none | DNS_PROXMOX_NODE
        decision 5: Proxmox VE's DNS settings rewrite the file when saved: reported
 differ hardn.yml: ./hardn.yml, in the working directory | /etc/hardn/hardn.yml, the file loaded
        side-effects row 29; plan §3.19; interaction.md §10: ./hardn.yml, last in hardn's search order; now the file loaded
+differ hardn.yml settings: not as loaded: sshListenAddress [0.0.0.0] | as loaded
+       design-ssh-listen-address.md, decision 3 (a): every setting written, sshListenAddress: 0.0.0.0 among them, which is read again, as IPv4 only; now the key alone, so none is added
 differ hardn.yml rest: 48 settings, written whole; the file's 4 comment lines dropped | the nameservers lines alone changed; the file's other 18 lines kept (8 settings, 4 comment lines)
        side-effects row 29; plan §3.19: every setting written, comments dropped; now the list's lines alone
 v0.3.2: no such item: v0.3.2 had no DNS screen (gallery-dns.md §7)

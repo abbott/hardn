@@ -155,11 +155,11 @@ func TestUsersRows(t *testing.T) {
 			if got := line(main, false, "Root SSH Login"); got != tt.root {
 				t.Errorf("the Root SSH Login row %q, want %q", got, tt.root)
 			}
-			if !shows(main, tt.item+" 0) Return") {
-				t.Errorf("item 7: want %q last in:\n%s", tt.item, main)
+			if !shows(main, tt.item+" 8) Listen address") {
+				t.Errorf("item 7: want %q before item 8 in:\n%s", tt.item, main)
 			}
-			if !strings.Contains(main, "[0-3, 6-7 or q]") {
-				t.Errorf("the prompt does not join 6 and 7:\n%s", main)
+			if !strings.Contains(main, "[0-3, 6-8 or q]") {
+				t.Errorf("the prompt does not join 6 to 8:\n%s", main)
 			}
 			sub, _, _ := strings.Cut(usersScreen(p.out), "# SSH #")
 			for _, want := range append(append([]string{}, tt.rows...), tt.items...) {

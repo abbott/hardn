@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"net/netip"
 	"path/filepath"
 	"slices"
 	"strconv"
@@ -48,6 +49,21 @@ type SSH struct {
 	// in effect (bound, and covering the applying session's port:
 	// reload.CheckInEffect). One configured and not in effect is refused.
 	Port uint16
+	// Listen, when not empty, are the addresses sshd is to listen on
+	// (docs/engine/design-ssh-listen-address.md): 00-hardn.conf gets one
+	// bare "ListenAddress <address>" line for each, in place of every
+	// ListenAddress line it has, so that sshd listens on each at the ports
+	// its Port lines give. Nothing holds the addresses it drops: the one
+	// change that may drop a listener before it is confirmed
+	// (reload.Change.DropAddresses; docs/safety/reload.md §2.5), so
+	// PlanSSH holds it to the guards: never on Proxmox VE
+	// (ErrListenProxmox); the listeners now established; no port moved
+	// (reload.ErrNotAddresses); the applying session's own address among
+	// them (ListenSession); each on the host now (ListenOnHost); and a
+	// confirmation that reaches one of them (ConfirmVia). Each a bare
+	// IPv4 or IPv6 address, none twice, and not with Port, Widens or a
+	// ListenAddress in Set or Unset (fs.ErrInvalid).
+	Listen []netip.Addr
 	// UFW says whether ufw is enabled too (UFWEnable) or only lets the
 	// added port through (UFWKeep). UFWEnable is planned when nothing else
 	// is left to do, too, so that one SSH change serves a plan that asks
@@ -113,14 +129,20 @@ func (st sshState) widens(s SSH, e *edit) error {
 // makes sshd bind what its files configure (a listener change, and any
 // reload of ssh.service or OpenRC's sshd), what is configured must be what
 // is bound and cover the applying session's port (reload.CheckInEffect);
-// the added listeners free (reload.CheckFree); and ufw's part (UFW). All
+// the added listeners free (reload.CheckFree); and ufw's part (UFW). A
+// change of the listen addresses (SSH.Listen) is the one that may drop a
+// listener unconfirmed, under its own guards (ListenSession,
+// ListenOnHost), and adds no port for a firewall. All
 // of it before anything changes. Its changes, all of lockout risk: the
 // firewall when ufw has something to do, the write of 00-hardn.conf, the
 // reload, and the check of sshd -T after it. None when sshd -T over the
 // installed files already shows what is asked and 00-hardn.conf says so
 // (idempotency); when only the file says so, it is refused (inForce).
 func PlanSSH(ctx context.Context, sys host.System, in engine.Input, s SSH) ([]engine.Change, error) {
-	if len(s.Set) == 0 && len(s.Unset) == 0 && s.Port == 0 {
+	if err := s.checkListen(); err != nil {
+		return nil, err
+	}
+	if len(s.Set) == 0 && len(s.Unset) == 0 && s.Port == 0 && len(s.Listen) == 0 {
 		if s.UFW == UFWEnable {
 			return PlanUFWEnable(ctx, sys, in, s.Prefix)
 		}
@@ -159,6 +181,18 @@ func PlanSSH(ctx context.Context, sys host.System, in engine.Input, s SSH) ([]en
 		}
 		set = append(ports, set...)
 	}
+	listen := len(s.Listen) > 0
+	if listen {
+		switch {
+		case st.pve:
+			return nil, fmt.Errorf("ListenAddress %s: %w", ListenWords(s.Listen), ErrListenProxmox)
+		case !st.before.Listeners.Known:
+			return nil, fmt.Errorf("the listeners sshd configures now: %w", reload.ErrListenersUnknown)
+		}
+		for _, a := range s.Listen {
+			set = append(set, migrate.Directive{Keyword: "ListenAddress", Args: []string{a.String()}})
+		}
+	}
 	if len(set) == 0 && len(s.Unset) == 0 {
 		return st.enableUFW(ctx, sys, s.Prefix, s.UFW)
 	}
@@ -175,9 +209,21 @@ func PlanSSH(ctx context.Context, sys host.System, in engine.Input, s SSH) ([]en
 		}
 	}
 	rp, err := reload.PlanFor(reload.Input{SSH: in.Facts.SSH, DropIns: e.drops,
-		Change: reload.Change{Keywords: e.keywords, Before: st.before.Listeners, After: e.cand.Listeners.SSHD}})
+		Change: reload.Change{Keywords: e.keywords, Before: st.before.Listeners, After: e.cand.Listeners.SSHD, DropAddresses: listen}})
 	if err != nil {
 		return nil, err
+	}
+	if listen {
+		// What the candidate configures, not only what was asked: the
+		// session's address and the host's are checked against the
+		// listeners the reload will bind.
+		after := addrsOf(e.cand.Listeners.SSHD)
+		if err := ListenSession(st.in.Session, after); err != nil {
+			return nil, err
+		}
+		if err := ListenOnHost(ctx, sys, after); err != nil {
+			return nil, err
+		}
 	}
 	if port != 0 && !slices.ContainsFunc(rp.Adds, func(l sshd.Listener) bool { return l.Port == port }) {
 		return nil, fmt.Errorf("port %d: sshd would listen on %v, no new listener on %d: a ListenAddress with its own port ignores the Port lines (sshd_config(5))%s: %w",
@@ -186,13 +232,19 @@ func PlanSSH(ctx context.Context, sys host.System, in engine.Input, s SSH) ([]en
 	if err := st.listenerChecks(ctx, sys, rp, st.before.Listeners); err != nil {
 		return nil, err
 	}
-	fw, err := st.planUFW(ctx, sys, st.before.Listeners, s.UFW, portsOf(rp.Adds))
+	// A change of the addresses adds no port (reload.ErrNotAddresses), so
+	// it has none to let through a firewall.
+	added := portsOf(rp.Adds)
+	if listen {
+		added = nil
+	}
+	fw, err := st.planUFW(ctx, sys, st.before.Listeners, s.UFW, added)
 	if err != nil {
 		return nil, err
 	}
 	var out []engine.Change
 	if in.Facts.Platform.Distro.EL() {
-		el, err := planELPorts(ctx, sys, s.Prefix, portsOf(st.before.Listeners.All), portsOf(rp.Adds))
+		el, err := planELPorts(ctx, sys, s.Prefix, portsOf(st.before.Listeners.All), added)
 		if err != nil {
 			return nil, err
 		}
@@ -202,6 +254,12 @@ func PlanSSH(ctx context.Context, sys host.System, in engine.Input, s SSH) ([]en
 	files := e.change(r)
 	if port != 0 {
 		files.Title = addPortTitle(port, len(e.keywords)-1)
+	}
+	if listen {
+		files.Title = listenTitle(s.Listen, len(e.keywords)-1)
+		if n := ListenNotice(s.Listen); n != "" {
+			files.Findings = append(files.Findings, engine.Finding{Code: CodeListenLate, Detail: n, Source: sshd.HardnDropIn})
+		}
 	}
 	switch {
 	case fw != nil && !fw.Empty():
@@ -455,7 +513,9 @@ func (e *edit) change(r revert.Reload) engine.Change {
 // (reload.Report.Steps), also when Execute then failed, r without IfUp, so
 // that the rollback starts a unit the change left down (revert.md §7 item
 // 3). A lockout-risk change: a confirmation must reach one of the
-// listeners it adds (rp.Adds).
+// listeners it adds (rp.Adds); where it drops addresses (rp.Drops), one of
+// the listeners it leaves (rp.Verify), so that the new connection arrives
+// through an address sshd still listens on.
 func reloadChange(prefix string, r revert.Reload, rp reload.Plan, replan func(ctx context.Context, sys host.System) (reload.Plan, error)) engine.Change {
 	var cmds []string
 	for _, s := range rp.Steps {
@@ -465,10 +525,14 @@ func reloadChange(prefix string, r revert.Reload, rp reload.Plan, replan func(ct
 	if rp.Mode == detect.SSHService {
 		unit = unitOf(rp) // sshd.service on Rocky Linux and AlmaLinux
 	}
+	via := rp.Adds
+	if len(rp.Drops) > 0 {
+		via = rp.Verify
+	}
 	c := engine.Change{
 		ID: prefix + "/reload", Summary: "Reload sshd (" + unit + ")", Title: engine.FitTitle("Reload sshd ("+unit+")", "Reload sshd"), Target: unitOf(rp), Commands: cmds,
 		Risk: engine.RiskLockout, Stage: engine.StageReload, After: []string{prefix + "/files"},
-		Rollback: engine.Undo{Reloads: []revert.Reload{r}}, ConfirmVia: revert.ListenersOf(rp.Adds),
+		Rollback: engine.Undo{Reloads: []revert.Reload{r}}, ConfirmVia: revert.ListenersOf(via),
 	}
 	c.Apply = func(ctx context.Context, sys host.System, _ engine.Run) (engine.Ran, error) {
 		p := rp
@@ -612,9 +676,12 @@ func showsWords(set []migrate.Directive, unset []string) string {
 // each Port in the Port set and on one of sshd's listeners (a port change
 // must reach a listener: a ListenAddress with its own port ignores the
 // Port lines), no listener left on a port of gone, and the
-// lockout-relevant settings (brief 2.2). An Unknown value is not a pass.
+// lockout-relevant settings (brief 2.2); the ListenAddress lines, all of
+// them together, as the listeners sshd shows (listenMismatch). An Unknown
+// value is not a pass.
 func mismatch(after sshd.Effective, set []migrate.Directive, gone []uint16) []string {
 	var bad []string
+	listen := false
 	on := func(p int) bool {
 		return slices.ContainsFunc(after.Listeners.SSHD, func(l sshd.Listener) bool { return int(l.Port) == p })
 	}
@@ -637,6 +704,11 @@ func mismatch(after sshd.Effective, set []migrate.Directive, gone []uint16) []st
 			bad = appendSetting(bad, "kbdinteractiveauthentication", v, after.KbdInteractiveAuthentication)
 		case "pubkeyauthentication":
 			bad = appendSetting(bad, "pubkeyauthentication", v, after.PubkeyAuthentication)
+		case "listenaddress":
+			if !listen {
+				listen = true
+				bad = append(bad, listenMismatch(after, set)...)
+			}
 		case "allowusers":
 			// The list as a set: sshd adds up every file's AllowUsers, so a
 			// name more or less than hardn's line is not what was asked.
@@ -651,6 +723,39 @@ func mismatch(after sshd.Effective, set []migrate.Directive, gone []uint16) []st
 		}
 	}
 	return bad
+}
+
+// listenMismatch is what sshd -T, after, does not show of set's
+// ListenAddress lines, as a set: sshd adds up every file's ListenAddress,
+// so its listeners must be exactly each address asked at each port in
+// effect (sshd -T's Port set), no more and no fewer, none in a routing
+// domain. A line with a port of its own, or one that is no address, is
+// not one hardn writes, and is a mismatch.
+func listenMismatch(after sshd.Effective, set []migrate.Directive) []string {
+	var want, got []string
+	for _, d := range set {
+		if !strings.EqualFold(d.Keyword, "ListenAddress") {
+			continue
+		}
+		a, err := netip.ParseAddr(d.Args[0])
+		if err != nil || len(d.Args) != 1 {
+			return []string{fmt.Sprintf("listenaddress %s: not a bare address", strings.Join(d.Args, " "))}
+		}
+		for _, p := range after.Port.Values {
+			n, err := strconv.ParseUint(p, 10, 16)
+			if err != nil {
+				return []string{fmt.Sprintf("port %q not read", p)}
+			}
+			want = append(want, sshd.Listener{Addr: a, Port: uint16(n)}.String())
+		}
+	}
+	for _, l := range after.Listeners.SSHD {
+		got = append(got, l.String())
+	}
+	if !after.Listeners.Known || !after.Port.Known || len(want) == 0 || !sameNames(got, want) {
+		return []string{fmt.Sprintf("listeners %v, want %v (known %v, ports known %v)", after.Listeners.SSHD, want, after.Listeners.Known, after.Port.Known)}
+	}
+	return nil
 }
 
 func appendSetting(bad []string, kw, want string, s sshd.Setting) []string {
@@ -695,10 +800,14 @@ func wordsOf(set []migrate.Directive) (w settingWord, ok bool) {
 // checkTitle is the Title of the check of set after the reload: "sshd -T
 // shows no password login", "sshd -T shows ports 22, 2020", "sshd -T shows
 // allowed users george" and, the AllowUsers line removed, "sshd -T shows no
-// allowed users list"; the Summary keeps the directives.
+// allowed users list"; for the listen addresses alone, "sshd listens on
+// 192.0.2.10 alone"; the Summary keeps the directives.
 func checkTitle(set []migrate.Directive, unset []string) string {
 	if w, ok := wordsOf(set); ok && len(unset) == 0 {
 		return "sshd -T shows " + w.shows
+	}
+	if as := listenOf(set); len(as) == len(set) && len(set) > 0 && len(unset) == 0 {
+		return "sshd listens on " + ListenWords(as)
 	}
 	if len(set) == 1 && len(unset) == 0 && strings.EqualFold(set[0].Keyword, "AllowUsers") {
 		return "sshd -T shows allowed users " + strings.Join(set[0].Args, ", ")
@@ -735,12 +844,21 @@ func addPortTitle(port uint16, more int) string {
 }
 
 // directiveWords is set as one line, short: its Port lines as one group,
-// "ports 22, 2020" where the first stands, the other directives as
-// written, "PasswordAuthentication no".
+// "ports 22, 2020" where the first stands, its ListenAddress lines as
+// another, "listen address 192.0.2.10", the other directives as written,
+// "PasswordAuthentication no".
 func directiveWords(set []migrate.Directive) string {
-	var out, ports []string
-	at := -1
+	var out, ports, addrs []string
+	at, la := -1, -1
 	for _, d := range set {
+		if strings.EqualFold(d.Keyword, "ListenAddress") {
+			if la < 0 {
+				la = len(out)
+				out = append(out, "")
+			}
+			addrs = append(addrs, strings.Join(d.Args, " "))
+			continue
+		}
 		if strings.EqualFold(d.Keyword, "Port") {
 			if at < 0 {
 				at = len(out)
@@ -753,6 +871,12 @@ func directiveWords(set []migrate.Directive) string {
 	}
 	if at >= 0 {
 		out[at] = portWords(ports)
+	}
+	if la >= 0 {
+		out[la] = "listen address " + strings.Join(addrs, ", ")
+		if len(addrs) > 1 {
+			out[la] = "listen addresses " + strings.Join(addrs, ", ")
+		}
 	}
 	return strings.Join(out, ", ")
 }
@@ -962,3 +1086,226 @@ func firewalldChange(id string, p firewalld.Plan, add []uint16) (engine.Change, 
 	}
 	return c, nil
 }
+
+// ErrListenProxmox: sshd's listen address is never changed on Proxmox VE,
+// whose nodes reach each other as root over SSH on addresses hardn does
+// not read (docs/engine/design-ssh-listen-address.md, decision 4 (a)).
+var ErrListenProxmox = errors.New("the listen address is not changed on Proxmox VE")
+
+// ErrListenSession: the applying session's own address is not one sshd
+// would listen on, or, the session remote, is not read.
+var ErrListenSession = errors.New("sshd would stop listening on the address this session came in through")
+
+// ErrListenNotOnHost: an address sshd would listen on is not one of the
+// host's now, or the host's addresses are not read.
+var ErrListenNotOnHost = errors.New("an address sshd would listen on is not an address of this host")
+
+// CodeListenLate is the code of the notice a change of sshd's listen
+// address carries (ListenNotice).
+const CodeListenLate = "SSH_LISTEN_ADDRESS_LATE"
+
+// listenLate is what a change of the listen address can't check (design
+// §4, adopted 2026-11-30).
+const listenLate = "If this address comes up late at boot, sshd may not start."
+
+// ListenNotice is the notice of a change that makes sshd listen on addrs:
+// what hardn can't check, said once; "" where every address is 0.0.0.0 or
+// ::, which need no address of the host's.
+func ListenNotice(addrs []netip.Addr) string {
+	if !slices.ContainsFunc(addrs, func(a netip.Addr) bool { return !a.IsUnspecified() }) {
+		return ""
+	}
+	return listenLate
+}
+
+// ListenAll reports whether addrs are 0.0.0.0 and ::, every address of
+// both families: what sshd listens on with no ListenAddress line.
+func ListenAll(addrs []netip.Addr) bool {
+	return len(addrs) == 2 && slices.Contains(addrs, netip.IPv4Unspecified()) && slices.Contains(addrs, netip.IPv6Unspecified())
+}
+
+// ListenWords is addrs as a row or a title says them: "all addresses" for
+// 0.0.0.0 and ::, "192.0.2.10 alone" for one, "192.0.2.10, 2001:db8::10"
+// for more; "" for none.
+func ListenWords(addrs []netip.Addr) string {
+	switch {
+	case ListenAll(addrs):
+		return "all addresses"
+	case len(addrs) == 1:
+		return addrs[0].String() + " alone"
+	}
+	out := make([]string, len(addrs))
+	for i, a := range addrs {
+		out[i] = a.String()
+	}
+	return strings.Join(out, ", ")
+}
+
+// listenTitle is the Title of a change that makes sshd listen on addrs:
+// "Listen on 192.0.2.10 alone", "Listen on all addresses", and how many
+// other settings it sets.
+func listenTitle(addrs []netip.Addr, more int) string {
+	tail := ""
+	if more > 0 {
+		tail = fmt.Sprintf(" and %d more", more)
+	}
+	return engine.FitTitle("Listen on "+ListenWords(addrs)+tail, fmt.Sprintf("Listen on %d addresses%s", len(addrs), tail))
+}
+
+// checkListen refuses, with fs.ErrInvalid, an s whose Listen is not what
+// PlanSSH writes: an address that is not valid, has a zone or is an IPv4
+// one written as IPv6, one twice, one beside the 0.0.0.0 or :: that holds
+// it, and Listen with Port, Widens or a ListenAddress in Set or Unset.
+func (s SSH) checkListen() error {
+	bad := func(why string) error {
+		return fmt.Errorf("steps: sshd's listen addresses %v: %s: %w", s.Listen, why, fs.ErrInvalid)
+	}
+	named := func(k string) bool { return strings.EqualFold(k, "ListenAddress") }
+	if slices.ContainsFunc(s.Set, func(d migrate.Directive) bool { return named(d.Keyword) }) || slices.ContainsFunc(s.Unset, named) {
+		return bad("ListenAddress is set through Listen alone")
+	}
+	if len(s.Listen) == 0 {
+		return nil
+	}
+	if s.Port != 0 || s.Widens {
+		return bad("not with a port change or a widening of the allowed users")
+	}
+	for i, a := range s.Listen {
+		switch {
+		case !a.IsValid() || a.Zone() != "" || a.Is4In6():
+			return bad("each is a bare IPv4 or IPv6 address")
+		case slices.Contains(s.Listen[:i], a):
+			return bad(a.String() + " is there twice")
+		case slices.ContainsFunc(s.Listen[:i], func(o netip.Addr) bool { return o.Is4() == a.Is4() && (o.IsUnspecified() || a.IsUnspecified()) }):
+			// sshd binds each line in turn, and an address is not bound
+			// beside every address of its family on one port.
+			return bad(a.String() + " beside every address of its family")
+		}
+	}
+	return nil
+}
+
+// listenOf are the addresses of set's ListenAddress lines that hold a
+// bare address, in order.
+func listenOf(set []migrate.Directive) []netip.Addr {
+	var out []netip.Addr
+	for _, d := range set {
+		if !strings.EqualFold(d.Keyword, "ListenAddress") || len(d.Args) != 1 {
+			continue
+		}
+		if a, err := netip.ParseAddr(d.Args[0]); err == nil {
+			out = append(out, a)
+		}
+	}
+	return out
+}
+
+// addrsOf are ls's addresses, each once, in order.
+func addrsOf(ls []sshd.Listener) []netip.Addr {
+	var out []netip.Addr
+	for _, l := range ls {
+		if a := l.Addr.Unmap(); !slices.Contains(out, a) {
+			out = append(out, a)
+		}
+	}
+	return out
+}
+
+// ListenCovers reports whether sshd, listening on addrs alone, accepts a
+// connection to at: at is one of them, or one is the unspecified address
+// of at's family (0.0.0.0 for IPv4, :: for IPv6: sshd binds :: IPv6 only).
+func ListenCovers(addrs []netip.Addr, at netip.Addr) bool {
+	at = at.Unmap()
+	return slices.ContainsFunc(addrs, func(a netip.Addr) bool {
+		a = a.Unmap()
+		return a == at || a.IsUnspecified() && a.Is4() == at.Is4()
+	})
+}
+
+// ListenSession refuses (ErrListenSession) a change that makes sshd listen
+// on addrs alone where the applying session, sess, came in over SSH
+// through an address they do not cover (ListenCovers), or through one that
+// is not read: the reload would close the way it came in to every new
+// connection. Not read too where no sshd is among the session's ancestors
+// (revert.Session's ConnNow), as under tmux or screen: its SSH_CONNECTION
+// may be that of a connection since closed, and the session on another
+// address now. A console session has no address, and is not refused. The
+// address read is the *SessionAddr's.
+func ListenSession(sess revert.Session, addrs []netip.Addr) error {
+	if !sess.Remote {
+		return nil
+	}
+	if !sess.ConnNow() {
+		return &SessionAddr{Err: fmt.Errorf("the address this session is connected to is not established (no sshd among its ancestors: tmux or screen?): %w", ErrListenSession)}
+	}
+	c, err := revert.ParseConn(sess.Conn)
+	if err != nil {
+		return &SessionAddr{Err: fmt.Errorf("the address this session is connected to is not established (%v): %w", err, ErrListenSession)}
+	}
+	if at := c.Server.Addr(); !ListenCovers(addrs, at) {
+		return &SessionAddr{Addr: at, Err: fmt.Errorf("this session is connected to %s, not one of %v: %w", at, addrs, ErrListenSession)}
+	}
+	return nil
+}
+
+// SessionAddr is ListenSession's refusal: Addr the session's own server
+// address, the zero Addr where it is not read.
+type SessionAddr struct {
+	Addr netip.Addr
+	Err  error
+}
+
+func (e *SessionAddr) Error() string { return e.Err.Error() }
+
+// Unwrap returns ErrListenSession, wrapped.
+func (e *SessionAddr) Unwrap() error { return e.Err }
+
+// ListenOnHost refuses (ErrListenNotOnHost) a change that makes sshd
+// listen on addrs where one of them is not an address of the host's
+// interfaces now (reload.ReadAddrs): sshd skips an address it cannot
+// bind, exits where it is the only one, and on a socket host one failed
+// address closes every port of ssh.socket (reload.md §3). 0.0.0.0 and ::
+// need no address. Refused too where the host's addresses are not read:
+// ip missing or failing, or a line of its answer not read. The addresses
+// missing are the *NotOnHost's; none where nothing was read. With only
+// 0.0.0.0 and :: asked, nothing is read.
+func ListenOnHost(ctx context.Context, sys host.System, addrs []netip.Addr) error {
+	var want []netip.Addr
+	for _, a := range addrs {
+		if !a.IsUnspecified() {
+			want = append(want, a.Unmap())
+		}
+	}
+	if len(want) == 0 {
+		return nil
+	}
+	have, bad, err := reload.ReadAddrs(ctx, sys)
+	switch {
+	case err != nil:
+		return &NotOnHost{Err: fmt.Errorf("%w: %w", ErrListenNotOnHost, err)}
+	case len(bad) > 0:
+		return &NotOnHost{Err: fmt.Errorf("unread lines %q: %w", bad, ErrListenNotOnHost)}
+	}
+	var missing []netip.Addr
+	for _, a := range want {
+		if !slices.Contains(have, a) {
+			missing = append(missing, a)
+		}
+	}
+	if len(missing) > 0 {
+		return &NotOnHost{Missing: missing, Err: fmt.Errorf("%v, of the host's %v: %w", missing, have, ErrListenNotOnHost)}
+	}
+	return nil
+}
+
+// NotOnHost is ListenOnHost's refusal: Missing the addresses asked that
+// the host does not have, nil where its addresses were not read.
+type NotOnHost struct {
+	Missing []netip.Addr
+	Err     error
+}
+
+func (e *NotOnHost) Error() string { return e.Err.Error() }
+
+// Unwrap returns ErrListenNotOnHost, wrapped.
+func (e *NotOnHost) Unwrap() error { return e.Err }
