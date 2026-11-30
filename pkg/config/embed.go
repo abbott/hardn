@@ -15,7 +15,6 @@ const ExampleConfigContent = `# Hardn - Linux Hardening Configuration
 #################################################
 # Basic Configuration
 #################################################
-username: ""                      # The user -c creates, and User Management's and Run All's default; none by default
 dryRun: false                     # Preview changes without applying them
 enableBackups: true               # Backup files before modifying them
 backupPath: "/var/backups/hardn"  # Path to store backups
@@ -41,9 +40,15 @@ sshConfigFile: "/etc/ssh/sshd_config.d/hardn.conf"  # SSH config file location
 #################################################
 # User Configuration
 #################################################
-sshKeys:                          # SSH public keys to add for created users
-  - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI... george@example.com"
-  # Add more keys as needed
+# The admins Run All and -c create, each with their own SSH keys. None by default.
+# users:
+#   - name: george
+#     sshKeys:                      # every key is added
+#       - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI... george@example.com"
+#   - name: carol
+#     adminNoPassword: true         # carol's admin rights ask no password (sudo NOPASSWD, doas nopass)
+#     sshKeys:
+#       - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI... carol@laptop"
 
 #################################################
 # Firewall Configuration

@@ -104,7 +104,7 @@ func TestSaveConfigDryRunAsLoaded(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if !strings.Contains(string(out), "\n"+tt.want) {
+			if !strings.Contains("\n"+string(out), "\n"+tt.want) {
 				t.Errorf("saved:\n%s\nwant %q", out, tt.want)
 			}
 			if c.DryRun != session {

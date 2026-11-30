@@ -32,15 +32,14 @@ import (
 // every (a) of its §4 and decision 13): "Edit a setting", the keys numbered;
 // a key's entry, checked under its field and asked again; its save through
 // the flow (screenkit.Session.Change), whose plan is steps.PlanSave of that
-// key alone, so that -u's username and -n's mode, held in memory, are never
-// written; then one line saying where the key acts. Nothing is applied to
+// key alone, so that -n's mode, held in memory, is never written; then one line saying where the key acts. Nothing is applied to
 // the host: the change is hardn.yml's.
 
 // The fields' words. The mocks' (design §3) where it has them; the rest
 // chosen here (design §7).
 const (
 	askPort     = "Enter SSH port [%d]"
-	askUsername = "Enter username (Enter for none)"
+	askUser     = "Enter username"
 	askTimeout  = "Enter confirm timeout (Enter for %s)"
 	askRoot     = "Enter root login, as sshd's PermitRootLogin"
 	askRootNow  = "Enter root login [%s]"
@@ -51,6 +50,8 @@ const (
 	askLogPort  = "Enter port [%d]"
 	askCAFile   = "Enter CA file"
 	pickKey     = "Select a key to remove"
+	pickUser    = "Select a user to remove"
+	pickKeyUser = "Select a user"
 	pickServer  = "Select a server to remove"
 	pickChange  = "Select a server"
 	askNewProto = "Enter protocol [%s]"
@@ -61,7 +62,9 @@ const (
 	badPort    = "Not a port between 1 and 65535"
 	badTimeout = "Not a time of %s or more, such as 90s or 5m"
 	badKey     = "Not an SSH public key hardn takes"
-	sameKey    = "This key is in sshKeys already"
+	sameKey    = "%s has this key already"
+	sameUser   = "%s is in users already"
+	rootUser   = "root can't be listed"
 	badIPv6    = "An IPv6 address, which hardn does not set yet"
 	badHost    = "Not an IPv4 address or a host name"
 	badProto   = "Not udp, tcp or tls"
@@ -81,7 +84,7 @@ const (
 // acts is the line after a key's save; a key with none says nothing:
 // confirmTimeout acts at once.
 var acts = map[string]string{
-	"username": actsRunAll, "sshKeys": actsRunAll, config.RootLoginKey: actsRunAll, "enableUfwSshPolicy": actsRunAll,
+	config.UsersKey: actsRunAll, config.RootLoginKey: actsRunAll, "enableUfwSshPolicy": actsRunAll,
 	"configureDns": actsRunAll, "kernel": actsRunAll, "enableAutoUpdates": actsRunAll,
 	"ntpServers": actsNTP, "syslogServers": actsSyslog, "sshPort": actsPort, "checkReleases": actsStart,
 }
@@ -190,14 +193,6 @@ func (r *runner) edit(ctx context.Context, key string) error {
 			return nil
 		}}
 		return r.save(ctx, key, one(f), fmt.Sprintf(askSave, key), func(c *config.Config) { c.SshPort, _ = strconv.Atoi(entry) })
-	case "username":
-		f := &form.Text{Title: askUsername, Value: &entry, Validate: func(s string) error {
-			if err := usersctl.CheckNameForm(s); s != "" && err != nil {
-				return errors.New(strings.TrimSuffix(screenkit.RefusalWords(err), "."))
-			}
-			return nil
-		}}
-		return r.save(ctx, key, one(f), fmt.Sprintf(askSave, key), func(c *config.Config) { c.Username = entry })
 	case config.RootLoginKey:
 		// Typed, and checked against sshd's four values, as a syslog
 		// server's protocol is (design-root-login-key.md, decision 7 (a)).
@@ -252,18 +247,21 @@ func isPort(s string) bool {
 // checked; the plan, the save of key alone from a copy of hardn.yml edited
 // by set; the question; the save. Once saved it says where the key acts,
 // and decision 13's line for syslogServers; a checkReleases saved drops
-// the release question's mark (version.Asker.Forget). -u's username stays the
-// session's when the file's is the one saved.
+// the release question's mark (version.Asker.Forget). A save of users
+// saves the deprecated keys it empties too (setUsers).
 func (r *runner) save(ctx context.Context, key string, f form.Form, question string, set func(*config.Config)) error {
 	cfg := r.o.Config
-	session, flagged := cfg.Username, cfg.Username != cfg.FileUsername()
+	keys := []string{key}
+	if key == config.UsersKey {
+		keys = append(keys, oldUserKeys(cfg)...)
+	}
 	r.saved = false
 	err := r.s.Change(ctx, screenkit.Change{
 		Step: screen.ConfigStep(key),
 		Flow: flow.Flow{Form: f, Confirm: func(flow.Plan) flow.Confirm { return flow.Confirm{Question: question} }},
 		Controls: func(edited *config.Config) []engine.Control {
 			set(edited)
-			return []engine.Control{saveControl{keys: []string{key}}}
+			return []engine.Control{saveControl{keys: keys}}
 		},
 	})
 	if !r.saved {
@@ -273,9 +271,6 @@ func (r *runner) save(ctx context.Context, key string, f form.Form, question str
 		// Either way, the key is the person's from now on: a false the
 		// release question wrote is not asked about again.
 		_ = (&version.Asker{System: r.o.System, Now: r.o.Now}).Forget(ctx)
-	}
-	if flagged {
-		cfg.Username = session
 	}
 	var msgs component.Messages
 	if line := acts[key]; line != "" {
@@ -310,17 +305,24 @@ func (r *runner) list(ctx context.Context, key string) error {
 	return p.Sub(func() nav.Screen {
 		cfg := r.o.Config
 		v := screen.ConfigList{Key: key, Entries: entries(cfg, key)}
-		if key == "syslogServers" {
+		switch key {
+		case "syslogServers":
 			v.Note = r.note(ctx, cfg)
+		case config.UsersKey:
+			v.Keys = slices.ContainsFunc(cfg.UserList(), func(u config.User) bool { return len(u.SshKeys) > 0 })
 		}
 		sub := v.SubMenu()
 		menu := nav.Menu{Exit: sub.Menu.Exit}
 		for _, it := range sub.Menu.Items {
 			action := func() error { return r.add(ctx, key) }
-			switch it.Key {
-			case screen.ConfigListRemove:
+			switch {
+			case it.Key == screen.ConfigListRemove:
 				action = func() error { return r.remove(ctx, key, v.Entries) }
-			case screen.ConfigListChange:
+			case key == config.UsersKey && it.Key == screen.ConfigListAddKey:
+				action = func() error { return r.addKey(ctx, v.Entries) }
+			case key == config.UsersKey && it.Key == screen.ConfigListRemoveKey:
+				action = func() error { return r.removeKey(ctx) }
+			case it.Key == screen.ConfigListChange:
 				action = func() error { return r.changeSyslog(ctx, v.Entries) }
 			}
 			menu.Options = append(menu.Options, nav.Option{Item: it, Action: action})
@@ -330,19 +332,14 @@ func (r *runner) list(ctx context.Context, key string) error {
 }
 
 // entries are key's list as its screen shows it, each of the file's words
-// made safe: a server; a syslog server with its port and protocol; an SSH
-// key's type, comment and fingerprint, never the key.
+// made safe: a server; a syslog server with its port and protocol; a user
+// with their keys counted, and adminNoPassword where their entry sets it.
 func entries(cfg *config.Config, key string) []string {
 	var out []string
 	switch key {
-	case "sshKeys":
-		for _, line := range cfg.SshKeys {
-			k, err := authkeys.ParsePublic(line)
-			if err != nil {
-				out = append(out, notValid)
-				continue
-			}
-			out = append(out, logview.Safe(strings.Join(strings.Fields(k.Type+" "+k.Comment+" "+k.Fingerprint), " ")))
+	case config.UsersKey:
+		for _, u := range cfg.UserList() {
+			out = append(out, logview.Safe(u.Name)+", "+userAbout(u))
 		}
 	case "ntpServers":
 		for _, s := range cfg.NTPServers {
@@ -374,8 +371,8 @@ func defaultPort(proto string) int {
 // remove is a list's Remove: the entry picked by number, then the save.
 func (r *runner) remove(ctx context.Context, key string, shown []string) error {
 	title := pickServer
-	if key == "sshKeys" {
-		title = pickKey
+	if key == config.UsersKey {
+		title = pickUser
 	}
 	opts := make([]form.Option[int], len(shown))
 	for i, e := range shown {
@@ -385,8 +382,8 @@ func (r *runner) remove(ctx context.Context, key string, shown []string) error {
 	f := &form.Select[int]{Title: title, Options: opts, Value: &gone}
 	return r.save(ctx, key, one(f), fmt.Sprintf(askSave, key), func(c *config.Config) {
 		switch key {
-		case "sshKeys":
-			c.SshKeys = slices.Delete(slices.Clone(c.SshKeys), gone, gone+1)
+		case config.UsersKey:
+			setUsers(c, slices.Delete(c.UserList(), gone, gone+1))
 		case "ntpServers":
 			c.NTPServers = slices.Delete(slices.Clone(c.NTPServers), gone, gone+1)
 		case "syslogServers":
@@ -402,20 +399,19 @@ func (r *runner) add(ctx context.Context, key string) error {
 	question := fmt.Sprintf(askSave, key)
 	var entry string
 	switch key {
-	case "sshKeys":
-		f := &form.Text{Title: askKey, Value: &entry, Validate: func(s string) error {
-			k, err := authkeys.ParsePublic(s)
-			if err != nil {
-				return errors.New(badKey)
-			}
-			for _, line := range cfg.SshKeys {
-				if o, err := authkeys.ParsePublic(line); err == nil && o.Same(k) {
-					return nav.Warn(sameKey)
-				}
+	case config.UsersKey:
+		f := &form.Text{Title: askUser, Value: &entry, Validate: func(s string) error {
+			switch err := usersctl.CheckNameForm(s); {
+			case err != nil:
+				return errors.New(strings.TrimSuffix(screenkit.RefusalWords(err), "."))
+			case s == "root":
+				return errors.New(rootUser)
+			case slices.ContainsFunc(cfg.UserList(), func(u config.User) bool { return u.Name == s }):
+				return nav.Warn(fmt.Sprintf(sameUser, s))
 			}
 			return nil
 		}}
-		return r.save(ctx, key, one(f), question, func(c *config.Config) { c.SshKeys = append(slices.Clone(c.SshKeys), entry) })
+		return r.save(ctx, key, one(f), question, func(c *config.Config) { setUsers(c, append(c.UserList(), config.User{Name: entry})) })
 	case "ntpServers":
 		f := &form.Text{Title: askNTP, Value: &entry, Validate: func(s string) error {
 			if err := checkHost(s); err != nil {
@@ -427,6 +423,99 @@ func (r *runner) add(ctx context.Context, key string) error {
 		return r.save(ctx, key, one(f), question, func(c *config.Config) { c.NTPServers = append(slices.Clone(c.NTPServers), entry) })
 	}
 	return r.addSyslog(ctx)
+}
+
+// setUsers makes list c's users. Where users had no entry and the
+// deprecated username is set, list starts from that user (Config.UserList),
+// so the edit carries the user over: username, sshKeys and adminNoPassword
+// are emptied and the file ends with users alone
+// (docs/engine/design-users-list.md, "Built"). Otherwise the old keys were
+// carried to no one, and stay as written.
+func setUsers(c *config.Config, list config.Users) {
+	if list == nil {
+		list = config.Users{}
+	}
+	if c.OldUser() != "" {
+		c.Username, c.SshKeys, c.AdminNoPassword = "", nil, false
+	}
+	c.Users = list
+}
+
+// oldUserKeys are the deprecated keys cfg gives a value, which a save of
+// users empties (setUsers): none where their user is not carried over.
+func oldUserKeys(cfg *config.Config) []string {
+	if cfg.OldUser() == "" {
+		return nil
+	}
+	keys := []string{"username"}
+	if len(cfg.SshKeys) > 0 {
+		keys = append(keys, "sshKeys")
+	}
+	if cfg.AdminNoPassword {
+		keys = append(keys, "adminNoPassword")
+	}
+	return keys
+}
+
+// addKey is users' Add key: the user picked by number, where there is more
+// than one; the key asked, refused where it is no public key or the user
+// has it; then the save.
+func (r *runner) addKey(ctx context.Context, shown []string) error {
+	cfg := r.o.Config
+	opts := make([]form.Option[int], len(shown))
+	for i, e := range shown {
+		opts[i] = form.Option[int]{Label: e, Value: i}
+	}
+	var at int
+	var entry string
+	f := form.Form{Fields: []form.Field{
+		&form.Select[int]{Title: pickKeyUser, Options: opts, Value: &at},
+		&form.Text{Title: askKey, Value: &entry, Validate: func(s string) error {
+			k, err := authkeys.ParsePublic(s)
+			if err != nil {
+				return errors.New(badKey)
+			}
+			u := cfg.UserList()[at]
+			for _, line := range u.SshKeys {
+				if o, err := authkeys.ParsePublic(line); err == nil && o.Same(k) {
+					return nav.Warn(fmt.Sprintf(sameKey, logview.Safe(u.Name)))
+				}
+			}
+			return nil
+		}},
+	}}
+	if len(shown) == 1 {
+		f.Fields = f.Fields[1:] // the one user
+	}
+	return r.save(ctx, config.UsersKey, f, fmt.Sprintf(askSave, config.UsersKey), func(c *config.Config) {
+		list := c.UserList()
+		list[at].SshKeys = append(slices.Clone(list[at].SshKeys), entry)
+		setUsers(c, list)
+	})
+}
+
+// removeKey is users' Remove key: every user's keys, each with its user,
+// type, comment and fingerprint, never the key; one picked by number, then
+// the save.
+func (r *runner) removeKey(ctx context.Context) error {
+	type place struct{ user, key int }
+	var opts []form.Option[place]
+	for i, u := range r.o.Config.UserList() {
+		for j, line := range u.SshKeys {
+			about := notValid
+			if k, err := authkeys.ParsePublic(line); err == nil {
+				about = strings.Join(strings.Fields(k.Type+" "+k.Comment+" "+k.Fingerprint), " ")
+			}
+			opts = append(opts, form.Option[place]{Label: logview.Safe(u.Name + ": " + about), Value: place{i, j}})
+		}
+	}
+	var gone place
+	f := &form.Select[place]{Title: pickKey, Options: opts, Value: &gone}
+	return r.save(ctx, config.UsersKey, one(f), fmt.Sprintf(askSave, config.UsersKey), func(c *config.Config) {
+		list := c.UserList()
+		list[gone.user].SshKeys = slices.Delete(slices.Clone(list[gone.user].SshKeys), gone.key, gone.key+1)
+		setUsers(c, list)
+	})
 }
 
 // addSyslog is syslogServers' Add: the address, the protocol [tcp], the

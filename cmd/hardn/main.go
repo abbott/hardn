@@ -141,8 +141,8 @@ func init() {
 	config.BeforeInterrupt = outFrame.close
 
 	rootCmd.PersistentFlags().StringVarP(&configFile, "config", "f", "", "Specify configuration file path")
-	rootCmd.PersistentFlags().StringVarP(&username, "username", "u", "", "Specify username to create")
-	rootCmd.PersistentFlags().BoolVarP(&createUser, "create-user", "c", false, "Create non-root user with sudo access")
+	rootCmd.PersistentFlags().StringVarP(&username, "username", "u", "", "With -c: create this user alone")
+	rootCmd.PersistentFlags().BoolVarP(&createUser, "create-user", "c", false, "Create hardn.yml's users, each with sudo access")
 	rootCmd.PersistentFlags().BoolVarP(&disableRootSSH, "disable-root", "d", false, "Disable root SSH access")
 	rootCmd.PersistentFlags().BoolVarP(&configureDns, "configure-dns", "g", false, "Configure DNS resolvers")
 	rootCmd.PersistentFlags().BoolVarP(&configureUfw, "configure-ufw", "w", false, "Configure UFW")
@@ -327,18 +327,19 @@ var rootCmd = &cobra.Command{
 			return
 		}
 
-		// If username is provided, override config: -c's name, and the
-		// default of the User Management screen's Create and Run All's user
-		// (users.go, runall.go)
-		if username != "" {
-			cfg.Username = username
-		}
-
-		// Check if we need to create a user and no username is provided
-		// (-r without one asks Run All for no user: runall.Asked)
-		if createUser && cfg.Username == "" {
-			sayError("Please specify a username with -u flag or in the configuration file.")
-			exit(1)
+		// -c needs a user: -u's, or those hardn.yml lists, which must be
+		// valid (config.UsersAsked). -u is -c's alone: it changes neither
+		// Run All nor the screens (docs/engine/design-users-list.md,
+		// decision 4 (a)).
+		if createUser {
+			switch asked, err := cfg.UsersAsked(); {
+			case err != nil:
+				sayError("%v", err)
+				exit(1)
+			case username == "" && len(asked) == 0:
+				sayError("Name a user with -u, or list users in hardn.yml.")
+				exit(1)
+			}
 		}
 
 		// Every refusal before the operation is past (the OS's is ahead of
@@ -386,7 +387,7 @@ var rootCmd = &cobra.Command{
 		// longer configures sshd after the user (SSH is slice 6's).
 		status := 0 // -c's, -d's, -w's, -g's and -p's (runStatus)
 		if createUser {
-			status = createAdmin(cfg)
+			status = createAdmin(cfg, username)
 		}
 
 		// Disallow root login: the SSH Login control's Root through the

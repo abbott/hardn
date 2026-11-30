@@ -626,12 +626,14 @@ func TestUsersNoSave(t *testing.T) {
 	}
 }
 
-// TestUsersRemoveUsername: Run All adds hardn.yml's username to the list
-// (B3), so removing that name, with names left, says it comes back; any
+// TestUsersRemoveUsername: Run All adds hardn.yml's users to the list
+// (B3; design-users-list.md, decision 5 (a)), so removing a listed name,
+// the deprecated username too, with names left, says it comes back; any
 // other name, and the last name out (no list, so Run All asks nothing),
-// do not.
+// do not. Nor does a listed name Run All does not add: one left to User
+// Management, or any of a users that is not valid.
 func TestUsersRemoveUsername(t *testing.T) {
-	const back = "SSH_USERS_USERNAME_RETURNS: alice is hardn.yml's username: Run All adds alice again"
+	const back = "SSH_USERS_USERNAME_RETURNS: alice is in hardn.yml's users: Run All adds alice again"
 	for _, tt := range []struct {
 		name, yml string
 		names     []string
@@ -639,7 +641,15 @@ func TestUsersRemoveUsername(t *testing.T) {
 		want      []string
 	}{
 		{"username removed", "username: alice\nsshAllowedUsers: [george, alice]\n", []string{"george", "alice"}, "alice", []string{back}},
+		{"a listed user removed", "users:\n  - name: george\n  - name: alice\nsshAllowedUsers: [george, alice]\n", []string{"george", "alice"}, "alice", []string{back}},
+		{"the first listed user removed", "users:\n  - name: alice\n  - name: george\nsshAllowedUsers: [george, alice]\n", []string{"george", "alice"}, "alice", []string{back}},
 		{"another name removed", "username: george\nsshAllowedUsers: [george, alice]\n", []string{"george", "alice"}, "alice", nil},
+		{"a listed user with no account removed", "users:\n  - name: george\n  - name: carol\nsshAllowedUsers: [george, carol]\n", []string{"george", "carol"}, "carol",
+			[]string{"SSH_USERS_USERNAME_RETURNS: carol is in hardn.yml's users: Run All adds carol again"}},
+		{"a listed user left to User Management removed", "users:\n  - name: george\n  - name: alice\n    sshKeys: [\"" + key(7, "alice@laptop") + "\"]\nsshAllowedUsers: [george, alice]\n",
+			[]string{"george", "alice"}, "alice", nil},
+		{"users not valid", "users:\n  - name: george\n  - name: alice\n  - name: alice\nsshAllowedUsers: [george, alice]\n", []string{"george", "alice"}, "alice", nil},
+		{"username missing a key removed", "username: alice\nsshKeys: [\"" + key(7, "alice@laptop") + "\"]\nsshAllowedUsers: [george, alice]\n", []string{"george", "alice"}, "alice", []string{back}},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			v := listed(debianVM(t), tt.names...)

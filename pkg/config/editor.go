@@ -290,7 +290,7 @@ func (e *editor) items(key, seq, was, want *yaml.Node, k int) error {
 // edited, added or removed as mapping edits them, so that the comments
 // above and beside it, and on the keys that stay, stay. A key removed goes
 // with its line, which must hold its value alone and not be the item's
-// dash line. False, with nothing edited, where that cannot be done, for
+// dash line; one whose value is a block list goes with the list's lines. False, with nothing edited, where that cannot be done, for
 // items to replace the items instead.
 func (e *editor) inPlace(seq, was, want *yaml.Node, dashes []int) bool {
 	if len(want.Content) != len(seq.Content) {
@@ -315,10 +315,16 @@ func (e *editor) inPlace(seq, was, want *yaml.Node, dashes []int) bool {
 				continue
 			}
 			l := k.Line - 1
-			if l == dashes[i] || val.Kind != yaml.ScalarNode || val.Line != k.Line || block(val) || l < 1 || e.continues(l, k.Column-1) {
+			if l == dashes[i] || l < 1 || val.Kind == yaml.MappingNode || anchored(val) {
 				return undo()
 			}
-			e.splices = append(e.splices, splice{e.end[l-1], e.end[l], ""}) // with the line break before it
+			last := l
+			if block(val) { // a block list, sshKeys' last key removed: its lines go too
+				last = e.blockLast(l, k.Column-1, val.Column == k.Column)
+			} else if val.Line != k.Line || e.continues(l, k.Column-1) {
+				return undo()
+			}
+			e.splices = append(e.splices, splice{e.end[l-1], e.end[last], ""}) // with the line break before it
 		}
 		if err := e.mapping(it, w, v); err != nil {
 			return undo()

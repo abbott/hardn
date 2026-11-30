@@ -36,8 +36,10 @@ const CodeCreateNotListed = "SSH_USERS_NEW_NOT_LISTED"
 const wordsCreateNotListed = "%s isn't in Allowed Users"
 
 // Create is users.Admin planning ActionCreate, then the new user's place
-// among the allowed users. Any other action is users.Admin's alone. Its ID,
-// title and check are users.Admin's.
+// among the allowed users; with several users (users.Admin.All), every
+// user the plan creates, added in one write and one save
+// (docs/engine/design-users-list.md §1). Any other action is users.Admin's
+// alone. Its ID, title and check are users.Admin's.
 type Create struct {
 	users.Admin
 	// Save, when set and loaded from a file, is the configuration whose
@@ -85,64 +87,98 @@ func (c Create) Plan(ctx context.Context, sys host.System, in engine.Input) ([]e
 	if r.EffErr != nil || r.FoundErr != nil {
 		return cs, nil
 	}
-	name := c.New.Name
-	if more := c.add(ctx, sys, in, r); len(more) > 0 {
-		return append(cs, more...), nil
+	created := c.created(cs)
+	more, added := c.add(ctx, sys, in, r, created)
+	for _, n := range created {
+		if !slices.Contains(added, n.name) && r.leftOut(n.name) {
+			cs[n.at].Findings = append(cs[n.at].Findings, engine.Finding{Code: CodeCreateNotListed, Detail: strings.Replace(wordsCreateNotListed, "%s", n.name, 1), Source: sshd.HardnDropIn})
+		}
 	}
-	if r.leftOut(name) {
-		cs[0].Findings = append(cs[0].Findings, engine.Finding{Code: CodeCreateNotListed, Detail: strings.Replace(wordsCreateNotListed, "%s", name, 1), Source: sshd.HardnDropIn})
-	}
-	return cs, nil
+	return append(cs, more...), nil
 }
 
-// add are the changes that add the new user to hardn's list, nil where
-// they are not planned: WarnOnly, no list of hardn's in force, a list
+// newUser is a user cs creates: the name, and the account's change, its
+// id and its place in cs.
+type newUser struct {
+	name, id string
+	at       int
+}
+
+// created are the users cs, users.Admin's plan of Create, creates, in the
+// plan's order: New, or those of All whose account is planned (one there
+// as asked is left out: users.Admin.Skip).
+func (c Create) created(cs []engine.Change) []newUser {
+	if len(c.All) == 0 {
+		return []newUser{{name: c.New.Name, id: users.ChangeCreate}}
+	}
+	var out []newUser
+	for _, n := range c.All {
+		id := users.ChangeFor(users.ChangeCreate, n.Name)
+		if i := slices.IndexFunc(cs, func(ch engine.Change) bool { return ch.ID == id }); i >= 0 {
+			out = append(out, newUser{name: n.Name, id: id, at: i})
+		}
+	}
+	return out
+}
+
+// add are the changes that add the new users to hardn's list, with the
+// names they add, nil where they are not planned: WarnOnly, no list of hardn's in force, a list
 // hardn does not change, the name there already or refused, a plan the
-// planner refuses, or a save that is refused. Whatever is not planned is
+// planner refuses, or a save that is refused. A name hardn's DenyUsers
+// names is left out, and the others are added. Whatever is not planned is
 // left to leftOut's finding: Create is not refused here.
-func (c Create) add(ctx context.Context, sys host.System, in engine.Input, r Reading) []engine.Change {
-	name := c.New.Name
-	if c.WarnOnly || len(r.Access().Own) == 0 || r.UsersRefusal() != nil {
-		return nil
+func (c Create) add(ctx context.Context, sys host.System, in engine.Input, r Reading, created []newUser) ([]engine.Change, []string) {
+	var names, ids []string
+	for _, n := range created {
+		if r.denied(n.name) {
+			continue // sshd keeps the name out: the others are still added
+		}
+		names, ids = append(names, n.name), append(ids, n.id)
+	}
+	if c.WarnOnly || len(names) == 0 || len(r.Access().Own) == 0 || r.UsersRefusal() != nil {
+		return nil, nil
 	}
 	if c.Save != nil && c.Save.Path() != "" {
 		if _, err := c.Save.SshAllowedUsers.Resolve(); err != nil {
-			return nil // a key that is not valid is not written over: the name is not added
+			return nil, nil // a key that is not valid is not written over: the name is not added
 		}
 	}
-	u, err := r.UsersNext(ctx, sys, Users{Action: UsersAdd, Name: name, Getenv: c.Getenv, Coming: []string{name}})
+	u, err := r.UsersNext(ctx, sys, Users{Action: UsersInclude, List: names, Getenv: c.Getenv, Coming: names})
 	if err != nil || u.Same() || len(u.Was) == 0 || slices.ContainsFunc(u.Was, func(n string) bool { return !slices.Contains(u.Line, n) }) {
-		return nil
+		return nil, nil
 	}
 	cs, err := r.planSSH(ctx, sys, in, CreateAllowID, steps.SSH{Set: []migrate.Directive{{Keyword: "AllowUsers", Args: u.Line}}, Widens: true})
 	if err != nil || len(cs) == 0 {
-		return nil
+		return nil, nil
 	}
 	for i := range cs {
 		if cs[i].ID == CreateAllowID+"/files" {
-			cs[i].Title = engine.FitTitle("Allow "+name, "Set the allowed users")
-			cs[i].After = append(cs[i].After, users.ChangeCreate)
+			cs[i].Title = engine.FitTitle("Allow "+strings.Join(names, ", "), "Set the allowed users")
+			cs[i].After = append(cs[i].After, ids...)
 			cs[i].Findings = append(cs[i].Findings, u.Warnings...)
 		}
 	}
 	if c.Save == nil || c.Save.Path() == "" {
-		return cs
+		return cs, names
 	}
-	// The key and the new name, not sshd's list: a name the key has that
+	// The key and the new names, not sshd's list: a name the key has that
 	// sshd lacks stays in hardn.yml.
 	was := c.Save.SshAllowedUsers
-	if !slices.Contains(was, name) {
-		c.Save.SshAllowedUsers = append(slices.Clone(was), name)
+	c.Save.SshAllowedUsers = slices.Clone(was)
+	for _, name := range names {
+		if !slices.Contains(c.Save.SshAllowedUsers, name) {
+			c.Save.SshAllowedUsers = append(c.Save.SshAllowedUsers, name)
+		}
 	}
 	save, err := steps.PlanSave(ctx, sys, CreateAllowID+"/save", c.Save, []string{config.AllowedUsersKey}, CreateAllowID+"/verify")
 	if err != nil {
 		c.Save.SshAllowedUsers = was
-		return nil // hardn.yml can't be saved: the name is not added, and the finding says so
+		return nil, nil // hardn.yml can't be saved: the name is not added, and the finding says so
 	}
 	for i := range save {
 		save[i].Stage = engine.StageVerify
 	}
-	return append(cs, save...)
+	return append(cs, save...), names
 }
 
 // leftOut reports whether a list of who may log in that is in force leaves

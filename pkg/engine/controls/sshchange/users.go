@@ -13,6 +13,7 @@ import (
 	"github.com/abbott/hardn/pkg/config"
 	"github.com/abbott/hardn/pkg/engine"
 	"github.com/abbott/hardn/pkg/engine/controls/ssh"
+	"github.com/abbott/hardn/pkg/engine/controls/users"
 	"github.com/abbott/hardn/pkg/engine/steps"
 	"github.com/abbott/hardn/pkg/host"
 	"github.com/abbott/hardn/pkg/host/accounts"
@@ -59,7 +60,7 @@ const (
 	wordsUsersNoAccount = "%s has no local account"
 	wordsUsersRootOut   = "root can no longer log in over SSH"
 	wordsUsersRootOff   = "root is in the list, but root login is off"
-	wordsUsersUsername  = "%s is hardn.yml's username: Run All adds %s again"
+	wordsUsersUsername  = "%s is in hardn.yml's users: Run All adds %s again"
 )
 
 // The findings' codes, the registry's (pkg/output).
@@ -68,8 +69,8 @@ const (
 	CodeUsersNoAccount = "SSH_USERS_NO_ACCOUNT"
 	CodeUsersRootOut   = "SSH_USERS_ROOT_LEFT_OUT"
 	CodeUsersRootOff   = "SSH_USERS_ROOT_LOGIN_OFF"
-	// CodeUsersUsername: the name removed is hardn.yml's username, which
-	// Run All adds to the list (B3).
+	// CodeUsersUsername: the name removed is one of hardn.yml's users that
+	// Run All adds to the list (B3; design-users-list.md, decision 5 (a)).
 	CodeUsersUsername = "SSH_USERS_USERNAME_RETURNS"
 )
 
@@ -376,18 +377,8 @@ func (r Reading) UsersNext(ctx context.Context, sys host.System, c Users) (Users
 			added = append(added, n)
 		}
 	}
-	// DenyUsers is checked first by sshd: a name it names stays out,
-	// whatever AllowUsers says. Its patterns are matched by name alone,
-	// whatever their HOST.
-	var deny []string
-	for _, p := range r.Access().OwnDeny {
-		if i := strings.LastIndexByte(p, '@'); i >= 0 {
-			p = p[:i]
-		}
-		deny = append(deny, p)
-	}
 	for _, n := range added {
-		if ok, _, _ := sshd.Listed(deny, n, consoleAddr); ok {
+		if r.denied(n) {
 			return u, refuse(codeUserDenied, ErrUserDenied, nil, fmt.Sprintf(wordsUsersDenied, n, n))
 		}
 	}
@@ -399,6 +390,21 @@ func (r Reading) UsersNext(ctx context.Context, sys host.System, c Users) (Users
 	}
 	r.usersWarnings(ctx, sys, &u, slices.DeleteFunc(slices.Clone(added), func(n string) bool { return slices.Contains(c.Coming, n) }), added)
 	return u, nil
+}
+
+// denied reports whether hardn's own DenyUsers line names name. sshd
+// checks DenyUsers first: a name it names stays out, whatever AllowUsers
+// says. Its patterns are matched by name alone, whatever their HOST.
+func (r Reading) denied(name string) bool {
+	var deny []string
+	for _, p := range r.Access().OwnDeny {
+		if i := strings.LastIndexByte(p, '@'); i >= 0 {
+			p = p[:i]
+		}
+		deny = append(deny, p)
+	}
+	ok, _, _ := sshd.Listed(deny, name, consoleAddr)
+	return ok
 }
 
 // usersProof is why a change that leaves the list line, having taken
@@ -471,7 +477,8 @@ func (r Reading) usersWarnings(ctx context.Context, sys host.System, u *UsersCha
 // Every change is of lockout risk: typed, and confirmed from a new
 // connection or reverted. Nothing where the line is already so. The
 // write's findings are the warnings, and, where the name removed is
-// hardn.yml's username and names stay, that Run All adds it again. Then, with Save, hardn.yml's
+// one of hardn.yml's users Run All adds (listedUsers) and names stay, that
+// Run All adds it again. Then, with Save, hardn.yml's
 // sshAllowedUsers saved after the check (steps.PlanSave, its refusals the
 // save's: no file loaded, a file changed since it was read), backed up and
 // rolled back with the rest.
@@ -499,8 +506,9 @@ func (c Users) Plan(ctx context.Context, sys host.System, in engine.Input) ([]en
 		if cs[i].ID == c.ID()+"/files" {
 			cs[i].Title = engine.FitTitle(usersTitle(c, u), "Set the allowed users")
 			cs[i].Findings = append(cs[i].Findings, u.Warnings...)
-			if cfg := cmp.Or(c.Save, in.Config); c.Action == UsersRemove && len(u.Names) > 0 && cfg != nil && cfg.FileUsername() == c.Name {
-				// Run All's list is the key's names and username (B3).
+			if cfg := cmp.Or(c.Save, in.Config); c.Action == UsersRemove && len(u.Names) > 0 && slices.Contains(r.listedUsers(ctx, sys, cfg, true), c.Name) {
+				// Run All's list is the key's names and the listed users
+				// it creates or finds as asked (B3).
 				cs[i].Findings = append(cs[i].Findings, engine.Finding{Code: CodeUsersUsername, Detail: fmt.Sprintf(wordsUsersUsername, c.Name, c.Name), Source: sshd.HardnDropIn})
 			}
 		}
@@ -517,6 +525,79 @@ func (c Users) Plan(ctx context.Context, sys host.System, in engine.Input) ([]en
 		save[i].Stage = engine.StageVerify
 	}
 	return append(cs, save...), nil
+}
+
+// listedUsers are the users cfg, hardn.yml, lists that Run All adds to the
+// allowed users (docs/engine/design-users-list.md, decision 5 (a)): those
+// r finds as asked, an admin with every listed key, and with create those
+// with no account, which Run All creates first. One left to User
+// Management is not among them: that account may be someone else's. The
+// deprecated username is, whatever the host has of it, where it is a
+// plain name, as before users (config.OldUser). None where users is not valid or the accounts are not
+// read.
+func (r Reading) listedUsers(ctx context.Context, sys host.System, cfg *config.Config, create bool) []string {
+	names, _ := r.listed(ctx, sys, cfg, create)
+	return names
+}
+
+// listed is listedUsers, with why there are none: users not valid
+// (config.ErrUsers), or the accounts not read.
+func (r Reading) listed(ctx context.Context, sys host.System, cfg *config.Config, create bool) ([]string, error) {
+	asked, err := cfg.UsersAsked()
+	if err != nil || len(asked) == 0 {
+		return nil, err
+	}
+	if old := cfg.OldUser(); old != "" {
+		if !config.PlainUser(old) {
+			return nil, nil
+		}
+		return []string{old}, nil
+	}
+	if r.UsersErr != nil {
+		return nil, r.UsersErr
+	}
+	all := make([]users.New, len(asked))
+	for i, u := range asked {
+		all[i] = users.New{Name: u.Name, Admin: true, Keys: u.SshKeys}
+	}
+	s, err := r.Users.Sort(ctx, sys, all)
+	if err != nil {
+		return nil, err
+	}
+	out := s.AsAsked
+	if create {
+		for _, n := range s.Create {
+			out = append(out, n.Name)
+		}
+	}
+	return out, nil
+}
+
+// FileList is the list hardn.yml itself asks for, as the SSH screen's
+// "Use hardn.yml's list" sets it and Run All does: sshAllowedUsers' names
+// (config.AllowedUsers.Resolve), then the listed users r finds as asked
+// (listedUsers) who are not among them. Nil where sshAllowedUsers names
+// none: users alone asks for no list. The error is Resolve's, users' where
+// it is not valid, or the accounts': no list is made without the listed
+// admins.
+func (r Reading) FileList(ctx context.Context, sys host.System, cfg *config.Config) ([]string, error) {
+	if cfg == nil {
+		return nil, nil
+	}
+	names, err := cfg.SshAllowedUsers.Resolve()
+	if err != nil || len(names) == 0 {
+		return nil, err
+	}
+	more, err := r.listed(ctx, sys, cfg, false)
+	if err != nil {
+		return nil, err
+	}
+	for _, n := range more {
+		if !slices.Contains(names, n) {
+			names = append(names, n)
+		}
+	}
+	return names, nil
 }
 
 // usersTitle is the write's title: what the change does to the list.

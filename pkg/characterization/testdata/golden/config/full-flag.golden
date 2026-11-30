@@ -25,6 +25,7 @@
   "SshAllowedUsers": [
     "alice"
   ],
+  "Users": [],
   "AdminNoPassword": false,
   "SshKeys": [
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEXAMPLEKEYEXAMPLEKEYEXAMPLEKEYEXAMPLEKEY0 alice-example"

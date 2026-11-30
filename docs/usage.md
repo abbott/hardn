@@ -121,8 +121,8 @@ User Management's `3) Account Review` lists accounts to look at. hardn changes n
 | Flag | What it does |
 |---|---|
 | `-f, --config <path>` | Read this hardn.yml (otherwise `HARDN_CONFIG`, then the search path in [configuration.md](configuration.md)) |
-| `-u, --username <name>` | The user `-c` creates; also the default for Create and Run All |
-| `-c, --create-user` | Create the user with admin rights and every key in hardn.yml's `sshKeys`. Their admin rights ask a password: set one with `passwd <name>` |
+| `-u, --username <name>` | With `-c`: create this user alone. Listed in hardn.yml's `users`, as listed; otherwise with no key |
+| `-c, --create-user` | Create hardn.yml's `users` who have no account, each with admin rights and their own keys. Their admin rights ask a password: set one with `passwd <name>` |
 | `-d, --disable-root` | Turn root's SSH login off (key-only on Proxmox). Refused unless another admin can still log in and become root |
 | `-w, --configure-ufw` | Enable `ufw` as Firewall does. Refused on Proxmox, Rocky, Alma, RHEL, CentOS Stream and Oracle |
 | `-g, --configure-dns` | Set hardn.yml's nameservers |
@@ -166,8 +166,9 @@ Where `--yes` is needed and not given, hardn shows the plan, changes nothing, an
 
 ```sh
 sudo hardn -n -r                # show Run All's plan
-sudo hardn -u george -c         # create george, an admin with hardn.yml's keys
-sudo hardn -c -d                # create the user, then turn root login off
+sudo hardn -c                   # create hardn.yml's users
+sudo hardn -u george -c         # create george alone, with the keys users lists for him
+sudo hardn -c -d                # create the users, then turn root login off
 sudo hardn -g --yes             # from cron: set the nameservers
 sudo hardn system-details --output json > web-01.json
 sudo hardn system-details --output markdown > web-01.md
@@ -242,13 +243,13 @@ MAILTO=root
 | Status | Meaning |
 |---|---|
 | `0` | Done: nothing to change, or every change applied (including one waiting for `hardn confirm`) |
-| `1` | An error or a refusal (also: not root, a hardn.yml that doesn't load, `-c` with no username). Anything the failed change applied is rolled back; if that rollback can't finish, hardn says how to finish it. Changes the other flags in the same command applied stay, and the flags after a refused one still run: in `hardn -c -d`, a refused `-d` leaves the user `-c` created |
+| `1` | An error or a refusal (also: not root, a hardn.yml that doesn't load, `-c` with no user named or listed). Anything the failed change applied is rolled back; if that rollback can't finish, hardn says how to finish it. Changes the other flags in the same command applied stay, and the flags after a refused one still run: in `hardn -c -d`, a refused `-d` leaves the user `-c` created |
 | `2` | A usage error (bad flags, or a bad `confirmTimeout` in hardn.yml), or changes that need `--yes` off a terminal |
 | `3` | A plan has changes to make (dry run), or you declined them |
 | `130` | Interrupted: Ctrl-C, SIGTERM or a hangup. An apply that was running is rolled back first |
 
 ### JSON
-`hardn system-details --output json` and `hardn check --output json` each print one JSON document on stdout. So does each operation flag with `--output json`, one flag per call: `sudo hardn -g --yes --output json`. Its exit status is the flag's. With `--output json` nothing is asked, even on a terminal: a change that could lock you out is refused (exit 1), and any other needs `--yes`. `-r` lists each row it skipped in `errors`. A refusal before the plan (not root, a hardn.yml that doesn't load, `-c` with no username, a change waiting for `hardn confirm` under `-r`) prints no document: stdout is empty and the reason is on stderr. [reference/output.md](reference/output.md) describes its fields and the stable error and finding codes.
+`hardn system-details --output json` and `hardn check --output json` each print one JSON document on stdout. So does each operation flag with `--output json`, one flag per call: `sudo hardn -g --yes --output json`. Its exit status is the flag's. With `--output json` nothing is asked, even on a terminal: a change that could lock you out is refused (exit 1), and any other needs `--yes`. `-r` lists each row it skipped in `errors`. A refusal before the plan (not root, a hardn.yml that doesn't load, `-c` with no user named or listed, a change waiting for `hardn confirm` under `-r`) prints no document: stdout is empty and the reason is on stderr. [reference/output.md](reference/output.md) describes its fields and the stable error and finding codes.
 
 ### Markdown report
 `sudo hardn system-details --output markdown > web-01.md` writes a report to hand to an auditor or a manager, as one Markdown document:
@@ -276,12 +277,13 @@ Output off a terminal is plain: no colour, no animation, ASCII symbols. `--color
 
 ## hardn.yml
 
-hardn reads `username`, `sshKeys`, `adminNoPassword`, `dryRun`, `enableBackups`, `backupPath`, `nameservers`, `sshPort` (the default for Change SSH port), `sshAllowedUsers` (who can log in over SSH), `sshConfigFile` (where hardn's old settings are), `confirmTimeout`, `checkReleases`, `ufwAppProfiles`, `ufwTrustedInterfaces`, `syslogServers`, `ntpServers`, `kernel`, `permitRootLogin` (what Run All sets root login to), and Run All's switches: `enableAutoUpdates`, `enableUfwSshPolicy` and `configureDns`.
+hardn reads `users`, `dryRun`, `enableBackups`, `backupPath`, `nameservers`, `sshPort` (the default for Change SSH port), `sshAllowedUsers` (who can log in over SSH), `sshConfigFile` (where hardn's old settings are), `confirmTimeout`, `checkReleases`, `ufwAppProfiles`, `ufwTrustedInterfaces`, `syslogServers`, `ntpServers`, `kernel`, `permitRootLogin` (what Run All sets root login to), and Run All's switches: `enableAutoUpdates`, `enableUfwSshPolicy` and `configureDns`.
 
 ```yaml
-username: "george"
-sshKeys:
-  - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI... george@example.net"
+users:
+  - name: george
+    sshKeys:
+      - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI... george@example.net"
 nameservers: ["192.0.2.53", "192.0.2.54"]
 enableUfwSshPolicy: true
 configureDns: true

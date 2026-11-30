@@ -99,38 +99,3 @@ func (a AllowedUsers) Resolve() ([]string, error) {
 	}
 	return out, nil
 }
-
-// AllowedUsersAsked is the list of allowed users Run All sets
-// (docs/engine/design-allowed-users.md, B3): sshAllowedUsers' names
-// (Resolve), then the user Run All creates, Username (hardn.yml's
-// username, or -u's), where it is set, a plain name and not among them.
-// Nil where sshAllowedUsers names none: username alone asks for no list.
-// The error is Resolve's.
-func (c *Config) AllowedUsersAsked() ([]string, error) {
-	if c == nil {
-		return nil, nil
-	}
-	return c.allowedWith(c.Username)
-}
-
-// AllowedUsersFile is the list hardn.yml itself asks for, as the SSH
-// screen's "Use hardn.yml's list" offers it: AllowedUsersAsked with
-// username as the file gave it (FileUsername), never -u's.
-func (c *Config) AllowedUsersFile() ([]string, error) {
-	if c == nil {
-		return nil, nil
-	}
-	return c.allowedWith(c.FileUsername())
-}
-
-// allowedWith is sshAllowedUsers' names, then username.
-func (c *Config) allowedWith(username string) ([]string, error) {
-	names, err := c.SshAllowedUsers.Resolve()
-	if err != nil || len(names) == 0 {
-		return nil, err
-	}
-	if u := username; u != "" && PlainUser(u) && !slices.Contains(names, u) {
-		names = append(names, u)
-	}
-	return names, nil
-}

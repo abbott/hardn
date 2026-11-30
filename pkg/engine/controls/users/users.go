@@ -103,12 +103,20 @@ func Controls() []engine.Control { return []engine.Control{Admin{}} }
 // ssh-keygen -l prints it), New the user Create makes; Getenv looks up
 // hardn's environment for the session user (os.Getenv in hardn, a map in
 // the tests and the gallery). Check reads none of them.
+//
+// All, where set, are the users Create makes in one plan, hardn.yml's users
+// (docs/engine/design-users-list.md): New is not read, and each user's
+// changes carry the user's name in their ids (ChangeFor). With Skip, -c's,
+// a user of All who is there as asked (Reading.Sort) is left out, and one
+// there and not as asked refuses the plan (ErrNameTaken).
 type Admin struct {
 	Action      Action
 	User        string
 	Key         string
 	Fingerprint string
 	New         New
+	All         []New
+	Skip        bool
 	Getenv      func(string) string
 }
 

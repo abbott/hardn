@@ -140,7 +140,7 @@ func runHardnWith(t *testing.T, mode hostMode, setup func(), args ...string) res
 	loadConfig = func(string) (*config.Config, error) {
 		r.reached = append(r.reached, "config load")
 		if mode == asRootBoolRootLogin {
-			if err := os.WriteFile(confPath, []byte("username: alice\nsshPort: 2020\npermitRootLogin: false\nenableUnattendedUpgrades: false\nnameservers:\n  - 192.0.2.53\n"), 0o600); err != nil {
+			if err := os.WriteFile(confPath, []byte("users: [{name: alice}]\nsshPort: 2020\npermitRootLogin: false\nenableUnattendedUpgrades: false\nnameservers:\n  - 192.0.2.53\n"), 0o600); err != nil {
 				t.Fatal(err)
 			}
 			return config.LoadConfigWithEnvPriority(confPath)

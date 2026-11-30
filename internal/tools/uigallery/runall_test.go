@@ -84,6 +84,8 @@ func TestPlayRunAllGolden(t *testing.T) {
 		{"runall-allowed-admin", []string{"runall/allowed-admin"}, []string{"1", hostName, "0"}, raCells()},
 		{"runall-allowed-fresh", []string{"runall/allowed-fresh"}, []string{"1", hostName, "0"}, nil},
 		{"runall-allowed-more", []string{"runall/allowed-more"}, []string{"1", hostName, "0"}, nil},
+		// Two users listed (design-users-list.md §3).
+		{"runall-two-users", []string{"runall/two-users"}, []string{"1", hostName, "0"}, nil},
 		{"runall-main-menu", nil, []string{"6", "0", "0"}, nil},
 	}
 	for _, tt := range tests {
@@ -418,7 +420,8 @@ func TestRunAllKeyGates(t *testing.T) {
 		t.Errorf("configureDns false with %d nameservers: DNS asked %v", len(cfg.Nameservers), c)
 	}
 	cfg = *r.Config
-	cfg.SshKeys = append(slices.Clone(cfg.SshKeys), synthKey(9, "george@laptop-2"))
+	cfg.Users = slices.Clone(cfg.Users)
+	cfg.Users[0].SshKeys = append(slices.Clone(cfg.Users[0].SshKeys), synthKey(9, "george@laptop-2"))
 	in.Config = &cfg
 	in.NewEngine = func(progress func(engine.Event)) *engine.Engine {
 		return raEngine(h, in.Session, &cfg, progress, &updQuiet)

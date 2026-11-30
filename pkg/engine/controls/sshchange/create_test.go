@@ -402,3 +402,89 @@ func TestCreateSavesTheKey(t *testing.T) {
 		})
 	}
 }
+
+// createTwo is Create of bob and carol in one plan, hardn.yml's users
+// (docs/engine/design-users-list.md §1).
+func createTwo() users.Admin {
+	return users.Admin{Action: users.ActionCreate, Getenv: sudoGeorge, All: []users.New{
+		{Name: "bob", Admin: true, NoPassword: true, Keys: []string{key(7, "bob@laptop")}},
+		{Name: "carol", Admin: true, NoPassword: true}}}
+}
+
+// TestCreateAllAddsToList: with several users created in one plan, the
+// names are added to hardn's list in one write, after both accounts, and
+// hardn.yml is saved once with both.
+func TestCreateAllAddsToList(t *testing.T) {
+	v := listed(debianVM(t), "george")
+	cfg := loadYML(t, v, ymlBase+"sshAllowedUsers: [george]\n")
+	p, err := v.engine().Plan(context.Background(), []engine.Control{sshchange.Create{Admin: createTwo(), Save: cfg}}, cfg)
+	if err != nil || p.Err() != nil {
+		t.Fatal(err, p.Err())
+	}
+	got := ids(p)
+	for _, id := range []string{"users.admin/create/bob", "users.admin/create/carol", "users.admin/allow/files", "users.admin/allow/reload", "users.admin/allow/verify", "users.admin/allow/save"} {
+		if n := len(slices.DeleteFunc(slices.Clone(got), func(g string) bool { return g != id })); n != 1 {
+			t.Errorf("changes %q have %s %d times, want once", got, id, n)
+		}
+	}
+	files := change(t, p, "users.admin/allow/files")
+	if files.Title != "Allow bob, carol" || files.Risk != engine.RiskPlain || !strings.Contains(files.Diff, "+AllowUsers george bob carol") ||
+		!slices.Contains(files.After, "users.admin/create/bob") || !slices.Contains(files.After, "users.admin/create/carol") {
+		t.Errorf("the write: %q, risk %v, after %q\n%s", files.Title, files.Risk, files.After, files.Diff)
+	}
+	if slices.Index(got, "users.admin/create/carol") > slices.Index(got, "users.admin/allow/files") {
+		t.Errorf("the list is written before the accounts are made: %q", got)
+	}
+	for _, f := range files.Findings {
+		if f.Code == sshchange.CodeUsersNoAccount {
+			t.Errorf("a user this plan creates is warned of: %v", f)
+		}
+	}
+	if !slices.Equal(cfg.SshAllowedUsers, config.AllowedUsers{"george", "bob", "carol"}) {
+		t.Errorf("hardn.yml's key to save: %q", cfg.SshAllowedUsers)
+	}
+	if p.Risk >= engine.RiskLockout {
+		t.Errorf("risk %v", p.Risk)
+	}
+
+	// Warn only: each user left out is said on their own account.
+	v = listed(debianVM(t), "george")
+	cfg = loadYML(t, v, ymlBase)
+	p, err = v.engine().Plan(context.Background(), []engine.Control{sshchange.Create{Admin: createTwo(), WarnOnly: true}}, cfg)
+	if err != nil || p.Err() != nil {
+		t.Fatal(err, p.Err())
+	}
+	for _, name := range []string{"bob", "carol"} {
+		if !slices.ContainsFunc(change(t, p, users.ChangeFor(users.ChangeCreate, name)).Findings, func(f engine.Finding) bool {
+			return f.Code == sshchange.CodeCreateNotListed && f.Detail == name+" isn't in Allowed Users"
+		}) {
+			t.Errorf("no finding that %s isn't in Allowed Users", name)
+		}
+	}
+}
+
+// TestCreateAllOneDenied: one created user hardn's DenyUsers names is left
+// out, said on their account, and the other is still added to the list.
+func TestCreateAllOneDenied(t *testing.T) {
+	v := debianVM(t).file(sshd.HardnDropIn, hardnHead+"AllowUsers george\nDenyUsers bob\n")
+	cfg := loadYML(t, v, ymlBase+"sshAllowedUsers: [george]\n")
+	p, err := v.engine().Plan(context.Background(), []engine.Control{sshchange.Create{Admin: createTwo(), Save: cfg}}, cfg)
+	if err != nil || p.Err() != nil {
+		t.Fatal(err, p.Err())
+	}
+	files := change(t, p, "users.admin/allow/files")
+	if files.Title != "Allow carol" || !strings.Contains(files.Diff, "+AllowUsers george carol") || slices.Contains(files.After, "users.admin/create/bob") {
+		t.Errorf("the write: %q, after %q\n%s", files.Title, files.After, files.Diff)
+	}
+	said := func(name string) bool {
+		return slices.ContainsFunc(change(t, p, users.ChangeFor(users.ChangeCreate, name)).Findings, func(f engine.Finding) bool {
+			return f.Code == sshchange.CodeCreateNotListed && f.Detail == name+" isn't in Allowed Users"
+		})
+	}
+	if !said("bob") || said("carol") {
+		t.Errorf("not in Allowed Users said of bob: %v, of carol: %v", said("bob"), said("carol"))
+	}
+	if !slices.Equal(cfg.SshAllowedUsers, config.AllowedUsers{"george", "carol"}) {
+		t.Errorf("hardn.yml's key to save: %q", cfg.SshAllowedUsers)
+	}
+}

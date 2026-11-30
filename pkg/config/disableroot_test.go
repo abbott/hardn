@@ -31,16 +31,16 @@ func TestDisableRoot(t *testing.T) {
 		warnings   []string
 		err        string
 	}{
-		{"disableRootSSH true", "username: alice\ndisableRootSSH: true\n", true, RootLoginNo, []string{"disableRootSSH (line 2)" + write}, ""},
+		{"disableRootSSH true", "sshPort: 2020\ndisableRootSSH: true\n", true, RootLoginNo, []string{"disableRootSSH (line 2)" + write}, ""},
 		{"disableRootSSH false", "disableRootSSH: false\n", false, "", nil, ""},
-		{"neither", "username: alice\n", false, "", nil, ""},
+		{"neither", "sshPort: 2020\n", false, "", nil, ""},
 		{"with permitRootLogin yes", "disableRootSSH: true\npermitRootLogin: \"yes\"\n", true, RootLoginYes, []string{"disableRootSSH (line 1)" + used}, ""},
 		{"with permitRootLogin true", "permitRootLogin: true\ndisableRootSSH: true\n", true, RootLoginYes, []string{"disableRootSSH (line 2)" + used}, ""},
 		{"with permitRootLogin prohibit-password", "disableRootSSH: true\npermitRootLogin: prohibit-password\n", true, RootLoginProhibitPassword,
 			[]string{"disableRootSSH (line 1)" + used}, ""},
 		{"with a null permitRootLogin, no line", "disableRootSSH: true\npermitRootLogin:\n", true, RootLoginNo, []string{"disableRootSSH (line 1)" + write}, ""},
 		{"false with permitRootLogin", "disableRootSSH: false\npermitRootLogin: \"no\"\n", false, RootLoginNo, nil, ""},
-		{"disableRoot true", "username: alice\ndisableRoot: true\n", true, RootLoginNo, []string{"disableRoot (line 2)" + write}, ""},
+		{"disableRoot true", "sshPort: 2020\ndisableRoot: true\n", true, RootLoginNo, []string{"disableRoot (line 2)" + write}, ""},
 		{"disableRoot false", "disableRoot: false\n", false, "", nil, ""},
 		{"a YAML 1.1 spelling", "disableRoot: yes\n", true, RootLoginNo, []string{"disableRoot (line 1)" + write}, ""},
 		{"both, disableRootSSH false wins", "disableRoot: true\ndisableRootSSH: false\n", false, "", []string{"disableRoot (line 1)" + shadow}, ""},
@@ -120,7 +120,7 @@ func TestAutoUpdatesRenamed(t *testing.T) {
 		want       bool
 		warnings   []string
 	}{
-		{"old name true", "username: alice\nenableUnattendedUpgrades: true\n", true,
+		{"old name true", "sshPort: 2020\nenableUnattendedUpgrades: true\n", true,
 			[]string{"enableUnattendedUpgrades (line 2) is now enableAutoUpdates"}},
 		{"both, enableAutoUpdates false wins", "enableUnattendedUpgrades: true\nenableAutoUpdates: false\n", false,
 			[]string{"enableUnattendedUpgrades (line 1) is now enableAutoUpdates, which this file sets too; enableAutoUpdates is used"}},

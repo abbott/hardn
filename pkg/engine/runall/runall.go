@@ -12,6 +12,7 @@
 package runall
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -265,16 +266,18 @@ type Ask struct {
 func (a Ask) Asked() bool { return a.Control != nil || a.Port != 0 }
 
 // Asked is the mapping, hardn.yml's keys to the controls, key by key
-// (decision 4 (a)): username and sshKeys, Create with admin rights and the
-// keys, its grant asking the user's password, or none with
-// adminNoPassword true, as -c's; permitRootLogin, where the file has the
+// (decision 4 (a)): users, Create of every user listed, each with admin
+// rights and their own keys, the grant asking the user's password, or none
+// with the entry's adminNoPassword true, as -c's (Read plans those of them
+// with no account: user); permitRootLogin, where the file has the
 // line (config.RootLoginAsked: no line, nothing asked; the deprecated
 // disableRootSSH true is "no"), root login set to its value, "yes" asking
 // nothing, key-only on Proxmox VE whatever the value, never loosened
 // (sshchange.Disallow, as -d's; design-root-login-key.md, decisions 3 and
-// 4 (a)); sshPort, compared only; sshAllowedUsers, its names and
-// username added to sshd's allowed users, none removed
-// (sshchange.UsersInclude; design-allowed-users.md, R4 and B3);
+// 4 (a)); sshPort, compared only; sshAllowedUsers, its names added to
+// sshd's allowed users, none removed (sshchange.UsersInclude;
+// design-allowed-users.md, R4 and B3; Read adds the listed users it
+// creates or finds as asked: allowList);
 // enableUfwSshPolicy true, Enable; configureDns true with nameservers, the
 // nameservers; enableAutoUpdates true, on (never off);
 // syslogServers, Set servers (never Stop forwarding); ntpServers,
@@ -287,11 +290,13 @@ func Asked(in Input, id string) Ask {
 	cfg := in.Config
 	switch id {
 	case users.ID:
-		if cfg.Username == "" {
+		// A users that is not valid asks nothing here: its row is refused
+		// (pick).
+		all := News(cfg)
+		if len(all) == 0 {
 			return Ask{}
 		}
-		return Ask{Control: users.Admin{Action: users.ActionCreate, New: users.New{Name: cfg.Username, Admin: true, NoPassword: cfg.AdminNoPassword, Keys: cfg.SshKeys}, Getenv: in.getenv},
-			Words: fmt.Sprintf("Create %s, %s", cfg.Username, keys(len(cfg.SshKeys)))}
+		return Ask{Control: users.Admin{Action: users.ActionCreate, All: all, Getenv: in.getenv}, Words: createWords(all, len(all) == 1)}
 	case ssh.Login{}.ID():
 		want, ok := cfg.RootLoginAsked()
 		if !ok || want == config.RootLoginYes {
@@ -314,9 +319,9 @@ func Asked(in Input, id string) Ask {
 		return Ask{Port: uint16(cfg.SshPort)}
 	case sshchange.UsersID:
 		// Names added, none removed (R4); the list is sshAllowedUsers'
-		// names and username (B3). A key that is not valid asks nothing
-		// here: its row is refused (pick).
-		list, err := cfg.AllowedUsersAsked()
+		// names (B3), and Read adds the listed users (allowList). A key
+		// that is not valid asks nothing here: its row is refused (pick).
+		list, err := cfg.SshAllowedUsers.Resolve()
 		if err != nil || len(list) == 0 {
 			return Ask{}
 		}
@@ -362,6 +367,37 @@ func Asked(in Input, id string) Ask {
 var left = map[string]string{
 	apparmor.ID:  WordsStatus,
 	backupctl.ID: WordsUnchanged,
+}
+
+// News are the users hardn.yml asks for (config.UsersAsked) as Create
+// makes them, Run All's and -c's: each an admin, the grant asking the
+// user's password, or none with the entry's adminNoPassword true, with
+// every key of the entry. Nil where users names none or is not valid.
+func News(cfg *config.Config) []users.New {
+	asked, err := cfg.UsersAsked()
+	if err != nil {
+		return nil
+	}
+	var out []users.New
+	for _, u := range asked {
+		out = append(out, users.New{Name: u.Name, Admin: true, NoPassword: u.AdminNoPassword, Keys: u.SshKeys})
+	}
+	return out
+}
+
+// createWords are the User row's words for the users created
+// (docs/engine/design-users-list.md §3): "Create george, carol"; with one
+// user listed (one), today's, "Create george, 1 key": with several the key
+// counts are in the plan.
+func createWords(create []users.New, one bool) string {
+	if one {
+		return fmt.Sprintf("Create %s, %s", create[0].Name, keys(len(create[0].Keys)))
+	}
+	var names []string
+	for _, n := range create {
+		names = append(names, n.Name)
+	}
+	return "Create " + strings.Join(names, ", ")
 }
 
 // keys is "1 key" or "n keys".
@@ -414,6 +450,10 @@ type Reading struct {
 	Err     error
 
 	state revert.State // the revert state Busy was read from
+	// users are hardn.yml's users by how the host has them (users.Sort),
+	// read once before the rows; usersErr why they are not read.
+	users    users.Sorted
+	usersErr error
 }
 
 // Planned are the rows in the plan.
@@ -492,6 +532,16 @@ func Read(ctx context.Context, in Input) (Reading, error) {
 	if err != nil {
 		return Reading{}, fmt.Errorf("runall: %w", err)
 	}
+	if all := News(in.Config); len(all) > 0 {
+		// The host's users first (design-users-list.md, decision 3 (a)).
+		rd, err := users.Read(ctx, in.System, in.Facts, in.Getenv)
+		if err == nil {
+			r.users, err = rd.Sort(ctx, in.System, all)
+		}
+		if r.usersErr = err; ctx.Err() != nil {
+			return Reading{}, ctx.Err()
+		}
+	}
 	for _, id := range IDsFor(in.Config) {
 		rep, _ := report(reports, id)
 		if id == kernelsettings.ID && !kernelsettings.Shown(rep.Status) {
@@ -565,6 +615,8 @@ func (r Reading) pick(ctx context.Context, in Input, id string, rep engine.Repor
 	switch {
 	case id == sshchange.UsersID && allowedErr(in.Config) != nil:
 		refused(&rw, allowedErr(in.Config))
+	case id == users.ID && usersErr(in.Config) != nil:
+		refused(&rw, usersErr(in.Config))
 	case left[id] != "":
 		rw.Kind, rw.Words = Left, left[id]
 	case id == fwctl.ID && in.Facts.Platform.Distro.EL():
@@ -582,6 +634,8 @@ func (r Reading) pick(ctx context.Context, in Input, id string, rep engine.Repor
 		r.port(ctx, in, a.Port, &rw)
 	case r.Busy:
 		pending(&rw, &revert.PendingError{State: r.state})
+	case id == users.ID:
+		r.user(ctx, in, &rw)
 	case id == sshchange.UsersID:
 		r.allowed(ctx, in, a, &rw)
 	case id == ssh.Login{}.ID():
@@ -629,11 +683,51 @@ func (r Reading) rootLogin(ctx context.Context, in Input, a Ask, rw *Row) {
 // allowedErr is why hardn.yml's sshAllowedUsers is not used: an entry that
 // is no plain name, or one named twice (config.ErrAllowedUsers).
 func allowedErr(cfg *config.Config) error {
-	_, err := cfg.AllowedUsersAsked()
+	_, err := cfg.SshAllowedUsers.Resolve()
 	return err
 }
 
+// usersErr is why hardn.yml's users is not used: an entry that is no plain
+// name or root, or a name given twice (config.ErrUsers).
+func usersErr(cfg *config.Config) error {
+	_, err := cfg.UsersAsked()
+	return err
+}
+
+// allowList is the list of allowed users Run All sets
+// (docs/engine/design-users-list.md, decision 5 (a)): names,
+// sshAllowedUsers', then every listed user Run All creates, where the User
+// row is planned, or found as asked. One left to User Management is not
+// added: that account may be someone else's. The deprecated username is
+// added whatever the host has of it, where it is a plain name, as before
+// users (config.OldUser; §5).
+func (r Reading) allowList(names []string) []string {
+	out := slices.Clone(names)
+	add := func(n string) {
+		if !slices.Contains(out, n) {
+			out = append(out, n)
+		}
+	}
+	if old := r.Config.OldUser(); old != "" {
+		if config.PlainUser(old) {
+			add(old)
+		}
+		return out
+	}
+	if rw, ok := r.Row(users.ID); ok && rw.Kind == Planned {
+		for _, n := range r.users.Create {
+			add(n.Name)
+		}
+	}
+	for _, n := range r.users.AsAsked {
+		add(n)
+	}
+	return out
+}
+
 // allowed is the Allowed Users row (design-allowed-users.md, R4 and B3),
+// refused as the User row is where users is not valid or the accounts are
+// not read; its list sshAllowedUsers' names and the listed users (allowList),
 // planned alone as any row, then worded from sshd's list as hardn has it
 // (sshchange.Reading.UsersNames): with no list, "Allow george, alice", the
 // list as it starts; with one, "Add bob", the names it lacks, on Proxmox
@@ -641,6 +735,19 @@ func allowedErr(cfg *config.Config) error {
 // names it has that hardn.yml does not ask for, which stay, "sshd also
 // allows deploy", after the change's words or, with nothing to add, alone.
 func (r Reading) allowed(ctx context.Context, in Input, a Ask, rw *Row) {
+	u, ok := a.Control.(sshchange.Users)
+	if !ok {
+		return
+	}
+	// No list without the listed admins: one set from sshAllowedUsers
+	// alone would leave them out.
+	if err := cmp.Or(usersErr(in.Config), r.usersErr); err != nil {
+		refused(rw, err)
+		return
+	}
+	asked := r.allowList(u.List)
+	u.List = asked
+	a.Control, a.Words = u, wordsAllow+sshchange.UsersWords(asked)
 	r.alone(ctx, in, a, rw)
 	if rw.Kind != Planned && rw.Kind != AsAsked {
 		return
@@ -649,7 +756,6 @@ func (r Reading) allowed(ctx context.Context, in Input, a Ask, rw *Row) {
 	if err != nil {
 		return
 	}
-	asked, _ := in.Config.AllowedUsersAsked()
 	now, line := sr.UsersNames(), sr.Access().Own
 	var add, also []string
 	for _, n := range asked {
@@ -707,8 +813,8 @@ func (r Reading) port(ctx context.Context, in Input, want uint16, rw *Row) {
 	}
 }
 
-// alone plans a's control alone, writing nothing: a user there
-// (userThere), a refusal, nothing to change, or planned. A change pending
+// alone plans a's control alone, writing nothing: a refusal, nothing to
+// change, or planned. A change pending
 // is Busy, read first (pick); one journalled since is the engine's
 // refusal, Refused in its words.
 func (r Reading) alone(ctx context.Context, in Input, a Ask, rw *Row) {
@@ -717,8 +823,6 @@ func (r Reading) alone(ctx context.Context, in Input, a Ask, rw *Row) {
 		err = p.Refused[0]
 	}
 	switch {
-	case errors.Is(err, users.ErrNameTaken):
-		r.userThere(ctx, in, rw)
 	case err != nil:
 		refused(rw, err)
 	case len(p.Changes) == 0:
@@ -728,43 +832,46 @@ func (r Reading) alone(ctx context.Context, in Input, a Ask, rw *Row) {
 	}
 }
 
-// userThere is the User row where hardn.yml's username is taken: as asked
-// where the users read (users.Read) has it an admin with every key
-// hardn.yml asks for, else User Management's, with what is missing: Run
-// All does not change a user that is there. Refused, the read's error its
-// why, where the users cannot be read; a key that does not parse is
-// missing.
-func (r Reading) userThere(ctx context.Context, in Input, rw *Row) {
-	rd, err := users.Read(ctx, in.System, in.Facts, in.Getenv)
-	if err != nil {
-		refused(rw, err)
+// user is the User row (docs/engine/design-users-list.md, decision 3 (a)
+// and §3): the listed users with no account planned alone, in one control,
+// "Create george, carol"; a user there as asked, an admin with every listed
+// key, is as asked, and with all of them so the row is; one there and not
+// as asked is left to User Management, named after the change's words,
+// "Create carol. User Management's: george", or alone where no one is
+// created: Run All does not change a user that is there. With one user
+// listed the words are today's: "Create george, 1 key", and "User
+// Management's: not an admin, 1 key missing". Any other refusal of one
+// user refuses the row, naming the user (users.Admin.All). Refused, the
+// read's error its why, where the users cannot be read.
+func (r Reading) user(ctx context.Context, in Input, rw *Row) {
+	if r.usersErr != nil {
+		refused(rw, r.usersErr)
 		return
 	}
-	rw.Kind = Elsewhere
-	i := slices.IndexFunc(rd.Users, func(u users.User) bool { return u.Name == in.Config.Username })
-	if i < 0 {
-		rw.Words = userMgmt + "name taken"
-		return
-	}
-	u := rd.Users[i]
-	var missing []string
-	if u.Admin != detect.Yes {
-		missing = append(missing, "not an admin")
-	}
-	n := 0
-	for _, s := range in.Config.SshKeys {
-		if k, err := users.ParseKey(s); err != nil || !slices.ContainsFunc(u.Keys, k.Same) {
-			n++
+	s := r.users
+	one := len(s.Create)+len(s.AsAsked)+len(s.Left) == 1
+	left := ""
+	if len(s.Left) > 0 {
+		var names []string
+		for _, l := range s.Left {
+			names = append(names, l.Name)
+		}
+		left = userMgmt + strings.Join(names, ", ")
+		if one {
+			left = userMgmt + strings.Join(s.Left[0].Missing, ", ")
 		}
 	}
-	if n > 0 {
-		missing = append(missing, keys(n)+" missing")
-	}
-	if len(missing) == 0 {
+	switch {
+	case len(s.Create) > 0:
+		r.alone(ctx, in, Ask{Control: users.Admin{Action: users.ActionCreate, All: s.Create, Getenv: in.getenv}, Words: createWords(s.Create, one)}, rw)
+		if rw.Kind == Planned && left != "" {
+			rw.Words += ". " + left
+		}
+	case left != "":
+		rw.Kind, rw.Words = Elsewhere, left
+	default:
 		rw.Kind, rw.Words = AsAsked, WordsAsked
-		return
 	}
-	rw.Words = userMgmt + strings.Join(missing, ", ")
 }
 
 // The Firewall row's words when Enable is planned: SSH let through, or,
@@ -841,18 +948,22 @@ func (r *Reading) afterUser() {
 	}
 }
 
-// comingUser tells the Allowed Users row's control of the account the
-// User row creates in this plan (sshchange.Users.Coming), which is then
+// comingUser tells the Allowed Users row's control of the accounts the
+// User row creates in this plan (sshchange.Users.Coming), which are then
 // not warned of as having no local account. Where the User row is not
-// planned (refused, later, not asked) no account is coming, and a
-// username with none is warned of as any name.
+// planned (refused, later, not asked) no account is coming, and none of
+// its users is in the list (allowList).
 func (r *Reading) comingUser() {
 	if !slices.ContainsFunc(r.Rows, func(rw Row) bool { return rw.ID == users.ID && rw.Kind == Planned }) {
 		return
 	}
+	var coming []string
+	for _, n := range r.users.Create {
+		coming = append(coming, n.Name)
+	}
 	for i, rw := range r.Rows {
-		if u, ok := rw.Control.(sshchange.Users); ok && rw.Kind == Planned && r.Config.Username != "" {
-			u.Coming = []string{r.Config.Username}
+		if u, ok := rw.Control.(sshchange.Users); ok && rw.Kind == Planned {
+			u.Coming = coming
 			r.Rows[i].Control = u
 		}
 	}
@@ -882,7 +993,7 @@ func (r *Reading) oneSSHWrite() {
 
 // userAllowed is the User row's Create where hardn's list of allowed users
 // may be in force (design-allowed-users.md, B5). Where the Allowed Users
-// row is planned, its list has username (B3) and Create stays as it is.
+// row is planned, its list has the users created (allowList) and Create stays as it is.
 // Else Create is sshchange.Create: the new user is added to hardn's list
 // in the same plan, hardn.yml not saved (Run All saves nothing); or, where
 // another planned row changes sshd (the firewall, root login off, the

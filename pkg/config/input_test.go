@@ -5,6 +5,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -221,7 +222,10 @@ func TestReadAnswer(t *testing.T) {
 }
 
 // TestCreateDefaultConfigUsername: the first-run save, on a terminal,
-// writes no username where the question is answered with Enter alone (no
+// writes the username and the key as one users entry, never the three old
+// keys (design-users-list.md, decision 6 (a)); a key with no username is
+// not saved, said; and
+// no user where the question is answered with Enter alone (no
 // "george" default: refactor plan §3.11), and the name typed where one
 // is; the question offers no default.
 func TestCreateDefaultConfigUsername(t *testing.T) {
@@ -230,10 +234,12 @@ func TestCreateDefaultConfigUsername(t *testing.T) {
 	ensureExample = func() error { return errors.New("test: /etc/hardn not written") }
 	t.Cleanup(func() { isInteractive, ensureExample = prevInteractive, prevExample })
 	for _, tc := range []struct {
-		name, answers, want string
+		name, answers, want, key string
 	}{
-		{"Enter alone", "\n\n\n\n", ""},
-		{"a name typed", "alice\n\n\n\n", "alice"},
+		{"Enter alone", "\n\n\n\n", "", ""},
+		{"a name typed", "alice\n\n\n\n", "alice", ""},
+		{"a name and a key", "alice\n\n\nssh-ed25519 AAAA alice@laptop\n", "alice", "ssh-ed25519 AAAA alice@laptop"},
+		{"a key and no name", "\n\n\nssh-ed25519 AAAA alice@laptop\n", "", ""},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			useReader(t, prompt.New(strings.NewReader(tc.answers), true))
@@ -254,8 +260,26 @@ func TestCreateDefaultConfigUsername(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if c.Username != tc.want || strings.Contains(string(b), "george") {
-				t.Errorf("username %q, want %q; the file:\n%s", c.Username, tc.want, b)
+			var want []User
+			if tc.want != "" {
+				want = []User{{Name: tc.want}}
+				if tc.key != "" {
+					want[0].SshKeys = []string{tc.key}
+				}
+			}
+			if got, err := c.UsersAsked(); err != nil || !reflect.DeepEqual(got, want) || strings.Contains(string(b), "george") {
+				t.Errorf("users %+v, %v; want %+v; the file:\n%s", got, err, want, b)
+			}
+			for _, old := range []string{"username:", "\nsshKeys:", "adminNoPassword:"} {
+				if strings.Contains(string(b), old) || len(c.Deprecations()) > 0 {
+					t.Errorf("the file holds %s, or warns %v:\n%s", old, c.Deprecations(), b)
+				}
+			}
+			if !strings.Contains(string(b), "users:") {
+				t.Errorf("the file holds no users:\n%s", b)
+			}
+			if said := strings.Contains(out, keyNotSaved); said != (tc.name == "a key and no name") {
+				t.Errorf("%q said %v:\n%s", keyNotSaved, said, out)
 			}
 		})
 	}

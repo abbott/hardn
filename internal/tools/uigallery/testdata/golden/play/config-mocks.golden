@@ -20,7 +20,7 @@ $
    ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216m-f␛[m                   ␛[38;2;129;134;156mThe same file, by -f␛[m$
    ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216mHARDN_CONFIG␛[m         ␛[38;2;129;134;156mThe same file, by HARDN_CONFIG␛[m$
    ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mNo file␛[m              ␛[38;2;129;134;156mEvery key a default␛[m$
-   ␛[1;38;2;192;196;216m5)␛[m ␛[38;2;192;196;216mMinimal␛[m              ␛[38;2;129;134;156mA two-line file␛[m$
+   ␛[1;38;2;192;196;216m5)␛[m ␛[38;2;192;196;216mMinimal␛[m              ␛[38;2;129;134;156mA short file␛[m$
    ␛[1;38;2;192;196;216m6)␛[m ␛[38;2;192;196;216mSyslog servers␛[m       ␛[38;2;129;134;156mThree, the row stacked␛[m$
    ␛[1;38;2;192;196;216m7)␛[m ␛[38;2;192;196;216mAlpine, TCP syslog␛[m   ␛[38;2;129;134;156mThe logger can't use it␛[m$
    ␛[1;38;2;192;196;216m8)␛[m ␛[38;2;192;196;216mNot used␛[m             ␛[38;2;129;134;156mKeys nothing reads␛[m$
@@ -43,9 +43,7 @@ $
 $
   ␛[1;38;2;129;134;156mUsers␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
 $
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216musername␛[m             ␛[38;2;129;134;156mNot set␛[m ␛[38;2;129;134;156m(default)␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216madminNoPassword␛[m      ␛[38;2;129;134;156mfalse␛[m ␛[38;2;129;134;156m(default)␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216msshKeys␛[m              ␛[38;2;129;134;156mNone␛[m ␛[38;2;129;134;156m(default)␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216musers␛[m                ␛[38;2;129;134;156mNone␛[m ␛[38;2;129;134;156m(default)␛[m$
 $
   ␛[1;38;2;129;134;156mSSH␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
 $
@@ -105,7 +103,7 @@ $
    ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216m-f␛[m                   ␛[38;2;129;134;156mThe same file, by -f␛[m$
    ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216mHARDN_CONFIG␛[m         ␛[38;2;129;134;156mThe same file, by HARDN_CONFIG␛[m$
    ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mNo file␛[m              ␛[38;2;129;134;156mEvery key a default␛[m$
-   ␛[1;38;2;192;196;216m5)␛[m ␛[38;2;192;196;216mMinimal␛[m              ␛[38;2;129;134;156mA two-line file␛[m$
+   ␛[1;38;2;192;196;216m5)␛[m ␛[38;2;192;196;216mMinimal␛[m              ␛[38;2;129;134;156mA short file␛[m$
    ␛[1;38;2;192;196;216m6)␛[m ␛[38;2;192;196;216mSyslog servers␛[m       ␛[38;2;129;134;156mThree, the row stacked␛[m$
    ␛[1;38;2;192;196;216m7)␛[m ␛[38;2;192;196;216mAlpine, TCP syslog␛[m   ␛[38;2;129;134;156mThe logger can't use it␛[m$
    ␛[1;38;2;192;196;216m8)␛[m ␛[38;2;192;196;216mNot used␛[m             ␛[38;2;129;134;156mKeys nothing reads␛[m$
@@ -139,7 +137,7 @@ $
    2) -f                   The same file, by -f$
    3) HARDN_CONFIG         The same file, by HARDN_CONFIG$
    4) No file              Every key a default$
-   5) Minimal              A two-line file$
+   5) Minimal              A short file$
    6) Syslog servers       Three, the row stacked$
    7) Alpine, TCP syslog   The logger can't use it$
    8) Not used             Keys nothing reads$
@@ -162,9 +160,7 @@ $
 $
   Users --------------------------------------------------------$
 $
-   -  username             Not set (default)$
-   -  adminNoPassword      false (default)$
-   -  sshKeys              None (default)$
+   -  users                None (default)$
 $
   SSH ----------------------------------------------------------$
 $
@@ -224,7 +220,7 @@ $
    2) -f                   The same file, by -f$
    3) HARDN_CONFIG         The same file, by HARDN_CONFIG$
    4) No file              Every key a default$
-   5) Minimal              A two-line file$
+   5) Minimal              A short file$
    6) Syslog servers       Three, the row stacked$
    7) Alpine, TCP syslog   The logger can't use it$
    8) Not used             Keys nothing reads$
@@ -264,7 +260,7 @@ $
    ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mNo file␛[m$
       ␛[38;2;129;134;156mEvery key a default␛[m$
    ␛[1;38;2;192;196;216m5)␛[m ␛[38;2;192;196;216mMinimal␛[m$
-      ␛[38;2;129;134;156mA two-line file␛[m$
+      ␛[38;2;129;134;156mA short file␛[m$
    ␛[1;38;2;192;196;216m6)␛[m ␛[38;2;192;196;216mSyslog servers␛[m$
       ␛[38;2;129;134;156mThree, the row stacked␛[m$
    ␛[1;38;2;192;196;216m7)␛[m ␛[38;2;192;196;216mAlpine, TCP syslog␛[m$
@@ -292,11 +288,7 @@ $
 $
   ␛[1;38;2;129;134;156mUsers␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
 $
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216musername␛[m$
-      ␛[38;2;129;134;156mNot set␛[m ␛[38;2;129;134;156m(default)␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216madminNoPassword␛[m$
-      ␛[38;2;129;134;156mfalse␛[m ␛[38;2;129;134;156m(default)␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216msshKeys␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216musers␛[m$
       ␛[38;2;129;134;156mNone␛[m ␛[38;2;129;134;156m(default)␛[m$
 $
   ␛[1;38;2;129;134;156mSSH␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
@@ -379,7 +371,7 @@ $
    ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mNo file␛[m$
       ␛[38;2;129;134;156mEvery key a default␛[m$
    ␛[1;38;2;192;196;216m5)␛[m ␛[38;2;192;196;216mMinimal␛[m$
-      ␛[38;2;129;134;156mA two-line file␛[m$
+      ␛[38;2;129;134;156mA short file␛[m$
    ␛[1;38;2;192;196;216m6)␛[m ␛[38;2;192;196;216mSyslog servers␛[m$
       ␛[38;2;129;134;156mThree, the row stacked␛[m$
    ␛[1;38;2;192;196;216m7)␛[m ␛[38;2;192;196;216mAlpine, TCP syslog␛[m$

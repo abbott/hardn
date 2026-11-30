@@ -44,12 +44,17 @@ var nameservers = []string{"192.0.2.54", "2001:db8::54"}
 // two nameservers, backups on, enableUfwSshPolicy and configureDns true,
 // and permitRootLogin "no"; enableAutoUpdates as updates says.
 func askYML(user string, seed byte, port int, updates bool) string {
-	return "username: " + user + "\nsshKeys:\n  - \"" + synthKey(seed, user+"@laptop-1") + "\"\n" +
+	return "users:\n  - name: " + user + "\n    sshKeys:\n      - \"" + synthKey(seed, user+"@laptop-1") + "\"\n" +
 		fmt.Sprintf("sshPort: %d\n", port) +
 		"nameservers:\n  - \"" + nameservers[0] + "\"\n  - \"" + nameservers[1] + "\"\n" +
 		"enableBackups: true\nbackupPath: /var/backups/hardn\n" +
 		fmt.Sprintf("enableAutoUpdates: %v\n", updates) +
 		"enableUfwSshPolicy: true\nconfigureDns: true\n" + rootNoYML
+}
+
+// noUsers is data, askYML's, with no user listed.
+func noUsers(data string) string {
+	return "users: []\n" + data[strings.Index(data, "sshPort: "):]
 }
 
 // rootNoYML is askYML's line for root login.
@@ -58,7 +63,7 @@ const rootNoYML = "permitRootLogin: \"no\"\n"
 // defaultYML is a hardn.yml that asks Run All for nothing: every key at
 // its default and no permitRootLogin line. Not the file hardn creates,
 // whose permitRootLogin: false asks for root login off.
-const defaultYML = "username: \"\"\nsshKeys: []\nsshPort: 22\nnameservers: []\nenableBackups: true\nbackupPath: /var/backups/hardn\n" +
+const defaultYML = "users: []\nsshPort: 22\nnameservers: []\nenableBackups: true\nbackupPath: /var/backups/hardn\n" +
 	"enableAutoUpdates: false\nenableUfwSshPolicy: false\nconfigureDns: false\ndisableRootSSH: false\n"
 
 // runHost is a host with its hardn.yml as loaded.

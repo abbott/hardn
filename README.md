@@ -113,7 +113,7 @@ Flags:
                                    hardn confirm before it is rolled back, such
                                    as 300 or 5m (default 3m, at least 1m;
                                    hardn.yml's confirmTimeout)
-  -c, --create-user                Create non-root user with sudo access
+  -c, --create-user                Create hardn.yml's users, each with sudo access
   -d, --disable-root               Disable root SSH access
   -n, --dry-run                    Dry run mode (preview changes without
                                    applying)
@@ -128,7 +128,7 @@ Flags:
       --theme dark|light|auto      The colour theme; auto asks the terminal for
                                    its background (or set HARDN_THEME; default
                                    dark)
-  -u, --username string            Specify username to create
+  -u, --username string            With -c: create this user alone
   -v, --version                    Show version information
       --yes                        Apply a plan without a terminal to confirm it
                                    on; a lockout-risk plan still needs one

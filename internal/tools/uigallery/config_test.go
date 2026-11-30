@@ -27,7 +27,7 @@ func TestConfigGolden(t *testing.T) { goldenListing(t, configListing) }
 // TestConfigMocks holds each mock to what its note says: which keys the file sets,
 // every other key a default, and the keys nothing reads.
 func TestConfigMocks(t *testing.T) {
-	typical := []string{"username", "sshKeys", "sshPort", "permitRootLogin", "enableUfwSshPolicy", "ufwAppProfiles", "configureDns", "nameservers", "enableAutoUpdates"}
+	typical := []string{"users", "sshPort", "permitRootLogin", "enableUfwSshPolicy", "ufwAppProfiles", "configureDns", "nameservers", "enableAutoUpdates"}
 	tests := []struct {
 		mock   string
 		set    []string
@@ -37,7 +37,7 @@ func TestConfigMocks(t *testing.T) {
 		{mock: "flag", set: typical},
 		{mock: "env", set: typical},
 		{mock: "none"},
-		{mock: "minimal", set: []string{"username", "nameservers"}},
+		{mock: "minimal", set: []string{"users", "nameservers"}},
 		{mock: "syslog", set: append(slices.Clone(typical), "syslogServers")},
 		{mock: "alpine-tcp", set: append(slices.Clone(typical), "syslogServers")},
 		{mock: "unused", set: typical, unused: []string{"logFile /srv/log/hardn.log", "sshListenAddress 192.0.2.10", "enableLynis true", "sudoNoPassword false"}},
@@ -77,15 +77,15 @@ func TestConfigMocks(t *testing.T) {
 	}
 }
 
-// TestConfigShowsNoKey: sshKeys is a count, never the key's text; and every note
+// TestConfigShowsNoKey: a user's keys are a count, never the key's text; and every note
 // opens with the source label.
 func TestConfigShowsNoKey(t *testing.T) {
 	v, err := configMocks()[0].view(context.Background())
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := v.Values["sshKeys"].Text; got != "1 key" {
-		t.Errorf("sshKeys: %q", got)
+	if got := v.Values["users"].Text; got != "george (1 key)" {
+		t.Errorf("users: %q", got)
 	}
 	if got := v.Values["nameservers"].Text; got != "2: 1.1.1.1, 1.0.0.1" {
 		t.Errorf("nameservers: %q", got)
@@ -107,18 +107,18 @@ func TestConfigShowsNoKey(t *testing.T) {
 // control character in a value never reaches the screen.
 func TestConfigViewReadsAsTheLoader(t *testing.T) {
 	m := configMock{name: "probe", path: "/etc/hardn/hardn.yml", by: config.FoundSearch,
-		yml: "username: \"a\\e[2Jb\"\nsshPort:\nnameservers: ~\nconfirmTimeout: \"\"\ndisableRoot: true\n"}
+		yml: "users:\n  - name: \"a\\e[2Jb\"\nsshPort:\nnameservers: ~\nconfirmTimeout: \"\"\ndisableRoot: true\n"}
 	v, err := m.view(context.Background())
 	if err != nil {
 		t.Fatal(err)
 	}
-	for k, set := range map[string]bool{"username": true, "sshPort": false, "nameservers": false, "confirmTimeout": false, "permitRootLogin": true} {
+	for k, set := range map[string]bool{"users": true, "sshPort": false, "nameservers": false, "confirmTimeout": false, "permitRootLogin": true} {
 		if v.Values[k].Set != set {
 			t.Errorf("%s: set %v, want %v (%q)", k, v.Values[k].Set, set, v.Values[k].Text)
 		}
 	}
-	if u := v.Values["username"].Text; strings.ContainsRune(u, 0x1b) {
-		t.Errorf("username drawn raw: %q", u)
+	if u := v.Values["users"].Text; strings.ContainsRune(u, 0x1b) || u == "" {
+		t.Errorf("users drawn raw: %q", u)
 	}
 	if got := v.Values["permitRootLogin"].Text; got != "no" {
 		t.Errorf("permitRootLogin %q", got)
@@ -143,11 +143,11 @@ func TestPlayConfigGolden(t *testing.T) {
 		{"config-missing", []string{"config/missing"}, []string{"1", "0"}},
 		{"config-mocks", []string{"config"}, []string{"4", "0", "0"}},
 		// Edit a setting: a port refused then saved, a yes/no key, an NTP server added and removed; the screen redrawn from the saved file.
-		{"config-edit", []string{"config/etc"}, []string{"1", "3", "99999", "2022", "y", "9", "y", "8", "1", "192.0.2.10", "y", "2", "1", "y", "0", "0", "0"}},
+		{"config-edit", []string{"config/etc"}, []string{"1", "2", "99999", "2022", "y", "8", "y", "7", "1", "192.0.2.10", "y", "2", "1", "y", "0", "0", "0"}},
 		// The same under plan only: each save stops at its plan.
-		{"config-edit-plan-only", []string{"-sequence", "dry-run", "config/etc"}, []string{"1", "3", "2022", "9", "0", "0"}},
+		{"config-edit-plan-only", []string{"-sequence", "dry-run", "config/etc"}, []string{"1", "2", "2022", "8", "0", "0"}},
 		// On Alpine a TCP server saved: the logger's note after the save and on both screens.
-		{"config-edit-alpine", []string{"config/alpine-tcp"}, []string{"1", "7", "1", "192.0.2.51", "", "", "y", "0", "0", "0"}},
+		{"config-edit-alpine", []string{"config/alpine-tcp"}, []string{"1", "6", "1", "192.0.2.51", "", "", "y", "0", "0", "0"}},
 	} {
 		uitest.Golden(t, "play/"+tt.name, uitest.Core(), func(env term.Env) string {
 			args := append(lookArgs(t, env), tt.args...)

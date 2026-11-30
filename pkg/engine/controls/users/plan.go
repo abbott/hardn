@@ -46,6 +46,15 @@ const (
 	ChangeShadow = ID + "/shadow"
 )
 
+// ChangeFor is base, one of ChangeCreate, ChangeGrant and ChangeKeys, as
+// Create of several users (Admin.All) ids user's change: base, "/", and
+// the name, so that one plan holds each user's own
+// (docs/engine/design-users-list.md §1). A machine account's "$", which no
+// change id holds, is written ".".
+func ChangeFor(base, user string) string {
+	return base + "/" + strings.ReplaceAll(user, "$", ".")
+}
+
 // Errors of the refusals, testable with errors.Is, each the Err of a
 // *steps.Refusal in the decided words (gallery-users.md §6), wrapping the
 // primitive's error where there is one.
@@ -166,7 +175,10 @@ func (a Admin) Plan(ctx context.Context, sys host.System, in engine.Input) ([]en
 	}
 	switch a.Action {
 	case ActionCreate:
-		return r.planCreate(ctx, sys, a.New)
+		if len(a.All) > 0 {
+			return r.planCreateAll(ctx, sys, a.All, a.Skip)
+		}
+		return r.planCreate(ctx, sys, a.New, false)
 	case ActionAddKey, ActionRemoveKey:
 		return r.planKey(ctx, sys, a)
 	}

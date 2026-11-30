@@ -19,6 +19,7 @@ import (
 	"github.com/abbott/hardn/pkg/engine"
 	"github.com/abbott/hardn/pkg/engine/controls/sshchange"
 	usersctl "github.com/abbott/hardn/pkg/engine/controls/users"
+	"github.com/abbott/hardn/pkg/engine/runall"
 	"github.com/abbott/hardn/pkg/engine/steps"
 	"github.com/abbott/hardn/pkg/output"
 	"github.com/abbott/hardn/pkg/screens/mainmenu"
@@ -27,14 +28,16 @@ import (
 	"github.com/abbott/hardn/pkg/ui/nav"
 )
 
-// createAdmin is -c: the User control's Create of c.Username, -u's when
-// given, else hardn.yml's username (Create's default, decision 7 (a); the
-// root command refuses -c with neither), with admin rights, hardn's grant
-// asking the user's password, or none where hardn.yml's adminNoPassword
-// is true (the maintainer, 2026-11-11), no password, and every key in hardn.yml's sshKeys
-// (the maintainer, 2026-11-03: "(a) Add sshKeys", replacing decision 6
-// (a)'s no key; with none, the plan's own finding, USERS_NO_KEY, says the
-// user can't log in until one is added); planned and applied as runControls
+// createAdmin is -c (docs/engine/design-users-list.md, decision 4 (a)):
+// the User control's Create of every user hardn.yml lists who has no
+// account, in one plan; a listed user there as asked is skipped, and one
+// there and not as asked refuses -c, as a name taken does. With -u NAME,
+// name, that user alone: as listed where hardn.yml lists NAME, else with
+// no key, the plan's own finding, USERS_NO_KEY, saying the user can't log
+// in. Each user has admin rights, hardn's grant asking the user's
+// password, or none where the entry's adminNoPassword is true (the
+// maintainer, 2026-11-11), no password, and every key of the entry;
+// planned and applied as runControls
 // runs a flag's controls, without a question, as -g's; its report
 // output.Human's on stdout; under -n, or hardn.yml's dryRun: true, the
 // plan alone, nothing written. The control's refusals, said before
@@ -45,22 +48,35 @@ import (
 // says the user can't use sudo until one is set. It no longer configures sshd after the user, as
 // origin/main's -c did (SSHManager.ConfigureSSH): sshd is slice 6's, but
 // for one line: where hardn's list of allowed users is in force, the new
-// user is added to it in the same plan and hardn.yml's sshAllowedUsers
+// users are added to it in the same plan and hardn.yml's sshAllowedUsers
 // saved, a plain change (sshchange.Create; design-allowed-users.md, B5);
-// where a list hardn does not change leaves the user out, the plan says
+// where a list hardn does not change leaves a user out, the plan says
 // "<name> isn't in Allowed Users". It
 // returns the exit status: 0 applied or nothing to change, 3 a plan with
 // changes to make, 1 refused or failed.
-func createAdmin(c *config.Config) int {
-	create := sshchange.Create{Admin: usersctl.Admin{Action: usersctl.ActionCreate, New: createNew(c), Getenv: os.Getenv}, Save: c}
+func createAdmin(c *config.Config, name string) int {
+	create := sshchange.Create{Admin: createUsers(c, name), Save: c}
 	return runControls(c, []engine.Control{create}, createRefuse, nil)
 }
 
-// createNew is the user -c creates on c: c.Username, an admin, with
-// c.SshKeys as loaded, every one (the maintainer, 2026-11-03: "(a) Add
-// sshKeys"), an empty entry refused by the control as not a key.
-func createNew(c *config.Config) usersctl.New {
-	return usersctl.New{Name: c.Username, Admin: true, NoPassword: c.AdminNoPassword, Keys: c.SshKeys}
+// createUsers is the Create -c plans on c: with no name, every user
+// hardn.yml lists (runall.News), those there as asked skipped
+// (usersctl.Admin.Skip); with name, -u's, that user alone, as listed or,
+// where hardn.yml does not list the name, an admin with no key.
+func createUsers(c *config.Config, name string) usersctl.Admin {
+	all := runall.News(c)
+	a := usersctl.Admin{Action: usersctl.ActionCreate, Getenv: os.Getenv}
+	if name == "" {
+		a.All, a.Skip = all, true
+		return a
+	}
+	a.New = usersctl.New{Name: name, Admin: true}
+	for _, n := range all {
+		if n.Name == name {
+			a.New = n
+		}
+	}
+	return a
 }
 
 // createRefuse is -c's refusal of a plan, refuseCreateLockoutRisk; a seam,
@@ -112,7 +128,7 @@ func withUsersScreen(m mainmenu.Options, c *config.Config) mainmenu.Options {
 // apply as at one), through the one line reader every prompt shares and
 // stdout's render environment; each change on an engine with
 // engineOptions, assembled for this visit from c as it is now; c, the
-// configuration the main menu holds, whose username and sshKeys are
+// configuration the main menu holds, whose users are
 // Create's defaults alone, never the user the rows are about, and which no
 // change saves (decision 7 (a)); a dry run when c says so as the item is
 // chosen, every change then stopping at its plan. Each change's run is a

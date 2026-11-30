@@ -135,8 +135,8 @@ func TestNoFile(t *testing.T) {
 		if p.err != nil {
 			t.Errorf("%s: Run = %v", tt.name, p.err)
 		}
-		has(t, tt.name, p.out, append(tt.want, "   -  hardn is using its defaults.\n   -  Start hardn again to create one.\n", "[0 or q]:", "   -  username             Not set (default)\n",
-			"   -  sshPort              22 (default)\n", "   -  sshKeys              None (default)\n", "   -  confirmTimeout       3m (default)\n")...)
+		has(t, tt.name, p.out, append(tt.want, "   -  hardn is using its defaults.\n   -  Start hardn again to create one.\n", "[0 or q]:", "   -  users                None (default)\n",
+			"   -  sshPort              22 (default)\n", "   -  confirmTimeout       3m (default)\n")...)
 		if strings.Contains(p.out, tt.not) || strings.Contains(p.out, "Edit a setting") {
 			t.Errorf("%s: %q in:\n%s", tt.name, tt.not, p.out)
 		}
@@ -152,11 +152,12 @@ func TestNoFile(t *testing.T) {
 // TestDefaultsMarked: a key the file sets shows its value alone, a key it leaves out
 // or leaves null "(default)"; an empty confirmTimeout is the default; permitRootLogin
 // is what the file asks, the deprecated disableRoot: true as "no", and Not set where
-// it asks nothing; sshKeys is a count, never a key.
+// it asks nothing; users is the deprecated username and sshKeys as one user, their
+// keys a count, never a key.
 func TestDefaultsMarked(t *testing.T) {
 	p := play(read(t, etc, typical), found(etc, config.FoundSearch), "0")
 	has(t, "typical", p.out,
-		"   -  username             george\n", "   -  adminNoPassword      false (default)\n", "   -  sshKeys              1 key\n",
+		"   -  users                george (1 key)\n",
 		"   -  sshPort              2222\n", "   -  permitRootLogin      no\n",
 		"   -  enableUfwSshPolicy   false (default)\n", "   -  ufwAppProfiles       None (default)\n", "   -  ufwTrustedInterfaces None (default)\n",
 		"   -  configureDns         true\n", "   -  nameservers          2: 192.0.2.53, 192.0.2.54\n",
@@ -169,8 +170,13 @@ func TestDefaultsMarked(t *testing.T) {
 	p = play(read(t, etc, "sshPort:\nnameservers: ~\nconfirmTimeout: \"\"\ndisableRoot: true\nsshKeys: [a, b]\nenableBackups: true\nufwTrustedInterfaces: [tailscale0]\n"+
 		"ufwAppProfiles:\n  - name: tailscale\n    ports: [\"41641/udp\"]\n  - name: web\n    ports: [\"443/tcp\"]\n"), found(etc, config.FoundSearch), "0")
 	has(t, "as the loader reads", p.out, "   -  sshPort              22 (default)\n", "   -  nameservers          None (default)\n",
-		"   -  confirmTimeout       3m (default)\n", "   -  permitRootLogin      no\n", "   -  sshKeys              2 keys\n",
+		"   -  confirmTimeout       3m (default)\n", "   -  permitRootLogin      no\n", "   -  users                None (default)\n",
 		"   -  enableBackups        true\n", "   -  ufwTrustedInterfaces 1: tailscale0\n", "   -  ufwAppProfiles       tailscale, web\n")
+	for _, k := range []string{"username", "sshKeys", "adminNoPassword"} {
+		if strings.Contains(p.out, k) {
+			t.Errorf("the deprecated %s has a row:\n%s", k, p.out)
+		}
+	}
 	for yml, row := range map[string]string{
 		"username: george\n":                               "   -  permitRootLogin      Not set (default)\n",
 		"permitRootLogin: false\n":                         "   -  permitRootLogin      no\n",
@@ -268,22 +274,20 @@ func TestSafe(t *testing.T) {
 			t.Fatalf("%U reaches the terminal:\n%q", r, p.out)
 		}
 	}
-	has(t, "safe", p.out, "username             a^[[2Jb\n", "/var/<U+202E>backups\n", "/etc/hardn/^[[2Jhardn.yml\n", "192.0.2.10^[[0m\n")
+	has(t, "safe", p.out, "users                Not valid\n", "/var/<U+202E>backups\n", "/etc/hardn/^[[2Jhardn.yml\n", "192.0.2.10^[[0m\n")
 }
 
-// TestTheFilesOwn: dryRun and username are the file's, not the session's: -n makes
-// the session plan only and -u names its user, and the screen shows neither.
+// TestTheFilesOwn: dryRun is the file's, not the session's: -n makes the session
+// plan only, and the screen does not show it.
 func TestTheFilesOwn(t *testing.T) {
 	cfg := read(t, etc, "sshPort: 2222\n")
 	cfg.ResolveDryRun(true, true) // -n
-	cfg.Username = "bob"          // -u bob
 	p := play(cfg, found(etc, config.FoundSearch), "0")
-	has(t, "-n -u bob", p.out, "   -  dryRun               false (default)\n", "   -  username             Not set (default)\n")
+	has(t, "-n", p.out, "   -  dryRun               false (default)\n", "   -  users                None (default)\n")
 	cfg = read(t, etc, "username: george\ndryRun: true\n")
 	cfg.ResolveDryRun(true, false) // --dry-run=false
-	cfg.Username = "bob"
 	p = play(cfg, found(etc, config.FoundSearch), "0")
-	has(t, "the file's", p.out, "   -  dryRun               true\n", "   -  username             george\n")
+	has(t, "the file's", p.out, "   -  dryRun               true\n", "   -  users                george (no key)\n")
 }
 
 // TestTheFileRead: the screen names the file hardn read and how it found it then,
@@ -311,7 +315,7 @@ func TestTheFileRead(t *testing.T) {
 		if p.err != nil {
 			t.Errorf("%s: Run = %v", tt.name, p.err)
 		}
-		has(t, tt.name, p.out, tt.want, "   -  username             george\n", "   -  sshPort              2222\n")
+		has(t, tt.name, p.out, tt.want, "   -  users                george (1 key)\n", "   -  sshPort              2222\n")
 		for _, w := range append(tt.not, "not found", "None found", "hardn is using its defaults.", "[ ] Path") {
 			if strings.Contains(p.out, w) {
 				t.Errorf("%s: %q in:\n%s", tt.name, w, p.out)
@@ -320,16 +324,27 @@ func TestTheFileRead(t *testing.T) {
 	}
 }
 
-// TestUsernameAsLoaded: username is the string hardn uses, not the number or date
-// its YAML scalar also reads as.
-func TestUsernameAsLoaded(t *testing.T) {
-	for _, name := range []string{"0755", "0x10", "1.5", "2026-01-01", "true", "george"} {
-		cfg := read(t, etc, "username: "+name+"\n")
-		if cfg.Username != name {
-			t.Fatalf("username: %s loads as %q", name, cfg.Username)
+// TestUsersRow: users' row lists each user with their keys counted, and
+// adminNoPassword where their entry sets it; a list too long for the row goes
+// under its key; an empty list the file writes is None, no default; one that
+// is not valid says so; the deprecated username is the string hardn uses, not
+// the number its YAML scalar also reads as.
+func TestUsersRow(t *testing.T) {
+	const key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAISYNTHETICKEY "
+	for yml, row := range map[string]string{
+		"users:\n  - name: george\n    sshKeys: [\"" + key + "a\"]\n": "   -  users                george (1 key)\n",
+		"users:\n  - name: george\n    sshKeys: [\"" + key + "a\"]\n  - name: carol\n    adminNoPassword: true\n    sshKeys: [\"" + key + "b\", \"" + key + "c\"]\n": "   -  users\n      george (1 key), carol (2 keys, adminNoPassword)\n",
+		"users: []\n": "   -  users                None\n",
+		"users:\n  - name: george\n  - name: george\n": "   -  users                Not valid\n",
+		"users:\n  - name: root\n":                     "   -  users                Not valid\n",
+		"username: 0755\n":                             "   -  users                0755 (no key)\n",
+		"username: george\nusers:\n  - name: carol\n":  "   -  users                carol (no key)\n",
+	} {
+		p := play(read(t, etc, yml), found(etc, config.FoundSearch), "0")
+		has(t, yml, p.out, row)
+		if strings.Contains(p.out, "AAAAC3") {
+			t.Errorf("%q: a key's text:\n%s", yml, p.out)
 		}
-		p := play(cfg, found(etc, config.FoundSearch), "0")
-		has(t, name, p.out, "   -  username             "+name+"\n")
 	}
 }
 
@@ -341,7 +356,7 @@ func TestMergedKeys(t *testing.T) {
 		t.Fatalf("loaded sshPort %d, username %q", cfg.SshPort, cfg.Username)
 	}
 	p := play(cfg, found(etc, config.FoundSearch), "0")
-	has(t, "merged", p.out, "   -  sshPort              2222\n", "   -  username             al\n")
+	has(t, "merged", p.out, "   -  sshPort              2222\n", "   -  users                al (no key)\n")
 }
 
 // TestKeys: 0 goes back (nil) and q quits (nav.ErrQuit); any other line is refused
@@ -395,11 +410,12 @@ func TestViewHasEveryKey(t *testing.T) {
 }
 
 // TestEveryConfigKeyHasARow: every top-level yaml key of config.Config has a row,
-// but for logFile, shown under "Not used" alone (TestNotUsed), and disableRootSSH,
-// deprecated and read as permitRootLogin's row; and every row is a key
+// but for logFile, shown under "Not used" alone (TestNotUsed), disableRootSSH,
+// deprecated and read as permitRootLogin's row, and username, sshKeys and
+// adminNoPassword, deprecated and read as users' row; and every row is a key
 // of Config's: a new key cannot go without a row unseen.
 func TestEveryConfigKeyHasARow(t *testing.T) {
-	notUsed := []string{"logFile", "disableRootSSH"}
+	notUsed := []string{"logFile", "disableRootSSH", "username", "sshKeys", "adminNoPassword"}
 	rows := screen.ConfigKeys()
 	var keys []string
 	for f := range reflect.TypeFor[config.Config]().Fields() {

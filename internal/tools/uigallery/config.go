@@ -69,7 +69,7 @@ type configMock struct {
 // configTypical is a typical hardn.yml: a user and a key, SSH moved, root login off, ufw's SSH
 // policy and one profile, DNS and auto updates on; the rest left out.
 func configTypical() string {
-	return "username: george\nsshKeys:\n  - \"" + synthKey(1, "george@laptop-1") + "\"\n" +
+	return "users:\n  - name: george\n    sshKeys:\n      - \"" + synthKey(1, "george@laptop-1") + "\"\n" +
 		"sshPort: 2222\npermitRootLogin: \"no\"\n" +
 		"enableUfwSshPolicy: true\nufwAppProfiles:\n  - name: tailscale\n    title: Tailscale\n    description: Mesh VPN\n    ports: [\"41641/udp\"]\n" +
 		"configureDns: true\nnameservers:\n  - 1.1.1.1\n  - 1.0.0.1\nenableAutoUpdates: true\n"
@@ -91,8 +91,8 @@ func configMocks() []configMock {
 			note: "The same file, named by HARDN_CONFIG."},
 		{name: "none", label: "No file", about: "Every key a default", by: config.FoundNone,
 			note: "No file anywhere: every key at its default."},
-		{name: "minimal", label: "Minimal", about: "A two-line file", path: hardnYML, by: config.FoundSearch, yml: "username: george\nnameservers: [192.0.2.53]\n",
-			note: "A two-line file: username and nameservers, everything else default."},
+		{name: "minimal", label: "Minimal", about: "A short file", path: hardnYML, by: config.FoundSearch, yml: "users:\n  - name: george\nnameservers: [192.0.2.53]\n",
+			note: "A short file: one user and nameservers, everything else default."},
 		{name: "syslog", label: "Syslog servers", about: "Three, the row stacked", path: hardnYML, by: config.FoundSearch, yml: configTypical() + lfYMLThree,
 			note: "The typical file with three syslogServers: addresses alone, over the row's width, so under the key."},
 		{name: "alpine-tcp", label: "Alpine, TCP syslog", about: "The logger can't use it", path: hardnYML, by: config.FoundSearch, yml: configTypical() + lfYMLTCP, alpine: true,
@@ -246,17 +246,16 @@ var configEdits = []struct {
 	name, mock, note string
 	lines            []string
 }{
-	{"edit", "etc", "Edit a setting: the keys Configuration edits, numbered, each with its value. The keys another screen saves, and dryRun, adminNoPassword and sshConfigFile, are not here.", []string{"1"}},
-	{"edit-port", "etc", "sshPort: 99999 refused under the field and asked again; then the save's plan, the line that changes, and the question.", []string{"1", "3", "99999", "2022"}},
-	{"edit-rootlogin", "etc", "permitRootLogin: typed, one of sshd's four values. Another is refused under the field and asked again; then the plan.", []string{"1", "4", "without-password", "prohibit-password"}},
-	{"edit-yesno", "etc", "A yes/no key: nothing typed. The plan with the key turned over, and the question naming the value.", []string{"1", "9"}},
-	{"edit-username", "etc", "username: a name useradd would refuse is refused and asked again; then the plan. Whether the user exists is not asked.", []string{"1", "1", "George", "bob"}},
-	{"edit-timeout", "etc", "confirmTimeout: under the 60 s floor refused.", []string{"1", "10", "30s", "5m"}},
-	{"edit-keys", "etc", "sshKeys: each key by type, comment and fingerprint, never whole. A line that is no key is refused.", []string{"1", "2", "1", "not a key"}},
-	{"edit-ntp", "etc", "ntpServers: none yet, so Add alone. An IPv6 address refused, then the plan.", []string{"1", "8", "1", "2001:db8::1", "192.0.2.10"}},
-	{"edit-syslog", "syslog", "syslogServers: three servers. Add asks the address, the protocol, the port and, for tls, the CA file; the same address and port again is refused by the whole list's check.", []string{"1", "7", "1", "192.0.2.51", "udp", "", "1514"}},
-	{"edit-syslog-remove", "syslog", "syslogServers: Remove by number, then the plan.", []string{"1", "7", "2", "2"}},
-	{"edit-changed", "etc", "A save refused: the file changed since hardn read it. Nothing is saved.", []string{"1", "3", "2022"}},
+	{"edit", "etc", "Edit a setting: the keys Configuration edits, numbered, each with its value. The keys another screen saves, and dryRun and sshConfigFile, are not here.", []string{"1"}},
+	{"edit-port", "etc", "sshPort: 99999 refused under the field and asked again; then the save's plan, the line that changes, and the question.", []string{"1", "2", "99999", "2022"}},
+	{"edit-rootlogin", "etc", "permitRootLogin: typed, one of sshd's four values. Another is refused under the field and asked again; then the plan.", []string{"1", "3", "without-password", "prohibit-password"}},
+	{"edit-yesno", "etc", "A yes/no key: nothing typed. The plan with the key turned over, and the question naming the value.", []string{"1", "8"}},
+	{"edit-users", "etc", "users: Add user. A name useradd would refuse is refused and asked again; then the plan. A user's keys are counted, never shown; adminNoPassword is edited by hand.", []string{"1", "1", "1", "George", "carol"}},
+	{"edit-timeout", "etc", "confirmTimeout: under the 60 s floor refused.", []string{"1", "9", "30s", "5m"}},
+	{"edit-ntp", "etc", "ntpServers: none yet, so Add alone. An IPv6 address refused, then the plan.", []string{"1", "7", "1", "2001:db8::1", "192.0.2.10"}},
+	{"edit-syslog", "syslog", "syslogServers: three servers. Add asks the address, the protocol, the port and, for tls, the CA file; the same address and port again is refused by the whole list's check.", []string{"1", "6", "1", "192.0.2.51", "udp", "", "1514"}},
+	{"edit-syslog-remove", "syslog", "syslogServers: Remove by number, then the plan.", []string{"1", "6", "2", "2"}},
+	{"edit-changed", "etc", "A save refused: the file changed since hardn read it. Nothing is saved.", []string{"1", "2", "2022"}},
 }
 
 // configEditDraw draws one of configEdits: the real screen run on the mock's

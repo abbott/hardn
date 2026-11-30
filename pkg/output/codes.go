@@ -576,7 +576,7 @@ var findingCodes = []Entry{
 	finding(sshchange.CodeUsersNoAccount, "a name in the allowed users has no local account"),
 	finding(sshchange.CodeUsersRootOut, "the allowed users leave root out, so root can no longer log in over SSH"),
 	finding(sshchange.CodeUsersRootOff, "root is in the allowed users while root login is off"),
-	finding(sshchange.CodeUsersUsername, "the user removed from the allowed users is hardn.yml's username, which Run All adds again"),
+	finding(sshchange.CodeUsersUsername, "the user removed from the allowed users is one of hardn.yml's users, whom Run All adds again"),
 	finding(sshchange.CodeCreateNotListed, "a user hardn creates isn't in the allowed users, and is not added to them"),
 	finding("PVE_ROOT_KEY_ONLY", "PermitRootLogin set to prohibit-password: root key-only, as Proxmox VE clustering needs"),
 	finding("PVE_ROOT_ALLOWED", "root added to AllowUsers, so that it stays reachable by key"),

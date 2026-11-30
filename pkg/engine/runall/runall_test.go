@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"io/fs"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -197,7 +198,7 @@ func rowIDs(r runall.Reading) []string {
 func TestAsked(t *testing.T) {
 	key := synthKey(1, "george@laptop-1")
 	full := func() *config.Config {
-		c := &config.Config{Username: "george", SshKeys: []string{key}, SshPort: 2020, EnableUfwSshPolicy: true, ConfigureDns: true,
+		c := &config.Config{Users: config.Users{{Name: "george", SshKeys: []string{key}}}, SshPort: 2020, EnableUfwSshPolicy: true, ConfigureDns: true,
 			Nameservers: nameservers, EnableAutoUpdates: true}
 		if err := c.SetRootLogin(config.RootLoginNo); err != nil {
 			t.Fatal(err)
@@ -223,10 +224,19 @@ func TestAsked(t *testing.T) {
 		words string
 		port  uint16
 	}{
-		{"user", users.ID, debian, nil, users.Admin{Action: users.ActionCreate, New: users.New{Name: "george", Admin: true, Keys: []string{key}}}, "Create george, 1 key", 0},
-		{"user, two keys", users.ID, debian, func(c *config.Config) { c.SshKeys = []string{key, key} }, users.Admin{Action: users.ActionCreate, New: users.New{Name: "george", Admin: true, Keys: []string{key, key}}}, "Create george, 2 keys", 0},
-		{"no username", users.ID, debian, func(c *config.Config) { c.Username = "" }, nil, "", 0},
-		{"adminNoPassword true", users.ID, debian, func(c *config.Config) { c.AdminNoPassword = true }, users.Admin{Action: users.ActionCreate, New: users.New{Name: "george", Admin: true, NoPassword: true, Keys: []string{key}}}, "Create george, 1 key", 0},
+		{"user", users.ID, debian, nil, users.Admin{Action: users.ActionCreate, All: []users.New{{Name: "george", Admin: true, Keys: []string{key}}}}, "Create george, 1 key", 0},
+		{"two users", users.ID, debian, func(c *config.Config) { c.Users = append(c.Users, config.User{Name: "carol", AdminNoPassword: true}) },
+			users.Admin{Action: users.ActionCreate, All: []users.New{{Name: "george", Admin: true, Keys: []string{key}}, {Name: "carol", Admin: true, NoPassword: true}}}, "Create george, carol", 0},
+		{"the old keys, one user", users.ID, debian, func(c *config.Config) {
+			c.Users, c.Username, c.SshKeys, c.AdminNoPassword = nil, "george", []string{key}, true
+		},
+			users.Admin{Action: users.ActionCreate, All: []users.New{{Name: "george", Admin: true, NoPassword: true, Keys: []string{key}}}}, "Create george, 1 key", 0},
+		{"the old keys beside users: users", users.ID, debian, func(c *config.Config) { c.Username, c.SshKeys = "bob", []string{key, key} },
+			users.Admin{Action: users.ActionCreate, All: []users.New{{Name: "george", Admin: true, Keys: []string{key}}}}, "Create george, 1 key", 0},
+		{"a name twice", users.ID, debian, func(c *config.Config) { c.Users = append(c.Users, c.Users[0]) }, nil, "", 0},
+		{"user, two keys", users.ID, debian, func(c *config.Config) { c.Users[0].SshKeys = []string{key, key} }, users.Admin{Action: users.ActionCreate, All: []users.New{{Name: "george", Admin: true, Keys: []string{key, key}}}}, "Create george, 2 keys", 0},
+		{"no user", users.ID, debian, func(c *config.Config) { c.Users = nil }, nil, "", 0},
+		{"adminNoPassword true", users.ID, debian, func(c *config.Config) { c.Users[0].AdminNoPassword = true }, users.Admin{Action: users.ActionCreate, All: []users.New{{Name: "george", Admin: true, NoPassword: true, Keys: []string{key}}}}, "Create george, 1 key", 0},
 		{"root login off", login, debian, nil, sshchange.Disallow{Root: sshchange.Root{Want: "no"}}, "Root login off", 0},
 		{"root key-only", login, pve, nil, sshchange.Disallow{Root: sshchange.Root{Want: "no"}}, "Root key-only", 0},
 		{"root key-only asked", login, debian, root(config.RootLoginProhibitPassword), sshchange.Disallow{Root: sshchange.Root{Want: "prohibit-password"}}, "Root key-only", 0},
@@ -275,7 +285,7 @@ func sameControl(got, want engine.Control, cfg *config.Config) bool {
 		return got == nil
 	case users.Admin:
 		g, ok := got.(users.Admin)
-		return ok && g.Getenv != nil && g.Action == w.Action && g.New.Name == w.New.Name && g.New.Admin && g.New.NoPassword == w.New.NoPassword && slices.Equal(g.New.Keys, w.New.Keys)
+		return ok && g.Getenv != nil && g.Action == w.Action && reflect.DeepEqual(g.All, w.All) && !g.Skip
 	case sshchange.Disallow:
 		g, ok := got.(sshchange.Disallow)
 		return ok && g.Getenv != nil && g.Want == w.Want
@@ -556,7 +566,7 @@ func TestUserThere(t *testing.T) {
 	}
 	for _, tt := range tests {
 		h := newHost(t, tt.host)
-		h.cfg.SshKeys = append(slices.Clone(h.cfg.SshKeys), tt.keys...)
+		h.cfg.Users[0].SshKeys = append(slices.Clone(h.cfg.Users[0].SshKeys), tt.keys...)
 		rw, _ := h.read(t, tt.host).Row(users.ID)
 		if rw.Kind != tt.kind || rw.Words != tt.want || rw.Control != nil {
 			t.Errorf("%s with %d more keys: %v %q; want %v %q", tt.host, len(tt.keys), rw.Kind, rw.Words, tt.kind, tt.want)
@@ -565,7 +575,7 @@ func TestUserThere(t *testing.T) {
 
 	// sshd's name: taken, but no user the read lists (a system account).
 	h := newHost(t, "debian13")
-	h.cfg.Username = "sshd"
+	h.cfg.Users[0].Name = "sshd"
 	if rw, _ := h.read(t, "debian13").Row(users.ID); rw.Kind != runall.Elsewhere || rw.Words != "User Management's: name taken" {
 		t.Errorf("sshd: %v %q, want User Management's: name taken", rw.Kind, rw.Words)
 	}
