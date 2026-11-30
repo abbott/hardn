@@ -19,8 +19,8 @@ import (
 )
 
 // The NTP Settings screen (docs/roadmap.md, "Time sync";
-// docs/engine/gallery-timesync.md, adopted 2026-11-14;
-// docs/engine/screen-timesync.md): "uigallery timesync" lists it on
+// _internal/docs/engineering/engine/gallery-timesync.md, adopted 2026-11-14;
+// _internal/docs/engineering/engine/screen-timesync.md): "uigallery timesync" lists it on
 // simulated hosts, and "play timesync" runs it. Each drawing is hardn's
 // own: the control's reading of a simulated host through the screen's
 // mapping (tsscreen.View), and each review the real screen run up to its

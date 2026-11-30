@@ -12,7 +12,7 @@ import (
 
 // needed is a listener the migrated files must configure, and why: a
 // socket's listener, so an unspecified IPv6 address is both families (a
-// dual-stack socket, systemd's default; docs/safety/reload.md §3).
+// dual-stack socket, systemd's default; _internal/docs/engineering/safety/reload.md §3).
 type needed struct {
 	sshd.Listener
 	from string // ListenConf, or sshd.SocketUnit for the socket's listeners now
@@ -40,7 +40,7 @@ func covered(ls []sshd.Listener, b sshd.Listener) bool {
 
 // overlaps lists the pairs of ls one host cannot listen on together: one
 // port, routing domain and family, with equal addresses or one of them
-// unspecified (docs/safety/sshd-migrate.md §3: the second bind is
+// unspecified (_internal/docs/engineering/safety/sshd-migrate.md §3: the second bind is
 // refused, and on a socket host that fails ssh.socket's whole start).
 func overlaps(ls []sshd.Listener) []string {
 	var out []string

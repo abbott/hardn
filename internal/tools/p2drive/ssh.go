@@ -108,7 +108,7 @@ func (d *driver) planSSH(ctx context.Context, b base, summary string, set []migr
 		return lc, err
 	}
 	if len(found.Artifacts) > 0 {
-		return lc, fmt.Errorf("legacy hardn SSH files (%s): run `p2drive migrate` first (docs/safety/sshd-migrate.md)", artifactPaths(found))
+		return lc, fmt.Errorf("legacy hardn SSH files (%s): run `p2drive migrate` first (_internal/docs/engineering/safety/sshd-migrate.md)", artifactPaths(found))
 	}
 	pveHost, err := pve.Applies(b.facts.Proxmox)
 	if err != nil {

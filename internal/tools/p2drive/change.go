@@ -24,7 +24,7 @@ import (
 )
 
 // runRoot holds each change's run directory, root's from / down
-// (docs/safety/sshd-validate.md §6): /run/hardn/<id>, where sshd.Validate
+// (_internal/docs/engineering/safety/sshd-validate.md §6): /run/hardn/<id>, where sshd.Validate
 // and sudoers.Apply build their copies.
 const runRoot = revert.DefaultRunDir
 
@@ -164,7 +164,7 @@ type lockout struct {
 }
 
 // bootStep is the boot unit a lockout-risk change installs before its timer
-// is armed (P-34 (c), docs/safety/revert-boot.md): after a reboot inside the
+// is armed (P-34 (c), _internal/docs/engineering/safety/revert-boot.md): after a reboot inside the
 // window it runs `hardn rollback --boot`, which re-arms the timer or rolls
 // the change back. Planned, and what the host has of it read, before
 // anything changes, and shown in the plan.
@@ -308,7 +308,7 @@ func (d *driver) showPlan(lc lockout) {
 	}
 }
 
-// apply carries lc out under confirm-or-revert, in docs/safety/revert.md
+// apply carries lc out under confirm-or-revert, in _internal/docs/engineering/safety/revert.md
 // §7's order, under the run lock (revert.LockRun): the boot unit
 // (revert-boot.md), Arm (the timer starts before the first step), then
 // each step
@@ -456,7 +456,7 @@ func (d *driver) rollBack(ctx context.Context, id string, opts revert.Options, s
 }
 
 // sayHardn prints the SHA-256 of the hardn binary the timer will run, to
-// compare with the build's (docs/safety/vmtest.md §4.1): a v0.3.2 hardn
+// compare with the build's (_internal/docs/engineering/safety/vmtest.md §4.1): a v0.3.2 hardn
 // installed over it has no confirm or rollback subcommand.
 // revert.CheckExecutable, in Arm, checks its owner and mode, not what it
 // is.

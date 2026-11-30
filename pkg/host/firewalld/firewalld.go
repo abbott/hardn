@@ -1,6 +1,6 @@
 // Package firewalld reads firewalld's state and plans the SSH ports a
 // change adds let through it, before sshd moves: Rocky Linux's and
-// AlmaLinux's firewall (docs/engine/el-ports.md). It changes the host only
+// AlmaLinux's firewall (_internal/docs/engineering/engine/el-ports.md). It changes the host only
 // in Execute, which adds ports through firewall-cmd, and in Rollback, which
 // takes them away again.
 package firewalld

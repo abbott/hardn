@@ -439,7 +439,7 @@ func (h *sshHost) boot() {
 // it: the generator's, the listeners the sshd files configure, unless
 // v0.3.x's listen.conf ("ListenStream=", then "ListenStream=<port>") is in
 // ssh.socket.d, which resets them to its port alone, on a dual-stack [::]
-// (docs/safety/reload.md §3).
+// (_internal/docs/engineering/safety/reload.md §3).
 func (h *sshHost) socketListens() []string {
 	if e, ok := h.Entry(migrate.ListenConf); ok {
 		for _, l := range strings.Split(string(e.Data), "\n") {

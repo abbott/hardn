@@ -145,7 +145,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  # The hardn.linux Ansible collection (docs/engine/design-ansible.md §4.4):
+  # The hardn.linux Ansible collection (_internal/docs/engineering/engine/design-ansible.md §4.4):
   # its tarball as hardn-ansible.tar.gz, a fixed name that ASSETS can list
   # and no one takes for a binary, attested here like the binaries, so its
   # signer is build.yml too.

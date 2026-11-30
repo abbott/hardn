@@ -21,7 +21,7 @@ import (
 // The Logs screen on the simulated hosts (refactor plan slice 1, unit (c),
 // next/s1-screen): hardn's Logs screen itself (pkg/screens/logs), drawn from what
 // logview reads of each host, on the hosts the mocks were drawn for, which it
-// replaces (docs/engine/screen-system-details.md). "play logs" is the menu of the
+// replaces (_internal/docs/engineering/engine/screen-system-details.md). "play logs" is the menu of the
 // hosts and "play logs/<host>" the screen on one; the main menu's 10 leads to it on
 // a log of lines, under plan only too (-sequence dry-run).
 //
@@ -157,7 +157,7 @@ func logHosts() []logHost {
 		{name: "elsewhere", label: "logFile elsewhere", about: "hardn.yml says another path", host: elsewhereLog,
 			note: deb + "hardn.yml says logFile: /srv/log/hardn.log, where nothing writes. The screen reads the file hardn writes and says so; origin/main reads logFile, not what main() opens (P-18; config.go:324)."},
 		{name: "older", label: "An older copy", about: "The log was rotated", host: olderLog,
-			note: deb + "hardn renamed a log over 10 MiB to /var/log/hardn.log.1 and began this one (docs/engine/design-log-rotation.md). The screen reads the current file alone and names the older copy in a row; hardn -p to a terminal does too."},
+			note: deb + "hardn renamed a log over 10 MiB to /var/log/hardn.log.1 and began this one (_internal/docs/engineering/engine/design-log-rotation.md). The screen reads the current file alone and names the older copy in a row; hardn -p to a terminal does too."},
 		{name: "alpine323", label: "Alpine 3.23", about: "BusyBox's less", host: alpineLog,
 			note: hostFQDN + " runs Alpine 3.23, whose less is a link to BusyBox (vm-runs/s1/01-tools.log). LESSSECURE=1 changes nothing there: s still prompts Log file, E and :e Examine (vm-runs/s1/04-less2-alpine323-vm.log). No path was typed at s, so its write did not run; E did try a name that does not exist. That s writes and E opens any path as root is read (miscutils/less.c, master). It refuses less --version, so it has no Open item (decision 7 (a)). With Alpine's less package there is one [I, not run]."},
 		{name: "no-pager", label: "No pager", about: "No less installed", host: noPagerLog,

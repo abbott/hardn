@@ -9,7 +9,7 @@ import (
 	"github.com/abbott/hardn/pkg/ui/screen"
 )
 
-// The release check on the main menu (docs/engine/screen-release-check.md):
+// The release check on the main menu (_internal/docs/engineering/engine/screen-release-check.md):
 // its one line, and its request beside the menu. The hooks are fakes:
 // nothing here makes a request.
 

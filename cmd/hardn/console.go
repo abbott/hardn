@@ -2,7 +2,7 @@ package main
 
 // hardn's console lines outside the screens: the root check, the config
 // line, confirm's and rollback's reports, -g's and -r's errors
-// (docs/engine/legacy-left.md, decision 5 (a), adopted 2026-11-04). Each is
+// (_internal/docs/engineering/engine/legacy-left.md, decision 5 (a), adopted 2026-11-04). Each is
 // a component.Message on stderr, rendered for stderr (stderrEnv), as
 // warnDeprecations writes its warnings: its kind's look on a colour
 // terminal, plain off one. stdout holds a command's output alone (defect
@@ -82,7 +82,7 @@ func openLog(path string) {
 // log). Its directory need not be root's alone: /var/log is its group's to
 // write on some releases, and no name is followed. Only openLog calls it,
 // so only a command that writes the log rotates it: never hardn check, the
-// Logs screen or -p (docs/engine/design-log-rotation.md, decision 6).
+// Logs screen or -p (_internal/docs/engineering/engine/design-log-rotation.md, decision 6).
 func rotateLog(path string) error {
 	if !filepath.IsAbs(path) {
 		return nil

@@ -60,8 +60,7 @@ $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mInstall hardn's boot unit␛[m$
       ␛[38;2;129;134;156m/etc/systemd/system/hardn-boot.service␛[m$
       ␛[38;2;86;91;107m@@ -0,0 +1,23 @@␛[m$
-      ␛[38;2;112;212;127m+# hardn's boot unit (P-34 (c);␛[m$
-      ␛[38;2;112;212;127m↪ docs/safety/revert-boot.md). hardn installs␛[m$
+      ␛[38;2;112;212;127m+# hardn's boot unit (docs/safeguards.md). hardn installs␛[m$
       ␛[38;2;112;212;127m+# it before it arms the revert timer of a change that␛[m$
       ␛[38;2;112;212;127m↪ could lock you out, and␛[m$
       ␛[38;2;112;212;127m+# removes it at a boot that finds no change journalled.␛[m$
@@ -281,8 +280,7 @@ $
    -  Install hardn's boot unit$
       /etc/systemd/system/hardn-boot.service$
       @@ -0,0 +1,23 @@$
-      +# hardn's boot unit (P-34 (c);$
-      | docs/safety/revert-boot.md). hardn installs$
+      +# hardn's boot unit (docs/safeguards.md). hardn installs$
       +# it before it arms the revert timer of a change that$
       | could lock you out, and$
       +# removes it at a boot that finds no change journalled.$
@@ -520,8 +518,8 @@ $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mInstall hardn's boot unit␛[m$
       ␛[38;2;129;134;156m/etc/systemd/system/hardn-boot.service␛[m$
       ␛[38;2;86;91;107m@@ -0,0 +1,23 @@␛[m$
-      ␛[38;2;112;212;127m+# hardn's boot unit (P-34 (c);␛[m$
-      ␛[38;2;112;212;127m↪ docs/safety/revert-boot.md). hardn installs␛[m$
+      ␛[38;2;112;212;127m+# hardn's boot unit (docs/safeguards.md). hardn␛[m$
+      ␛[38;2;112;212;127m↪ installs␛[m$
       ␛[38;2;112;212;127m+# it before it arms the revert timer of a change that␛[m$
       ␛[38;2;112;212;127m↪ could lock you out, and␛[m$
       ␛[38;2;112;212;127m+# removes it at a boot that finds no change␛[m$

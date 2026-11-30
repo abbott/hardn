@@ -16,7 +16,7 @@ import (
 	"github.com/abbott/hardn/pkg/version"
 )
 
-// The release notice's mocks (docs/engine/gallery-release-notice.md):
+// The release notice's mocks (_internal/docs/engineering/engine/gallery-release-notice.md):
 // "v0.4.1 available" as hardn and its scripts say it, as adopted there
 // (2026-11-14). The menu's and --version's are drawn through hardn's own
 // check and code; the scripts' are fixed text. No mock makes a

@@ -16,7 +16,7 @@ type rule struct {
 
 // rules are the commands detect's facts, the Phase 4 checks and the header
 // probe run, found in their code, with the shapes of their arguments
-// (docs/engine/vmcheck.md §2.3 gives each one's source). Each only reads.
+// (_internal/docs/engineering/engine/vmcheck.md §2.3 gives each one's source). Each only reads.
 // The words are written out rather than taken from the packages'
 // constants, so that the list says what runs; TestRulesMatchTheCode holds
 // them to the constants.

@@ -24,7 +24,7 @@ const setMarker = "# Set by hardn:"
 
 // setDirectives returns old, hardn's 00-hardn.conf (nil when absent), with
 // set in force, edited line by line, never regenerated
-// (docs/safety/sshd-migrate.md §6): every line of a keyword set names is
+// (_internal/docs/engineering/safety/sshd-migrate.md §6): every line of a keyword set names is
 // dropped, and set's lines come first, under setMarker, so they are global
 // whatever follows. They go after old's header: its leading comments up to
 // a blank line or to the first comment that labels the lines after it
@@ -38,7 +38,7 @@ const setMarker = "# Set by hardn:"
 // header and label.
 //
 // Every line of a keyword unset names is dropped too, and none is written
-// for it (docs/engine/design-allowed-users.md, decision 7: removing the
+// for it (_internal/docs/engineering/engine/design-allowed-users.md, decision 7: removing the
 // last allowed user removes the AllowUsers line, and no AllowUsers line
 // with no name is ever written, as render refuses one). With unset alone,
 // nothing set, every other line stays where it is, the label too: the file

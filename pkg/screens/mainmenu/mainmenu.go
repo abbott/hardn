@@ -9,7 +9,7 @@
 // main menu itself: it fills in the menu heading, the mode indicator, the
 // items and the prompt, draws the whole layout and runs the item chosen
 // (slice 2b, next/s2b-menu; legacy-left.md §2, step 7).
-// docs/engine/menu-live.md says what the status reads and costs.
+// _internal/docs/engineering/engine/menu-live.md says what the status reads and costs.
 //
 // It reaches the host only through host.System and the engine's Check,
 // which only reads (depguard rule screens-through-host), and maps only

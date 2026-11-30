@@ -353,7 +353,7 @@ func portRow(h reading) component.KeyValue {
 }
 
 // listenRow is Listen Address: the addresses sshd listens on now, All for
-// 0.0.0.0 and :: (docs/engine/design-ssh-listen-address.md §3).
+// 0.0.0.0 and :: (_internal/docs/engineering/engine/design-ssh-listen-address.md §3).
 func listenRow(h reading) component.KeyValue {
 	row := component.KeyValue{Key: screen.SSHListenKey, Value: listenValue(h.ListenNow())}
 	if row.Value == cantRead {

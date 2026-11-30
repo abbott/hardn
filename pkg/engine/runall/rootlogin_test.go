@@ -15,7 +15,7 @@ import (
 )
 
 // The SSH Login row from hardn.yml's permitRootLogin
-// (docs/engine/design-root-login-key.md §7), on the hosts of hosts_test.go
+// (_internal/docs/engineering/engine/design-root-login-key.md §7), on the hosts of hosts_test.go
 // with the key's line replaced and sshd's PermitRootLogin set.
 
 // rooted is newHost(name) with hardn.yml's root login line replaced by

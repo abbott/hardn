@@ -16,7 +16,7 @@ import (
 	"github.com/abbott/hardn/pkg/output"
 )
 
-// Create of several users in one plan (docs/engine/design-users-list.md
+// Create of several users in one plan (_internal/docs/engineering/engine/design-users-list.md
 // §7): hardn.yml's users, as Run All and -c plan them.
 
 var (

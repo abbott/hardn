@@ -1,13 +1,13 @@
 // Package firewall runs hardn's Firewall screen on a host (refactor plan slice
 // 4, unit (c), next/s4-screen): origin/main's main menu 4 as the maintainer
-// adopted its mocks on 2026-11-01 (docs/engine/gallery-firewall.md §5), drawn by
+// adopted its mocks on 2026-11-01 (_internal/docs/engineering/engine/gallery-firewall.md §5), drawn by
 // pkg/ui/screen from what the Firewall control (pkg/engine/controls/firewall)
 // reads of the host, writing nothing, each of its changes a change through the
 // plan/apply engine in pkg/ui's canonical flow: the review, y/N, or the hostname
 // typed for a lockout-risk plan, the apply, then the screen drawn again under the
 // result from a fresh reading. On Proxmox VE it is read only: no ufw call, and
 // no item offered, so hardn.yml plays no part. Run is the one entry point, which cmd/hardn's main menu
-// item 3 is to call (unit (d)); docs/engine/screen-firewall.md has its API and
+// item 3 is to call (unit (d)); _internal/docs/engineering/engine/screen-firewall.md has its API and
 // what it decided.
 //
 // Each change runs through the glue every area's screen shares
@@ -92,7 +92,7 @@ type Options struct {
 // Disable. Item 5, where ufw is active and allows an SSH port from anywhere
 // with no limit by the plain rule a limit replaces (Reading.LimitPorts), is
 // Limit SSH: "ufw limit <port>/tcp" over that allow, y/N
-// (docs/engine/screen-bruteforce.md). Each change is planned, reviewed, confirmed y/N, or by the hostname
+// (_internal/docs/engineering/engine/screen-bruteforce.md). Each change is planned, reviewed, confirmed y/N, or by the hostname
 // typed for a lockout-risk plan, and applied; n and 0 change nothing, and a dry
 // run stops at the plan. A lockout-risk plan whose hostname can't be read says so
 // before asking; Add and Remove with no hardn.yml read say that before asking;

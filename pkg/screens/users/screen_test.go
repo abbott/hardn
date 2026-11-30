@@ -681,7 +681,7 @@ func TestCreateSetsPassword(t *testing.T) {
 
 // TestCreateDefaultsListed: Create's defaults are hardn.yml's first listed user
 // with no account, their first key, and a password question that follows
-// their adminNoPassword (docs/engine/design-users-list.md, decision 8 (a));
+// their adminNoPassword (_internal/docs/engineering/engine/design-users-list.md, decision 8 (a));
 // none where every listed user is there, or the list is not valid.
 func TestCreateDefaultsListed(t *testing.T) {
 	const deployKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB deploy@ci"

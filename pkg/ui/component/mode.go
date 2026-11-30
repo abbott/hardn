@@ -7,7 +7,7 @@ import (
 )
 
 // The ModeIndicator's words, the maintainer's (refactor plan slice 2b,
-// decisions 2 and 3, adopted 2026-10-23; docs/engine/gallery-dryrun.md
+// decisions 2 and 3, adopted 2026-10-23; _internal/docs/engineering/engine/gallery-dryrun.md
 // §4): the label, the word for each mode, and what set plan only, named
 // after the word. They replace origin/main's "Dry-run Mode" "Disabled" and
 // "Enabled" (pkg/style style.go:793-824), which pkg/style wrote on the main

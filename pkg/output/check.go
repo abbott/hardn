@@ -111,7 +111,7 @@ func CheckExit(r CheckRun) int { return BuildCheck(r).Result.ExitCode }
 
 // NewCheckRecord is the audit record of a hardn check --accept, at time at
 // (UTC): its document, which says who saved the baseline and when
-// (docs/engine/design-check.md, decision 7). A plain hardn check has none.
+// (_internal/docs/engineering/engine/design-check.md, decision 7). A plain hardn check has none.
 func NewCheckRecord(r CheckRun, at time.Time) Record {
 	return Record{Time: at.UTC(), Document: BuildCheck(r)}
 }

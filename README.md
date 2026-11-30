@@ -17,7 +17,7 @@ For anyone administering a Linux server, container or virtual machine without a 
 
 ## What It Does
 
-`sudo hardn` displays a [**risk level**](docs/engine/risk.md) for the host's users, SSH, firewall, kernel settings, automatic updates and AppArmor, and a menu for each:
+`sudo hardn` displays a [**risk level**](docs/usage.md#the-risk-level) for the host's users, SSH, firewall, kernel settings, automatic updates and AppArmor, and a menu for each:
 
 | # | Option | Description |
 |---|---|---|

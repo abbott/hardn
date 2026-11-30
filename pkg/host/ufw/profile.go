@@ -54,7 +54,7 @@ func ValidInterface(name string) bool {
 var ruleWords = []string{"in", "out", "from", "to", "port", "proto", "app", "log", "log-all", "comment"}
 
 // ValidProfile says whether ufw reads p, by ufw 0.36.2's own rules
-// (applications.py, valid_profile_name and verify_profile; docs/safety/ufw.md
+// (applications.py, valid_profile_name and verify_profile; _internal/docs/engineering/safety/ufw.md
 // §3): a name of its characters, not "all" and not an integer; a title and a
 // description not empty; no line break in any field, which would write another
 // key; and each port a number or an ascending range from 1 to 65535 with its

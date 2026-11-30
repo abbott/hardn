@@ -152,7 +152,7 @@ func Rollback(ctx context.Context, sys host.System, p Plan) error {
 // makes and whose Rollback it registers). Stable: a journal written by one
 // hardn is rolled back by the next, but for a plan stopping udhcpc
 // journalled before next/s2-udhcpc, whose UDHCPC.InUse decodes Unknown,
-// so that PlanDNS, and the rollback, refuse it (docs/safety/dns.md §5). A
+// so that PlanDNS, and the rollback, refuse it (_internal/docs/engineering/safety/dns.md §5). A
 // plan journalled as ManagerFile for a file cloud-init wrote is still
 // rolled back (valid).
 const Unit = "dns"

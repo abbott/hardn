@@ -34,7 +34,7 @@ func fixtureHeader() component.Header {
 // with synthetic data: Figma's mock host BOS-SAN-L01 at 192.0.2.10, its
 // SSH port 2020, its Moderate risk, and the live mode. The rows and items
 // are hardn's, the maintainer's of 2026-11-14
-// (docs/engine/gallery-menu-layout.md), not the PNG's: the rows as the
+// (_internal/docs/engineering/engine/gallery-menu-layout.md), not the PNG's: the rows as the
 // main menu draws them (output.StatusViewOf), the one SSH row (2026-11-15)
 // and Kernel after Firewall, a Configured row's detail after "+"; the
 // items User, SSH, Firewall, Kernel, Run All, Backup, Configuration,

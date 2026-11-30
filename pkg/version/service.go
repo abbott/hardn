@@ -39,7 +39,7 @@ func NewService(currentVersion, buildDate, gitCommit string) *Service {
 // 2026-11-04: the build info restored), then the repository, the license
 // and that it carries no warranty (the LICENSE's sections 15 and 16). With
 // Newer, the Version line ends " (v0.4.1 available)"
-// (docs/engine/gallery-release-notice.md, R1).
+// (_internal/docs/engineering/engine/gallery-release-notice.md, R1).
 func (s *Service) PrintVersionInfo(w io.Writer) error {
 	known := func(v string) string {
 		if v == "" {

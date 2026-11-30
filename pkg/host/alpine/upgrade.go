@@ -15,7 +15,7 @@ import (
 )
 
 // The openssh upgrade (the maintainer's decisions of 2026-11-08;
-// docs/safety/alpine.md §7.1): every
+// _internal/docs/engineering/safety/alpine.md §7.1): every
 // installed package of Alpine's openssh build upgraded together, as their
 // exact-version dependencies need (aports main/openssh/APKBUILD:
 // openssh-server, -pam and -krb5 depend on openssh-keygen=$pkgver-r$pkgrel

@@ -13,7 +13,7 @@ import (
 
 // Runtime is what a running firewalld lets in, in the zones a connection can
 // arrive in (State.Zones): the Firewall screen's Ports section sets the
-// listening ports against it (docs/engine/screen-ports.md). Rich rules mark
+// listening ports against it (_internal/docs/engineering/engine/screen-ports.md). Rich rules mark
 // their zone (Zone.Rich) and are not read; a port forward marks the ports it
 // takes and lands on (Forwards); policies and direct rules are not read at
 // all.

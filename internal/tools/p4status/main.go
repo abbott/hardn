@@ -33,7 +33,7 @@
 // dev-tools rule keeps every package outside internal/tools from importing
 // one.
 //
-// Usage (docs/safety/vmtest.md §8 gives the VM run):
+// Usage (_internal/docs/engineering/safety/vmtest.md §8 gives the VM run):
 //
 //	sudo ./p4status [-profile plain|none|16|256|truecolor] [-width 80] [-height 24]
 //

@@ -3,7 +3,7 @@
 // the clock follows once the service reads its files again. It imports no
 // fake host: a caller hands it the host's files (Sim.Read) and turns its
 // answers (Response) into its own fake's. It is a model, not a host: the commands' output
-// forms are the ones the survey gives (docs/engine/gallery-timesync.md §3).
+// forms are the ones the survey gives (_internal/docs/engineering/engine/gallery-timesync.md §3).
 package timefake
 
 import (

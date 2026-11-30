@@ -59,7 +59,7 @@ func listenDefault(addrs []netip.Addr) string {
 }
 
 // listen is item 8, Listen address
-// (docs/engine/design-ssh-listen-address.md §3), from a fresh reading of
+// (_internal/docs/engineering/engine/design-ssh-listen-address.md §3), from a fresh reading of
 // the host, not the draw's: refused before its field as the control
 // refuses any list (sshchange.Reading.ListenRefusal: on Proxmox VE, a
 // ListenAddress line in another file). Then the addresses, separated by

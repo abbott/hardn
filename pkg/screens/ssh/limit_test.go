@@ -8,8 +8,8 @@ import (
 )
 
 // Brute-Force Limit, the SSH Configuration section's row
-// (docs/engine/gallery-bruteforce.md, adopted 2026-11-13;
-// docs/engine/screen-bruteforce.md): sshd's PerSourcePenalties as sshd -T
+// (_internal/docs/engineering/engine/gallery-bruteforce.md, adopted 2026-11-13;
+// _internal/docs/engineering/engine/screen-bruteforce.md): sshd's PerSourcePenalties as sshd -T
 // prints it, and the file that decides it.
 
 // TestLimitRow: every state of the row, each after Allowed Users; the SSH

@@ -24,7 +24,7 @@ import (
 // (c), next/s6-screen): hardn's SSH Login screen itself (pkg/screens/ssh),
 // drawn from what the SSH Login control and the SSH checks read of each host
 // (sshhost.go), each of its changes on the real engine, on the hosts the SSH
-// Login mock was drawn for, which it replaces (docs/engine/screen-ssh.md).
+// Login mock was drawn for, which it replaces (_internal/docs/engineering/engine/screen-ssh.md).
 // The main menu's 2 leads to it on Debian 13; "play ssh" is the menu of the
 // hosts and "play ssh/<host>" one. The listing of the mock, "uigallery ssh",
 // was retired with it: git keeps it (ssh.go, next/s6-control), and

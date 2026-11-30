@@ -10,7 +10,7 @@ import (
 
 // The Logs screen (refactor plan slice 1, unit (c), next/s1-screen): main menu 10
 // and hardn -p to a terminal, read only, as the maintainer adopted the mock on
-// 2026-10-30 (docs/engine/gallery-system-details.md §5, decisions 6 (a), 7 (a),
+// 2026-10-30 (_internal/docs/engineering/engine/gallery-system-details.md §5, decisions 6 (a), 7 (a),
 // 8 (a), 10 (a), with §6's words). There is no Figma frame: it is inferred from
 // v0.3.2 and origin/main. pkg/ui cannot reach the host: pkg/screens/logs reads it
 // (pkg/engine/logview), fills Logs and runs the items.

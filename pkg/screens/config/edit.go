@@ -29,7 +29,7 @@ import (
 	"github.com/abbott/hardn/pkg/version"
 )
 
-// Editing hardn.yml (docs/engine/design-config-edit.md, adopted 2026-11-15,
+// Editing hardn.yml (_internal/docs/engineering/engine/design-config-edit.md, adopted 2026-11-15,
 // every (a) of its §4 and decision 13): "Edit a setting", the keys numbered;
 // a key's entry, checked under its field and asked again; its save through
 // the flow (screenkit.Session.Change), whose plan is steps.PlanSave of that
@@ -80,7 +80,7 @@ const (
 	actsStart  = "From the next start."
 	// actsListenAdd is sshListenAddress's line where the save adds an
 	// address: Run All only narrows sshd to the list
-	// (docs/engine/design-ssh-listen-address.md §4), and the SSH screen's
+	// (_internal/docs/engineering/engine/design-ssh-listen-address.md §4), and the SSH screen's
 	// Listen address adds one.
 	actsListenAdd = "Run All adds no address. Add it under " + screen.SSHTitle + ", Listen address."
 	// udpOnly is decision 13's line: Syslog Settings' words for busybox
@@ -492,7 +492,7 @@ func (r *runner) add(ctx context.Context, key string) error {
 // deprecated username is set, list starts from that user (Config.UserList),
 // so the edit carries the user over: username, sshKeys and adminNoPassword
 // are emptied and the file ends with users alone
-// (docs/engine/design-users-list.md, "Built"). Otherwise the old keys were
+// (_internal/docs/engineering/engine/design-users-list.md, "Built"). Otherwise the old keys were
 // carried to no one, and stay as written.
 func setUsers(c *config.Config, list config.Users) {
 	if list == nil {

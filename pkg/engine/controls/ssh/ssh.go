@@ -12,7 +12,7 @@
 // sshd.ReadOrder); the bound sockets (reload.ReadBound); and on Proxmox VE
 // pve.CheckSSH. A read that fails is the check's error, which the engine
 // reports as Unknown; what it read but cannot establish a state from is
-// Unknown with findings: never a guess. docs/engine/check-ssh.md has every
+// Unknown with findings: never a guess. _internal/docs/engineering/engine/check-ssh.md has every
 // status line each control can show.
 package ssh
 

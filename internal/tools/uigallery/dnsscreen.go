@@ -23,7 +23,7 @@ import (
 // next/s2-screen): hardn's DNS screen itself (pkg/screens/dns), drawn
 // from each host's resolver model (resolver.go) and hardn.yml through the
 // DNS control, every change on the real engine, on the hosts the DNS mocks
-// were drawn for, which it replaces (docs/engine/gallery-dns.md §11). The
+// were drawn for, which it replaces (_internal/docs/engineering/engine/gallery-dns.md §11). The
 // main menu's 8, then 2, leads to it on Debian 13 (config.go); "play
 // dns" is the menu of the hosts and "play dns/<host>" one.
 

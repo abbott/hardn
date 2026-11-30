@@ -1,5 +1,5 @@
 // Package runall is Run All's planner (refactor plan slice 8, unit (b);
-// docs/engine/control-runall.md): what hardn.yml asks of each control, each
+// _internal/docs/engineering/engine/control-runall.md): what hardn.yml asks of each control, each
 // control planned alone and skipped, said, where it refuses, doesn't apply
 // or has nothing to change, and the rest in one plan on the engine. The Run
 // All screen (main menu 6) and hardn -r both draw from its Reading, so the
@@ -87,7 +87,7 @@ const (
 	userMgmt = "User Management's: "
 	sshLogin = "SSH's: "
 
-	// The SSH Login row's words (docs/engine/design-root-login-key.md §3):
+	// The SSH Login row's words (_internal/docs/engineering/engine/design-root-login-key.md §3):
 	// the change, by the value sshd is set to; and, where nothing is
 	// planned and sshd's value is not the one asked, why: root login off,
 	// stricter than either middle value, or the other middle value, which
@@ -99,7 +99,7 @@ const (
 	wordsLeft     = "Left as it is: "
 
 	// The Listen Address row's words
-	// (docs/engine/design-ssh-listen-address.md §3): the change, "Listen
+	// (_internal/docs/engineering/engine/design-ssh-listen-address.md §3): the change, "Listen
 	// on 192.0.2.10 alone"; and wordsLeft with sshd's addresses where
 	// Run All leaves them (listen).
 	wordsListen = "Listen on "
@@ -186,7 +186,7 @@ func (in Input) getenv(k string) string {
 // rows are the controls Run All lists on every host, in the screen's
 // order, v0.10.0's: the main menu's rows of then, DNS among them and
 // Kernel not (the main menu's own rows changed on 2026-11-14,
-// docs/engine/gallery-menu-layout.md; Run All's did not).
+// _internal/docs/engineering/engine/gallery-menu-layout.md; Run All's did not).
 func rows(cfg *config.Config) []engine.Control {
 	var out []engine.Control
 	for _, cs := range [][]engine.Control{users.Controls(), ssh.Controls(), fwctl.Controls(), dnsctl.Controls(cfg), updates.Controls(), apparmor.Controls()} {
@@ -413,7 +413,7 @@ func News(cfg *config.Config) []users.New {
 }
 
 // createWords are the User row's words for the users created
-// (docs/engine/design-users-list.md §3): "Create george, carol"; with one
+// (_internal/docs/engineering/engine/design-users-list.md §3): "Create george, carol"; with one
 // user listed (one), today's, "Create george, 1 key": with several the key
 // counts are in the plan.
 func createWords(create []users.New, one bool) string {
@@ -677,7 +677,7 @@ func (r Reading) pick(ctx context.Context, in Input, id string, rep engine.Repor
 	return rw
 }
 
-// rootLogin is the SSH Login row (docs/engine/design-root-login-key.md
+// rootLogin is the SSH Login row (_internal/docs/engineering/engine/design-root-login-key.md
 // §3), planned alone as any row. Where nothing is planned and sshd's
 // PermitRootLogin is not the value asked, the row says why it stays:
 // "Stricter already: root login off" where sshd has no and a middle value
@@ -712,7 +712,7 @@ func (r Reading) rootLogin(ctx context.Context, in Input, a Ask, rw *Row) {
 }
 
 // listen is the Listen Address row
-// (docs/engine/design-ssh-listen-address.md §3 and §4, "Run All only
+// (_internal/docs/engineering/engine/design-ssh-listen-address.md §3 and §4, "Run All only
 // narrows"), planned alone as any row: "Listen on 192.0.2.10 alone" where
 // sshd listens on an address outside the list and on every address of
 // it. Where nothing is planned and sshd's addresses are not the list, the
@@ -763,7 +763,7 @@ func usersErr(cfg *config.Config) error {
 }
 
 // allowList is the list of allowed users Run All sets
-// (docs/engine/design-users-list.md, decision 5 (a)): names,
+// (_internal/docs/engineering/engine/design-users-list.md, decision 5 (a)): names,
 // sshAllowedUsers', then every listed user Run All creates, where the User
 // row is planned, or found as asked. One left to User Management is not
 // added: that account may be someone else's. The deprecated username is
@@ -900,7 +900,7 @@ func (r Reading) alone(ctx context.Context, in Input, a Ask, rw *Row) {
 	}
 }
 
-// user is the User row (docs/engine/design-users-list.md, decision 3 (a)
+// user is the User row (_internal/docs/engineering/engine/design-users-list.md, decision 3 (a)
 // and §3): the listed users with no account planned alone, in one control,
 // "Create george, carol"; a user there as asked, an admin with every listed
 // key, is as asked, and with all of them so the row is; one there and not

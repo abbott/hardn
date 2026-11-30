@@ -1,6 +1,6 @@
 package main
 
-// hardn check, the drift check (docs/engine/design-check.md, adopted
+// hardn check, the drift check (_internal/docs/engineering/engine/design-check.md, adopted
 // 2026-11-13): `hardn check` compares the host with its saved baseline and
 // `hardn check --accept` saves the host as the baseline. pkg/engine/drift
 // reads and compares, pkg/output reports; this file wires them in. A plain

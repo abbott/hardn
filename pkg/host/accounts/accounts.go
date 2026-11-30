@@ -13,7 +13,7 @@
 // files backend skips them [I]. Accounts only NSS knows (LDAP, sssd) are
 // not here.
 //
-// docs/engine/check-users.md describes the reader with the check that uses
+// _internal/docs/engineering/engine/check-users.md describes the reader with the check that uses
 // it.
 package accounts
 

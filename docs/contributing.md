@@ -61,7 +61,7 @@ CI (`.github/workflows/ci.yml`) runs `make check` on each push to `main` and eac
 Many tests compare their output with a committed golden file. After a change that alters the output on purpose, rewrite them and review the diff:
 
 - **One package:** `go test ./<pkg>/ -update`, in a package whose tests define `-update`.
-- **Every screen and component golden:** `make golden-update`, which passes `-update` to each package whose tests use the golden harness (`pkg/ui/uitest`). Some of these also rewrite a marked part of a page under `docs/engine/` (the parity pages); review those diffs too.
+- **Every screen and component golden:** `make golden-update`, which passes `-update` to each package whose tests use the golden harness (`pkg/ui/uitest`). Four parity tests also rewrite the marked region of their package's `testdata/parity.md`; review those diffs too.
 
 Say why the goldens changed in the pull request. `make check` compares; it never rewrites.
 

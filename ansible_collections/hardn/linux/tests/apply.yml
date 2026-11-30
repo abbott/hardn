@@ -1,6 +1,6 @@
 ---
 # The apply role's normal runs against tests/fake-hardn: one case per row
-# of docs/engine/design-ansible.md §4.3 that the role owns. run.sh runs it
+# of _internal/docs/engineering/engine/design-ansible.md §4.3 that the role owns. run.sh runs it
 # with neither --check nor --diff.
 - name: Apply, normal runs
   hosts: localhost

@@ -183,7 +183,7 @@ type Result struct {
 	// Boot is set when the plan had the boot unit's change (BootChangeID,
 	// StageBoot) and its install ran: before revert.Arm, unjournalled,
 	// and never rolled back, so what it did stays on the host whatever
-	// came after it (docs/engine/engine-boot.md §2.1): its own failure
+	// came after it (_internal/docs/engineering/engine/engine-boot.md §2.1): its own failure
 	// (Err; the change is then not applied and nothing is armed), Arm's,
 	// or the change rolled back. It is not in Applied.
 	Boot *BootInstall

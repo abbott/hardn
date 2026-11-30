@@ -1,7 +1,7 @@
 package screen
 
 // EndOfSupport is the main menu's notice for a release whose vendor
-// support ends soon or has ended (docs/engine/gallery-eol.md, adopted
+// support ends soon or has ended (_internal/docs/engineering/engine/gallery-eol.md, adopted
 // 2026-11-13; no Figma frame), filled by output.NoticeOf from the host's
 // release and clock. It is an Alert with no route, MainMenu.Notice. Here
 // with no colour and ASCII glyphs, ending soon, ended, and ended on a
@@ -63,7 +63,7 @@ func (e EndOfSupport) Alert() *Alert {
 }
 
 // The main menu's notice on TrueNAS, which hardn refuses to change
-// (docs/engine/design-custom-distros.md, decision 1 (a)), drawn as the
+// (_internal/docs/engineering/engine/design-custom-distros.md, decision 1 (a)), drawn as the
 // end-of-support notice is. Here with no colour and ASCII glyphs:
 //
 //	# Warning: TrueNAS manages its own system

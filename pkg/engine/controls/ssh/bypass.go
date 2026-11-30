@@ -14,7 +14,7 @@ import (
 	"github.com/abbott/hardn/pkg/host/sshd"
 )
 
-// CVE-2026-123158 (docs/engine/check-ssh.md §11, docs/safety/alpine.md):
+// CVE-2026-123158 (_internal/docs/engineering/engine/check-ssh.md §11, _internal/docs/engineering/safety/alpine.md):
 // on musl without PAM, sshd's sys_auth_passwd borrows another account's
 // salt where the stored field is shorter than 2 characters, and musl's
 // SHA-256/512 crypt returns "*" for a key over 256 bytes, so a password of
@@ -26,7 +26,7 @@ import (
 // and the openssh-server package lacks Alpine's fix. Fields of "!" are
 // locked: not affected. hardn reads the package, not the running daemon,
 // so an upgrade reads as fixed at once: each new connection runs the new
-// sshd-session from disk (docs/safety/alpine.md §7.1, the 2026-11-08 probe).
+// sshd-session from disk (_internal/docs/engineering/safety/alpine.md §7.1, the 2026-11-08 probe).
 
 // The CVE's finding codes (pkg/output's registry holds them).
 const (

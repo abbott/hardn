@@ -56,14 +56,14 @@
 // DNS is the DNS screen (slice 2, next/s2-screen): origin/main's, on the
 // sub-menu layout, filled from a reading of the host and of hardn.yml that
 // pkg/screens/dns makes, which also runs its items; Review and Step give
-// its workflows' review and title bar (docs/engine/screen-dns.md).
+// its workflows' review and title bar (_internal/docs/engineering/engine/screen-dns.md).
 //
 // Backup is the Backup screen (slice 3, next/s3-screen): Figma's 05-BACKUP
 // as the maintainer adopted its mock, with no status row, filled from a
 // reading of the backup settings that pkg/screens/backup makes, which also
 // runs its items; TurnStep, TurnReview, PathStep and PathReview give its
 // workflows, BackupRunsMenu and BackupRun the runs, read only
-// (docs/engine/screen-backup.md). Figma's frame stays among the mocks as
+// (_internal/docs/engineering/engine/screen-backup.md). Figma's frame stays among the mocks as
 // its record (sub-menu/05-backup).
 //
 // SystemDetails and Logs are the System Details and Logs screens (slice 1,
@@ -71,12 +71,12 @@
 // their mocks, read only, filled from what pkg/screens/systemdetails and
 // pkg/screens/logs read, which also run their items. SystemDetails.Report draws
 // hardn system-details, and Logs.Terminal hardn -p to a terminal
-// (docs/engine/gallery-system-details.md §5).
+// (_internal/docs/engineering/engine/gallery-system-details.md §5).
 //
 // ConfigGroup is the main menu's 8, a menu of hardn.yml, Syslog Settings,
 // NTP Settings and Kernel Settings. Config is its item 1, the Configuration screen
 // (next/config-screen): read only, filled from hardn.yml as loaded by pkg/screens/config
-// (docs/engine/screen-config.md).
+// (_internal/docs/engineering/engine/screen-config.md).
 //
 // # Fixtures and mocks
 //

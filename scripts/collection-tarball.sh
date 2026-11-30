@@ -1,6 +1,6 @@
 #!/bin/sh
 # Builds the hardn.linux collection's release asset, hardn-ansible.tar.gz,
-# from HEAD's commit, byte-reproducibly (docs/engine/design-ansible.md §4.4).
+# from HEAD's commit, byte-reproducibly (_internal/docs/engineering/engine/design-ansible.md §4.4).
 # build.yml runs it for a release; make collection runs it locally.
 #
 # Usage: sh scripts/collection-tarball.sh <out-file>

@@ -2,8 +2,8 @@ package detect
 
 import "time"
 
-// The end of a release's vendor support (docs/engine/gallery-eol.md,
-// adopted 2026-11-13; docs/engine/screen-eol.md): the date is the matrix
+// The end of a release's vendor support (_internal/docs/engineering/engine/gallery-eol.md,
+// adopted 2026-11-13; _internal/docs/engineering/engine/screen-eol.md): the date is the matrix
 // row's (Release.Ends), and whether it is near or past is counted from a
 // day the caller gives, the host's clock. It is a notice alone: a release's
 // Support, and so what hardn changes, never moves with the clock.

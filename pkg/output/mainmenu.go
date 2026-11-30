@@ -69,7 +69,7 @@ func AlertOf(l risk.Level) (*screen.Alert, risk.Level) {
 }
 
 // NoticeOf is the main menu's end-of-support notice for the platform p on
-// the day today, the host's clock; nil for none (docs/engine/gallery-eol.md,
+// the day today, the host's clock; nil for none (_internal/docs/engineering/engine/gallery-eol.md,
 // adopted 2026-11-13): from detect.EndNear days before the release's last
 // day of support, and after it for good, at every support level. A release
 // with no matrix row or no date (Proxmox VE 9) has none. On a release the

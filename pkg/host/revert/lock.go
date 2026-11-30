@@ -1,7 +1,7 @@
 package revert
 
 // The journal lock and the run lock (refactor plan P3, next/p3-engine-boot;
-// docs/engine/engine-boot.md §2): a short lock around each read and claim
+// _internal/docs/engineering/engine/engine-boot.md §2): a short lock around each read and claim
 // of the journal, which closes the races of revert.md §8.1 item 8 and
 // §2.16, and the engine's run lock, which RemoveBootUnit tries.
 

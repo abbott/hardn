@@ -65,7 +65,7 @@ func homeOf(name string) string { return "/home/" + name }
 // useradd would refuse (nameForm, nameMax), or hardn does not write into a
 // rule (sudoers.CheckUser, doas's the stricter). CheckName's first check,
 // and hardn.yml's username's where it is edited: the usual value there is a
-// user that already exists (docs/engine/design-config-edit.md, decision 4).
+// user that already exists (_internal/docs/engineering/engine/design-config-edit.md, decision 4).
 func CheckNameForm(name string) error {
 	if len(name) > nameMax || !nameForm.MatchString(name) || sudoers.CheckUser(sudoers.ToolDoas, name) != nil {
 		return refuse(codeNameForm, ErrNameForm, nil, "Use lower-case letters, digits, - and _, starting with a letter or _, up to 32", "")
@@ -190,7 +190,7 @@ func installShadow(ctx context.Context, sys host.System, f detect.Facts) ([]engi
 	return changes, err
 }
 
-// bypassRefusal is CVE-2026-123158's refusal of Create (docs/engine/
+// bypassRefusal is CVE-2026-123158's refusal of Create (_internal/docs/engineering/engine/
 // control-users.md §7): on Alpine, where the new user's field would be "*"
 // (sshd's PAM not established as on, planCreate), sshd as the SSH rows
 // read it (ssh.ReadBypass): with the openssh package established to lack
@@ -375,7 +375,7 @@ func (r Reading) planCreate(ctx context.Context, sys host.System, n New, named b
 }
 
 // planCreateAll plans Create of every user of all in one plan
-// (docs/engine/design-users-list.md, decision 3 (a)): each as planCreate
+// (_internal/docs/engineering/engine/design-users-list.md, decision 3 (a)): each as planCreate
 // plans one, in all's order, their changes' ids carrying the name
 // (ChangeFor), so that each user has their own account, rights file and
 // authorized_keys, and a failed apply rolls every user's changes back. One
@@ -452,7 +452,7 @@ type LeftUser struct {
 }
 
 // Sort sorts all, the users asked for, by how the host r read has them
-// (docs/engine/design-users-list.md, decision 3 (a)), reading the accounts
+// (_internal/docs/engineering/engine/design-users-list.md, decision 3 (a)), reading the accounts
 // again for the names taken. r is Read's, with the keys. A key asked for
 // that does not parse is missing. The error is the accounts'.
 func (r Reading) Sort(ctx context.Context, sys host.System, all []New) (Sorted, error) {

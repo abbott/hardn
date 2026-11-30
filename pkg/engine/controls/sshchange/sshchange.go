@@ -1,5 +1,5 @@
 // Package sshchange holds the SSH Login screen's changes (refactor plan
-// slice 6, unit (b), next/s6-control; docs/engine/gallery-ssh.md): root
+// slice 6, unit (b), next/s6-control; _internal/docs/engineering/engine/gallery-ssh.md): root
 // login (Root: Disallow, Allow root key-only, on Proxmox VE Root key-only),
 // password login (Auth: Key-only login, Password login on), the port (Port)
 // and moving hardn's old files (Migrate). Each embeds the check control of

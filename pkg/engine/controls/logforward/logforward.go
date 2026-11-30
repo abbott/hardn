@@ -1,11 +1,11 @@
 // Package logforward holds the Syslog Settings control (docs/roadmap.md,
-// "Log forwarding"; docs/engine/gallery-logforward.md, adopted 2026-11-13;
-// docs/engine/screen-logforward.md): whether the host sends its logs to a
+// "Log forwarding"; _internal/docs/engineering/engine/gallery-logforward.md, adopted 2026-11-13;
+// _internal/docs/engineering/engine/screen-logforward.md): whether the host sends its logs to a
 // syslog server, and the two changes that make it so or stop it.
 //
 // Check and Read tell the logger and where it forwards (pkg/host/logfwd),
 // the connections the host's sockets show, and the servers hardn.yml's
-// syslogServers names (docs/engine/design-syslog-servers.md, adopted
+// syslogServers names (_internal/docs/engineering/engine/design-syslog-servers.md, adopted
 // 2026-11-14). Plan, by Action, sets those servers (Set: hardn's own file
 // under /etc/rsyslog.d, rsyslog and its TLS driver installed where missing,
 // or busybox syslogd's -R on Alpine) or stops forwarding (Stop: hardn's own

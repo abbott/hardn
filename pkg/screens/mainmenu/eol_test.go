@@ -33,7 +33,7 @@ func eolHost(osRelease string, dpkg hostfake.Response) *hostfake.System {
 // TestStatusNotice: the status carries the end-of-support notice for the
 // release the host's os-release and pve-manager establish, on the day of
 // the clock given: each state of the gallery's mocks
-// (docs/engine/gallery-eol.md §2), Proxmox VE's two releases, and none
+// (_internal/docs/engineering/engine/gallery-eol.md §2), Proxmox VE's two releases, and none
 // where the release is not established: os-release missing or with no ID,
 // a VERSION_ID that is no release's, dpkg failing or answering what hardn
 // does not recognise on a Debian. dpkg-query missing is a Debian that is

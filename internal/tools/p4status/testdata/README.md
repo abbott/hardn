@@ -1,6 +1,6 @@
 # p4status's test hosts
 
-`hosts/<name>.json` are five of the gallery's status hosts (`internal/tools/uigallery`, `statusHosts`), as its model makes them ([gallery-status.md](../../../../docs/engine/gallery-status.md) §2.1, §2.3): `debian13`, `ubuntu2604`, `alpine324`, `pve9` and `hardened`. Synthetic data only: `web-01`, `192.0.2.20`, `alice`.
+`hosts/<name>.json` are five of the gallery's status hosts (`internal/tools/uigallery`, `statusHosts`), as its model makes them (`_internal/docs/engineering/engine/gallery-status.md` §2.1, §2.3): `debian13`, `ubuntu2604`, `alpine324`, `pve9` and `hardened`. Synthetic data only: `web-01`, `192.0.2.20`, `alice`.
 
 Each file holds what one reading of the host by the real code (detect, `Engine.Check` over the status rows, the header probe) used of it, and nothing else:
 

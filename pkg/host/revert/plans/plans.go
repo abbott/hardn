@@ -1,7 +1,7 @@
 // Package plans registers the plan rollbacks of p2-revert's journal: the
 // units whose undo is their own checked plan rather than a backup, each
 // journalled as one revert.OpPlan step (refactor plan P2,
-// next/p2-revert-plans; docs/safety/revert.md §7). They are root's keys on
+// next/p2-revert-plans; _internal/docs/engineering/safety/revert.md §7). They are root's keys on
 // Proxmox VE (pve.RollbackKeys), the sudo and doas rules
 // (sudoers.Rollback), DNS (dns.Rollback), Alpine's updates
 // (alpine.Rollback), and on Rocky Linux and AlmaLinux the SSH ports let
@@ -19,7 +19,7 @@
 // before it is returned too, so a plan its rollback would refuse is never
 // journalled.
 //
-// docs/safety/revert-plans.md describes the guarantees.
+// _internal/docs/engineering/safety/revert-plans.md describes the guarantees.
 package plans
 
 import (
@@ -97,7 +97,7 @@ func Registry() map[string]revert.PlanRollback {
 // before pve.ApplyKeys runs: an undo of a plan that never ran writes
 // nothing (pve.UndoKeys). ApplyKeys' own backup stays out of
 // Journal.Backup, whose whole-file restore would drop keys other nodes
-// wrote meanwhile (docs/safety/pve.md §6). why is the step's line for the
+// wrote meanwhile (_internal/docs/engineering/safety/pve.md §6). why is the step's line for the
 // log.
 func PVEKeys(p pve.KeysPlan, why string) (revert.Step, error) { return pveKeys.step(p, why) }
 
@@ -109,11 +109,11 @@ func Sudoers(p sudoers.Plan, why string) (revert.Step, error) { return sudo.step
 // DNS journals a DNS plan (dns.PlanDNS) as one OpPlan step. dns.Rollback
 // cannot tell its own change from the same change made since, so it is
 // for a plan whose Apply returned nil, or whose Apply hardn did not finish
-// (docs/safety/dns.md §6).
+// (_internal/docs/engineering/safety/dns.md §6).
 func DNS(p dns.Plan, why string) (revert.Step, error) { return resolvers.step(p, why) }
 
 // Alpine journals an Alpine updates plan (alpine.PlanUpdates) as one
-// OpPlan step, under the same rule as DNS (docs/safety/alpine.md §6).
+// OpPlan step, under the same rule as DNS (_internal/docs/engineering/safety/alpine.md §6).
 func Alpine(p alpine.Plan, why string) (revert.Step, error) { return apkUpdates.step(p, why) }
 
 // Firewalld journals the ports a firewalld plan adds (firewalld.Plan.Undo)

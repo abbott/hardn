@@ -391,7 +391,7 @@ func ReadEnabled(ctx context.Context, sys host.System) (detect.Tri, error) {
 // ENABLED is not this: ufw's Python has no systemctl call, and ufw.service
 // runs ufw-init with WantedBy=multi-user.target, so nothing else starts it at
 // boot (read in ufw 0.36.2 on Debian 13 and Ubuntu 26.04, not run:
-// docs/safety/ufw.md §3).
+// _internal/docs/engineering/safety/ufw.md §3).
 func ReadBoot(ctx context.Context, sys host.System, f detect.Facts) detect.Tri {
 	tri, _ := ReadBootUnit(ctx, sys, f)
 	return tri

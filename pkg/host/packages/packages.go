@@ -1,6 +1,6 @@
 // Package packages installs one named package through apt-get, apk or dnf
 // (refactor plan slice 4, decision 1; dnf for Rocky Linux and AlmaLinux,
-// docs/engine/el-firewalld.md), for the firewall's Install UFW and Install
+// _internal/docs/engineering/engine/el-firewalld.md), for the firewall's Install UFW and Install
 // firewalld, and for slice 7.
 //
 // PlanInstall only reads: a package already installed plans nothing, any other
@@ -10,7 +10,7 @@
 // command goes through host.System. Proxmox VE is the caller's refusal, and
 // ToolFor refuses it too.
 //
-// docs/safety/packages.md describes the simulation rules, the logs they come
+// _internal/docs/engineering/safety/packages.md describes the simulation rules, the logs they come
 // from and what is written but not yet run on a Linux host.
 package packages
 

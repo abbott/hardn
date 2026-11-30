@@ -1,11 +1,11 @@
 // Package sshkeys runs hardn's SSH Keys screen (docs/roadmap.md, "SSH key
 // review"; next/key-review): SSH Login's item 6, as the maintainer adopted the
-// mock on 2026-11-13 (docs/engine/gallery-keys.md §3, every recommended
+// mock on 2026-11-13 (_internal/docs/engineering/engine/gallery-keys.md §3, every recommended
 // answer, with §4's words). It lists every key sshd reads, by account, drawn by
 // pkg/ui/screen (screen.SSHKeys), and marks the weak, the shared and those
 // sshd refuses. It only shows: no engine, nothing written, nothing run but what
 // its caller's Settings runs, under plan only too
-// (docs/engine/screen-keys.md).
+// (_internal/docs/engineering/engine/screen-keys.md).
 //
 // The package reaches the host only through host.System (depguard rule
 // screens-through-host), and renders only through pkg/ui.

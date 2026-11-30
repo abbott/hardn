@@ -14,7 +14,7 @@ import (
 )
 
 // The Auto Updates control both ways (refactor plan slice 7, unit (b);
-// docs/engine/control-updates.md, gallery-updates.md §4 and §5): on, off,
+// _internal/docs/engineering/engine/control-updates.md, gallery-updates.md §4 and §5): on, off,
 // the record and the refusals, as the mock (internal/tools/uigallery,
 // updates.go) specified them.
 

@@ -32,7 +32,7 @@ func setupMigrate(fs *flag.FlagSet) func(context.Context, *driver) error {
 }
 
 // planMigrate plans the migration of the legacy SSH files into
-// 00-hardn.conf (docs/safety/sshd-migrate.md §6, the engine's order): Find,
+// 00-hardn.conf (_internal/docs/engineering/safety/sshd-migrate.md §6, the engine's order): Find,
 // PlanFor, Check (sshd.Validate and the login-path comparison over a copy)
 // and the reload's plan, all before anything changes. Once reloaded, sshd
 // -T must show what Check showed of the copy (sameEffective). The

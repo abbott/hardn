@@ -24,7 +24,7 @@ import (
 // (pkg/screens/users), drawn from what the User control reads of each host
 // (usershost.go), each of its changes on the real engine, on the hosts the
 // User Management mock was drawn for, which it replaces
-// (docs/engine/screen-users.md). The main menu's 1 leads to it on Debian 13;
+// (_internal/docs/engineering/engine/screen-users.md). The main menu's 1 leads to it on Debian 13;
 // "play users" is the menu of the hosts and "play users/<host>" one. The
 // listing of the mock, "uigallery users", was retired with it: git keeps it
 // (users.go, next/s5-control), and gallery-users.md records what each showed.

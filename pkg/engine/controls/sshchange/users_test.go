@@ -20,7 +20,7 @@ import (
 	"github.com/abbott/hardn/pkg/screens/screenkit"
 )
 
-// Allowed Users (docs/engine/design-allowed-users.md): every refusal,
+// Allowed Users (_internal/docs/engineering/engine/design-allowed-users.md): every refusal,
 // warning and plan of sshchange.Users, on the fake hosts of host_test.go.
 
 const (

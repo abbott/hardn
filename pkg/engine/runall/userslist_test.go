@@ -14,7 +14,7 @@ import (
 )
 
 // The User row with several users listed
-// (docs/engine/design-users-list.md, decision 3 (a), §3's mock and §7's
+// (_internal/docs/engineering/engine/design-users-list.md, decision 3 (a), §3's mock and §7's
 // checks), on the Debian VM: george, an admin with his key of seed 1 (and
 // 2); alice, an admin with no key.
 

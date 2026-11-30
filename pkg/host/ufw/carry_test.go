@@ -12,7 +12,7 @@ import (
 	"github.com/abbott/hardn/pkg/host/ufw"
 )
 
-// The carried plan's tests (docs/engine/design-ssh-port-sources.md §3, §5,
+// The carried plan's tests (_internal/docs/engineering/engine/design-ssh-port-sources.md §3, §5,
 // §6, §8). The model answers a "from" rule as ufw 0.36.2's sources read, not
 // as a host answered.
 

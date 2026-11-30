@@ -23,7 +23,7 @@ import (
 // "i'd like to avoid using a compact menu. if we need to reduce row
 // counts, we can explore that later, but a two-column menu is not a
 // desired method" (refactor plan §3.15, its compact main menu withdrawn;
-// docs/engine/gallery-dryrun.md §4). The compact form's code, its tests
+// _internal/docs/engineering/engine/gallery-dryrun.md §4). The compact form's code, its tests
 // and its goldens are kept: the layouts take the gate as a parameter
 // (render, screen, statusBlocks), which Render, Screen and StatusBlocks
 // pass this constant and the tests pass true, as TitleTrail's tests do.
@@ -229,7 +229,7 @@ func (vm MainMenu) blocks(c component.Ctx, short bool) []string {
 }
 
 // The main menu's items' words that differ by host (the maintainer,
-// 2026-11-14; docs/engine/gallery-menu-layout.md, decision 20 (a)).
+// 2026-11-14; _internal/docs/engineering/engine/gallery-menu-layout.md, decision 20 (a)).
 const (
 	mainFirewallUFW = "Manage rules, port listening"
 	mainFirewallEL  = "Manage firewalld, port listening"
@@ -239,7 +239,7 @@ const (
 )
 
 // MainMenuItems are hardn's main menu's ten items, by key, with their
-// words (the maintainer, 2026-11-14; docs/engine/gallery-menu-layout.md,
+// words (the maintainer, 2026-11-14; _internal/docs/engineering/engine/gallery-menu-layout.md,
 // decisions 3 (a) and 20 (a)): User, SSH Login, Firewall, Kernel, Auto
 // Updates, Run All, Backup, Configuration, System Details, Logs. Item 4,
 // Kernel, opens the Kernel Settings screen; DNS, item 4 until v0.10.0, is

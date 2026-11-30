@@ -14,8 +14,8 @@ import (
 	"github.com/abbott/hardn/pkg/ui/screen"
 )
 
-// Brute-force limiting's mocks (docs/engine/gallery-bruteforce.md, adopted;
-// docs/engine/screen-bruteforce.md): the two limits a host has with no new
+// Brute-force limiting's mocks (_internal/docs/engineering/engine/gallery-bruteforce.md, adopted;
+// _internal/docs/engineering/engine/screen-bruteforce.md): the two limits a host has with no new
 // package, sshd's penalties as a row of the SSH Login screen and ufw's limit
 // as an item of the Firewall screen. "uigallery bruteforce" lists them. Each
 // but firewalld's is hardn's own screen (pkg/screens/ssh,

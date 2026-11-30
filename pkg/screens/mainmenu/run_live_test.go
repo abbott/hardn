@@ -223,7 +223,7 @@ const (
 var statusRuns = map[string]int{"debian13": 36, "ubuntu2604": 40, "alpine324": 15, "pve9": 19, "hardened": 40}
 
 // queries are the commands a status may run, by their first words: each
-// only reads (docs/engine/vmcheck.md §2.5 has each one's arguments).
+// only reads (_internal/docs/engineering/engine/vmcheck.md §2.5 has each one's arguments).
 var queries = []string{"sshd -T", "/usr/sbin/sshd -T", "systemctl is-active", "systemctl is-enabled", "systemctl show",
 	"ss -Htln", "ufw status", "apt-config dump", "dpkg-query --show", "sudo --version", "visudo -c", "doas -C",
 	"ip -4", "apk info", "rc-service crond", "resolvectl --no-pager", "journalctl -o short-iso",
@@ -289,7 +289,7 @@ func TestLiveStatusOnHosts(t *testing.T) {
 // UTF-8 terminal of 80 columns, at 24 and 40 rows: the two blank lines
 // under the clear (clearTop), then the main menu on its layout in its full form,
 // the same at both heights, its compact form gated
-// (screen.CompactMainMenu; docs/engine/menu-layout.md).
+// (screen.CompactMainMenu; _internal/docs/engineering/engine/menu-layout.md).
 func TestLiveMainMenuGolden(t *testing.T) {
 	ctx := context.Background()
 	for _, name := range []string{"debian13", "hardened"} {

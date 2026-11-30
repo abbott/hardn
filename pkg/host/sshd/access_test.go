@@ -8,7 +8,7 @@ import (
 
 // TestReadAccess: where the files set AllowUsers, DenyUsers, AllowGroups
 // and DenyGroups, read from the files themselves
-// (docs/engine/design-allowed-users.md, R2): hardn's own global lines
+// (_internal/docs/engineering/engine/design-allowed-users.md, R2): hardn's own global lines
 // apart, every other line is Elsewhere, a Match block's among them, Match
 // Group too, which no sshd -T -C probe reads.
 func TestReadAccess(t *testing.T) {

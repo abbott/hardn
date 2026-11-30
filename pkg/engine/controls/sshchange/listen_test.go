@@ -23,7 +23,7 @@ import (
 	"github.com/abbott/hardn/pkg/screens/screenkit"
 )
 
-// sshd's listen address (docs/engine/design-ssh-listen-address.md §7):
+// sshd's listen address (_internal/docs/engineering/engine/design-ssh-listen-address.md §7):
 // the refusals of decision 1 (a), each with its own code, per init system;
 // the address read back from sshd -T, as a set; a migrated line with its
 // own port; AddressFamily; and the rollback. The session came in through

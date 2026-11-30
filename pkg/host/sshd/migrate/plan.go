@@ -16,7 +16,7 @@ import (
 
 // ErrIncludeOther: sshd_config has an Include, but its first directive is
 // not the stock one, so 00-hardn.conf would not be read first and hardn has
-// no other place for its settings (docs/safety/sshd-validate.md §6, open
+// no other place for its settings (_internal/docs/engineering/safety/sshd-validate.md §6, open
 // for the maintainer).
 var ErrIncludeOther = errors.New("sshd_config's first directive is not the stock Include, so hardn has no place for its settings")
 
@@ -440,7 +440,7 @@ func listenRule(s detect.SSH, mode sshd.IncludeMode) (why string, remove bool) {
 }
 
 // The structure of Alpine's stock sshd_config: the directives it does not
-// comment out, in OpenSSH's order (docs/safety/sshd-migrate.md §3: the
+// comment out, in OpenSSH's order (_internal/docs/engineering/safety/sshd-migrate.md §3: the
 // Include first, by aports' include-config-dir.patch, from 3.19;
 // AllowTcpForwarding, GatewayPorts and X11Forwarding no; the internal
 // sftp server; and upstream's AuthorizedKeysFile).
@@ -476,7 +476,7 @@ func restoredMain(c composed) []byte {
 // alpineStock whose keyword it does not set, the installed configuration's
 // value (sshd -T's, in before) when it differs from the stock one: the
 // Include reads 00-hardn.conf first, so the stock line then has no effect
-// and the effective value stays (docs/safety/sshd-migrate.md §2.12; the
+// and the effective value stays (_internal/docs/engineering/safety/sshd-migrate.md §2.12; the
 // generated files set no forwarding keyword, so sshd's default "yes" for
 // AllowTcpForwarding stays rather than becoming Alpine's "no"). A value
 // sshd -T does not give is ErrNotEstablished.

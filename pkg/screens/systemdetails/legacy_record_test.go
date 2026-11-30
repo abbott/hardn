@@ -11,7 +11,7 @@ import (
 )
 
 // The record of origin/main's System Details and Logs (refactor plan slice 1, unit
-// (d), next/s1-replace; docs/engine/parity-system-details.md §8): the goldens
+// (d), next/s1-replace; _internal/docs/engineering/engine/parity-system-details.md §8): the goldens
 // pkg/characterization recorded of them, frozen under legacyDir before the code they
 // ran was deleted, each at the path it had under pkg/characterization/testdata/golden,
 // its bytes as at 9d54134e but for the example SSH port, 2020 here

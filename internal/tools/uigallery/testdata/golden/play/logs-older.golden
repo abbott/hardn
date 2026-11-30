@@ -16,9 +16,10 @@ $
 ␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mInfo: logs/older␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mweb-01.example.net runs Debian 13, less installed. hardn␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mrenamed a log over 10 MiB to /var/log/hardn.log.1 and began␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mthis one (docs/engine/design-log-rotation.md). The screen␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mreads the current file alone and names the older copy in a␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mrow; hardn -p to a terminal does too.␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mthis one␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156m(_internal/docs/engineering/engine/design-log-rotation.md).␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mThe screen reads the current file alone and names the older␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mcopy in a row; hardn -p to a terminal does too.␛[m$
 $
 ␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mLogs␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
 $
@@ -65,9 +66,10 @@ $
 # Info: logs/older$
 # web-01.example.net runs Debian 13, less installed. hardn$
 # renamed a log over 10 MiB to /var/log/hardn.log.1 and began$
-# this one (docs/engine/design-log-rotation.md). The screen$
-# reads the current file alone and names the older copy in a$
-# row; hardn -p to a terminal does too.$
+# this one$
+# (_internal/docs/engineering/engine/design-log-rotation.md).$
+# The screen reads the current file alone and names the older$
+# copy in a row; hardn -p to a terminal does too.$
 $
 # Logs #########################################################$
 $
@@ -114,9 +116,10 @@ $
 ␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mInfo: logs/older␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mweb-01.example.net runs Debian 13, less installed. hardn␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mrenamed a log over 10 MiB to /var/log/hardn.log.1 and␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mbegan this one (docs/engine/design-log-rotation.md). The␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mscreen reads the current file alone and names the older␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mcopy in a row; hardn -p to a terminal does too.␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mbegan this one (_internal/docs/engineering/engine/design-␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mlog-rotation.md). The screen reads the current file alone␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mand names the older copy in a row; hardn -p to a terminal␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mdoes too.␛[m$
 $
 ␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mLogs␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
 $

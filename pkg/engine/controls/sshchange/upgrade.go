@@ -42,7 +42,7 @@ const (
 	verifyTitle  = "Check sshd runs the fix"
 )
 
-// passwordsUnfixed refuses Password login on (docs/engine/control-ssh.md
+// passwordsUnfixed refuses Password login on (_internal/docs/engineering/engine/control-ssh.md
 // §1) on Alpine where sshd, as the SSH rows read it (ssh.ReadBypass),
 // lacks CVE-2026-123158's fix and checks passwords without PAM (its PAM
 // not established as on, as Create's refusal takes it): passwords on
@@ -62,7 +62,7 @@ func passwordsUnfixed(ctx context.Context, sys host.System, f detect.Facts) erro
 
 // Upgrade is SSH Login's Upgrade openssh (item 5) and Run All's on Alpine
 // where sshd lacks CVE-2026-123158's fix (the maintainer, 2026-11-08,
-// docs/safety/alpine.md §7.1): every installed package of the openssh
+// _internal/docs/engineering/safety/alpine.md §7.1): every installed package of the openssh
 // build upgraded together once apk's simulation lists their upgrades
 // alone (alpine.ApplyUpgrade), sshd reloaded so that its listener runs the
 // new binary (steps.BinaryReload), then checked: the package has the fix

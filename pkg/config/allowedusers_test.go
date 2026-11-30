@@ -11,7 +11,7 @@ import (
 	"go.yaml.in/yaml/v3"
 )
 
-// sshAllowedUsers (docs/engine/design-allowed-users.md, B1 and R1): a list
+// sshAllowedUsers (_internal/docs/engineering/engine/design-allowed-users.md, B1 and R1): a list
 // of plain names, a field again and no longer retired; absent from the
 // defaults, the example and a first-run file.
 
@@ -111,7 +111,7 @@ func TestAllowedUsersKey(t *testing.T) {
 }
 
 // TestOldUser: the deprecated username is the old user only where users
-// has no entry (docs/engine/design-users-list.md §5).
+// has no entry (_internal/docs/engineering/engine/design-users-list.md §5).
 func TestOldUser(t *testing.T) {
 	for _, tt := range []struct {
 		c    *Config

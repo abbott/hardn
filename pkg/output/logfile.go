@@ -8,7 +8,7 @@ import (
 )
 
 // hardn's log file, LegacyLogPath: pkg/logging's file half, moved here
-// beside the audit log (docs/engine/legacy-left.md §2, step 6; decision 5
+// beside the audit log (_internal/docs/engineering/engine/legacy-left.md §2, step 6; decision 5
 // (a), adopted 2026-11-04), the line format byte for byte, so that the
 // Logs screen and -p (pkg/engine/logview) read it as before. The console
 // lines that pkg/logging wrote with each are cmd/hardn's, on stderr.

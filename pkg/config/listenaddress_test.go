@@ -12,7 +12,7 @@ import (
 	"go.yaml.in/yaml/v3"
 )
 
-// sshListenAddress (docs/engine/design-ssh-listen-address.md, decisions 2
+// sshListenAddress (_internal/docs/engineering/engine/design-ssh-listen-address.md, decisions 2
 // and 3): one address or a list, a field again and no longer retired;
 // absent from the defaults, the example and a first-run file.
 

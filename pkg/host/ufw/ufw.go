@@ -15,7 +15,7 @@
 // the proof that new connections pass is the confirmation from a new
 // session (brief 2.4).
 //
-// docs/safety/ufw.md describes the guarantees, the ufw facts they rest on and
+// _internal/docs/engineering/safety/ufw.md describes the guarantees, the ufw facts they rest on and
 // what is written but not yet run on a Linux host.
 package ufw
 

@@ -13,7 +13,7 @@
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mEach list is the risk row and Figma's seven rows in all five␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mstates. The strip sets each candidate beside ⛛ ⭘ ⛬ in one␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mcolour, to compare size and weight.␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mSee docs/engine/gallery-glyphs.md.␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mSee _internal/docs/engineering/engine/gallery-glyphs.md.␛[m$
 $
   ␛[1;38;2;129;134;156mglyphs strip␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
 $
@@ -49,7 +49,7 @@ $
 # other sets were set aside.$
 # Each list is the risk row and Figma's seven rows in all five$
 # states.$
-# See docs/engine/gallery-glyphs.md.$
+# See _internal/docs/engineering/engine/gallery-glyphs.md.$
 $
   glyphs strip -------------------------------------------------$
 $
@@ -68,7 +68,7 @@ $
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mEach list is the risk row and Figma's seven rows in all␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mfive states. The strip sets each candidate beside ⛛ ⭘ ⛬ in␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mone colour, to compare size and weight.␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mSee docs/engine/gallery-glyphs.md.␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mSee _internal/docs/engineering/engine/gallery-glyphs.md.␛[m$
 $
   ␛[1;38;2;129;134;156mglyphs strip␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
 $

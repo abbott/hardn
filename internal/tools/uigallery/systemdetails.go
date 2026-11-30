@@ -28,7 +28,7 @@ import (
 // The System Details screen on the simulated hosts (refactor plan slice 1, unit (c),
 // next/s1-screen): hardn's System Details screen itself (pkg/screens/systemdetails),
 // drawn from what details.Read reads of each host, on the hosts the mocks were drawn
-// for, which it replaces (docs/engine/screen-system-details.md). There is no Figma
+// for, which it replaces (_internal/docs/engineering/engine/screen-system-details.md). There is no Figma
 // frame and it is not in v0.3.2: it is inferred from origin/main, with P-17's
 // sections. "play system-details" is the menu of the hosts and "play
 // system-details/<host>" the screen on one; the main menu's 9 leads to it on Debian

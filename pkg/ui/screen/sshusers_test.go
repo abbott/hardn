@@ -12,7 +12,7 @@ import (
 )
 
 // TestSSHUsers: the Allowed Users screen's items and words
-// (docs/engine/design-allowed-users.md §3 and decision 10): what Remove a
+// (_internal/docs/engineering/engine/design-allowed-users.md §3 and decision 10): what Remove a
 // user names, hardn.yml's list only where given, nothing offered under a
 // note; each change's question and review row; item 7's description.
 func TestSSHUsers(t *testing.T) {

@@ -227,7 +227,7 @@ func TestUpdateFlagsGone(t *testing.T) {
 // when it loads, with the file and line and what to write instead; the
 // operation goes on, and stdout does not repeat it. The bool permitRootLogin
 // beside it, as hardn writes it, is no deprecation (2026-11-07), and has
-// no line of its own (docs/engine/design-root-login-key.md §5). A
+// no line of its own (_internal/docs/engineering/engine/design-root-login-key.md §5). A
 // configuration without either warns nothing. (Run with -r, which plans Run All on the engine's
 // host, here the DNS tests' (useDNSHost), whose hardn.yml asks nothing.)
 func TestDeprecationWarning(t *testing.T) {

@@ -41,7 +41,7 @@ const (
 	CodeKernelReplaced = "REBOOT_KERNEL_REPLACED"
 )
 
-// The findings' details (proposed wording, docs/engine/header.md §5.3).
+// The findings' details (proposed wording, _internal/docs/engineering/engine/header.md §5.3).
 const (
 	DetailRebootRequired = "package request"
 	DetailNewerKernel    = "newer kernel installed"
@@ -253,7 +253,7 @@ const needsReboot = "Reboot is required"
 
 // rebootRequired: /var/run/reboot-required exists. Its absence says
 // nothing more than that no package asked: Debian writes it less often
-// than Ubuntu (docs/engine/header.md §3), and the kernel source covers
+// than Ubuntu (_internal/docs/engineering/engine/header.md §3), and the kernel source covers
 // the kernel.
 func rebootRequired(ctx context.Context, sys host.System) source {
 	_, err := sys.Stat(ctx, RebootRequiredFile)

@@ -24,7 +24,7 @@
 // returns facts and states, not rows or words: unit (c)'s screen and
 // pkg/output's document map them. It reads files and runs read-only commands
 // alone, each bounded (bounds), and writes nothing.
-// docs/engine/readers-system-details.md has each source and the real form of
+// _internal/docs/engineering/engine/readers-system-details.md has each source and the real form of
 // each line.
 package details
 

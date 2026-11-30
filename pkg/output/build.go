@@ -66,7 +66,7 @@ type Run struct {
 	Reviewed bool
 	// Baseline: the host has a baseline of hardn check's (drift.Kept), so
 	// the report of a change applied says to accept the host again
-	// (docs/engine/design-check.md, decision 2). It changes nothing in the
+	// (_internal/docs/engineering/engine/design-check.md, decision 2). It changes nothing in the
 	// document.
 	Baseline bool
 	// Skipped are the controls the run left out, each refused alone before

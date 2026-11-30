@@ -27,7 +27,7 @@ import (
 	"github.com/abbott/hardn/pkg/ui/term"
 )
 
-// The main menu's layout (docs/engine/gallery-menu-layout.md, adopted
+// The main menu's layout (_internal/docs/engineering/engine/gallery-menu-layout.md, adopted
 // 2026-11-14): "+" for "Configured", one SSH row (2026-11-15), a
 // Kernel row, a row for DNS, NTP or Syslog only with a problem, "~" under
 // a row, and the items' words. Each mock is reports, written here and not

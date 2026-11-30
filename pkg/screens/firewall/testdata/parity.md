@@ -1,63 +1,5 @@
 # The Firewall parity table: origin/main's Firewall screen and `hardn -w` against the Firewall control (`TestParity`)
 
-> **Unit:** refactor plan slice 4, unit (b2), `next/s4-parity`; its driver moved to the Firewall screen in unit (c), `next/s4-screen` (§7). **Status:** built and tested on macOS against `hostfake`; nothing ran on a VM or through the binary (§9). The legacy path stays until unit (d). No production path changed.
-
-## 1. Why
-
-Unit (d) deletes `pkg/menu/firewall_menu.go`, the UFW repository and `-w`'s path. This table holds, before that, what origin/main does against what the control does, per fixture distribution, each difference tied to a V-number or an adopted decision, so that nothing is lost by accident. Where no source says a difference, it stays UNEXPLAINED, and unit (d) waits on it; none does (§6).
-
-## 2. Method
-
-- **origin/main, read in place** from `pkg/characterization/testdata/golden`, by a reader beside the test (`legacy_read_test.go`, `Slice.Reader`), which fails on any header, section, fixture, call, command, `-n` trace or trailer line it does not compare, and on a section left out (`TestReaderRefuses`):
-  - `menu/firewall_*.golden` (49): the `Start:` line (any other header line it knows by its prefix and does not read; the harness takes V-numbers from `KNOWN-DEFECT` and `FIXED`), the screen, the repository's calls, ufw as the fixture ends, the files after, `./hardn.yml` as written. Of the screen it takes the result lines alone (a `✗`, the stub's line, `[DRY-RUN]`, a y/n question); drawn rows and words are unit (c)'s, not compared. The calls are replayed from `Start:` and held to the fixture's end, and the files after to the writes.
-  - `ops/configure_secure_firewall/` (4), `hardn -w`, its dry-run section and `hardn -n` refusal too. Its start holds a profile, and origin/main's `-w` passes none (`cmd/hardn/main.go:418`, read), nor does the new one: no `-w` applies a profile.
-  - `ops/configure_secure_firewall_profiles/` (4), menu item 2 with a profile, which no flag reaches (its header): the row `item2-profile`, Enable then Apply. Its dry-run section, which the menu skips (its `NOTE`), is not compared; `dry-configure` is that item's dry run.
-  - Both ops layouts' fixture ufw answers everything, its start unsaid: the new path's host holds ufw installed and inactive.
-- **The origin/main column is the goldens', which are origin/main plus the trunk's gates** (gallery-firewall.md §2; each golden's header): add and remove refused under plan only (slice 2b; origin/main saved `./hardn.yml` under dry run); ufw changes refused on Proxmox VE (P0.8; on origin/main ufw ran, V10); `hardn -n` with an operation flag refused (P0.8; on origin/main it ran live, V1); the pauses (DEV-050). §4's cells show the gate; their why-lines say what origin/main did.
-- **The fixture's ufw takes `ufw reset` as done**, which probably aborts on a real host (V9's correction, [I]). "Rules after" is the fixture's outcome, not a host's. `ufw disable`, and a failure after it, stand either way.
-- **The new path** drives the Firewall screen (`pkg/screens/firewall`'s `Run`; `parity_test.go`'s `screenRun`, `host_test.go`), one run of it a step, on `hostfake`, typing what a user types: the item's key, Add's answers, then y/N where plain or the hostname where lockout-risk, the timer checked armed, then 0 out. `firewall.Read` says first what it offers. Refused: said before asking, nothing planned; Add's form refuses at the field, nothing planned; where no item leads to the action (Proxmox VE's rows, `no-ufw-item2`) the key is refused. Under plan only: stops at the plan.
-- **`-w`'s new form:** `Incoming{ActionEnable}` through the engine, as `runControls` builds it, in every cell equal to the screen's Enable (checked). **Decision 4's question comes in unit (d):** on a terminal the hostname typed, off a terminal a refusal. The rows say the timer is armed and the question is to come; neither is claimed run.
-- **The same start:** each cell's host is held to its golden's (`Cell.LegacyStart`): ufw's state, `cfg.SshPort`, the profiles, from a loaded `hardn.yml` (`testdata/fixtures`). The golden does not say where sshd is, so the row does: on `cfg.SshPort`, 2020, but `configure`, whose golden seeds `Port 22` and whose cell note says so.
-- **Rows and cells:** 33 rows, 42 cells, every menu golden on Debian 13 (Proxmox VE's on Proxmox VE 9). Install alone also runs on the others, as its plan differs by host (`apt-get`, `apk add`, refused). `w` and `item2-profile` run on all four. Alpine's stock shape has its own: `install-stock` (no ufw in apk's index), `w-stock` (no `ss`). Enable differs on Alpine (`rc-update add ufw default`, `/etc/init.d/hardn-boot`). Disable and the saves are not run off Debian 13.
-- **Not rows** (`TestParityGoldens` holds each of the 57 goldens a row or a not-row, `notRows` with why): each ran no change.
-  - Unit (c)'s, drawn: `firewall_open_active_no_rule`, `_inactive`, `_not_installed`, `_profiles`, `_active_rules_never_listed` and its two `_listed_*` sides (defect 6; P-30 (b)), `firewall_profiles_none`, `_two`.
-  - Unit (c)'s, a key: `firewall_invalid_key`, `_return_0`, `_quit_q`, `firewall_profiles_invalid`, `_quit_q`, `_hidden_items_none_to_act_on`.
-  - `firewall_profiles_not_installed_hidden_still_runs`: opened and left; now its key is refused, nothing opens. `firewall_profiles_remove_bad_number`: nothing saved; Remove's Select refuses it and asks again. Both through the screen in `TestNotRowKeys` (§7).
-  - `firewall_open_status_fails_reads_inactive`, `firewall_open_port_22_warns`, `firewall_open_port_2020_while_sshd_says_22`: drawn, but what they show differs (§5, `TestOpenDifferences`).
-- **Aspects compared:** the refusal (none, the code and "before asking", `failed:`, origin/main's words); `commands`, the ufw commands in order; what they leave, `ufw after`, `rules after`; `SSH rule added`, by which port, and `rule comment`, `how ufw starts`, none for a command that failed; `at boot`; `packages`; `files`, path and mode, `profile file` content, `write`, in place or atomic; `hardn.yml`, which file, the key, the other settings, the rest; `asks`, none, y/N, or the hostname typed and the timer; `plan names` under plan only; `backup`, `journal`, `findings`; `dry run` for `-w`.
-- **Recorded, not compared:** commands that only read (`probes:`); the revert timer's and the boot unit's commands, each by its whole form (`timerForm`), which `asks` says. Any other command fails the test. **Not compared:**
-  - drawn rows and words (unit (c)); the pauses and defects 8 and 9 (unit (c));
-  - exit statuses (unit (d), V25); a file's owner, not in the goldens;
-  - `./hardn.yml`'s mode, not in the goldens: 0644 on origin/main (`config.go:491`, read); the `0600` of `add` and `remove` is this test's `AddFile`;
-  - the default policy: no golden says what a start held. origin/main's commands set deny incoming and allow outgoing whatever the host holds; Enable plans deny incoming and leaves outgoing (Made here), so a host whose outgoing policy is not allow keeps it (§5). The control's tests hold `allow-policy`.
-- **The table is a test:** `fwTable` keys every difference by scenario, cell and aspect, with its source and one line. `TestParity` fails on an unlisted difference (UNEXPLAINED), a stale entry and a V-number the cell's golden does not name.
-- **Mutation-checked** (run at this unit's tip, each through `go test -overlay`, nothing in the repository changed; goldens from a changed copy):
-  1. `disable`'s `commands` entry removed: UNEXPLAINED;
-  2. an entry for `disable-no`'s `commands` added: stale;
-  3. `enable`'s `commands` tied to V18: "does not name";
-  4. the `rule comment` entry, pending then, removed: UNEXPLAINED, on each of its cells;
-  5. a not-row left out: `TestParityGoldens` fails;
-  6. a not-row misnamed: "not there";
-  7. a row's golden also a not-row: "one or the other";
-  8. a `chmod` call in `firewall_item2_profiles`: the reader fails;
-  9. `cfg.SshPort` 2231 in `firewall_item1_inactive_enable_runs_configure`'s `Start:`: the test fails on the start;
-  10. V9 taken from `firewall_item2_active_rules_are_reset`: "does not name";
-  11. the profile file's mode 0640 in `firewall_item2_profiles`: UNEXPLAINED, `mode`;
-  12. `-w` planning Disable: "the screen's Enable left … -w left";
-  13. the `how ufw starts` entry, pending then, made explained, and the control's Proxmox VE gate dropped: only `parity.golden` and the page fail (limit 1; `ufw.Read` refuses Proxmox VE again below it, so no ufw call);
-  14. `sh -c "ufw reset"` and `rc-service ufw stop` at the top of `ufw.Execute`: `unexpected command`, each;
-  15. the fake finding no profile file: Apply's allow exits 1, and `profiles` fails.
-- **Its limits:** (1) a difference already tied whose values change fails only on `parity.golden` and the page, which `make golden-update` accepts: the review of that diff is the guard; (2) the driver types into the screen, but nothing runs on a terminal or the binary until unit (d); (3) ufw's answers are a model, in `plan_test.go`'s shape, not captured.
-- **Size:** `internal/parity` 14 lines added, 7 removed (5 of them its package comment), its tests 19 and 4; `pkg/screens/firewall` 1,892 lines of test (`parity_test.go` 1,002, above Environment's 899, its reader 534 and its host 356 where Environment's are the harness's and a sudoers file).
-
-## 3. Host states
-
-Every host is the fixture's start forced on `hostfake`, none read from a stock install. Facts are the control's tests': Debian 13 (`sshd.service`), Ubuntu 26.04 (`ssh.socket`, `[::]` dual-stack; its ops golden's host line says 24.04, which origin/main's path never reads), Alpine 3.23 (OpenRC, ufw in no runlevel, with `iproute2` but in `w-stock`), Proxmox VE 9. A session is alice's, to the port sshd is on. Each state's words are below; `parity.golden` has each cell's.
-
-## 4. The table
-
-The region below is generated.
-
 <!-- TestParity: begin. Generated by TestParity (pkg/screens/firewall); make golden-update rewrites it. Do not edit. -->
 
 **Host states** (§3): what the new path ran on, and whether the distribution's stock install has it (real), the harness forced it, or it cannot exist.
@@ -121,7 +63,7 @@ The region below is generated.
 | enable (Debian 13); configure (Debian 13); active-rules (Debian 13); fails (Debian 13); profiles (Debian 13); item2-profile (Debian 13, Ubuntu 26.04, Alpine 3.23) | as listed | journal | `none` | `journalled first` | defect 3's answer (§5): through the flow, the hostname typed, confirm-or-revert armed: no rollback; now journalled first |
 | enable (Debian 13); configure (Debian 13); active-rules (Debian 13); fails (Debian 13); profiles (Debian 13); item2-profile (Debian 13, Ubuntu 26.04, Alpine 3.23) | as listed | asks | `nothing` | `the hostname typed; the timer armed` | defect 3's answer (§5): through the flow, the hostname typed, confirm-or-revert armed: one key, no question; now the hostname typed, the timer armed |
 | enable (Debian 13); configure (Debian 13); active-rules (Debian 13); profiles (Debian 13); w (Debian 13, Ubuntu 26.04, Alpine 3.23); item2-profile (Debian 13, Ubuntu 26.04, Alpine 3.23) | as listed | rule comment | `SSH access` | `none` | parity-firewall.md §6, adopted 2026-11-02: the SSH rule's comment, SSH access, is gone: ufw status no longer names it |
-| enable (Debian 13); configure (Debian 13); profiles (Debian 13); w (Debian 13, Ubuntu 26.04, Alpine 3.23); item2-profile (Debian 13, Ubuntu 26.04, Alpine 3.23) | as listed | how ufw starts | `sh -c "yes \| ufw enable"` | `ufw --force enable` | parity-firewall.md §6, adopted 2026-11-02; docs/safety/ufw.md §3: sh -c "yes | ufw enable"; now ufw --force enable |
+| enable (Debian 13); configure (Debian 13); profiles (Debian 13); w (Debian 13, Ubuntu 26.04, Alpine 3.23); item2-profile (Debian 13, Ubuntu 26.04, Alpine 3.23) | as listed | how ufw starts | `sh -c "yes \| ufw enable"` | `ufw --force enable` | parity-firewall.md §6, adopted 2026-11-02; _internal/docs/engineering/safety/ufw.md §3: sh -c "yes | ufw enable"; now ufw --force enable |
 | configure | Debian 13 | commands | `ufw default deny incoming, ufw default allow outgoing, ufw disable, ufw reset, ufw allow 2020/tcp comment "SSH access", sh -c "yes \| ufw enable"` | `ufw allow 22/tcp, ufw --force enable` | V9; defect 1; Made here; defect 2; decision 2: as enable; and sshd's port, 22, from sshd -T and ss, not cfg.SshPort's 2020 |
 | configure | Debian 13 | rules after | `2020/tcp` | `22/tcp` | V9; defect 2; decision 2: cfg.SshPort's 2020, while sshd is on 22; now 22 |
 | configure | Debian 13 | SSH rule added | `2020/tcp` | `22/tcp` | V9; defect 2; decision 2: the configured port; now what sshd -T and ss say |
@@ -217,83 +159,3 @@ The region below is generated.
 | item2-profile | no ufw disable, no reset, existing rules kept; ufw allow <port>/tcp comment SSH, yes | ufw enable; rc-update add ufw default, rc-service ufw start on Alpine; no status check; the profile file backed up, written 0644, an allow per profile; Proxmox VE as Debian, no gating (V10) |
 
 <!-- TestParity: end -->
-
-## 5. What origin/main's path did that the new one does not
-
-Each is intended.
-
-| What goes | Where | Source |
-|---|---|---|
-| `ufw disable`, `ufw reset` before the allow: saved rules stay | `enable`, `configure`, `active-rules`, `fails`, `w*`, `item2-profile` | V9; defect 1; Made here |
-| `ufw default allow outgoing`, whatever the host holds: an outgoing policy that is not allow now stays, which no cell's start holds | `commands` of the same rows | Made here |
-| Item 2, "Configure firewall", the same sequence | `configure`, `profiles`, `item2-profile`, `no-ufw-item2` | Made here |
-| Allowing `cfg.SshPort` regardless of sshd | `configure` | V9; defect 2; decision 2 |
-| Applying profiles in Enable's sequence, items 1 and 2; now Apply alone. `-w` applies none, on either path | `profiles`, `item2-profile` | decision 3 (a) |
-| Saving to `./hardn.yml` in the working directory, the whole configuration | `add`, `remove` | defect 12 |
-| A port checked by its slash, and saved | `add-slash` | defect 11; §6 |
-| Saving `./hardn.yml` under plan only, origin/main's (the goldens' `NOTE`), and the trunk's refusal since slice 2b: each now stops at its plan | `dry-add`, `dry-remove` | Made here |
-| **Drawn only, named here:** a failing `ufw status` reading Inactive, the "Error getting firewall status" branch unreachable; now ufw's state is not established and Enable refuses, `UFW_STATE_UNKNOWN` | `firewall_open_status_fails_reads_inactive` | defect 7; §6's words |
-| **Drawn only, named here:** SSH Port from `cfg.SshPort`, warned at 22, "good security" otherwise; now what `sshd -T` and `ss` read | `firewall_open_port_22_warns`, `_2020_while_sshd_says_22` | defect 2; §6 |
-| The SSH rule's comment; `yes \| ufw enable`; a comma in a profile's ports; `hardn -n -w` refused | §6 | Adopted 2026-11-02 |
-
-Removing a profile still leaves its rule, on both (§6's notice); the rule goes with neither.
-
-## 6. UNEXPLAINED differences
-
-None. These four had no source, and the maintainer adopted each (2026-11-02: "Adopt, start unit (c)"); the table cites this section.
-
-| Difference | Cells | Evidence | Adopted |
-|---|---|---|---|
-| The SSH rule's comment, `SSH access`, goes (`rule comment`) | `enable`, `configure`, `active-rules`, `profiles`, `w`, `item2-profile` | `firewall_manager.go:47` (a golden's note, read); `steps.PlanUFWEnable` passes none (run) | The rule works the same; `ufw status` no longer labels it |
-| `sh -c "yes \| ufw enable"` becomes `ufw --force enable` (`how ufw starts`) | `enable`, `configure`, `profiles`, `w`, `item2-profile` | docs/safety/ufw.md §3 says `enable` prompts under SSH unless `--force` (read) | No shell pipe in the plan |
-| A profile's ports join by `\|`, not a comma (`profile file`) | `profiles` | `ports=80/tcp,443/tcp` against `ports=80/tcp\|443/tcp` (run). ufw 0.36.2's `verify_profile` refuses the comma form, "Invalid ports in profile", and takes the `\|` form (run on Ubuntu 26.04, in memory: `vm-runs/s4/unit-b/ubuntu26-vm-3.log`) | Origin/main's two-port profiles never worked |
-| `hardn -n -w` ran live on origin/main (V1) and is refused with exit status 2 by the trunk's P0.8 gate; `runControls` shows the plan alone, or its refusal | `w` on all four, `w-stock` | the ops goldens; `cmd/hardn/dns.go`'s `runControls` (read); decision 4 says nothing of `-n` | As `-g` and `-e`: the plan alone or its refusal, exit status 3 with changes to make; unit (d) builds it |
-
-## 7. Unit (c): through the screen
-
-**Done** (`next/s4-screen`): `screenRun` drives the screen's `Run`, typing what it types; the table stayed, and no end state moved but the cells below. Each `new path` line now says the keys typed.
-
-- Enable through the flow, the hostname typed; Disable and Install y/N; Disable by key 3 beside an item 1 that is not it.
-- Apply refused before asking, its plan planned first (`apply`, `dry-apply`).
-- Under plan only, every item stops at its plan; Add and Remove too.
-- Proxmox VE: Return alone, no ufw call, the warning row where `PVEUFWEnabled` is Yes.
-- `-w` (`flagRun`) unchanged, held equal to the screen's Enable; where the screen has no item, `-w`'s plan must refuse.
-
-**Cells that changed, each `refusal`, its why-line with it:** `pve-item1`, `pve-item2`, `pve-active` (its `asks` why-line too), `install` and `item2-profile` on Proxmox VE: the key is refused, Return alone. `no-ufw-item2`: key 2 is refused, item 2 gone. `add-bad-port`, `add-no-name`, `add-no-ports`, `add-slash`, `add-case`: Add's form refuses at the field (`at the field: Ports`, or `Profile name`), nothing planned; the plan's `UFW_BAD_PROFILE` is still held. Install's recorded reads gain `systemctl is-enabled ufw.service`, the screen drawn again; reads are not compared.
-
-**What the table gained** (`TestNotRowKeys`): with no ufw, keys 2 and 3, origin/main's hidden items, refused, no sub-screen opened (`firewall_profiles_not_installed_hidden_still_runs`); 9 refused at Remove's Select and asked again (`firewall_profiles_remove_bad_number`). The drawn rows and words of §2's not-rows, and the pauses (defects 8 and 9), are the screen's own goldens'.
-
-**Mutation-checked** (each through a temporary copy of the package, nothing in the repository changed): Enable applied unasked; item 3 Disable absent; Apply not refused on an inactive ufw. Each fails `TestParity`.
-
-## 8. For unit (d)
-
-**Freeze first,** before `pkg/menu/firewall_menu.go`, the UFW repository and `-w`'s path go, as parity-environment.md §8 did: `git mv` the record under `pkg/screens/firewall/testdata/legacy`, the same paths under it, and point `legacyDir` there:
-
-- `menu/firewall_*` (48) with `TestLegacyMenuFirewall`, retired in that commit; `menu/firewall_configure_dry_run` with its case of `TestLegacyMenuDryRun`, which stays for the others;
-- `ops/configure_secure_firewall*` (8) with their `TestOperationGoldens` cases (`operations_test.go:661`, `:679`);
-- a `TestLegacyRecord` holding each file's bytes, as Environment's. Nothing regenerates them.
-
-**Then:** `-w` on `runControls` with decision 4's question; `TestParity`'s `flagRun` is the end state to keep, and its `asks` row gains the hostname typed; `-n -w` as §6 adopted; exit statuses, not compared here, including V25 (defect 13); decision 8's warning on load, unbuilt (`ufwDefaultIncomingPolicy` and `ufwDefaultOutgoingPolicy` in `pkg/config`, control-firewall.md). **Other callers of the sequence, not rows here (read):** `pkg/application/security_manager.go:58`, Run All's and `-r`'s, with `ufwAllowedPorts`; the repository cannot go while it stands, and it is not this table's to explain.
-
-**Done in `next/s4-replace`** (unit (d), 2026-11-02; [screen-firewall.md](screen-firewall.md), [cmd-engine.md](cmd-engine.md)):
-
-- **The record, frozen first** (1f10c1f, before any source changed), in the characterization's layout under `pkg/screens/firewall/testdata/legacy/`, 57 files:
-  - moved unchanged (`git mv`, pure renames): `menu/firewall_*` (48) with `TestLegacyMenuFirewall`, retired with them; `menu/firewall_configure_dry_run`, with all of `menu_dryrun_test.go`: it was `TestLegacyMenuDryRun`'s only case, so nothing stayed for "the others" this section planned; `ops/configure_secure_firewall_profiles/*` (4), with its `TestOperationGoldens` case;
-  - copied byte for byte: `ops/configure_secure_firewall/*` (4), whose case stays: `hardn -r` and Run All still reach `FirewallManager.ConfigureSecureFirewall` (dd863653 names them; its modelled dry run is now `-n -r`, since `-n -w` shows the plan, §6);
-  - `legacyDir` is `testdata/legacy`; `TestLegacyRecord` (new) holds the 57 files' SHA-256, the scenarios reading each (37) and the not-rows (20). `parity.golden`'s header still says "read in place", kept byte for byte;
-  - one characterization golden changed with the case: `backups/legacy_operations.golden` lost its four `configure_secure_firewall_profiles` rows.
-- **Proved unchanged:** each file `cmp` equal to 93cea81's at its old path (the freeze's report); `go test ./pkg/screens/firewall -run 'TestParity|TestLegacyRecord' -update` leaves `git status` clean at the tip (run). `TestLegacyRecord`'s sums were checked by a frozen file changed on disk, which fails it (run). 1f10c1f's body says they were proved through `-overlay`, which does not reach a file read at run time.
-- **Deleted, each with its grep** (d4d0f28 and 6c91809, which d4d0f28's staging left out: d4d0f28 does not build alone; from the repository root at 6c91809):
-  - `pkg/menu/firewall_menu.go` and the legacy screens table's `firewall` entry: `git grep -nE 'NewFirewallMenu|FirewallMenu|manageAppProfiles|addAppProfile|removeAppProfile|applyAppProfiles|refusedInPlanOnly' -- '*.go'`: the UFW repository's own `applyAppProfiles` (kept) and a comment citing origin/main's `addAppProfile` (`pkg/screens/firewall/actions.go:23`);
-  - `MenuManager`'s `ConfigureSecureFirewall` and `GetFirewallStatus`, its `firewallManager` and `NewMenuManager`'s parameter: `git grep -nE '\.ConfigureSecureFirewall\(' -- '*.go'`: `FirewallManager`'s, from `security_manager.go:58` and the characterization's `operations_test.go:662`, `proxmox_test.go:30`; `git grep -n firewallManager -- '*.go'`: `SecurityManager`'s field and the two factories' locals that build it;
-  - `GetFirewallStatus` below it: `FirewallManager`'s, `service.FirewallService`'s and `FirewallServiceImpl`'s, the service's and the port's `FirewallRepository` methods, `UFWFirewallRepository`'s, and its service test with the mock's method and fields: `git grep -nE 'GetFirewallStatus|StatusCallCount|StatusError' -- '*.go'`: no match;
-  - pkg/menu's tests of the menu: `TestPastedAnswers`' profile questions and `TestPlanOnlyRefusals`' profile add and remove, retired; `TestScreens` now drives the Run All screen under plan only, which reads and saves nothing.
-- **Kept, with what calls them:** `FirewallManager.ConfigureSecureFirewall`, the service and port under it and `UFWFirewallRepository` (`SecurityManager.HardenSystem`, `security_manager.go:58`: Run All and `hardn -r`, until slice 8), and `ops/configure_secure_firewall/*`, which `TestOperationGoldens` still writes; `ufwAllowedPorts` (Run All, `run_all_menu.go:195`); `MenuManager` and the other legacy screens (User Management, SSH Login, Run All); pkg/cmd's `FlagConfigureUFW`, used by tests alone (`cmd/hardn/main_test.go`, `pkg/cmd/dry_run_test.go`), as `FlagConfigureDNS` is (`git grep`, run): no refusal names it now.
-- **Decision 8** (638d189): `ufwDefaultIncomingPolicy` and `ufwDefaultOutgoingPolicy` warn on load where the file gives a value, the file still accepted, beside `logFile`'s (`cmd/hardn/output.go`, `loadWarnings`): "hardn.yml's ufwDefaultIncomingPolicy isn't used", and the same for outgoing, proposed. "" does not warn: it is the default, and origin/main's `SaveConfig` writes it into every file it saves. `TestUfwPolicyWarning` (run).
-- **Then** main menu 4 opens the screen (5d981ac) and `-w` runs the control (d4a5ac3), refusing a lockout-risk plan off a terminal.
-
-*Since `next/s8-replace`: the `ops/configure_secure_firewall` characterization case and its goldens are deleted with the legacy Run All; the copy under `pkg/screens/firewall/testdata/legacy` is the only record.*
-
-## 9. Written, not run (gate 5)
-
-No hardn binary, VM, ufw, apt, apk or pve-firewall ran. ufw and the package tools answer from the model in `host_test.go`, the shape of `plan_test.go`'s; `apk add ufw`'s success is pkg/host/alpine's tests' form [I]. `make check` passed at the unit's end. `Slice.Reader`'s `Dry` and `CLI`, and `start-detached` read as a command, are the harness's only growth; no other slice's table, golden or page changed (run: `make golden-update`, `git status`).

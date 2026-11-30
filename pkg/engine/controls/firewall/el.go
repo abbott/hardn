@@ -20,7 +20,7 @@ import (
 
 // The Firewall item on Rocky Linux and AlmaLinux: firewalld installed,
 // enabled with the SSH ports let through, and disabled
-// (docs/engine/el-firewalld.md). ufw's profiles and trusted interfaces
+// (_internal/docs/engineering/engine/el-firewalld.md). ufw's profiles and trusted interfaces
 // stay refused there (ErrEL).
 
 // firewalldPackage is the package that brings firewalld, and

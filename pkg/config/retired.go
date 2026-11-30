@@ -40,7 +40,7 @@ type retiredKey struct {
 // next/sudo-password-opt-in, sudoNoPassword, which adminNoPassword
 // replaces: its old default, true, is in every file a save wrote, so it is
 // never taken for the opt-in. Config has no field for
-// them (docs/engine/legacy-left.md §2, step 8). A file that sets one
+// them (_internal/docs/engineering/engine/legacy-left.md §2, step 8). A file that sets one
 // still loads, and is told so (Retired); a save edits only the keys it
 // changes (Save, Edit), so the file keeps it.
 var retired = []retiredKey{

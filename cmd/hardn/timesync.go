@@ -1,7 +1,7 @@
 package main
 
 // NTP Settings on the plan/apply engine (docs/roadmap.md, "Time sync";
-// docs/engine/gallery-timesync.md, adopted 2026-11-14): the Configuration group's NTP Settings item (main menu 8,
+// _internal/docs/engineering/engine/gallery-timesync.md, adopted 2026-11-14): the Configuration group's NTP Settings item (main menu 8,
 // then 3) runs the NTP Settings screen (pkg/screens/timesync), which the group
 // reaches through readers.go's runConfigGroup. The engine's options are
 // engine.go's. No flag routes to it.

@@ -287,7 +287,7 @@ func UndoKeys(ctx context.Context, sys host.System, pf detect.Proxmox, p KeysPla
 
 // KeysUnit names a keys change in p2-revert's journal: one OpPlan step with
 // Unit KeysUnit and Plan the KeysPlan as JSON, recorded before ApplyKeys
-// runs (docs/safety/pve.md §6).
+// runs (_internal/docs/engineering/safety/pve.md §6).
 const KeysUnit = "pve-keys"
 
 // RollbackKeys is UndoKeys as p2-revert's rollback runs it, from the

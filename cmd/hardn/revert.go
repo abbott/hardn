@@ -84,7 +84,7 @@ func executable() (string, error) {
 // carries (revert.OpPlan), by unit name: root's keys on Proxmox VE
 // (pve-keys), sudoers, dns and alpine-updates, from pkg/host/revert/plans,
 // which decodes each plan strictly and runs the unit's own check before
-// its rollback acts (docs/safety/revert-plans.md). The engine passes the
+// its rollback acts (_internal/docs/engineering/safety/revert-plans.md). The engine passes the
 // same registry to revert.Record, which refuses a step of any other unit.
 var revertPlans = plans.Registry()
 

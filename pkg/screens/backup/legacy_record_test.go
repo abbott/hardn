@@ -11,7 +11,7 @@ import (
 )
 
 // The record of origin/main's Backup path (refactor plan slice 3, unit
-// (d), next/s3-replace; docs/engine/parity-backup.md §8): the goldens
+// (d), next/s3-replace; _internal/docs/engineering/engine/parity-backup.md §8): the goldens
 // pkg/characterization recorded of it, frozen under legacyDir before the
 // code they ran was deleted, each at the path it had under
 // pkg/characterization/testdata/golden, its bytes as at a2cf7bd (git show

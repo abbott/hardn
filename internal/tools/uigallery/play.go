@@ -24,7 +24,7 @@ const playUsage = "usage: go run ./internal/tools/uigallery play [flags] [screen
 
 // links say where each menu item leads in the playable mode, by the menu
 // mock's name and the item's key: the mock it opens, as origin/main's
-// menus lead (docs/refactor/phase0/interaction.md §9): the main menu to
+// menus lead (_internal/docs/engineering/refactor/phase0/interaction.md §9): the main menu to
 // its sub-menus, User Management's Manage User to the user list and on to
 // george's menu, its Sudo Method to the sudo change, and SSH Login's first
 // item to the root-login toggle. The main menu's 4 leads to the real Kernel

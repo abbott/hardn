@@ -19,7 +19,7 @@ import (
 	"github.com/abbott/hardn/pkg/host/sshd"
 )
 
-// Run All's Listen Address row (docs/engine/design-ssh-listen-address.md
+// Run All's Listen Address row (_internal/docs/engineering/engine/design-ssh-listen-address.md
 // §3 and §4), on the hosts of hosts_test.go with sshListenAddress added to
 // their hardn.yml. Each host's session came in through 192.0.2.20, one of
 // its addresses (hostAddrs).

@@ -10,7 +10,7 @@
 //   - Read gives the path, the size, the number of lines and the last lines,
 //     or why there are none, in the words the row shows. Each gives every line
 //     as it reads, and the same words: hardn -p off a terminal.
-//   - hardn rotates the file (docs/engine/design-log-rotation.md). Both read
+//   - hardn rotates the file (_internal/docs/engineering/engine/design-log-rotation.md). Both read
 //     the current file alone; Read names the older copy, File.1, where there
 //     is one (Reading.Older).
 //   - Safe and Show make a line of the log safe to show, on the screen and
@@ -22,7 +22,7 @@
 // Nothing here writes, and Read adds no line to a run log. hardn's status
 // host, which has no run log (cmd/hardn/status.go:29), is the host it is for:
 // the less --version Pager asks would be logged on one that has one.
-// docs/engine/readers-system-details.md has each form and what has not run.
+// _internal/docs/engineering/engine/readers-system-details.md has each form and what has not run.
 package logview
 
 import (

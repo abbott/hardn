@@ -8,7 +8,7 @@ import (
 )
 
 // The Account Review screen (account hygiene, adopted 2026-11-13:
-// docs/engine/gallery-accounts.md; docs/engine/screen-accounts.md): a
+// _internal/docs/engineering/engine/gallery-accounts.md; _internal/docs/engineering/engine/screen-accounts.md): a
 // read-only sub-screen of User Management that lists accounts with an empty
 // password, accounts whose password never expires and accounts with no
 // login for AccountsStaleDays, each row with the command that fixes it.

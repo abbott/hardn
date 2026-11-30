@@ -11,12 +11,12 @@ import (
 
 // The Backup screen (refactor plan slice 3, unit (c), next/s3-screen):
 // Figma's 05-BACKUP on the sub-menu layout, as the maintainer adopted its
-// mock on 2026-10-27 (docs/engine/gallery-backup.md §5, decisions 1 to 4,
+// mock on 2026-10-27 (_internal/docs/engineering/engine/gallery-backup.md §5, decisions 1 to 4,
 // 8 and 9, with the words they name), drawn from a reading of the backup
 // settings and the runs under the path (Backup). pkg/ui cannot reach the
 // host: pkg/screens/backup reads it, through Backup's control and
 // pkg/host/backup, fills Backup and runs the items
-// (docs/engine/screen-backup.md). Its frame keeps no status row (decision
+// (_internal/docs/engineering/engine/screen-backup.md). Its frame keeps no status row (decision
 // 1 (a)): the two Figma draws are other screens' (backupFixture).
 
 // The Backup screen's words: decided (decisions 2, 4, 8 and 9: the title,

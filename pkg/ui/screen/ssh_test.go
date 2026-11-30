@@ -112,7 +112,7 @@ func TestSSHAlert(t *testing.T) {
 }
 
 // TestSSHLimitRow: the Brute-Force Limit row
-// (docs/engine/gallery-bruteforce.md) is On or, as a warning, Off, with the
+// (_internal/docs/engineering/engine/gallery-bruteforce.md) is On or, as a warning, Off, with the
 // deciding file's note; before OpenSSH 9.8 it says what the limit needs.
 func TestSSHLimitRow(t *testing.T) {
 	tests := []struct {

@@ -49,7 +49,7 @@ const (
 	// TopRows is how many blank rows every screen keeps at the top of the
 	// terminal after a clear: two, so that one shows as a gap under a bar a
 	// terminal draws over its own top row, which hides what is written there
-	// (the maintainer, 2026-11-06; docs/engine/menu-layout.md §5).
+	// (the maintainer, 2026-11-06; _internal/docs/engineering/engine/menu-layout.md §5).
 	TopRows = 2
 )
 
@@ -81,6 +81,6 @@ const (
 	// prompt included, so that it fits an 80x24 console: Figma's seven
 	// rows with no line under one fit it. A host's eight rows, DNS among
 	// them, take one line more, 25, and each line under a row another
-	// (docs/engine/menu-live.md §6, open for the maintainer).
+	// (_internal/docs/engineering/engine/menu-live.md §6, open for the maintainer).
 	CompactBudget = term.DefaultHeight
 )

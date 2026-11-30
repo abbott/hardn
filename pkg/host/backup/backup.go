@@ -22,7 +22,7 @@
 // must be one only root (or hardn's own user) can change, since a rollback
 // writes its copies back as root.
 //
-// docs/safety/atomic.md describes the guarantees and what is written but not
+// _internal/docs/engineering/safety/atomic.md describes the guarantees and what is written but not
 // yet run on a Linux host.
 package backup
 

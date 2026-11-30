@@ -13,7 +13,7 @@ import (
 	"github.com/abbott/hardn/pkg/host/revert"
 )
 
-// The Last Run row (docs/engine/gallery-last-run.md, adopted 2026-11-19):
+// The Last Run row (_internal/docs/engineering/engine/gallery-last-run.md, adopted 2026-11-19):
 // when the automatic upgrade run last ran and whether it worked, read from
 // what the run leaves (§4, checked on the lab hosts): apt's upgrade-stamp
 // and apt-daily-upgrade.service's start (lastapt.go), apk.log on Alpine

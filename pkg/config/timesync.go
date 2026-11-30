@@ -7,7 +7,7 @@ import (
 )
 
 // NTPServers is hardn.yml's ntpServers: the time servers NTP Settings sets
-// (docs/engine/gallery-timesync.md, decision 2 (a)), in the order the
+// (_internal/docs/engineering/engine/gallery-timesync.md, decision 2 (a)), in the order the
 // host's time service is given them. None, the default, hardn changes
 // nothing.
 type NTPServers []string

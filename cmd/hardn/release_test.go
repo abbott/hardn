@@ -105,7 +105,7 @@ func TestReleaseCheckDefaultOff(t *testing.T) {
 		t.Error("the release check's seams are not production's")
 	}
 	// The notice's hardn.yml is read by the load that writes nothing, offers
-	// nothing and never waits (docs/engine/gallery-release-notice.md, 3 (a)).
+	// nothing and never waits (_internal/docs/engineering/engine/gallery-release-notice.md, 3 (a)).
 	if reflect.ValueOf(prodReleaseConfig).Pointer() != reflect.ValueOf(config.LoadExistingQuick).Pointer() {
 		t.Error("releaseConfig is not config.LoadExistingQuick")
 	}
@@ -229,7 +229,7 @@ func (h userHost) ReadFileNoFollow(ctx context.Context, name string) ([]byte, fs
 }
 
 // TestReleaseNotice: --version says a newer release on its Version line,
-// from the check's cache alone (docs/engine/gallery-release-notice.md,
+// from the check's cache alone (_internal/docs/engineering/engine/gallery-release-notice.md,
 // R1): never a request, never a write, and nothing said where
 // checkReleases is off, hardn.yml is missing or not valid, the cache holds
 // nothing newer or cannot be read, or the build has no release version.
@@ -318,7 +318,7 @@ func TestReleaseNotice(t *testing.T) {
 
 // TestHelpNoReleaseNotice: the help is cobra's fixed text. It never says a
 // newer release, and reads neither hardn.yml nor the check's cache
-// (docs/engine/gallery-release-notice.md, decision 4 (a)).
+// (_internal/docs/engineering/engine/gallery-release-notice.md, decision 4 (a)).
 func TestHelpNoReleaseNotice(t *testing.T) {
 	was := Version
 	Version = "0.4.0"

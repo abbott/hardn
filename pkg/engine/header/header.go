@@ -21,7 +21,7 @@
 // and runs `ip -4 addr show dev <interface>`, for a kernel Debian built
 // `dpkg-query --show` of its package, and on Rocky Linux, AlmaLinux and
 // RHEL `dnf needs-restarting -r`, and changes nothing. pkg/output maps a Header to the main menu's Header, ContextBar
-// and HostBlock. docs/engine/header.md has each fact's source and every
+// and HostBlock. _internal/docs/engineering/engine/header.md has each fact's source and every
 // line the blocks can show.
 package header
 

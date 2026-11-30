@@ -4,7 +4,7 @@
 // 0.2.13, once the SSH session drops, sudo-rs keeps the pseudo-terminal
 // it gave hardn open but stops reading it, so a write of hardn's to it
 // blocks for good once its buffer is full, and with it the apply or the
-// rollback that wrote it (docs/engine/cmd-engine.md §11). Where hardn
+// rollback that wrote it (_internal/docs/engineering/engine/cmd-engine.md §11). Where hardn
 // catches the hangup rather than dying of it (the screens' and -g's
 // apply, hardn confirm's clean-up, the engine's hold around a rollback),
 // the catch calls Seen; the writers Writer returns, which hardn's stdout

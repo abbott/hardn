@@ -1,7 +1,7 @@
 // Package hostaddr is the check a server's address or name passes before
 // hardn writes it into a service's settings: the second check, by whoever
 // writes the file, after hardn.yml's own (config.ResolveHost;
-// docs/engine/screen-logforward.md §2).
+// _internal/docs/engineering/engine/screen-logforward.md §2).
 package hostaddr
 
 import "regexp"

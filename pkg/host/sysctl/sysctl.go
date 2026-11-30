@@ -1,6 +1,6 @@
 // Package sysctl reads the kernel's network and kernel settings against
 // hardn's baseline, and builds the one file that sets the ones below it
-// (docs/engine/gallery-sysctl.md, adopted 2026-11-14,
+// (_internal/docs/engineering/engine/gallery-sysctl.md, adopted 2026-11-14,
 // built in its §9).
 //
 // Read reads each key of the baseline from /proc/sys, every interface's own

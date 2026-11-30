@@ -22,7 +22,7 @@ func (checkOnly) Check(context.Context, host.System, detect.Facts) (Status, erro
 // TestCheckOnly: CheckOnly's Plan is ErrNotMigrated with no change;
 // Engine.Check reports the control's own Check; and Engine.Plan refuses a
 // plan with it, beside a control that plans, before anything changes
-// (next/p4-check-ssh, docs/engine/checks.md §1.1).
+// (next/p4-check-ssh, _internal/docs/engineering/engine/checks.md §1.1).
 func TestCheckOnly(t *testing.T) {
 	ctx := context.Background()
 	h := newHost(t)

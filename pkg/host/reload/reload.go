@@ -10,7 +10,7 @@
 // host.System. On systemd only ssh.service and ssh.socket are named, never
 // the sshd alias, which a fresh Ubuntu 24.04 lacks.
 //
-// docs/safety/reload.md describes the guarantees, the platform facts they
+// _internal/docs/engineering/safety/reload.md describes the guarantees, the platform facts they
 // rest on and what is written but not yet run on a Linux host.
 package reload
 
@@ -90,9 +90,9 @@ type Change struct {
 	Confirmed bool
 	// DropAddresses: the change sets the addresses sshd listens on
 	// (ListenAddress) and may drop listeners before it is confirmed: the
-	// one exception to the hold (docs/safety/reload.md §2.5, the
+	// one exception to the hold (_internal/docs/engineering/safety/reload.md §2.5, the
 	// maintainer's decision 1 (a) of 2026-11-30,
-	// docs/engine/design-ssh-listen-address.md). An address cannot be
+	// _internal/docs/engineering/engine/design-ssh-listen-address.md). An address cannot be
 	// held as a port is: 192.0.2.10:22 is not bound while 0.0.0.0:22
 	// listens. Its only listener keyword must be ListenAddress and
 	// After's ports must be Before's, each of them (ErrNotAddresses):
@@ -128,7 +128,7 @@ type Change struct {
 	// Binary: the change replaced sshd's binaries (an openssh upgrade),
 	// not its files, so no keyword changed; the reload makes the running
 	// listener execute the new sshd, as each new connection already runs
-	// the new sshd-session (docs/safety/alpine.md §7, the 2026-11-08
+	// the new sshd-session (_internal/docs/engineering/safety/alpine.md §7, the 2026-11-08
 	// probe). Not with Keywords, Confirmed or RestoredDropIns
 	// (fs.ErrInvalid); with Rollback, a unit that is not up is started.
 	Binary bool
@@ -368,7 +368,7 @@ func ports(ls []sshd.Listener) []uint16 {
 // ssh.service runs sshd -t before it signals sshd; Rocky Linux's and
 // AlmaLinux's sshd.service only signals it (ExecReload=/bin/kill -HUP
 // $MAINPID), so Validate's sshd -t over the copy is the only check of the
-// files before the reload there (docs/engine/el-changes.md).
+// files before the reload there (_internal/docs/engineering/engine/el-changes.md).
 func reloadService(s detect.SSH) Step {
 	unit := s.ServiceUnit()
 	why := unit + " checks the files (sshd -t) and signals sshd to reread them"

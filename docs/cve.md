@@ -9,6 +9,3 @@ OpenSSH before 10.6p2 ([Alpine's advisory](https://alpinelinux.org/posts/2026-11
   - **Creating a user is refused** (`USERS_PASSWORD_BYPASS`) on an unfixed sshd with password login on, since a new user's field is `*`.
   - **Turning password login on is refused** (`SSH_PASSWORDS_UNFIXED`) on an unfixed sshd, for the same reason.
   - **To fix it,** select `2) SSH`, then `5) Upgrade openssh`, or select `6) Run All`: hardn upgrades every openssh package, then reloads sshd. Or turn password login off: select `2) SSH`, then `2) Key-only login`.
-
-Learn more: [alpine.md](safety/alpine.md) (the fixed releases by branch) and [check-ssh.md](engine/check-ssh.md).
-

@@ -14,8 +14,8 @@ import (
 	"github.com/abbott/hardn/pkg/ui/uitest"
 )
 
-// Limit SSH, item 5 (docs/engine/gallery-bruteforce.md, adopted 2026-11-13;
-// docs/engine/screen-bruteforce.md).
+// Limit SSH, item 5 (_internal/docs/engineering/engine/gallery-bruteforce.md, adopted 2026-11-13;
+// _internal/docs/engineering/engine/screen-bruteforce.md).
 
 const (
 	limitNotice = "ufw refuses an address that opens 6 or more SSH connections in 30 seconds, yours included."

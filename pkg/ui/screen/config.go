@@ -6,9 +6,9 @@ import "github.com/abbott/hardn/pkg/ui/component"
 // (a) and (b), next/config-gallery and next/config-screen): hardn.yml, item 1 of main menu 8's
 // group (ConfigGroup), which
 // since 2026-11-15 edits too (configedit.go), on the sub-menu layout as the Logs screen is, as the maintainer adopted
-// its mock (docs/engine/gallery-config.md). There is no Figma frame. pkg/ui
+// its mock (_internal/docs/engineering/engine/gallery-config.md). There is no Figma frame. pkg/ui
 // cannot load hardn.yml: pkg/screens/config fills Config from it as loaded
-// (docs/engine/screen-config.md).
+// (_internal/docs/engineering/engine/screen-config.md).
 
 // The Configuration screen's words (gallery-config.md, "Words").
 const (

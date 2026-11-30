@@ -54,8 +54,34 @@ _The hardn status for **AppArmor** only displays current state, nothing more._
   - Only the port left on 22: `Partial ~ default port (22)`.
   - Root or password login not set: the worse of the two and what is off, with `~ Default port (22)` under it where the port is 22.
   - `hardn check`, the JSON and the report keep the three controls, `ssh.login`, `ssh.auth` and `ssh.port`.
-- **Kernel** is on every host: "6 unset", "6 items applied" once hardn's file sets them, "baseline default" where the host met the baseline as it was, and "in a container" there. It counts 5 points of the [risk level](engine/risk.md).
+- **Kernel** is on every host: "6 unset", "6 items applied" once hardn's file sets them, "baseline default" where the host met the baseline as it was, and "in a container" there. It counts 5 points of the [risk level](#the-risk-level).
 - **DNS, NTP and Syslog have a row only with a problem**, under the others: the host's value, and the problem under it. For example nameservers that are not `hardn.yml`'s, a clock not in sync, or a syslog server that is unreachable. No time service, and no log forwarding, are a problem only where `hardn.yml` names servers for it. These rows never change the risk level.
+
+### The risk level
+
+The line above the rows, such as `Moderate ≈ medium security`, is a score of 100 made from the rows:
+
+| Row | Points |
+|---|---|
+| User | 10 |
+| SSH | 40: root login 15, password login 20, port 5 |
+| Firewall | 20 |
+| Kernel | 5 |
+| Auto Updates | 15 |
+| AppArmor | 10 |
+
+- A row earns its points when configured, half when Partial, and none when it needs review or hardn can't read it. A Partial row that protects nothing yet, such as a firewall with an allow policy, earns none.
+- A row that doesn't apply, such as AppArmor in a container, is left out, and the others make up the 100.
+- Some findings cost points of their own, each shown as a line under its row, or in the host block for a reboot: a pending reboot, 30 days up without automatic updates, a second root account, an empty password, sudo without a password, ufw rules that may block SSH after a restart, an unpatched sshd.
+- A firewall that blocks SSH, or an sshd that lets anyone log in, makes it Critical whatever the score.
+
+| Score | Level |
+|---|---|
+| below 25 | Critical ≈ no security |
+| 25 | High ≈ weak security |
+| 50 | Moderate ≈ medium security |
+| 75 | Low ≈ strong security |
+| 95, with none of those lines | Minimal ≈ hardened security |
 
 ### Syslog Settings
 

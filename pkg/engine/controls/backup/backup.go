@@ -14,7 +14,7 @@
 // the settings it saves (decision 7 (a)). Field is the path field's check
 // for the screen, Refusal the words of a refused path, which pkg/output
 // gives the engine's refusal of any change while backupPath is refused.
-// docs/engine/control-backup.md has every note, refusal and word, and
+// _internal/docs/engineering/engine/control-backup.md has every note, refusal and word, and
 // which are decided.
 //
 // The package reaches the host only through host.System (depguard

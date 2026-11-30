@@ -22,7 +22,7 @@ import (
 	"github.com/abbott/hardn/pkg/host/sshd/migrate"
 )
 
-// Allowed Users, set from the menu (docs/engine/design-allowed-users.md,
+// Allowed Users, set from the menu (_internal/docs/engineering/engine/design-allowed-users.md,
 // adopted 2026-11-28: §4b, then §4a, then §4): hardn's one AllowUsers line
 // in 00-hardn.conf, added to, taken from, set and removed by Users, whose
 // plan is steps.PlanSSH's, of lockout risk, then the save of hardn.yml's
@@ -528,7 +528,7 @@ func (c Users) Plan(ctx context.Context, sys host.System, in engine.Input) ([]en
 }
 
 // listedUsers are the users cfg, hardn.yml, lists that Run All adds to the
-// allowed users (docs/engine/design-users-list.md, decision 5 (a)): those
+// allowed users (_internal/docs/engineering/engine/design-users-list.md, decision 5 (a)): those
 // r finds as asked, an admin with every listed key, and with create those
 // with no account, which Run All creates first. One left to User
 // Management is not among them: that account may be someone else's. The

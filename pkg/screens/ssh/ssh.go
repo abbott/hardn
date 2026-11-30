@@ -1,6 +1,6 @@
 // Package ssh runs hardn's SSH Login screen on a host (refactor plan slice
 // 6, unit (c), next/s6-screen): the mocks the maintainer adopted on
-// 2026-11-03 (docs/engine/gallery-ssh.md §3 and §5), drawn by pkg/ui/screen
+// 2026-11-03 (_internal/docs/engineering/engine/gallery-ssh.md §3 and §5), drawn by pkg/ui/screen
 // from what the SSH Login control (pkg/engine/controls/sshchange) reads of
 // the host, writing nothing, each of its changes the control's plan through
 // the plan/apply engine in pkg/ui's canonical flow: the review, the hostname
@@ -8,7 +8,7 @@
 // new connection or reverted, then the screen drawn again from a fresh
 // reading. Every refusal is the control's or the engine's, said before
 // anything is asked. Run is the one entry point, which cmd/hardn's main
-// menu item 2 is to call (unit (d)); docs/engine/screen-ssh.md has its API
+// menu item 2 is to call (unit (d)); _internal/docs/engineering/engine/screen-ssh.md has its API
 // and what it decided.
 //
 // Each change runs through the glue every area's screen shares

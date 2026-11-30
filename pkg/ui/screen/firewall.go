@@ -9,12 +9,12 @@ import (
 
 // The Firewall screen (refactor plan slice 4, unit (c), next/s4-screen):
 // origin/main's main menu 4 on the sub-menu layout, as the maintainer adopted
-// its mocks on 2026-11-01 (docs/engine/gallery-firewall.md §5, all ten
+// its mocks on 2026-11-01 (_internal/docs/engineering/engine/gallery-firewall.md §5, all ten
 // decisions, with the words of §6). Three screens: ufw's (Firewall), Proxmox
 // VE's, read only (FirewallPVE), and the application profiles' (FirewallProfiles).
 // pkg/ui cannot reach the host: pkg/screens/firewall reads it through the
 // Firewall control (pkg/engine/controls/firewall), fills these with its rows,
-// and runs the items (docs/engine/screen-firewall.md).
+// and runs the items (_internal/docs/engineering/engine/screen-firewall.md).
 
 // The screen's words: the title "Firewall Settings" on every host (the
 // maintainer, 2026-11-15; it was "UFW Firewall Configuration", and "Firewall
@@ -72,7 +72,7 @@ const (
 	firewallUntrustNotice  = "This takes the interface out of hardn.yml. A rule already in ufw stays."
 	firewallPackageKey     = "Package"
 
-	// Limit SSH's words: adopted (docs/engine/gallery-bruteforce.md §4,
+	// Limit SSH's words: adopted (_internal/docs/engineering/engine/gallery-bruteforce.md §4,
 	// 2026-11-13).
 	firewallLimitLabel  = "Limit SSH"
 	firewallLimitAbout  = "Block repeated connections"
@@ -162,7 +162,7 @@ type Firewall struct {
 	UFW, SSH, Rules, Profiles, Interfaces []component.KeyValue
 	// Ports are the section Ports' rows, the listening ports against the
 	// rules (FirewallPorts.Rows), after Rules; none, no section
-	// (docs/engine/screen-ports.md).
+	// (_internal/docs/engineering/engine/screen-ports.md).
 	Ports []component.KeyValue
 	// First is what item 1 does; Risk, that its plan is lockout-risk, which
 	// marks the item.
@@ -181,7 +181,7 @@ type Firewall struct {
 	Container bool
 	// LimitSSH: ufw is active and allows an SSH port from anywhere with no
 	// limit, by the plain rule a limit replaces, so item 5 offers one
-	// (docs/engine/screen-bruteforce.md).
+	// (_internal/docs/engineering/engine/screen-bruteforce.md).
 	LimitSSH bool
 }
 

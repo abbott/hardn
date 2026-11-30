@@ -1,5 +1,5 @@
 #
-# Synthetic: the layout of Debian's /etc/sudoers (docs/safety/sudoers.md §3),
+# Synthetic: the layout of Debian's /etc/sudoers (_internal/docs/engineering/safety/sudoers.md §3),
 # not copied from a host.
 #
 Defaults	env_reset

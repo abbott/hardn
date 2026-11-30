@@ -24,7 +24,7 @@ const setMarker = "# Set by p2drive:"
 // to the first comment that labels the lines after it (one ending in ":",
 // as migrate writes them), which stays with those lines. Every other line
 // stays as it was, so the lines a migration moved there are kept
-// (docs/safety/sshd-migrate.md §6: edit the file line by line, never
+// (_internal/docs/engineering/safety/sshd-migrate.md §6: edit the file line by line, never
 // regenerate it); an old setMarker is dropped, as it is written again. A
 // Match or Include line in old is refused, as is an argument that would
 // need quoting: either would make this simple reading differ from sshd's

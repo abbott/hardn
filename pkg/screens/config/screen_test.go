@@ -209,7 +209,7 @@ func TestLongValueKeepsItsNote(t *testing.T) {
 }
 
 // TestSyslogServersRow: syslogServers is its servers' addresses alone
-// (docs/engine/design-syslog-servers.md §2.1); three over the row's width go
+// (_internal/docs/engineering/engine/design-syslog-servers.md §2.1); three over the row's width go
 // under the key, whole; a list that is not valid says so; none is None; and
 // logForwarding, the key before it, is not read and not listed.
 func TestSyslogServersRow(t *testing.T) {
@@ -236,9 +236,9 @@ func TestSyslogServersRow(t *testing.T) {
 // order: logFile where it names another path, then the retired keys, each with its
 // value where that is one word or number; a retired key at its old default, and a
 // mistyped key, are not listed. permitRootLogin, which Run All reads, is never
-// listed, whatever its value (docs/engine/design-root-login-key.md §7); nor
+// listed, whatever its value (_internal/docs/engineering/engine/design-root-login-key.md §7); nor
 // is sshListenAddress, used again and a row of SSH's
-// (docs/engine/design-ssh-listen-address.md).
+// (_internal/docs/engineering/engine/design-ssh-listen-address.md).
 func TestNotUsed(t *testing.T) {
 	yml := typical + "sudoNoPassword: false\nenableLynis: true\nsshListenAddress: 192.0.2.10\nsshAllowedUsers: [bob]\n" +
 		"logFile: /srv/log/hardn.log\nenableAppArmor: false\nusernme: typo\n"

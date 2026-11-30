@@ -21,7 +21,7 @@ import (
 )
 
 // The SSH Login mock's hosts (refactor plan slice 6, unit (a),
-// next/s6-gallery; docs/engine/gallery-ssh.md): usersOn's hosts in the
+// next/s6-gallery; _internal/docs/engineering/engine/gallery-ssh.md): usersOn's hosts in the
 // shapes the three VMs showed on 2026-11-03 (vm-runs/s6/00-inspect-*.log),
 // their values synthetic. What the fake answers beyond usersOn's is
 // sshSim's, an addition, each answer's source beside it: sshd -T -C with

@@ -1,6 +1,6 @@
 // Package dnfauto reads dnf-automatic on Rocky Linux and AlmaLinux: its
 // package, its timers, and /etc/dnf/automatic.conf's [commands]; and edits
-// that file's upgrade_type to security and back (docs/engine/el-updates.md).
+// that file's upgrade_type to security and back (_internal/docs/engineering/engine/el-updates.md).
 // It changes the host only through the bytes its callers write.
 package dnfauto
 

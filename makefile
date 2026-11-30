@@ -534,8 +534,7 @@ check-version:
 # testdata/golden: pkg/screens/dns's, pkg/screens/backup's,
 # pkg/screens/systemdetails' and
 # pkg/screens/firewall's TestParity (slices 2, 3, 1 and 4, unit (b2)) also
-# rewrite the marked region of docs/engine/parity-dns.md, parity-backup.md,
-# parity-system-details.md and parity-firewall.md;
+# rewrite the marked region of their package's testdata/parity.md;
 # review those diffs too.
 # Its harness, internal/parity, links uitest, so every package whose tests
 # use it is among those listed.
@@ -565,7 +564,7 @@ golden-update:
 # development machine. Placeholders until those suites exist.
 .PHONY: it-containers it-vm
 it-containers it-vm:
-	@echo "$@: run on the VM host (see docs/refactor)"
+	@echo "$@: run on the VM host (see _internal/docs/engineering/refactor)"
 
 # Safety gate (refactor plan P0.4): the first target in this file is `tag`,
 # which makes a git tag, so the default goal is `check` instead. `make tag`

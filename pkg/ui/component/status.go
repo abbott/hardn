@@ -41,7 +41,7 @@ func (s StatusState) String() string {
 }
 
 // ReviewWord is a Not Configured status row's word (the maintainer,
-// 2026-11-15; docs/engine/gallery-menu-layout.md §8): the row asks to be
+// 2026-11-15; _internal/docs/engineering/engine/gallery-menu-layout.md §8): the row asks to be
 // looked at. hardn check, the JSON and the Markdown report keep "Not
 // Configured" (String).
 const ReviewWord = "Review"
@@ -113,10 +113,10 @@ func (s StatusState) style(t theme.StatusStyles) lipgloss.Style {
 // starts at theme.LabelCol, and the state's word (rowWord: "Review" for
 // Not Configured) at theme.ValueCol, then DetailMark, "~", and the detail,
 // both in text.faint, so the word and the detail are not read as one
-// phrase (the maintainer, 2026-11-15; docs/engine/gallery-menu-layout.md
+// phrase (the maintainer, 2026-11-15; _internal/docs/engineering/engine/gallery-menu-layout.md
 // §8). A Configured row with a
 // detail shows ConfiguredSign, "+", in place of its word (the maintainer,
-// 2026-11-14; docs/engine/gallery-menu-layout.md), with no DetailMark: a
+// 2026-11-14; _internal/docs/engineering/engine/gallery-menu-layout.md), with no DetailMark: a
 // sign is no word. A Not Applicable row with a detail shows the detail
 // alone, in text.faint. A row with no detail shows its word alone. A row
 // with KeepWord, or one that shows its Word, is the word and the detail

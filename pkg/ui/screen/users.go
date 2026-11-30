@@ -11,12 +11,12 @@ import (
 // next/s5-screen): Figma's 01-USER, USER-MANAGE_USER-SELECT_USER,
 // USER-MANAGE_USER-MANAGEMENT, USER-SSH_KEYS and USER-CREATE_USER as the
 // maintainer adopted their mocks on 2026-11-03
-// (docs/engine/gallery-users.md §3 and §5, "Adopt all, start (b)", with the
+// (_internal/docs/engineering/engine/gallery-users.md §3 and §5, "Adopt all, start (b)", with the
 // words of §6). Four screens: the users (Users), the one to manage
 // (UsersSelect), one user's (UsersManage) and its keys (UsersKeys); and
 // each change's words. pkg/ui cannot reach the host: pkg/screens/users
 // reads it through the User control (pkg/engine/controls/users), fills
-// these with its rows, and runs the items (docs/engine/screen-users.md).
+// these with its rows, and runs the items (_internal/docs/engineering/engine/screen-users.md).
 
 // The screen's words: decided (gallery-users.md §6), Figma's where it has
 // them; the heading and the prompt every menu's (fixtureHeading,

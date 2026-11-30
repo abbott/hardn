@@ -21,7 +21,7 @@ import (
 	"github.com/abbott/hardn/pkg/ui/screen"
 )
 
-// The items' words (docs/engine/screen-backup.md §5), all decided
+// The items' words (_internal/docs/engineering/engine/screen-backup.md §5), all decided
 // (2026-10-27): the path field's question, origin/main's without its colon;
 // runsNotRead and someNotRead, new in this unit; the rest the adopted
 // mock's (gallery-backup.md §6), the refused path's first sentence the

@@ -1,6 +1,6 @@
 // Package selinux reads SELinux's mode and compares files' labels with the
 // policy's defaults, for the checks hardn makes before a change on a host
-// where SELinux enforces (Rocky Linux, AlmaLinux: docs/engine/el-changes.md).
+// where SELinux enforces (Rocky Linux, AlmaLinux: _internal/docs/engineering/engine/el-changes.md).
 // It changes the host only to label an SSH port, and in RollbackPorts.
 package selinux
 

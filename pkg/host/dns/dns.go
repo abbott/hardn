@@ -12,7 +12,7 @@
 // writes one late-sorting drop-in and never /etc/resolv.conf, which is a
 // symlink there.
 //
-// docs/safety/dns.md describes the guarantees, the platform facts they rest
+// _internal/docs/engineering/safety/dns.md describes the guarantees, the platform facts they rest
 // on and what is written but not yet run on a host.
 package dns
 

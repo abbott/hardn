@@ -70,7 +70,7 @@ type Status struct {
 	Findings []Finding
 	// Problem is what is wrong, in sentence case ("Not in sync"), for a
 	// control the main menu shows only with a problem (DNS, NTP, Syslog:
-	// docs/engine/gallery-menu-layout.md, decision 17 (a)); "" while it
+	// _internal/docs/engineering/engine/gallery-menu-layout.md, decision 17 (a)); "" while it
 	// has none, and for every other control. Value is what the host has
 	// then ("192.0.2.50:514 TCP"); "" where it has none, or none is read.
 	// Neither is in the JSON, the report or the logs: State and Detail
@@ -213,7 +213,7 @@ var ErrNotMigrated = errors.New("the control only checks the host; its changes a
 // whose Plan returns ErrNotMigrated and changes nothing. For such a
 // control, Configured is the host as hardn's baseline wants it, not "as
 // the configuration asks": Check takes no configuration
-// (docs/engine/checks.md §1.3).
+// (_internal/docs/engineering/engine/checks.md §1.3).
 type CheckOnly struct{}
 
 // Plan returns ErrNotMigrated.

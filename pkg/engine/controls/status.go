@@ -48,7 +48,7 @@ var Info = []string{dns.ID, timesync.ID, logforward.ID}
 // Menu returns the controls the main menu checks: Status's, then NTP
 // Settings' and Syslog Settings' (Info's order). Kernel Settings is among
 // Status's on every host, whatever cfg's kernel says: that key is Run
-// All's alone (docs/engine/gallery-menu-layout.md, decision 5 (a)). Of
+// All's alone (_internal/docs/engineering/engine/gallery-menu-layout.md, decision 5 (a)). Of
 // Info's reports the main menu draws only those with a problem
 // (engine.Status.Problem, or a check that failed: output.StatusViewOf).
 func Menu(cfg *config.Config) []engine.Control {

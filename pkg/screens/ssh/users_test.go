@@ -16,7 +16,7 @@ import (
 	"github.com/abbott/hardn/pkg/ui/uitest"
 )
 
-// The Allowed Users screen, item 7 (docs/engine/design-allowed-users.md
+// The Allowed Users screen, item 7 (_internal/docs/engineering/engine/design-allowed-users.md
 // §6): its goldens, each play, and each refusal, on the fake hosts.
 
 // hardnHead opens a 00-hardn.conf hardn writes.
@@ -377,7 +377,7 @@ func TestUsersPVE(t *testing.T) {
 
 // TestUsersFileList: "Use hardn.yml's list" is the file's, as Run All
 // sets it: its names and the listed users found as asked
-// (sshchange.Reading.FileList; docs/engine/design-users-list.md, decision
+// (sshchange.Reading.FileList; _internal/docs/engineering/engine/design-users-list.md, decision
 // 5 (a) and §7). A listed user left to User Management, or with no
 // account, is not offered; nor is any list where users is not valid. The
 // deprecated username is offered as before.

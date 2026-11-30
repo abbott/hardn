@@ -1,6 +1,6 @@
 // Package runall runs hardn's Run All screen on a host (refactor plan
 // slice 8, unit (c), next/s8-screen): the mock the maintainer adopted on
-// 2026-11-04 (docs/engine/gallery-runall.md §5 and §6), drawn by
+// 2026-11-04 (_internal/docs/engineering/engine/gallery-runall.md §5 and §6), drawn by
 // pkg/ui/screen from what Run All's planner (pkg/engine/runall) reads of
 // the host, writing nothing; Apply all the planner's one plan through the
 // plan/apply engine in pkg/ui's canonical flow: the refusals said first,
@@ -8,7 +8,7 @@
 // risk (decision 6 (a)), the apply, confirmed from a new connection or
 // reverted where the plan is lockout-risk, then the screen drawn again from
 // a fresh reading. Run is the one entry point, which cmd/hardn's main menu
-// item 6 is to call (unit (d)); docs/engine/screen-runall.md has its API
+// item 6 is to call (unit (d)); _internal/docs/engineering/engine/screen-runall.md has its API
 // and what it decided.
 //
 // The change runs through the glue every area's screen shares

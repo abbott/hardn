@@ -27,7 +27,7 @@ import (
 // The plans run through the real engine on hostfake, ufw answering from the
 // model of firewall_test.go, which here does what it is asked (live). What ufw
 // answers to an application's allow is from memory of ufw, not captured:
-// docs/safety/ufw.md §3 and §4.
+// _internal/docs/engineering/safety/ufw.md §3 and §4.
 
 const (
 	hardnBinary = "/usr/local/bin/hardn"
@@ -1023,7 +1023,7 @@ func TestApplyRollback(t *testing.T) {
 	if slices.ContainsFunc(l.u.rules, func(r rule) bool { return r.app == "Web" }) {
 		t.Errorf("rules %v", l.u.rules)
 	}
-	// A backup restored first, then the undo: docs/safety/ufw.md §4.
+	// A backup restored first, then the undo: _internal/docs/engineering/safety/ufw.md §4.
 	var order []string
 	for _, c := range l.Calls()[n:] {
 		switch {
@@ -1220,7 +1220,7 @@ func TestReadProxmoxUnknown(t *testing.T) {
 }
 
 // TestApplied: a profile's own saved rule, by its name, a space in it as ufw
-// holds it (docs/safety/ufw.md §3), on its interface or on every one as the
+// holds it (_internal/docs/engineering/safety/ufw.md §3), on its interface or on every one as the
 // profile says (ufw.AppApplied).
 func TestApplied(t *testing.T) {
 	r := firewall.Reading{State: ufw.State{Rules: []ufw.Rule{{Action: "allow", Dir: "in", App: "Web", Family: ufw.IPv4}, {Action: "allow", Dir: "in", App: "Mail%20Server", Family: ufw.IPv4},

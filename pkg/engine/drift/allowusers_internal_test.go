@@ -9,7 +9,7 @@ import (
 // TestAllowUsersFact: the baseline's "SSH allowed users" is sshd -T's
 // AllowUsers, sorted, "" with no list, whatever its order in hardn's line:
 // unchanged by Allowed Users set from the menu
-// (docs/engine/design-allowed-users.md, decision 9), whose change shows as
+// (_internal/docs/engineering/engine/design-allowed-users.md, decision 9), whose change shows as
 // drift until hardn check --accept.
 func TestAllowUsersFact(t *testing.T) {
 	fact := func(known bool, names ...string) Fact {

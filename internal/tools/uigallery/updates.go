@@ -25,7 +25,7 @@ import (
 // (pkg/screens/updates), drawn from what the Auto Updates control reads of
 // each host (updateshost.go), each change on the real engine, on the hosts
 // the Auto Updates mock was drawn for, which it replaces
-// (docs/engine/screen-updates.md). The main menu's 5 leads to it on Debian
+// (_internal/docs/engineering/engine/screen-updates.md). The main menu's 5 leads to it on Debian
 // 13; "play updates" is the menu of the hosts and "play updates/<host>"
 // one. The listing of the mock, "uigallery updates", was retired with it:
 // git keeps it (updates.go, next/s7-control), and gallery-updates.md

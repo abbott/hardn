@@ -120,7 +120,7 @@ func TestFirewallChanges(t *testing.T) {
 	}
 }
 
-// TestFirewallLimit: Limit SSH (docs/engine/gallery-bruteforce.md) is
+// TestFirewallLimit: Limit SSH (_internal/docs/engineering/engine/gallery-bruteforce.md) is
 // item 5, after the others, only where LimitSSH holds; its change says what
 // ufw's limit does above each rule as a limit.
 func TestFirewallLimit(t *testing.T) {

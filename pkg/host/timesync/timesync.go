@@ -1,8 +1,8 @@
 // Package timesync reads which service keeps the host's time, whether it
 // runs, whether the clock is in sync, and the servers it uses and where
 // each is set; and builds the settings that make it use hardn.yml's servers
-// in place of its own (docs/engine/screen-timesync.md; the survey is
-// docs/engine/gallery-timesync.md §3).
+// in place of its own (_internal/docs/engineering/engine/screen-timesync.md; the survey is
+// _internal/docs/engineering/engine/gallery-timesync.md §3).
 //
 // Read tells chrony, systemd-timesyncd or busybox ntpd (Alpine's) from the
 // host's packages and services, and reads the service's own files. It runs

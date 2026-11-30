@@ -14,7 +14,7 @@ import (
 // dropped), as the first-run save writes it: no user listed (SaveConfig of
 // the defaults), so that -c asks for -u. Each shows users, and none of
 // username, sshKeys and adminNoPassword as keys of their own
-// (docs/engine/design-users-list.md, decision 1 (a)); the two examples are
+// (_internal/docs/engineering/engine/design-users-list.md, decision 1 (a)); the two examples are
 // the same text.
 func TestExampleUsername(t *testing.T) {
 	repo, err := os.ReadFile(filepath.Join("..", "..", "hardn.yml.example"))

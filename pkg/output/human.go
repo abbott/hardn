@@ -170,7 +170,7 @@ func applyBlocks(c component.Ctx, r Run, d Document, now time.Time) []string {
 }
 
 // The reminder after a change applied on a host with a baseline
-// (docs/engine/design-check.md, decision 2): the host no longer matches
+// (_internal/docs/engineering/engine/design-check.md, decision 2): the host no longer matches
 // it until it is accepted again. A change waiting for confirmation may
 // still be rolled back, so its words say to confirm first.
 const (

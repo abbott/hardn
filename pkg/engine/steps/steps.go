@@ -24,7 +24,7 @@
 // from the journal.
 //
 // The package reaches the host only through host.System (depguard
-// steps-through-host) and renders nothing. docs/engine/steps.md describes
+// steps-through-host) and renders nothing. _internal/docs/engineering/engine/steps.md describes
 // the guarantees, the facts they rely on and what is written but not yet
 // run on a Linux host.
 package steps
@@ -406,7 +406,7 @@ func (st sshState) noArtifacts() error {
 	for _, a := range st.found.Artifacts {
 		ps = append(ps, a.Path)
 	}
-	return fmt.Errorf("%s: %w (docs/safety/sshd-migrate.md)", strings.Join(slices.Compact(ps), ", "), ErrMigrateFirst)
+	return fmt.Errorf("%s: %w (docs/files.md#older-files)", strings.Join(slices.Compact(ps), ", "), ErrMigrateFirst)
 }
 
 // socketDropIns reads ssh.socket's drop-ins where the socket may listen.

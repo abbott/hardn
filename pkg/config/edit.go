@@ -16,7 +16,7 @@ import (
 // The edit of hardn.yml (the maintainer's decision of 2026-10-22, amending
 // refactor plan §3.19 for every slice: "edit only the keys that changed,
 // keeping the rest of the file and its comments"; next/s2-config-edit,
-// docs/engine/config-edit.md). Edit compares the configuration the file
+// _internal/docs/engineering/engine/config-edit.md). Edit compares the configuration the file
 // gives, its bytes decoded as the loaders decode them, with the one to
 // save, setting by setting, and changes in the file's bytes the values
 // that differ alone: every other byte stays as it was. It then reads the
@@ -102,7 +102,7 @@ func Edit(original []byte, to *Config, settings ...string) ([]byte, error) {
 // none), which also writes a named setting the file gives no value (left
 // out, or null), its default too: Edit never writes a default, and the
 // question that turns the release check on writes its answer either way
-// (docs/engine/design-release-ask.md, decision 7).
+// (_internal/docs/engineering/engine/design-release-ask.md, decision 7).
 func EditKeys(original []byte, to *Config, settings ...string) ([]byte, error) {
 	if len(settings) == 0 {
 		return nil, fmt.Errorf("config: edit: no setting named: %w", fs.ErrInvalid)

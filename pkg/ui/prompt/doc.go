@@ -11,7 +11,7 @@
 // Proxmox's browser console and piped input alike, and a crash cannot
 // leave the terminal broken. This replaces the legacy pkg/menu input,
 // which ran stty raw or cbreak around each key
-// (docs/refactor/phase0/interaction.md §3).
+// (_internal/docs/engineering/refactor/phase0/interaction.md §3).
 //
 // ReadLine returns one line without its line ending, "\n" or "\r\n", and
 // otherwise as typed: it trims nothing else and checks nothing. Matching a
@@ -155,5 +155,5 @@
 // This package imports only the standard library and golang.org/x/sys, so
 // the legacy menus and the config prompts read through it without
 // linking Lip Gloss, whose import runs a colour profile detection
-// (docs/design-system/README.md §2.3).
+// (_internal/docs/engineering/design_system/README.md §2.3).
 package prompt

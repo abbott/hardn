@@ -12,7 +12,7 @@ import (
 	"github.com/abbott/hardn/pkg/host"
 )
 
-// Carrying a port's sources (docs/engine/design-ssh-port-sources.md, adopted
+// Carrying a port's sources (_internal/docs/engineering/engine/design-ssh-port-sources.md, adopted
 // 2026-11-15). Where an active ufw lets a port sshd listens on in from some
 // sources alone, a port the change adds gets each of those rules for itself,
 // "ufw allow from <source> to any port <new> proto tcp", instead of "ufw

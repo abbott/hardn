@@ -551,7 +551,7 @@ func TestPlayWriteFails(t *testing.T) {
 // The engine's scenarios link what does all of that: the real side of the
 // seam (host.Real), the engine's signal hold (pkg/engine/hold), and
 // pkg/config, which pkg/engine and pkg/output link for its types (it no
-// longer links pkg/logging: docs/engine/legacy-left.md §2, step 6). Those
+// longer links pkg/logging: _internal/docs/engineering/engine/legacy-left.md §2, step 6). Those
 // files (realSide) are exempt, and the test checks
 // instead, by name, that nothing play links can reach them. No file but
 // host.Real's own names the type, in any form (a literal, new, a
@@ -572,7 +572,7 @@ func TestPlayWriteFails(t *testing.T) {
 // held to its literals, the linked packages to never naming what reaches
 // the real side. The simulated system records; it never applies. Lip
 // Gloss's own init effects, such as colorprofile's "tmux info", are
-// outside this check (docs/refactor/phase0/side-effects.md §13.1).
+// outside this check (_internal/docs/engineering/refactor/phase0/side-effects.md §13.1).
 func TestPlayTouchesNothing(t *testing.T) {
 	const module = "github.com/abbott/hardn/"
 	root := filepath.Join("..", "..", "..")

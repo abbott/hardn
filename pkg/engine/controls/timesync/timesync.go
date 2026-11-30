@@ -1,6 +1,6 @@
 // Package timesync holds the NTP Settings control (docs/roadmap.md, "Time
-// sync"; docs/engine/gallery-timesync.md, adopted 2026-11-14;
-// docs/engine/screen-timesync.md): which service keeps the host's time,
+// sync"; _internal/docs/engineering/engine/gallery-timesync.md, adopted 2026-11-14;
+// _internal/docs/engineering/engine/screen-timesync.md): which service keeps the host's time,
 // whether the clock is in sync, and the two changes that set hardn.yml's
 // servers on that service or take them out again.
 //

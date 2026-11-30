@@ -10,7 +10,7 @@ import (
 )
 
 // The SSH Keys screen (the roadmap's "SSH key review", next/key-review;
-// docs/engine/gallery-keys.md, adopted 2026-11-13, and screen-keys.md): under
+// _internal/docs/engineering/engine/gallery-keys.md, adopted 2026-11-13, and screen-keys.md): under
 // SSH Login, read only, on the sub-menu layout as the Configuration screen is.
 // Every key sshd reads, by account: its type, size and comment, a weak key, a
 // key sshd refuses and a key several accounts hold each marked. There is no

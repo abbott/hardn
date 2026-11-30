@@ -20,7 +20,7 @@ import (
 )
 
 // The listening ports' mocks (docs/roadmap.md, "Listening ports";
-// docs/engine/gallery-ports.md, adopted 2026-11-13; docs/engine/screen-ports.md).
+// _internal/docs/engineering/engine/gallery-ports.md, adopted 2026-11-13; _internal/docs/engineering/engine/screen-ports.md).
 // "uigallery ports" lists them: the Firewall screen with a Ports section,
 // which sets each listening port against the rules, on a ufw host and a
 // firewalld host; and System Details with a Listening Ports section. The two

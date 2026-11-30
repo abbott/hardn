@@ -10,7 +10,7 @@ import (
 	sshscreen "github.com/abbott/hardn/pkg/screens/ssh"
 )
 
-// Item 8, Listen address (docs/engine/design-ssh-listen-address.md §3):
+// Item 8, Listen address (_internal/docs/engineering/engine/design-ssh-listen-address.md §3):
 // the row and the item on the SSH screen, the field's refusals, the
 // change applied with hardn.yml saved, back to all, and Proxmox VE. The
 // session came in through 192.0.2.20, one of the host's addresses

@@ -21,7 +21,7 @@ import (
 	"github.com/abbott/hardn/pkg/ui/term"
 )
 
-// --output json on the operation flags (docs/engine/design-ansible.md §4.1,
+// --output json on the operation flags (_internal/docs/engineering/engine/design-ansible.md §4.1,
 // adopted 2026-11-18): stdout holds one document, the run's audit record's,
 // and nothing else; the exit status is the flag's. Each document is pinned by
 // a golden under testdata/json, its plan's id written <id>.

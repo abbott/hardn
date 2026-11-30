@@ -7,7 +7,7 @@ import (
 )
 
 // TestEditOfTheMenusKeys: the edits the Configuration screen saves
-// (docs/engine/design-config-edit.md §6), each of one key named: a
+// (_internal/docs/engineering/engine/design-config-edit.md §6), each of one key named: a
 // syslogServers block added, with only the fields it sets, one removed with
 // its comment, and the last removed; a key the file does not hold added at
 // the end, and one set back to its default written as that; username, which

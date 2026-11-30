@@ -3,7 +3,7 @@ package output
 // The code registry: every stable code hardn's output carries, in one file
 // (refactor plan P3, next/p3-output). Errors get theirs by errors.Is and
 // errors.As, in the order of errorCodes: the first entry that matches wins,
-// so the more specific comes first (docs/engine/steps.md §7: a steps.Refusal
+// so the more specific comes first (_internal/docs/engineering/engine/steps.md §7: a steps.Refusal
 // before the primitive's refusal it wraps; a typed error told apart by a
 // field before the sentinel it Is; a sentinel that wraps another before the
 // one it wraps; the engine's before the primitives' its errors wrap; the
@@ -145,7 +145,7 @@ func sudoersRejected(s sudoers.Stage) func(error) bool {
 // matches is an error's code.
 var errorCodes = []Entry{
 	// An interruption, whatever it interrupted: Ctrl-C, SIGTERM or a hangup,
-	// which the caller turns into a cancelled context (docs/engine/engine.md
+	// which the caller turns into a cancelled context (_internal/docs/engineering/engine/engine.md
 	// §2.14), or a prompt the user aborted (Ctrl-C, the end of the input).
 	is("CANCELLED", context.Canceled, prompt.ErrAborted).exit(ExitInterrupted).what("interrupted: Ctrl-C, SIGTERM or a hangup, or a prompt aborted (Ctrl-C, the end of the input)"),
 
@@ -171,7 +171,7 @@ var errorCodes = []Entry{
 	is("SSH_PVE_NO_ROOT_KEY", sshchange.ErrPVENoRootKey),
 	is("SSH_PORT_SOURCE_RESTRICTED", sshchange.ErrPortRestricted, ufw.ErrCantCopy).what("ufw lets the SSH port in from some sources alone, by a rule hardn can't copy to a new port"),
 	is("SSH_PORT_SESSION_SOURCE", sshchange.ErrPortSession, ufw.ErrSessionSource).what("ufw's rules for the SSH port, carried to a new port, would not let this session's address in, or it is not read"),
-	// Allowed Users (docs/engine/design-allowed-users.md, next/allowed-users).
+	// Allowed Users (_internal/docs/engineering/engine/design-allowed-users.md, next/allowed-users).
 	is("SSH_USERS_SET_ELSEWHERE", sshchange.ErrUsersElsewhere),
 	is("SSH_USERS_GROUPS_SET", sshchange.ErrUsersGroups),
 	is("SSH_USERS_PATTERN", sshchange.ErrUsersPattern),
@@ -179,7 +179,7 @@ var errorCodes = []Entry{
 	is("SSH_USER_DENIED", sshchange.ErrUserDenied),
 	is("SSH_USERS_SESSION_LEFT_OUT", sshchange.ErrUsersSession),
 	is("SSH_PVE_ROOT_KEPT", sshchange.ErrPVERootKept),
-	// sshd's listen address (docs/engine/design-ssh-listen-address.md,
+	// sshd's listen address (_internal/docs/engineering/engine/design-ssh-listen-address.md,
 	// next/ssh-listen-address): the two "not read" refusals before the
 	// planner's sentinels they wrap, and the listeners' before the
 	// reload's own.
@@ -491,7 +491,7 @@ var errorCodes = []Entry{
 	is("ALPINE_OTHER_PACKAGES", alpine.ErrOtherPackages),
 	is("ALPINE_NOT_EFFECTIVE", alpine.ErrNotEffective),
 	is("ALPINE_NOT_RESTORED", alpine.ErrNotRestored),
-	// The openssh upgrade's (CVE-2026-123158, docs/safety/alpine.md §7.1).
+	// The openssh upgrade's (CVE-2026-123158, _internal/docs/engineering/safety/alpine.md §7.1).
 	is("ALPINE_NOT_OPENSSH", alpine.ErrNotOpenSSH),
 	is("ALPINE_NO_FIX_OFFERED", alpine.ErrNoFixOffered),
 	is("ALPINE_UPDATE_FAILED", alpine.ErrUpdate),
@@ -622,7 +622,7 @@ var findingCodes = []Entry{
 	finding(CodeDeprecated, "a configuration value in a form that is going away; it still works (§3.17)"),
 	finding(engine.CodeBestEffort, "a best-effort release: its vendor still supports it, and hardn changes it but makes no promises for it (P-41)"),
 	finding(engine.CodeCustom, "Proxmox VE or Raspberry Pi OS, a custom distribution: a change that is safe on Debian can break it"),
-	// The end-of-support notice's (docs/engine/screen-eol.md).
+	// The end-of-support notice's (_internal/docs/engineering/engine/screen-eol.md).
 	finding(engine.CodeSupportEnds, "the release's vendor support ends within 90 days, by the host's clock"),
 	finding(engine.CodeSupportEnded, "the release's vendor support has ended, by the host's clock; hardn changes it as before, unless it is out of scope"),
 	// The SSH controls' own (next/p4-check-ssh).
@@ -630,7 +630,7 @@ var findingCodes = []Entry{
 	finding(ssh.CodeNotInEffect, "a listener sshd's configuration names is not bound: the configuration is not in effect"),
 	finding(ssh.CodeMatchValueUnknown, "a Match block sets a value hardn does not rank, so what it lets in is not established"),
 	finding(ssh.Code22Bound, "a socket on port 22 is bound while no configured SSH listener is on 22: sshd not reloaded, or another program"),
-	// SSH Auth's on Alpine, of CVE-2026-123158 (docs/safety/alpine.md).
+	// SSH Auth's on Alpine, of CVE-2026-123158 (_internal/docs/engineering/safety/alpine.md).
 	finding(ssh.CodePasswordBypass, "Alpine: sshd lacks the fix for CVE-2026-123158 and checks passwords without PAM, so anyone can log in with a long password as an account whose password field is *"),
 	finding(ssh.CodeSSHDUnfixed, "Alpine: sshd lacks the fix for CVE-2026-123158 and checks passwords without PAM, with no account exposed yet"),
 	finding(ssh.CodeSSHDUnfixedLatent, "Alpine: sshd lacks the fix for CVE-2026-123158, with no password path to it established (password login off, sshd checking passwords through PAM, or either not established)"),

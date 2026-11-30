@@ -36,7 +36,7 @@ import (
 // (c), next/s3-screen): hardn's Backup screen itself (pkg/screens/backup),
 // drawn from each host's hardn.yml and backup directory through Backup's
 // control, every change on the real engine, on the hosts the Backup mocks
-// were drawn for, which it replaces (docs/engine/screen-backup.md). The
+// were drawn for, which it replaces (_internal/docs/engineering/engine/screen-backup.md). The
 // main menu's 7 leads to it on the default host, as hardn's main menu 7
 // runs it since next/s3-replace, under plan only too (-sequence dry-run);
 // "play backup" is the menu of the hosts and "play backup/<host>" one.

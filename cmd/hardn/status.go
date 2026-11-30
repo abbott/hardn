@@ -6,8 +6,8 @@ package main
 // hook set here, as it reaches the DNS screen (dns.go), so that pkg/screens/mainmenu
 // runs no check and builds no engine; pkg/screens/mainmenu reads them, and
 // pkg/screens/mainmenu draws the main menu on its layout with them, on the terminal
-// set here (slice 2b, next/s2b-menu). docs/engine/menu-live.md says what
-// goes live, docs/engine/menu-layout.md how the main menu is drawn.
+// set here (slice 2b, next/s2b-menu). _internal/docs/engineering/engine/menu-live.md says what
+// goes live, _internal/docs/engineering/engine/menu-layout.md how the main menu is drawn.
 
 import (
 	"context"

@@ -11,7 +11,7 @@ import (
 )
 
 // TestCreateDefaultConfigServers: the first-run NTP and syslog questions
-// (docs/engine/design-config-edit.md, decisions 9 to 12). Enter at both
+// (_internal/docs/engineering/engine/design-config-edit.md, decisions 9 to 12). Enter at both
 // writes neither key; a refused answer gets one line and the question
 // again; the end of the input ends the series; host:port gives that port;
 // the closing line names only what was given; the release question is

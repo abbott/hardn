@@ -14,7 +14,7 @@ import (
 )
 
 // The question that turns the release check on
-// (docs/engine/design-release-ask.md): what was answered, kept in hardn's
+// (_internal/docs/engineering/engine/design-release-ask.md): what was answered, kept in hardn's
 // state directory beside the check's cache, and when to ask again.
 const (
 	// AskEvery and AskOpens: after anything but a yes, the question is

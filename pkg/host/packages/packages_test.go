@@ -15,7 +15,7 @@ import (
 )
 
 // The apt-get and apk failure answers are the forms read from the lab's VMs on
-// 2026-11-02 (docs/safety/packages.md). apkOK and aptUpgrade are not: see each.
+// 2026-11-02 (_internal/docs/engineering/safety/packages.md). apkOK and aptUpgrade are not: see each.
 const (
 	aptPreamble = "Reading package lists...\nBuilding dependency tree...\nReading state information...\n"
 

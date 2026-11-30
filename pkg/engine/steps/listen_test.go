@@ -17,7 +17,7 @@ import (
 )
 
 // sshd's listen address in 00-hardn.conf
-// (docs/engine/design-ssh-listen-address.md): bare ListenAddress lines in
+// (_internal/docs/engineering/engine/design-ssh-listen-address.md): bare ListenAddress lines in
 // place of hardn's own, the check after the reload as a set, the words,
 // and the guards of the one change that may drop a listener unconfirmed.
 

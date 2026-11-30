@@ -31,7 +31,7 @@
 // confirm-through-host) and renders nothing: Held.Report says in words what
 // the clean-up did and left, as the engine's summaries and errors are
 // words, and cmd/hardn renders the run through pkg/output and the report
-// through pkg/ui. docs/engine/confirm-cleanup.md describes the
+// through pkg/ui. _internal/docs/engineering/engine/confirm-cleanup.md describes the
 // guarantees, the facts they rely on and what is written but not yet run on
 // a Linux host.
 package confirm

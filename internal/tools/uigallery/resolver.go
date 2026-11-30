@@ -21,7 +21,7 @@ import (
 // which a main package cannot share, and extending it: loadResolved skips
 // hidden drop-ins and reads a link to /dev/null as a mask, where load
 // takes every *.conf and reads a mask as an empty file. Written from
-// docs/safety/dns.md §3, not captured from a host. Synthetic
+// _internal/docs/engineering/safety/dns.md §3, not captured from a host. Synthetic
 // values only: eth0's lease from the DHCP server 192.0.2.1, the search
 // domain example.net, hardn.yml listing 192.0.2.54 and 2001:db8::54.
 
@@ -45,7 +45,7 @@ const (
 	// resolverStatic is the installer's static file (Proxmox VE).
 	resolverStatic
 	// resolverAlpineDHCPCD is Alpine's cloud image, as the 2026-10-23 VM
-	// (docs/engine/cmd-engine.md §4.1): a file dhcpcd wrote from eth0's
+	// (_internal/docs/engineering/engine/cmd-engine.md §4.1): a file dhcpcd wrote from eth0's
 	// lease, /sbin/dhcpcd installed, which ifupdown-ng runs for eth0 in
 	// udhcpc's place; udhcpc.conf as installed.
 	resolverAlpineDHCPCD

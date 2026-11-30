@@ -16,7 +16,7 @@ import (
 )
 
 // The reader of this slice's goldens (Slice.Reader;
-// docs/engine/parity-system-details.md §2), in their four layouts, each a
+// _internal/docs/engineering/engine/parity-system-details.md §2), in their four layouts, each a
 // header of "# " lines, the screen as printed between two "# ----" lines, and
 // a trailer:
 //

@@ -10,8 +10,8 @@ package main
 //   - no colour codes from hardn confirm and hardn rollback (<id>,
 //     --abandon, --boot) when their output is not a terminal: the Debian 13
 //     and Ubuntu 26.04 VM runs found escape codes in the journal
-//     (docs/safety/vmtest.md §4.9). Since decision 5 (a) of
-//     docs/engine/legacy-left.md their lines are console lines (say),
+//     (_internal/docs/engineering/safety/vmtest.md §4.9). Since decision 5 (a) of
+//     _internal/docs/engineering/engine/legacy-left.md their lines are console lines (say),
 //     rendered for stderr, which is plain off a colour terminal.
 
 import (
@@ -79,7 +79,7 @@ func documentRun(sys host.System, c *config.Config, run output.Run) output.Run {
 
 // withBaseline is run with whether the host has a baseline of hardn
 // check's (drift.Kept: one Lstat), for a run that applied its plan, so that
-// its report says to accept the host again (docs/engine/design-check.md,
+// its report says to accept the host again (_internal/docs/engineering/engine/design-check.md,
 // decision 2). Any other run is returned as it is, nothing looked at.
 func withBaseline(ctx context.Context, sys host.System, run output.Run) output.Run {
 	if run.Mode == output.ModeApply && run.Result != nil && run.Err == nil {
@@ -235,7 +235,7 @@ func loadWarnings(c *config.Config) string {
 }
 
 // The notes of sshAllowedUsers, said for this release where the file sets
-// it (docs/engine/design-allowed-users.md, B1): the key was retired, "isn't
+// it (_internal/docs/engineering/engine/design-allowed-users.md, B1): the key was retired, "isn't
 // used", from slice 6 until 2026-11-28, so a file may hold a list nobody
 // meant for this host. A list that is not valid says why instead.
 const (
@@ -256,7 +256,7 @@ func allowedUsersNote(c *config.Config) string {
 }
 
 // permitRootLogin has no note of its own at start
-// (docs/engine/design-root-login-key.md §5): hardn reads no sshd at start,
+// (_internal/docs/engineering/engine/design-root-login-key.md §5): hardn reads no sshd at start,
 // so it could not tell a host already at the file's value. Run All's plan
 // is the notice.
 
@@ -283,9 +283,9 @@ const keyNotUsed = "hardn.yml's %s isn't used"
 // default never warns: origin/main's SaveConfig writes the defaults into
 // every file it saves, so it is hardn's, not the file's. permitRootLogin
 // is read: Run All sets root login to its value
-// (docs/engine/design-root-login-key.md, decision 1), so it warns no more.
+// (_internal/docs/engineering/engine/design-root-login-key.md, decision 1), so it warns no more.
 // sshListenAddress is read again too
-// (docs/engine/design-ssh-listen-address.md), with no line at start.
+// (_internal/docs/engineering/engine/design-ssh-listen-address.md), with no line at start.
 // sshPort and sshConfigFile, SSH Login's port form's default and Move old
 // settings' old file, and sshPort Run All's too, never warn.
 func notUsed(c *config.Config) []string { return c.Retired() }

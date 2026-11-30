@@ -1,8 +1,8 @@
 # User check fixtures (synthetic)
 
 Each directory holds one platform's stock account and elevation files,
-written from the vendor's layout as docs/safety/sudoers.md §3 and
-docs/safety/detect.md describe it, not captured from a host:
+written from the vendor's layout as _internal/docs/engineering/safety/sudoers.md §3 and
+_internal/docs/engineering/safety/detect.md describe it, not captured from a host:
 
 - `debian13`: `/etc/passwd` and `/etc/group` with the system accounts a
   minimal install has and no user account; `/etc/sudoers` with

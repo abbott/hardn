@@ -10,7 +10,7 @@ import (
 
 // ListenAddresses is hardn.yml's sshListenAddress: the addresses sshd
 // listens on, hardn's ListenAddress lines in 00-hardn.conf
-// (docs/engine/design-ssh-listen-address.md, adopted 2026-11-30). One
+// (_internal/docs/engineering/engine/design-ssh-listen-address.md, adopted 2026-11-30). One
 // address or a list of them, IPv4 or IPv6, each as netip writes it. The
 // key was retired from slice 6 until then, and is used again. None, the
 // default: nothing asked, sshd's addresses stay as they are. "0.0.0.0" is
@@ -62,7 +62,7 @@ func listenAddr(s string) (netip.Addr, string) {
 // an address of that family, "is one of 0.0.0.0's already", either way
 // round. sshd binds each line in turn, and an address can't be bound
 // beside every address of its family on one port (from memory, not run
-// on a host: docs/engine/design-ssh-listen-address.md §8), so such a list
+// on a host: _internal/docs/engineering/engine/design-ssh-listen-address.md §8), so such a list
 // would leave sshd on whichever came first. "" where it can.
 func listedTwice(have []string, addr netip.Addr) string {
 	for _, h := range have {

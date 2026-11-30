@@ -15,7 +15,7 @@ import (
 // or a command that is not allowed. It is p4status's own, not hardn's: no
 // code of pkg/output's registry names it (a report's error that wraps it
 // shows as UNCLASSIFIED_ERROR), and the evidence lists every refusal.
-// Its words are proposed (docs/engine/vmcheck.md §5.2): the method and
+// Its words are proposed (_internal/docs/engineering/engine/vmcheck.md §5.2): the method and
 // the reason before it say the rest.
 var errRefused = errors.New("refused")
 
@@ -182,7 +182,7 @@ func (g *guard) RunInteractive(_ context.Context, _ []string, name string, args 
 // The reads, passed through.
 
 // notOpened is why a special file is refused (proposed words,
-// docs/engine/vmcheck.md §5.2).
+// _internal/docs/engineering/engine/vmcheck.md §5.2).
 const notOpened = "a device, FIFO or socket"
 
 // special reports whether name, followed through symlinks as ReadFile and

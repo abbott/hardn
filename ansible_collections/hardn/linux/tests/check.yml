@@ -1,6 +1,6 @@
 ---
 # The apply role under --check against tests/fake-hardn: hardn -n alone,
-# never the apply (docs/engine/design-ansible.md §4.3, its first row).
+# never the apply (_internal/docs/engineering/engine/design-ansible.md §4.3, its first row).
 # run.sh runs it with --check --diff, so the plan's diffs are shown too.
 - name: Apply, check mode
   hosts: localhost

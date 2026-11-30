@@ -12,7 +12,7 @@ import (
 
 // The Syslog Settings view (logforward.go): its rows, its items and its
 // changes, by what the host forwards and what hardn.yml names
-// (docs/engine/design-syslog-servers.md §2.4, §2.5).
+// (_internal/docs/engineering/engine/design-syslog-servers.md §2.4, §2.5).
 
 var (
 	lfTestTCP  = LogServer{Address: "192.0.2.50", Port: "514", Proto: LogTCP}

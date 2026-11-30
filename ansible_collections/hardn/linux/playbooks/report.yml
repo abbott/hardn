@@ -2,7 +2,7 @@
 # hardn.linux.report: on each host, hardn system-details --output json; on
 # the controller, <hardn_report_dir>/<inventory_hostname>.json with that
 # report and the host's hardn_results and hardn_check from earlier in the
-# run, when there (docs/engine/design-ansible.md §4.2, "Playbook report").
+# run, when there (_internal/docs/engineering/engine/design-ansible.md §4.2, "Playbook report").
 # hardn_report_hosts picks the hosts; all by default.
 - name: hardn report
   hosts: "{{ hardn_report_hosts | default('all') }}"
