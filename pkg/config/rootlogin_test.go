@@ -28,7 +28,7 @@ func TestPermitRootLogin(t *testing.T) {
 		err  string
 		none bool // nothing asked
 	}{
-		{yaml: "username: alice\n", want: RootLoginNo, none: true},
+		{yaml: "sshPort: 2020\n", want: RootLoginNo, none: true},
 		{yaml: "permitRootLogin: forced-commands-only\n", want: RootLoginForcedCommandsOnly},
 		{yaml: "permitRootLogin: \"forced-commands-only\"\n", want: RootLoginForcedCommandsOnly},
 		{yaml: "permitRootLogin: without-password\n", want: RootLoginProhibitPassword, dep: "without-password"},

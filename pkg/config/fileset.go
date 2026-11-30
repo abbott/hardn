@@ -38,13 +38,7 @@ func (c *Config) FileSets(key string) bool {
 // value, a key not set (FileSets) and an empty string.
 func (c *Config) FileWord(key string) string { return c.loaded.set[key] }
 
-// FileUsername is username as the file gave it, as the loader read it (a
-// 0755 is "0755", where FileWord's is the number); "" for none. Username is
-// the session's, which -u sets too. A Save that names the key (the
-// Configuration screen's) makes it the name saved.
-func (c *Config) FileUsername() string { return c.loaded.username }
-
-// usernameKey is username as the file writes it.
+// usernameKey is username, deprecated for users, as the file writes it.
 const usernameKey = "username"
 
 // OnSearchPath reports whether path, absolute, is one of the places hardn

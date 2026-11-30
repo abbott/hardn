@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 
 	"github.com/abbott/hardn/pkg/config"
 	"github.com/abbott/hardn/pkg/engine"
@@ -361,43 +362,83 @@ func (r *runner) installShadow(ctx context.Context) error {
 	return r.createForm(ctx, after)
 }
 
+// firstNew is the first user hardn.yml lists who has no account on h, nor
+// a group of the name (usersctl.Reading.Sort).
+func (r *runner) firstNew(ctx context.Context, h reading) (config.User, bool) {
+	asked, err := r.o.Config.UsersAsked()
+	if err != nil {
+		return config.User{}, false
+	}
+	all := make([]usersctl.New, len(asked))
+	for i, u := range asked {
+		all[i] = usersctl.New{Name: u.Name}
+	}
+	sorted, err := h.Sort(ctx, r.o.System, all)
+	if err != nil || len(sorted.Create) == 0 {
+		return config.User{}, false
+	}
+	i := slices.IndexFunc(asked, func(u config.User) bool { return u.Name == sorted.Create[0].Name })
+	return asked[i], true
+}
+
 // createForm is Create's form and plan, useradd there.
 func (r *runner) createForm(ctx context.Context, h reading) error {
 	sys := r.o.System
-	var name, key, nameDef, nameAbout, keyDef, keyAbout string
+	var name, key, nameDef, nameAbout string
 	var admin, password, setNow, addKey bool
-	askDef := true
-	if cfg := r.o.Config; cfg != nil {
-		askDef = !cfg.AdminNoPassword
-		nameDef = cfg.Username
-		if nameDef != "" {
-			nameAbout = fmt.Sprintf(nameDefault, nameDef)
+	// The default name is hardn.yml's first listed user with no account
+	// (docs/engine/design-users-list.md, decision 8 (a)). None where the
+	// list is not valid, the accounts can't be read, or every listed user
+	// is there.
+	if u, ok := r.firstNew(ctx, h); ok {
+		nameDef, nameAbout = u.Name, fmt.Sprintf(nameDefault, u.Name)
+	}
+	askPassword := &form.YesNo{Title: screen.UsersPasswordField, Default: true, Value: &password, Skip: func() bool { return !admin }, Validate: func(yes bool) error {
+		return refusal(h.CheckNew(ctx, sys, usersctl.New{Name: name, Admin: admin, NoPassword: !yes}))
+	}}
+	askKey := &form.YesNo{Title: screen.UsersAddKeyField, Value: &addKey, Validate: func(yes bool) error {
+		if yes {
+			return refusal(h.KeysRefusal())
 		}
-		if len(cfg.SshKeys) > 0 {
-			keyDef, keyAbout = cfg.SshKeys[0], keyDefault
+		return nil
+	}}
+	theKey := keyField(&key, "", "", func() bool { return !addKey }, parseKey)
+	// The other defaults are the listed user's of the name taken, never
+	// another's: their first key, and whether their admin rights ask a
+	// password. None for a name hardn.yml does not list.
+	asked, _ := r.o.Config.UsersAsked()
+	defaults := func(named string) {
+		askPassword.Default, askKey.Default, theKey.Default, theKey.Description = true, false, "", ""
+		for _, u := range asked {
+			if u.Name != named {
+				continue
+			}
+			askPassword.Default = !u.AdminNoPassword
+			if len(u.SshKeys) > 0 {
+				askKey.Default, theKey.Default, theKey.Description = true, u.SshKeys[0], keyDefault
+			}
 		}
 	}
 	fields := []form.Field{
-		&form.Text{Title: screen.UsersNameField, Description: nameAbout, Default: nameDef, Value: &name, Validate: func(s string) error { return refusal(h.CheckName(ctx, sys, s)) }},
+		&form.Text{Title: screen.UsersNameField, Description: nameAbout, Default: nameDef, Value: &name, Validate: func(s string) error {
+			if err := h.CheckName(ctx, sys, s); err != nil {
+				return refusal(err)
+			}
+			defaults(s)
+			return nil
+		}},
 		&form.YesNo{Title: screen.UsersAdminField, Value: &admin, Validate: func(yes bool) error {
 			if yes {
 				return refusal(h.ToolRefusal())
 			}
 			return nil
 		}},
-		&form.YesNo{Title: screen.UsersPasswordField, Default: askDef, Value: &password, Skip: func() bool { return !admin }, Validate: func(yes bool) error {
-			return refusal(h.CheckNew(ctx, sys, usersctl.New{Name: name, Admin: admin, NoPassword: !yes}))
-		}},
+		askPassword,
 		// Plan only applies nothing, so there is no user to set one for.
 		&form.YesNo{TitleFunc: func() string { return screen.UsersSetPasswordField(name) }, Default: true, Value: &setNow,
 			Skip: func() bool { return !admin || !password || r.o.DryRun }},
-		&form.YesNo{Title: screen.UsersAddKeyField, Default: keyDef != "", Value: &addKey, Validate: func(yes bool) error {
-			if yes {
-				return refusal(h.KeysRefusal())
-			}
-			return nil
-		}},
-		keyField(&key, keyDef, keyAbout, func() bool { return !addKey }, parseKey),
+		askKey,
+		theKey,
 	}
 	tool := disabledRow(h.Reading)
 	// setNext: passwd is to run after the apply, as the question is asked.

@@ -8,11 +8,13 @@
 - **Removing the last name removes the line**, and anyone can log in again.
 - **A list that would lock you out is refused**: one that leaves you out, or has no admin who can log in by key and become root.
 - **The review warns** of accounts with SSH keys that the list leaves out.
-- **Run All sets the list** where `sshAllowedUsers` names users: its names plus `username`. It adds names and never removes one; a name it leaves is said, "sshd also allows deploy".
+- **Run All sets the list** where `sshAllowedUsers` names users: its names plus the listed `users` it creates or finds as asked. It adds names and never removes one; a name it leaves is said, "sshd also allows deploy".
 - **Run All turns root login off and sets the list in one change**, with one confirm.
 - **A user hardn creates joins the list**, where hardn's list is in force: Create User, `-c` and Run All. No hostname to type for it.
 - **`permitRootLogin` takes sshd's four values**: `"no"`, `"prohibit-password"`, `"forced-commands-only"` and `"yes"`. Run All sets root login to it, and only tightens: `"yes"` leaves root login as it is.
 - **Edit a setting edits `permitRootLogin`**, typed.
+- **hardn.yml lists several users.** `users` is a list: each entry has a `name`, its own `sshKeys`, and `adminNoPassword`. Run All and `-c` create every listed user who has no account, in one plan.
+- **Edit a setting edits `users`**: Add user, Remove user, Add key, Remove key.
 
 ## Changed
 
@@ -25,6 +27,12 @@
 - **Run All's SSH Login row is skipped for such a `Match` block where nothing would change too.** It said "Already as asked".
 - **`permitRootLogin: "without-password"` is read as `"prohibit-password"`**, with a warning. It stopped hardn at start.
 - **Edit a setting no longer toggles `disableRootSSH`.**
+- **`username`, `sshKeys` and `adminNoPassword` are deprecated.** A file that sets them works as before, and warns at every start: "username (line 6) is deprecated; write users, a list". Where the file has `users` too, `users` is used. hardn no longer writes them.
+- **`hardn -c -u NAME` gives NAME the keys `users` lists for NAME, and no key where NAME isn't listed.** NAME got the file's `sshKeys` before. The Ansible role runs exactly this.
+- **`-u` is `-c`'s alone.** `hardn -r -u NAME` no longer creates NAME, nor adds NAME to sshd's allowed users, and `-u` no longer sets Create User's default name.
+- **`hardn -c` ends 0, nothing to do, where the listed users are there as asked.** It was refused, exit 1, name taken.
+- **Create User's defaults are the first listed user with no account**, and their first key.
+- **Edit a setting no longer edits `username` and `sshKeys`.** Its first save of `users` moves that user into `users` and empties the old keys.
 - **`sshAllowedUsers` is used again.** Earlier releases ignored it, and your hardn.yml may hold an old list. hardn says so at start where the file sets it. Check the list before Run All.
 - **The SSH screen's Allowed Users row names every list**: "george, alice", "Group ssh-users", "Anyone but bob". It said "Anyone" where only a group or deny list was set.
 - **`hardn -r` says what it leaves to the next run**, such as "Allowed Users: After the user: run Run All again". It said nothing of these.

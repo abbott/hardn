@@ -23,7 +23,7 @@ You can create a configuration file in several ways:
 
 On first run, `hardn` will offer to create a default configuration file interactively if no existing config is found.
 
-Say yes and it asks seven things: a username, the SSH port, automatic updates, an SSH key, an NTP server, a syslog server (then its protocol), and last "Check for new hardn releases, once a day? [Y/n]:", Enter yes. The file it writes holds `checkReleases` either way.
+Say yes and it asks seven things: a username, the SSH port, automatic updates, an SSH key, an NTP server, a syslog server (then its protocol), and last "Check for new hardn releases, once a day? [Y/n]:", Enter yes. The file it writes holds `checkReleases` either way. The username and the key are written as one entry of [`users`](#users-user-management); a key with no username isn't saved.
 
 The NTP and syslog questions take one server each, and Enter skips them. The syslog server is `host` or `host:port`, port 514 (6514 for TLS) unless given. Its protocol is asked next: udp, tcp or tls, Enter tcp; tls asks a CA file and is refused without one. An answer hardn can't set, such as an IPv6 address, is refused and asked again. The answers only fill [`ntpServers`](#ntp) and [`syslogServers`](#syslog): Run All sets them, or Set servers on each screen. On Alpine's default logger a TCP server is refused when it is set: answer udp. At the main menu, say no and it asks that one question next, when it is due: see [`checkReleases`](#checkreleases-new-releases).
 
@@ -52,13 +52,15 @@ If you decline, hardn goes on with its defaults and writes no hardn.yml. A live 
 
 `8) Configuration`, then `1) hardn.yml`, then `1) Edit a setting` changes one key at a time. hardn checks what you type and asks again if it can't be used, shows the lines that would change, and asks before saving. The rest of the file and its comments stay, and the file is backed up first.
 
-- **It edits** `username`, `sshKeys`, `sshPort`, `permitRootLogin`, `enableUfwSshPolicy`, `configureDns`, `syslogServers`, `ntpServers`, `kernel`, `confirmTimeout`, `checkReleases` and `enableAutoUpdates`.
+- **It edits** `users`, `sshPort`, `permitRootLogin`, `enableUfwSshPolicy`, `configureDns`, `syslogServers`, `ntpServers`, `kernel`, `confirmTimeout`, `checkReleases` and `enableAutoUpdates`.
 - **`permitRootLogin` is typed:** `no`, `prohibit-password`, `forced-commands-only` or `yes`.
-- **Lists take one entry a save:** Add or Remove. An SSH key is shown by type, comment and fingerprint. A syslog server asks its address, protocol, port and, for TLS, its CA file.
+- **Lists take one entry a save:** Add or Remove. A syslog server asks its address, protocol, port and, for TLS, its CA file.
+- **`users` has Add user, Remove user, Add key and Remove key.** A name's form is checked as Create User checks it, and it can't be `root` or listed twice. A key is added to one user, and shown by type, comment and fingerprint. `adminNoPassword` is edited by hand.
+  - **In a file that still has `username`, `sshKeys` or `adminNoPassword`**, the first save writes that user to `users` and empties the three old keys. The lines are shown before the save.
 - **Change protocol** changes one syslog server's protocol. A port left at the default follows the new protocol's; another port is kept.
 - **It only saves.** A line after the save says where the key acts: Run All, NTP Settings or Syslog Settings. Saving `sshPort` never changes sshd: change the port under `2) SSH`.
-- **Other keys keep their own screen:** `nameservers` (DNS Settings), the firewall's lists (Firewall), `enableBackups` and `backupPath` (Backup). `dryRun`, `adminNoPassword` and `sshConfigFile` are edited by hand.
-- **`-u` and `-n` are never saved.** In a dry run the lines are shown and nothing is written.
+- **Other keys keep their own screen:** `nameservers` (DNS Settings), the firewall's lists (Firewall), `enableBackups` and `backupPath` (Backup). `dryRun` and `sshConfigFile` are edited by hand.
+- **`-n` is never saved.** In a dry run the lines are shown and nothing is written.
 - **With no hardn.yml there is nothing to edit:** start hardn again to create one.
 - **On Alpine,** where the logger is busybox syslogd, a TCP or TLS syslog server gets a line saying it is UDP only, and to use Change protocol.
 
@@ -146,7 +148,8 @@ Here are the main configuration sections in YAML:
 ### Basic Configuration
 
 ```yaml
-username: "george"                # Default username to create
+users:                              # The admins Run All and -c create
+  - name: george
 dryRun: false                       # Preview changes without applying them
 enableBackups: true                 # Backup files before modifying them
 backupPath: "/var/backups/hardn"    # Path to store backups
@@ -180,21 +183,29 @@ The main menu's Backup (7) shows and changes these two settings.
 
 **`logFile` is retired.** hardn always writes and reads `/var/log/hardn.log`. A file that sets `logFile` to another path is still accepted, and hardn warns: "hardn.yml's logFile, <path>, isn't used".
 
-#### `username`, `adminNoPassword` and `sshKeys`: User Management
+#### `users`: User Management
 
 ```yaml
-username: "george"                  # Create's default name; -c's user
-adminNoPassword: false              # true: the new user's admin rights ask no password
-sshKeys:                            # -c adds them all; Create's default is the first
-  - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI... george@example.com"
+users:
+  - name: george
+    sshKeys:
+      - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI... george@example.com"
+  - name: carol
+    adminNoPassword: true           # carol's admin rights ask no password
+    sshKeys:
+      - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI... carol@laptop"
+      - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI... carol@desk"
 ```
 
 The main menu's User (1) shows the users, their admin rights and SSH keys, and changes them.
 
-- **In User Management, `username` and `sshKeys` are only Create's defaults:** they never choose which user a change is about, and no change saves them.
-- **`hardn -c` creates a user with admin rights**, named by `-u`, else by `username`. It asks nothing on a terminal; off one it needs `--yes`, otherwise it shows the plan and exits 2. The user has no password, and every key in `sshKeys`. Their admin rights ask their password, so they can't use sudo (or doas) until root runs `passwd <name>`. With `-n` it shows the plan. A name already taken, or a key that isn't one, is refused, exit status 1. `-c -d` creates the user first, then runs `-d`, which goes on if another admin can still log in and become root; the new user counts only with `adminNoPassword: true`.
+- **`users` lists the admins Run All and `-c` create**, each with their own keys. Every listed user is an admin. A name must be a plain account name, not `root`, and listed once; otherwise hardn.yml still loads, and Run All and `-c` refuse and say which entry.
+- **`username`, `sshKeys` and `adminNoPassword` at the top of the file are deprecated.** Where the file has no `users`, they are read as one user, and hardn warns at each start: "username (line 6) is deprecated; write users, a list". Where the file has both, `users` is used. hardn no longer writes them.
+- **In User Management, `users` only gives Create's defaults:** the first listed user with no account, their first key, and their `adminNoPassword`. It never chooses which user a change is about, and no change saves it.
+- **`hardn -c` creates every listed user who has no account**, each an admin with their own keys. A listed user already there as asked is skipped; one there and not as asked refuses `-c`, exit status 1. It asks nothing on a terminal; off one it needs `--yes`, otherwise it shows the plan and exits 2. A new user has no password. Their admin rights ask their password, so they can't use sudo (or doas) until root runs `passwd <name>`. With `-n` it shows the plan. A key that isn't one is refused, exit status 1, and no one is created. `-c -d` creates the users first, then runs `-d`, which goes on if another admin can still log in and become root; a new user counts only with `adminNoPassword: true`.
+- **`hardn -c -u <name>` creates that one user:** as listed where `<name>` is in `users`; otherwise an admin with no key, with a warning that they can't log in. `-u` does nothing without `-c`.
 - **`-c` changes sshd for one thing only:** where hardn's list of allowed users is in force, it adds the new user to it. See [SSH Configuration](#ssh-configuration).
-- **Admin rights without a password are opt-in.** By default the rule hardn writes for a new admin asks their password (sudo's plain rule, doas's `persist`). `adminNoPassword: true` makes `-c` and Run All write the no-password rule (`NOPASSWD`, `nopass`), and makes no the default of Create User's "Require password for admin rights?".
+- **Admin rights without a password are opt-in.** By default the rule hardn writes for a new admin asks their password (sudo's plain rule, doas's `persist`). `adminNoPassword: true` on a user's entry makes `-c` and Run All write that user the no-password rule (`NOPASSWD`, `nopass`), and makes no the default of Create User's "Require password for admin rights?".
 - **Create User offers to set the password.** After yes to "Require password for admin rights?" it asks "Set <name>'s password now?" and runs `passwd <name>` on your terminal once the user is created. The password is typed to `passwd`, never to hardn. `-c` and Run All set none.
 - **Grant admin rights asks the user's password too.** For a user with none, the rights wait until `passwd <name>` sets one. Manage User's "Don't ask password" removes the question for one user.
 - **`sudoNoPassword` is retired.** Every hardn.yml an older hardn saved holds `sudoNoPassword: true`, so hardn never takes it as the opt-in. `false` warns: "hardn.yml's sudoNoPassword isn't used".
@@ -233,9 +244,9 @@ The main menu's SSH (2) shows root login, password login, the SSH port and who i
   - **Nothing is offered** where `AllowUsers` or `DenyUsers` is set in another file or a `Match` block, or `AllowGroups` or `DenyGroups` is set anywhere. The screen names the file.
   - **The review warns** of accounts with SSH keys that the list leaves out, and where root can no longer log in.
   - **On Proxmox VE root stays in the line**, for the cluster. It is not in hardn.yml.
-  - **Use hardn.yml's list** is offered where `sshAllowedUsers` names users and sshd's list isn't those names plus the file's `username` (never `-u`'s).
-  - **Removing `username`'s name doesn't last.** Run All adds it again, and the review says so. Change `username` too.
-- **Run All sets the list** where `sshAllowedUsers` names users: its names plus `username`. It adds names and never removes one. See [What Run All reads](#what-run-all-reads).
+  - **Use hardn.yml's list** is offered where `sshAllowedUsers` names users and sshd's list isn't those names plus the users in `users` found as asked. It isn't offered where `users` is not valid.
+  - **Removing a user listed in `users` doesn't last** where Run All creates them or finds them as asked. Run All adds them again, and the review says so. Remove them from `users` too.
+- **Run All sets the list** where `sshAllowedUsers` names users: its names plus the users in `users` it creates or finds as asked. It adds names and never removes one. See [What Run All reads](#what-run-all-reads).
 - **A user hardn creates joins the list.** Where hardn's `AllowUsers` line is in force, Create User, `-c` and Run All add the new user to it in the same plan, and Create User and `-c` add the name to `sshAllowedUsers`. Adding a name locks no one out, so no hostname is typed and nothing waits for `hardn confirm`. Where the list is one hardn doesn't change, the user is created and the plan says "<name> isn't in Allowed Users".
 - **`sshAllowedUsers` is used again.** Earlier releases didn't use it, and a file may still hold an old list. Where hardn.yml sets it, hardn says so at start: "hardn.yml's sshAllowedUsers is used again". Check the list is the one you want before using it. A value that is no list of plain names isn't used, and hardn says why.
 - **`sshPort` is Change SSH port's default.** **`sshConfigFile` is read by Move old settings alone**, to find hardn's old file.
@@ -342,7 +353,7 @@ configureDns: false                 # Run All: true sets the nameservers
 
 The main menu's Run All (6) and `hardn -r` plan these keys' changes as one plan:
 
-- **`username` and `sshKeys`:** creates the user with admin rights and the keys, as `-c`. A user already there is left to User Management unless they are an admin with every key.
+- **`users`:** creates every listed user who has no account, each with admin rights and their keys, in one plan. A user already there is left to User Management unless they are an admin with every listed key, and the row says so: "Create carol. User Management's: george". Anything else wrong with one user, such as a key that isn't one, refuses the row and names the user. Run All never removes a user or a key.
 - **`permitRootLogin`:** sets sshd's `PermitRootLogin`, and only tightens it.
   - `"no"` (or `false`): turns root login off.
   - `"prohibit-password"`: root by key only. `"forced-commands-only"`: root by a key with a forced command only. Each is set where sshd has `yes`. Where sshd has `no` or the other of the two, nothing changes, and the row says so: "Stricter already: root login off", "Left as it is: root key-only".
@@ -360,12 +371,12 @@ The main menu's Run All (6) and `hardn -r` plan these keys' changes as one plan:
 - **`ntpServers`:** sets them on the host's time service, as NTP Settings' Set servers. With none the row is not listed. Run All never removes them.
 - **`kernel: true`:** sets the kernel settings below hardn's baseline, as Kernel Settings' Apply settings. When false the row is not listed, and in a container never. Run All never removes them.
 - **`sshPort`:** compared with the port sshd listens on; never changed. Saving it from the menu doesn't change sshd either.
-- **`sshAllowedUsers`:** sets who can log in over SSH: its names plus `username`. With none the row is not listed.
+- **`sshAllowedUsers`:** sets who can log in over SSH: its names plus the users in `users` that Run All creates or finds as asked. A listed user left to User Management is not added. With none the row is not listed.
   - **No list in sshd:** Run All sets it. **hardn's list there:** it adds the missing names.
   - **It never removes a name.** A name sshd's list has and hardn.yml lacks stays, and the row says "sshd also allows deploy". Remove it under SSH, Allowed users.
   - **With root login off in the same run**, both are one change of `00-hardn.conf`, with one confirm.
   - **It waits for the next Run All** where the firewall is enabled or openssh upgraded in the same run, and where the list would start with no admin yet who can log in by key and become root: the user this run creates doesn't count until they exist.
-  - **Refused** as under SSH, Allowed users: a list that leaves you out, a list set in another file, an entry that is no plain name.
+  - **Refused** as under SSH, Allowed users: a list that leaves you out, a list set in another file, an entry that is no plain name. Also where `users` is not valid.
 - **No key, on Alpine:** where sshd lacks the fix for CVE-2026-123158, upgrades openssh, then reloads sshd. Root login off, the firewall and creating a user refused for the CVE then wait for the next run.
 - **`enableBackups` and `backupPath`:** the plan's backups.
 
@@ -440,8 +451,10 @@ https://linux-audit.com/ssh/audit-and-harden-your-ssh-configuration/#do-not-use-
    ```yaml
    sshPort: 2208                    # Non-standard SSH port (security measure; Default: 22)
    permitRootLogin: "no"
-   sshKeys:
-     - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI... george@example.com"
+   users:
+     - name: george
+       sshKeys:
+         - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI... george@example.com"
    ```
 <!-- provide guide on creating and using SSH keys -->
 

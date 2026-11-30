@@ -544,7 +544,7 @@ var usrHosts = []string{"debian13", "ubuntu2604", "alpine323", "legacy", "hardn"
 	"alpine-locked", "yml-missing", "not-read", "root-login", "debian-nopam", "alpine-stray", "group-home", "pve9", "no-sudo"}
 
 // usrYML is hardn.yml naming a user the host does not have.
-const usrYML = "username: deploy\nsudoNoPassword: true\nsshKeys:\n  - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB deploy@ci\n"
+const usrYML = "users:\n  - name: deploy\n    sshKeys:\n      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB deploy@ci\nsudoNoPassword: true\n"
 
 // newHost is the host name names, as the gallery's note for it says, with
 // hardn's environment there: run through george's sudo, or doas.

@@ -73,18 +73,30 @@ func usrTestKey(seed byte, comment string) string {
 	return "ssh-ed25519 " + base64.StdEncoding.EncodeToString(blob) + " " + comment
 }
 
-// withKeys rewrites h's hardn.yml with username alice and sshKeys keys,
+// withKeys rewrites h's hardn.yml with one user listed, carol, with keys,
 // and returns it as hardn reads it.
 func withKeys(t *testing.T, h *usrTestHost, keys ...string) *config.Config {
 	t.Helper()
-	yml := "username: alice\nsshKeys:"
-	if len(keys) == 0 {
-		yml += " []"
+	return withUsers(t, h, usersEntry("carol", keys...))
+}
+
+// usersEntry is one entry of hardn.yml's users: name, with keys.
+func usersEntry(name string, keys ...string) string {
+	yml := "  - name: " + name + "\n"
+	if len(keys) > 0 {
+		yml += "    sshKeys:\n"
 	}
-	yml += "\n"
 	for _, k := range keys {
-		yml += "  - " + strconv.Quote(k) + "\n"
+		yml += "      - " + strconv.Quote(k) + "\n"
 	}
+	return yml
+}
+
+// withUsers rewrites h's hardn.yml with users the entries, and returns it
+// as hardn reads it.
+func withUsers(t *testing.T, h *usrTestHost, entries ...string) *config.Config {
+	t.Helper()
+	yml := "users:\n" + strings.Join(entries, "")
 	h.AddFile(dnsTestYML, []byte(yml), 0o644, 0, 0)
 	cfg, err := config.Read(context.Background(), h, dnsTestYML)
 	if err != nil {
@@ -98,7 +110,7 @@ func withKeys(t *testing.T, h *usrTestHost, keys ...string) *config.Config {
 const usrTestSudoers = "Defaults\tenv_reset\nroot\tALL=(ALL:ALL) ALL\n%sudo\tALL=(ALL:ALL) ALL\n\n@includedir /etc/sudoers.d\n"
 
 // newUsersHost returns the host, and hardn.yml as hardn reads it there
-// (newDNSHost's: username alice, Create's default).
+// (newDNSHost's: one user listed, alice).
 func newUsersHost(t *testing.T) (*usrTestHost, *config.Config) {
 	t.Helper()
 	d, cfg := newDNSHost(t, "debian13", dnsTestList)
@@ -169,7 +181,7 @@ func (h *usrTestHost) useradd(argv []string) hostfake.Response {
 			mkHome = true
 		}
 	}
-	uid := usrTestUID
+	uid := usrTestUID + len(h.commands("useradd")) - 1 // each new user the next uid
 	add := func(file, line string, mode fs.FileMode, gid int) {
 		data, _ := h.ReadFile(context.Background(), file)
 		h.AddFile(file, append(data, line+"\n"...), mode, 0, gid)
@@ -304,10 +316,11 @@ func runC(t *testing.T, h *usrTestHost, cfg *config.Config, setup func(*dnsSeams
 // TestCreateUserFlag: -c plans and applies the User control's Create
 // through the engine, without a question, as -g applies DNS's (refactor
 // plan slice 5, unit (d); gallery-users.md §5, decision 6 (a), adopted
-// 2026-11-03): the user -u names, else hardn.yml's username (decision 7
-// (a)), with admin rights asking the user's password and no key, the
+// 2026-11-03): the user -u names, else hardn.yml's users
+// (design-users-list.md, decision 4 (a)), with admin rights asking the
+// user's password and no key, the
 // plan's USERS_NO_KEY and USERS_PASSWORD_NOT_SET findings said; with
-// hardn.yml's adminNoPassword true, the opt-in, asking none (the
+// the entry's adminNoPassword true, the opt-in, asking none (the
 // maintainer, 2026-11-11); useradd run, hardn's grant written, exit
 // status 0. -n -c the plan alone, nothing run or written, 3. A name taken,
 // one useradd would refuse, or one whose home is there: the control's
@@ -320,7 +333,7 @@ func TestCreateUserFlag(t *testing.T) {
 		name    string
 		args    []string
 		home    bool // /home/carol already there
-		nopass  bool // hardn.yml's adminNoPassword: true
+		nopass  bool // hardn.yml lists carol, adminNoPassword: true
 		code    int  // the exit status; 0: hardn did not exit
 		said    []string
 		applied string // the user created; "" none
@@ -329,7 +342,7 @@ func TestCreateUserFlag(t *testing.T) {
 			said: []string{"Create user carol", "Let carol use sudo", "Operation Successful", "Without a key, carol can't log in", "USERS_NO_KEY", "carol can't use sudo until a password is set: run passwd carol", "USERS_PASSWORD_NOT_SET"}},
 		{name: "-c -u carol, adminNoPassword", args: []string{"--yes", "-c", "-u", "carol"}, applied: "carol", nopass: true,
 			said: []string{"Create user carol", "Let carol use sudo", "Operation Successful"}},
-		{name: "-c: hardn.yml's username", args: []string{"--yes", "-c"}, applied: "alice",
+		{name: "-c: hardn.yml's user", args: []string{"--yes", "-c"}, applied: "alice",
 			said: []string{"Create user alice", "Let alice use sudo", "Operation Successful"}},
 		{name: "-n -c -u carol", args: []string{"-n", "-c", "-u", "carol"}, code: 3,
 			said: []string{"Create user carol", "Let carol use sudo", "No actual changes were made to your system."}},
@@ -343,7 +356,9 @@ func TestCreateUserFlag(t *testing.T) {
 			if tc.home {
 				h.AddDir("/home/carol", 0o755, 0, 0)
 			}
-			cfg.AdminNoPassword = tc.nopass
+			if tc.nopass {
+				cfg.Users = append(cfg.Users, config.User{Name: "carol", AdminNoPassword: true})
+			}
 			yml, sshdConfig := h.content(dnsTestYML), h.content(sshd.MainConfig)
 			r, s := runC(t, h, cfg, nil, tc.args...)
 			report := stripANSI(s.out.String())
@@ -479,7 +494,7 @@ func TestCreateUserNoName(t *testing.T) {
 				loadConfig = func(string) (*config.Config, error) { return config.DefaultConfig(), nil }
 				loadExisting = loadConfig // -n's
 			}, args...)
-			if !r.ended || r.code != 1 || !strings.HasSuffix(flat(r.stderr), "Operation Failed Please specify a username with -u flag or in the configuration file.") || r.stdout != "" {
+			if !r.ended || r.code != 1 || !strings.HasSuffix(flat(r.stderr), "Operation Failed Name a user with -u, or list users in hardn.yml.") || r.stdout != "" {
 				t.Errorf("ended %v with %d; stdout:\n%s\nstderr:\n%s", r.ended, r.code, r.stdout, r.stderr)
 			}
 		})

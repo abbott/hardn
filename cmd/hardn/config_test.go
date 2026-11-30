@@ -29,9 +29,7 @@ const configReport = `# Configuration ##########################################
 
   Users --------------------------------------------------------
 
-   -  username             alice
-   -  adminNoPassword      false (default)
-   -  sshKeys              None (default)
+   -  users                alice (no key)
 
   SSH ----------------------------------------------------------
 
@@ -138,7 +136,7 @@ func TestConfigCommand(t *testing.T) {
 		}, nil, []string{"   -  Path                 None found\n", "   -  hardn is using its defaults.\n", "   -  sshPort              22 (default)\n"}, "From"},
 		{"-f, not there", nil, []string{"-f", missing}, []string{missing, "not found", "   -  From                 -f\n", "   -  hardn is using its defaults.\n", "   -  sshPort              22 (default)\n"}, "2020"},
 		{"HARDN_CONFIG, not there", func() { t.Setenv("HARDN_CONFIG", missing) }, nil, []string{"not found", "   -  From                 HARDN_CONFIG\n", "   -  hardn is using its defaults.\n"}, "2020"},
-		{"-n and -u change nothing", onSearchPath, []string{"-n", "-u", "carol"}, []string{"   -  username             alice\n", "   -  dryRun               false (default)\n"}, "carol"},
+		{"-n and -u change nothing", onSearchPath, []string{"-n", "-u", "carol"}, []string{"   -  users                alice (no key)\n", "   -  dryRun               false (default)\n"}, "carol"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			s := &readerSeams{}

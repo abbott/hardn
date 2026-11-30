@@ -11,6 +11,7 @@ import (
 	"github.com/abbott/hardn/pkg/engine/controls/sshchange"
 	"github.com/abbott/hardn/pkg/engine/controls/users"
 	"github.com/abbott/hardn/pkg/engine/logview"
+	"github.com/abbott/hardn/pkg/host"
 	"github.com/abbott/hardn/pkg/host/detect"
 	"github.com/abbott/hardn/pkg/screens/screenkit"
 	"github.com/abbott/hardn/pkg/ui/component"
@@ -50,7 +51,7 @@ func (r *runner) usersScreen(ctx context.Context) error {
 func (r *runner) drawUsers(ctx context.Context) nav.Screen {
 	rd, err := sshchange.Read(ctx, r.o.System, r.o.Facts, r.o.Config, r.o.Session, r.o.Getenv)
 	h := reading{Reading: rd, err: err}
-	view := usersView(h, r.cfg)
+	view := usersView(ctx, r.o.System, h, r.cfg)
 	sub := view.SubMenu()
 	actions := map[string]func() error{
 		screen.SSHUsersAdd:    func() error { return r.addUser(ctx, h) },
@@ -69,9 +70,10 @@ func (r *runner) drawUsers(ctx context.Context) nav.Screen {
 // lists and where they are set, with the control's refusal as the note,
 // where hardn changes nothing here (sshchange.Reading.UsersRefusal); else
 // hardn's names, each marked, Remove a user's names, and hardn.yml's list
-// (sshAllowedUsers' names and username, as Run All sets it) where it holds
+// (sshAllowedUsers' names and the listed users found as asked, as Run All
+// sets it) where it holds
 // names and they are not sshd's.
-func usersView(h reading, cfg *config.Config) screen.SSHUsers {
+func usersView(ctx context.Context, sys host.System, h reading, cfg *config.Config) screen.SSHUsers {
 	if h.notRead() {
 		return screen.SSHUsers{Rows: []component.KeyValue{{Key: screen.SSHUsersKey, Value: cantRead, State: component.ValueUnknown}},
 			Note: screenkit.RefusalWords(h.UsersRefusal())}
@@ -86,17 +88,16 @@ func usersView(h reading, cfg *config.Config) screen.SSHUsers {
 	if len(v.Rows) == 0 {
 		v.Rows = []component.KeyValue{{Key: anyone}}
 	}
-	if cfg != nil {
-		// hardn.yml's list is what Run All sets from the file: the key's
-		// names and the file's username, never -u's
-		// (config.AllowedUsersFile; design-allowed-users.md, B3).
-		if want, err := cfg.AllowedUsersFile(); err == nil {
-			if h.PVE {
-				want = slices.DeleteFunc(want, func(n string) bool { return n == "root" })
-			}
-			if len(want) > 0 && !sameNames(want, v.Remove) {
-				v.File = want
-			}
+	// hardn.yml's list is what Run All sets from the file: the key's
+	// names and the listed users found as asked
+	// (sshchange.Reading.FileList; design-users-list.md, decision 5 (a)).
+	// Not offered where users is not valid or the accounts are not read.
+	if want, err := h.FileList(ctx, sys, cfg); err == nil {
+		if h.PVE {
+			want = slices.DeleteFunc(want, func(n string) bool { return n == "root" })
+		}
+		if len(want) > 0 && !sameNames(want, v.Remove) {
+			v.File = want
 		}
 	}
 	return v

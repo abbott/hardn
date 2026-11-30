@@ -564,7 +564,7 @@ Each primitive's stable kind code, upper case under its prefix (`SSHD_`, `PVE_`,
 | `SSH_USERS_NO_ACCOUNT` | a name in the allowed users has no local account |
 | `SSH_USERS_ROOT_LEFT_OUT` | the allowed users leave root out, so root can no longer log in over SSH |
 | `SSH_USERS_ROOT_LOGIN_OFF` | root is in the allowed users while root login is off |
-| `SSH_USERS_USERNAME_RETURNS` | the user removed from the allowed users is hardn.yml's `username`, which Run All adds again |
+| `SSH_USERS_USERNAME_RETURNS` | the user removed from the allowed users is one of hardn.yml's `users`, whom Run All adds again |
 | `SSH_USERS_NEW_NOT_LISTED` | a user hardn creates isn't in the allowed users, and is not added to them: the list is one hardn doesn't change, or another change of the same Run All changes sshd |
 | `PVE_ROOT_KEY_ONLY` | PermitRootLogin set to prohibit-password: root key-only, as Proxmox VE clustering needs |
 | `PVE_ROOT_ALLOWED` | root added to AllowUsers, so that it stays reachable by key |
@@ -684,7 +684,7 @@ A public interface (brief §2, decided): `0`, `1`, `2`, `3`, `130`, and no other
 
 `pkg/ui/prompt`'s `ExitInterrupted` is the same 130 (`TestExitStatuses`).
 
-**Every operation flag** (`-g`, `-c`, `-d`, `-w`, `-r`) runs on the engine and exits with this function's status, its human report (§7) on stdout. **A dry run** (`-n`, or hardn.yml's `dryRun: true` with no `-n`/`--dry-run` given; `--dry-run=false` turns it off) makes each flag a plan (`mode` `plan`): 3 with changes to make, 0 with none, 1 refused ([dryrun-mode.md](../engine/dryrun-mode.md)). **Several flags in one invocation** run in order, `-c`, `-d`, `-w`, `-g`, then `-p`, and hardn's status is the worst of theirs: a 1 or a 2 over a 3, a 3 over a 0 (`runStatus`, `cmd/hardn/rootcheck.go`). Other statuses outside this function: not root, an OS hardn refuses, a hardn.yml that does not load, or `-c` with no username, is 1 before anything runs; `hardn confirm` exits 1 when it does not confirm, and `hardn rollback` 1 when it refuses.
+**Every operation flag** (`-g`, `-c`, `-d`, `-w`, `-r`) runs on the engine and exits with this function's status, its human report (§7) on stdout. **A dry run** (`-n`, or hardn.yml's `dryRun: true` with no `-n`/`--dry-run` given; `--dry-run=false` turns it off) makes each flag a plan (`mode` `plan`): 3 with changes to make, 0 with none, 1 refused ([dryrun-mode.md](../engine/dryrun-mode.md)). **Several flags in one invocation** run in order, `-c`, `-d`, `-w`, `-g`, then `-p`, and hardn's status is the worst of theirs: a 1 or a 2 over a 3, a 3 over a 0 (`runStatus`, `cmd/hardn/rootcheck.go`). Other statuses outside this function: not root, an OS hardn refuses, a hardn.yml that does not load, or `-c` with no user named or listed, is 1 before anything runs; `hardn confirm` exits 1 when it does not confirm, and `hardn rollback` 1 when it refuses.
 
 **`hardn check`** exits by the same statuses (`output.CheckExit`, §1.11): 0 with no difference from the baseline, and for `--accept` once the baseline is saved; 3 with a difference, in either direction; 1 on an error, with no baseline, with one that is not read or of another format, and for a user other than root; 2 for a refused flag; 130 interrupted.
 
@@ -757,7 +757,7 @@ The record has the nine fields, `changes`, `status` and `findings` empty; `host`
 
 ## 5. What `cmd/hardn` does with this today
 
-- **hardn.yml's warnings**, on **stderr**, once, as it loads, as one Warning callout: a value in a deprecated form, with the file and line and what to write instead (refactor plan §3.17's bool `permitRootLogin`: `true`, `false`, or YAML 1.1's `on`, `Off`, `Yes`; `permitRootLogin: "without-password"`, read as `"prohibit-password"`; `disableRootSSH: true` and v0.3.2's `disableRoot: true`, read as `permitRootLogin: "no"`), and each key set to a value nothing reads (such as `logFile` naming another path, `sudoNoPassword: false`, the ufw policies). For a bool `permitRootLogin` it says, after the file's path:
+- **hardn.yml's warnings**, on **stderr**, once, as it loads, as one Warning callout: a value in a deprecated form, with the file and line and what to write instead (refactor plan §3.17's bool `permitRootLogin`: `true`, `false`, or YAML 1.1's `on`, `Off`, `Yes`; `permitRootLogin: "without-password"`, read as `"prohibit-password"`; `disableRootSSH: true` and v0.3.2's `disableRoot: true`, read as `permitRootLogin: "no"`; `username`, `sshKeys` and `adminNoPassword`, read as one entry of `users`), and each key set to a value nothing reads (such as `logFile` naming another path, `sudoNoPassword: false`, the ufw policies). For a bool `permitRootLogin` it says, after the file's path:
 
   ```text
   permitRootLogin: false (line 12) is deprecated; write "no", which means the same
@@ -772,9 +772,16 @@ The record has the nine fields, `changes`, `status` and `findings` empty; `host`
 
   `disableRoot` is warned in the same words, with its own name.
 
+  For `username`, `sshKeys` and `adminNoPassword`, each one the file sets, and for one beside a `users` with an entry, which is the one used ([design-users-list.md](../engine/design-users-list.md), decision 1):
+
+  ```text
+  username (line 6) is deprecated; write users, a list
+  username (line 6) is deprecated; users, which this file sets too, is used
+  ```
+
   In the JSON document a deprecated value is a finding, `CONFIG_DEPRECATED_VALUE`; nothing else repeats the warning. The value still works. The main menu does not clear the screen as it opens when hardn.yml warned, so the warning stays above it.
 - **Colour:** stdout and stderr are each styled by their own detection (`term.Detect`): a stream that is not a terminal is plain, as with `--plain` or `HARDN_PLAIN`: no animation, ASCII symbols, and no colour. `NO_COLOR` and `TERM=dumb` turn colour off too. `--color=always` colours a stream whatever else holds; `--color=never` (`--no-color`, deprecated) never does. Under the systemd timer `hardn rollback`'s streams are the journal, under the OpenRC sleeper the null device, so its lines there carry no escape codes ([vmtest.md](../safety/vmtest.md) §4.9).
-- **The operation flags:** the human report of §7 on stdout and the exit statuses of §3; on a terminal a plan with no lockout risk applies without a question; off one, only with `--yes` (§6). With `--output json` and one of `-c`, `-d`, `-w`, `-g` or `-r`, stdout is the run's document alone, the one its audit record holds, and nothing is asked (§6). Refused, exit 2, nothing run: a format other than `json`, no operation flag, more than one, `-p` and `-v`. A refusal before the plan (not root, an OS hardn refuses, a hardn.yml that doesn't load, `-c` with no username, `-r`'s change pending or host not read) prints no document: stdout is empty and the refusal is on stderr. Goldens: `cmd/hardn/testdata/json/`.
+- **The operation flags:** the human report of §7 on stdout and the exit statuses of §3; on a terminal a plan with no lockout risk applies without a question; off one, only with `--yes` (§6). With `--output json` and one of `-c`, `-d`, `-w`, `-g` or `-r`, stdout is the run's document alone, the one its audit record holds, and nothing is asked (§6). Refused, exit 2, nothing run: a format other than `json`, no operation flag, more than one, `-p` and `-v`. A refusal before the plan (not root, an OS hardn refuses, a hardn.yml that doesn't load, `-c` with no user named or listed, `-r`'s change pending or host not read) prints no document: stdout is empty and the refusal is on stderr. Goldens: `cmd/hardn/testdata/json/`.
 - **`hardn system-details --output json`** (§1.10), **`--output markdown`** (§8), and `-p`'s exit statuses.
 - **`hardn check`** and **`hardn check --accept`**, as text or with `--output json` (§1.11).
 - **After a change applied on a host with a baseline**, the report ends with "Run `sudo hardn check --accept` to keep this as the baseline." ("Once confirmed, run ..." for a change waiting for confirmation): the host no longer matches the baseline until it is accepted again. It is not in the JSON document.

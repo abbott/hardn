@@ -40,8 +40,11 @@ const (
 	// notValid is a syslogServers or an ntpServers that names a server hardn
 	// does not set.
 	notValid = "Not valid"
+	noKey    = "no key"
 	oneKey   = "1 key"
 	manyKey  = "%d keys"
+	// noPassword marks a user whose entry sets adminNoPassword.
+	noPassword = "adminNoPassword"
 )
 
 // Options is what the Configuration screen runs with: what cmd/hardn has when its
@@ -139,7 +142,9 @@ func Print(o PrintOptions) error {
 // null keeps the default, as the loader reads it, and so does an empty
 // confirmTimeout; permitRootLogin's is what hardn.yml asks (Config.RootLoginAsked),
 // the deprecated disableRootSSH: true as "no", and "Not set" where it asks nothing.
-// sshKeys is a count, never a key.
+// users is the users hardn.yml lists (Config.UserList), the deprecated
+// username, sshKeys and adminNoPassword as one where users has none, each
+// with a count of their keys, never a key.
 // Every string of the file's is made safe to show (logview.Safe).
 func View(cfg *config.Config, found config.Found) screen.Config {
 	v := screen.Config{Values: map[string]screen.ConfigValue{}}
@@ -157,8 +162,11 @@ func View(cfg *config.Config, found config.Found) screen.Config {
 	v.Path = logview.Safe(v.Path)
 	for k, t := range texts(cfg) {
 		set := cfg.FileSets(k) && (k != "confirmTimeout" || cfg.ConfirmTimeout != "")
-		if k == config.RootLoginKey {
+		switch k {
+		case config.RootLoginKey:
 			_, set = cfg.RootLoginAsked()
+		case config.UsersKey:
+			set = set || len(cfg.UserList()) > 0 // the deprecated keys' user
 		}
 		v.Values[k] = screen.ConfigValue{Text: logview.Safe(t), Set: set}
 	}
@@ -166,22 +174,15 @@ func View(cfg *config.Config, found config.Found) screen.Config {
 	return v
 }
 
-// texts are cfg's values as the screen words them, by key (screen.ConfigKeys). Two
-// are the file's own, not the session's: dryRun, which -n sets for the session
-// (Config.FileDryRun), and username, which -u does (Config.FileUsername).
+// texts are cfg's values as the screen words them, by key (screen.ConfigKeys).
+// dryRun is the file's own, not the session's, which -n sets
+// (Config.FileDryRun).
 func texts(cfg *config.Config) map[string]string {
 	list := func(items []string) string {
 		if len(items) == 0 {
 			return none
 		}
 		return fmt.Sprintf("%d: %s", len(items), strings.Join(items, ", "))
-	}
-	sshKeys := none
-	switch n := len(cfg.SshKeys); {
-	case n == 1:
-		sshKeys = oneKey
-	case n > 1:
-		sshKeys = fmt.Sprintf(manyKey, n)
 	}
 	profiles := none
 	if len(cfg.UfwAppProfiles) > 0 {
@@ -196,8 +197,8 @@ func texts(cfg *config.Config) map[string]string {
 		timeout = strings.TrimSuffix(revert.DefaultTimeout.String(), "0s") // "3m"
 	}
 	return map[string]string{
-		"username": cfg.FileUsername(), "adminNoPassword": strconv.FormatBool(cfg.AdminNoPassword), "sshKeys": sshKeys,
-		"sshPort": strconv.Itoa(cfg.SshPort), config.RootLoginKey: rootLogin(cfg), "sshConfigFile": cfg.SshConfigFile,
+		config.UsersKey: users(cfg),
+		"sshPort":       strconv.Itoa(cfg.SshPort), config.RootLoginKey: rootLogin(cfg), "sshConfigFile": cfg.SshConfigFile,
 		"sshAllowedUsers":    allowedUsers(cfg),
 		"enableUfwSshPolicy": strconv.FormatBool(cfg.EnableUfwSshPolicy), "ufwAppProfiles": profiles, "ufwTrustedInterfaces": list(cfg.UfwTrustedInterfaces),
 		"configureDns": strconv.FormatBool(cfg.ConfigureDns), "nameservers": list(cfg.Nameservers),
@@ -215,6 +216,40 @@ func texts(cfg *config.Config) map[string]string {
 func rootLogin(cfg *config.Config) string {
 	r, _ := cfg.RootLoginAsked()
 	return string(r)
+}
+
+// users is hardn.yml's users as its row says them, "george (1 key), carol
+// (2 keys, adminNoPassword)"; None with none; notValid where they do not
+// pass config's check (Users.Resolve), which Run All refuses.
+func users(cfg *config.Config) string {
+	list := cfg.UserList()
+	switch _, err := list.Resolve(); {
+	case err != nil:
+		return notValid
+	case len(list) == 0:
+		return none
+	}
+	var out []string
+	for _, u := range list {
+		out = append(out, u.Name+" ("+userAbout(u)+")")
+	}
+	return strings.Join(out, ", ")
+}
+
+// userAbout is what a listed user's row says beside the name: their keys,
+// counted, and adminNoPassword where the entry sets it.
+func userAbout(u config.User) string {
+	about := noKey
+	switch n := len(u.SshKeys); {
+	case n == 1:
+		about = oneKey
+	case n > 1:
+		about = fmt.Sprintf(manyKey, n)
+	}
+	if u.AdminNoPassword {
+		about += ", " + noPassword
+	}
+	return about
 }
 
 // logServers is syslogServers as its row says the servers, addresses

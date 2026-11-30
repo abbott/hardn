@@ -52,7 +52,7 @@ func (r RootLogin) Valid() bool { return slices.Contains(RootLogins(), r) }
 // the caller shows it as a warning (brief §4: add the new form, and
 // deprecate the old one with a warning).
 type Deprecation struct {
-	Key   string // permitRootLogin, disableRootSSH, disableRoot, enableUnattendedUpgrades
+	Key   string // permitRootLogin, disableRootSSH, disableRoot, enableUnattendedUpgrades, username, sshKeys, adminNoPassword
 	Line  int    // the value's line in the file, 1-based
 	Found string // the value as written, such as false
 	Use   string // what to write instead, which means the same, such as "no"; for a key renamed or replaced, the new key's name
@@ -64,12 +64,18 @@ type Deprecation struct {
 	// permitRootLogin: "no").
 	Replaced bool
 	Value    string
+	// List: Key is deprecated for the list Use, which holds entries
+	// (username, sshKeys and adminNoPassword for users): Key's value is read
+	// as one entry, or with Shadowed not read.
+	List bool
 }
 
 // String is the warning to show for d.
 func (d Deprecation) String() string {
 	switch {
-	case d.Replaced && d.Shadowed:
+	case d.List && !d.Shadowed:
+		return fmt.Sprintf("%s (line %d) is deprecated; write %s, a list", d.Key, d.Line, d.Use)
+	case (d.Replaced || d.List) && d.Shadowed:
 		return fmt.Sprintf("%s (line %d) is deprecated; %s, which this file sets too, is used", d.Key, d.Line, d.Use)
 	case d.Replaced:
 		return fmt.Sprintf("%s (line %d) is deprecated; write %s: %q, which means the same", d.Key, d.Line, d.Use, d.Value)
@@ -216,11 +222,10 @@ type loaded struct {
 	retired           []string // the keys of retired the file sets (readRetired)
 	// set is the file's top-level keys that have a value, by key, each with
 	// its value as a word where it is one (readSet); nil for no file.
-	set      map[string]string
-	path     string // the absolute path LoadConfig read or created; "" for none
-	sum      string // the SHA-256 of the bytes read there or last saved (LoadedFrom); "" for none
-	username string // username as the file gave it, "" for none (FileUsername)
-	dryRun   bool   // dryRun as the file gave it, its default false included: what SaveConfig writes (dryrun.go)
+	set    map[string]string
+	path   string // the absolute path LoadConfig read or created; "" for none
+	sum    string // the SHA-256 of the bytes read there or last saved (LoadedFrom); "" for none
+	dryRun bool   // dryRun as the file gave it, its default false included: what SaveConfig writes (dryrun.go)
 	// What set the session's mode, and the value it set (ResolveDryRun).
 	source   DryRunSource
 	resolved bool
@@ -289,7 +294,7 @@ func (c *Config) UnmarshalYAML(n *yaml.Node) error {
 			errs = append(errs, strings.ReplaceAll(e, "config.plain", "config.Config"))
 		}
 	}
-	c.loaded.dryRun, c.loaded.username = c.DryRun, c.Username
+	c.loaded.dryRun = c.DryRun
 	if n.Kind == yaml.MappingNode {
 		errs = append(errs, c.readRenamed(n)...)
 	}
@@ -303,6 +308,7 @@ func (c *Config) UnmarshalYAML(n *yaml.Node) error {
 	}
 	if n.Kind == yaml.MappingNode && len(errs) == 0 {
 		c.readDisableRoot(n)
+		c.readOldUser(n)
 	}
 	if len(errs) > 0 {
 		return &yaml.TypeError{Errors: errs}
@@ -468,8 +474,5 @@ func save(ctx context.Context, sys host.System, c *Config, edit func([]byte, *Co
 	}
 	c.loaded.sum = sum(out)
 	c.loaded.set = setOf(out)
-	if slices.Contains(settings, usernameKey) {
-		c.loaded.username = c.Username // the file's now (FileUsername)
-	}
 	return nil
 }

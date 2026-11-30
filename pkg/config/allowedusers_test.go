@@ -110,32 +110,19 @@ func TestAllowedUsersKey(t *testing.T) {
 	}
 }
 
-// TestAllowedUsersAsked: the list hardn.yml asks for is the key's names
-// and username (design-allowed-users.md, B3); username alone asks for no
-// list, and an invalid key is its error.
-func TestAllowedUsersAsked(t *testing.T) {
+// TestOldUser: the deprecated username is the old user only where users
+// has no entry (docs/engine/design-users-list.md §5).
+func TestOldUser(t *testing.T) {
 	for _, tt := range []struct {
-		name     string
-		key      AllowedUsers
-		username string
-		want     []string
-		err      bool
+		c    *Config
+		want string
 	}{
-		{name: "no key", username: "george"},
-		{name: "the key alone", key: AllowedUsers{"alice"}, want: []string{"alice"}},
-		{name: "username added", key: AllowedUsers{"alice"}, username: "george", want: []string{"alice", "george"}},
-		{name: "username there already", key: AllowedUsers{"george", "alice"}, username: "george", want: []string{"george", "alice"}},
-		{name: "an entry that is no name", key: AllowedUsers{"deploy*"}, username: "george", err: true},
+		{nil, ""}, {&Config{}, ""}, {&Config{Username: "george"}, "george"},
+		{&Config{Username: "george", Users: Users{{Name: "carol"}}}, ""},
 	} {
-		t.Run(tt.name, func(t *testing.T) {
-			got, err := (&Config{SshAllowedUsers: tt.key, Username: tt.username}).AllowedUsersAsked()
-			if (err != nil) != tt.err || tt.err && !errors.Is(err, ErrAllowedUsers) || !slices.Equal(got, tt.want) {
-				t.Errorf("got %q, %v; want %q, error %v", got, err, tt.want, tt.err)
-			}
-		})
-	}
-	if got, err := (*Config)(nil).AllowedUsersAsked(); got != nil || err != nil {
-		t.Errorf("nil: %q, %v", got, err)
+		if got := tt.c.OldUser(); got != tt.want {
+			t.Errorf("%+v: OldUser %q, want %q", tt.c, got, tt.want)
+		}
 	}
 }
 
@@ -159,31 +146,9 @@ func TestAllowedUsersNotAList(t *testing.T) {
 			if c.Username != "alice" || len(c.SshAllowedUsers) == 0 {
 				t.Errorf("username %q, key %q", c.Username, c.SshAllowedUsers)
 			}
-			for _, f := range []func() ([]string, error){c.SshAllowedUsers.Resolve, c.AllowedUsersAsked, c.AllowedUsersFile} {
-				if got, err := f(); got != nil || !errors.Is(err, ErrAllowedUsers) || !strings.HasSuffix(err.Error(), tt.why) {
-					t.Errorf("%q, %v; want ErrAllowedUsers, %q", got, err, tt.why)
-				}
+			if got, err := c.SshAllowedUsers.Resolve(); got != nil || !errors.Is(err, ErrAllowedUsers) || !strings.HasSuffix(err.Error(), tt.why) {
+				t.Errorf("%q, %v; want ErrAllowedUsers, %q", got, err, tt.why)
 			}
 		})
-	}
-}
-
-// TestAllowedUsersFile: Run All's list has the user it creates, -u's too;
-// the list hardn.yml itself asks for, the SSH screen's, has the file's
-// username alone.
-func TestAllowedUsersFile(t *testing.T) {
-	c := DefaultConfig()
-	if err := yaml.Unmarshal([]byte("username: alice\nsshAllowedUsers: [george]\n"), c); err != nil {
-		t.Fatal(err)
-	}
-	c.Username = "bob" // -u bob
-	if got, err := c.AllowedUsersAsked(); err != nil || !slices.Equal(got, []string{"george", "bob"}) {
-		t.Errorf("Run All's list %q, %v", got, err)
-	}
-	if got, err := c.AllowedUsersFile(); err != nil || !slices.Equal(got, []string{"george", "alice"}) {
-		t.Errorf("hardn.yml's list %q, %v; -u's name is not the file's", got, err)
-	}
-	if got, err := (*Config)(nil).AllowedUsersFile(); got != nil || err != nil {
-		t.Errorf("nil: %q, %v", got, err)
 	}
 }

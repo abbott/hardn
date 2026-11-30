@@ -16,11 +16,11 @@ func TestConfigEdit(t *testing.T) {
 	for _, k := range ConfigEditKeys() {
 		values[k] = "false"
 	}
-	values["username"], values["sshPort"] = "", "2222"
+	values["users"], values["sshPort"] = "", "2222"
 	sub := ConfigEdit{Values: values}.SubMenu()
 	out := strings.Join(drawn(sub.Render(plainAt(24, false))), "\n")
-	for _, want := range []string{"# Edit a setting ###", "   1) username             Not set\n", "   3) sshPort              2222\n",
-		"  12) enableAutoUpdates    false\n", "   0) Return", "[0-12 or q]:"} {
+	for _, want := range []string{"# Edit a setting ###", "   1) users                Not set\n", "   2) sshPort              2222\n",
+		"  11) enableAutoUpdates    false\n", "   0) Return", "[0-11 or q]:"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("no %q in:\n%s", want, out)
 		}
@@ -28,7 +28,7 @@ func TestConfigEdit(t *testing.T) {
 	if len(sub.Menu.Items) != len(ConfigEditKeys()) || len(strings.Split(out, "\n")) > 20 {
 		t.Errorf("%d items, or a stacked menu:\n%s", len(sub.Menu.Items), out)
 	}
-	for _, k := range []string{"dryRun", "adminNoPassword", "sshConfigFile", "nameservers", "backupPath"} {
+	for _, k := range []string{"dryRun", "username", "sshKeys", "adminNoPassword", "sshConfigFile", "nameservers", "backupPath"} {
 		if strings.Contains(out, k) {
 			t.Errorf("%s in:\n%s", k, out)
 		}
@@ -37,7 +37,8 @@ func TestConfigEdit(t *testing.T) {
 
 // TestConfigList: a list key's screen: a row for each entry, None with
 // none; Remove only where there is an entry, Change protocol only for
-// syslogServers with one; the note a warning row under
+// syslogServers with one; users' Add key with a user and Remove key where
+// one has a key; the note a warning row under
 // the entries; a key's flow under the key's title.
 func TestConfigList(t *testing.T) {
 	sub := ConfigList{Key: "ntpServers"}.SubMenu()
@@ -53,8 +54,23 @@ func TestConfigList(t *testing.T) {
 		sub.Menu.Items[2] != (component.MenuItem{Key: ConfigListChange, Label: "Change protocol"}) || sub.Title.Title != "syslogServers" {
 		t.Errorf("items: %+v", sub)
 	}
-	if keys := (ConfigList{Key: "sshKeys", Entries: []string{"ssh-ed25519 george@laptop-1 SHA256:abc"}}).SubMenu(); keys.Sections[0].Header.Title != "Keys" || keys.Menu.Items[0].Label != "Add key" {
-		t.Errorf("sshKeys: %+v", keys)
+	labels := func(v ConfigList) string {
+		var out []string
+		for _, it := range v.SubMenu().Menu.Items {
+			out = append(out, it.Key+" "+it.Label)
+		}
+		return strings.Join(out, ", ")
+	}
+	if got := labels(ConfigList{Key: "users"}); got != "1 Add user" {
+		t.Errorf("users, none: %s", got)
+	}
+	if got := labels(ConfigList{Key: "users", Entries: []string{"george, no key"}}); got != "1 Add user, 2 Remove user, 3 Add key" {
+		t.Errorf("users, no key: %s", got)
+	}
+	users := ConfigList{Key: "users", Entries: []string{"george, 1 key"}, Keys: true}
+	if got := labels(users); got != "1 Add user, 2 Remove user, 3 Add key, 4 Remove key" || users.SubMenu().Sections[0].Header.Title != "Users" ||
+		users.SubMenu().Sections[0].Rows.Items[0].Key != "User" {
+		t.Errorf("users: %s, %+v", got, users.SubMenu().Sections[0])
 	}
 	if n := len((ConfigList{Key: "ntpServers", Entries: []string{"time.example.net"}}).SubMenu().Menu.Items); n != 2 {
 		t.Errorf("ntpServers has %d items, want Add and Remove alone", n)

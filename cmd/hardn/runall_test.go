@@ -301,8 +301,11 @@ func TestRunAllFlag(t *testing.T) {
 		{name: "nothing asked", yml: "", tty: true, said: []string{"Nothing needs changing."}, unsaid: []string{"Type the hostname"}},
 		{name: "nothing asked off a terminal", yml: "", said: []string{"Nothing needs changing."}, unsaid: []string{rRefusalWords}},
 		{name: "nothing asked, -n", yml: "", dryRun: true, said: []string{"Nothing needs changing."}},
-		{name: "-u names the user", yml: "sshKeys:\n  - \"" + usrTestKey(5, "carol@laptop") + "\"\n", dryRun: true, args: []string{"-u", "carol"}, code: 3,
-			said: []string{"Create user carol", "No actual changes were made to your system."}},
+		// -u is -c's alone: Run All creates hardn.yml's users, never -u's
+		// (design-users-list.md, decision 4 (a)).
+		{name: "-u names no user", yml: "", dryRun: true, args: []string{"-u", "carol"}, said: []string{"Nothing needs changing."}, unsaid: []string{"carol"}},
+		{name: "two users listed", yml: "users:\n  - name: carol\n    sshKeys:\n      - \"" + usrTestKey(5, "carol@laptop") + "\"\n  - name: dave\n", dryRun: true, args: []string{"-u", "bob"}, code: 3,
+			said: []string{"Create user carol", "Let carol use sudo", "Add carol's key", "Create user dave", "Let dave use sudo", "No actual changes were made to your system."}, unsaid: []string{"bob"}},
 	} {
 		args := append([]string{"-r"}, tc.args...)
 		if tc.dryRun {

@@ -11,8 +11,11 @@ import (
 
 // TestExampleUsername: the example configuration, embedded and in the
 // repository, names no default user (refactor plan §3.11, "george"
-// dropped), as the first-run save writes it: username "" (SaveConfig of
-// the defaults), so that -c asks for -u.
+// dropped), as the first-run save writes it: no user listed (SaveConfig of
+// the defaults), so that -c asks for -u. Each shows users, and none of
+// username, sshKeys and adminNoPassword as keys of their own
+// (docs/engine/design-users-list.md, decision 1 (a)); the two examples are
+// the same text.
 func TestExampleUsername(t *testing.T) {
 	repo, err := os.ReadFile(filepath.Join("..", "..", "hardn.yml.example"))
 	if err != nil {
@@ -31,8 +34,21 @@ func TestExampleUsername(t *testing.T) {
 		if err := yaml.Unmarshal([]byte(data), c); err != nil {
 			t.Fatalf("%s: %v", name, err)
 		}
-		if c.Username != "" || strings.Contains(data, `username: "george"`) {
-			t.Errorf("%s: username %q, want none", name, c.Username)
+		if len(c.UserList()) != 0 || len(c.Deprecations()) != 0 {
+			t.Errorf("%s: users %+v, deprecations %v; want none", name, c.UserList(), c.Deprecations())
 		}
+		if !strings.Contains(data, "users:") {
+			t.Errorf("%s: no users", name)
+		}
+		for _, line := range strings.Split(data, "\n") {
+			for _, old := range []string{"username:", "sshKeys:", "adminNoPassword:"} {
+				if strings.HasPrefix(line, old) || strings.HasPrefix(line, "# "+old) {
+					t.Errorf("%s: holds the old key %s", name, line)
+				}
+			}
+		}
+	}
+	if string(repo) != ExampleConfigContent {
+		t.Error("hardn.yml.example is not the embedded example")
 	}
 }

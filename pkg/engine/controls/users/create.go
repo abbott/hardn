@@ -7,6 +7,8 @@ import (
 	"io/fs"
 	"regexp"
 	"slices"
+	"strconv"
+	"strings"
 
 	"github.com/abbott/hardn/pkg/engine"
 	"github.com/abbott/hardn/pkg/engine/controls/ssh"
@@ -262,10 +264,19 @@ func newKeys(n New) ([]authkeys.Key, error) {
 // established, a finding too (bypassRefusal, which SetPassword does not
 // weaken: passwd may fail, leaving "*"). SetPassword's state after is
 // "password set next" for "no password".
-func (r Reading) planCreate(ctx context.Context, sys host.System, n New) ([]engine.Change, error) {
+//
+// named: one of several users (planCreateAll), whose changes' ids carry the
+// name (ChangeFor).
+func (r Reading) planCreate(ctx context.Context, sys host.System, n New, named bool) ([]engine.Change, error) {
 	unknownFix, err := r.checkNew(ctx, sys, n)
 	if err != nil {
 		return nil, err
+	}
+	id := func(base string) string {
+		if named {
+			return ChangeFor(base, n.Name)
+		}
+		return base
 	}
 	shell := "/bin/bash"
 	if r.facts.Platform.Distro == detect.DistroAlpine {
@@ -282,7 +293,7 @@ func (r Reading) planCreate(ctx context.Context, sys host.System, n New) ([]engi
 	}
 	argv = append(argv, n.Name)
 	undo := []string{"userdel", "--remove", n.Name}
-	add := engine.Change{ID: ChangeCreate, Summary: "Create user " + n.Name, Target: accounts.PasswdFile, Commands: []string{host.FormatArgv(argv)},
+	add := engine.Change{ID: id(ChangeCreate), Summary: "Create user " + n.Name, Target: accounts.PasswdFile, Commands: []string{host.FormatArgv(argv)},
 		Stage: engine.StageAccounts, Resources: []string{"accounts"}, StateBefore: "absent", StateAfter: passwordAfter + ", key login",
 		Rollback: engine.Undo{Steps: []revert.Step{{Op: revert.OpRun, Argv: undo, Why: "accounts"}}},
 		// The engine keeps Rollback (userdel --remove) unless Ran's replaces
@@ -320,7 +331,7 @@ func (r Reading) planCreate(ctx context.Context, sys host.System, n New) ([]engi
 			return nil, err
 		}
 		if g != nil {
-			g.Risk, g.After = engine.RiskPlain, []string{ChangeCreate}
+			g.ID, g.Risk, g.After = id(ChangeGrant), engine.RiskPlain, []string{id(ChangeCreate)}
 			if !n.NoPassword && !n.SetPassword {
 				g.Findings = append(g.Findings, passwordNotSet(n.Name, r.toolWord()))
 			}
@@ -356,9 +367,132 @@ func (r Reading) planCreate(ctx context.Context, sys host.System, n New) ([]engi
 				summary += "s" // proposed words
 			}
 			c := keysChange(n.Name, p, []string{"install", "-d", "-m", "700", "-o", n.Name, "-g", n.Name, home + "/.ssh"}, summary)
-			c.After = []string{ChangeCreate}
+			c.ID, c.After = id(ChangeKeys), []string{id(ChangeCreate)}
 			out = append(out, c)
 		}
 	}
 	return out, nil
+}
+
+// planCreateAll plans Create of every user of all in one plan
+// (docs/engine/design-users-list.md, decision 3 (a)): each as planCreate
+// plans one, in all's order, their changes' ids carrying the name
+// (ChangeFor), so that each user has their own account, rights file and
+// authorized_keys, and a failed apply rolls every user's changes back. One
+// user's refusal refuses them all, before anything is written, naming the
+// user where its words do not: a name hardn does not create, a key that
+// is not one. A name twice is fs.ErrInvalid. With skip, a user there as
+// asked is left out, and one there and not as asked is ErrNameTaken (Sort).
+func (r Reading) planCreateAll(ctx context.Context, sys host.System, all []New, skip bool) ([]engine.Change, error) {
+	for i, n := range all {
+		if slices.ContainsFunc(all[:i], func(o New) bool { return o.Name == n.Name }) {
+			return nil, fmt.Errorf("users: %s listed twice: %w", n.Name, fs.ErrInvalid)
+		}
+	}
+	if skip {
+		s, err := r.Sort(ctx, sys, all)
+		if err != nil {
+			return nil, err
+		}
+		if len(s.Left) > 0 {
+			return nil, refuse(codeNameTaken, ErrNameTaken, nil, s.Left[0].Name+" already exists", "")
+		}
+		all = s.Create
+	}
+	var out []engine.Change
+	for _, n := range all {
+		cs, err := r.planCreate(ctx, sys, n, true)
+		if err != nil {
+			return nil, namedRefusal(n.Name, err)
+		}
+		out = append(out, cs...)
+	}
+	return out, nil
+}
+
+// namedRefusal is err, one user's refusal among several, naming the user
+// where its words do not (proposed words): the name's form, and a key
+// that is not one. Any other is as it is: it names the user, or is the
+// host's.
+func namedRefusal(name string, err error) error {
+	var rf *steps.Refusal
+	if !errors.As(err, &rf) {
+		return err
+	}
+	named := *rf
+	switch rf.Code {
+	case codeNameForm:
+		named.Why = strconv.Quote(name) + " isn't a name hardn creates: use lower-case letters, digits, - and _, starting with a letter or _, up to 32"
+	case codeNotKey:
+		named.Why = name + "'s k" + strings.TrimPrefix(rf.Why, "K")
+	default:
+		return err
+	}
+	return &named
+}
+
+// Sorted is Sort's: the users asked for, by how the host has them.
+type Sorted struct {
+	// Create are the users with no account, nor a group of the name.
+	Create []New
+	// AsAsked are the users there as asked: an admin, with every key asked
+	// for in a file sshd reads.
+	AsAsked []string
+	// Left are the users there and not as asked, which hardn does not
+	// change here: User Management's.
+	Left []LeftUser
+}
+
+// LeftUser is a user there and not as asked, with what is missing: "not
+// an admin", "1 key missing"; or "name taken" for a name r does not list
+// (a group's, a system account's).
+type LeftUser struct {
+	Name    string
+	Missing []string
+}
+
+// Sort sorts all, the users asked for, by how the host r read has them
+// (docs/engine/design-users-list.md, decision 3 (a)), reading the accounts
+// again for the names taken. r is Read's, with the keys. A key asked for
+// that does not parse is missing. The error is the accounts'.
+func (r Reading) Sort(ctx context.Context, sys host.System, all []New) (Sorted, error) {
+	var s Sorted
+	db, err := accounts.Read(ctx, sys)
+	if err != nil {
+		return s, err
+	}
+	for _, n := range all {
+		if !slices.ContainsFunc(db.Users, func(u accounts.User) bool { return u.Name == n.Name }) &&
+			!slices.ContainsFunc(db.Groups, func(g accounts.Group) bool { return g.Name == n.Name }) {
+			s.Create = append(s.Create, n)
+			continue
+		}
+		u, ok := r.user(n.Name)
+		if !ok {
+			s.Left = append(s.Left, LeftUser{Name: n.Name, Missing: []string{"name taken"}})
+			continue
+		}
+		var missing []string
+		if n.Admin && u.Admin != detect.Yes {
+			missing = append(missing, "not an admin")
+		}
+		lacks := 0
+		for _, key := range n.Keys {
+			if k, err := ParseKey(key); err != nil || !slices.ContainsFunc(u.Keys, k.Same) {
+				lacks++
+			}
+		}
+		switch {
+		case lacks == 1:
+			missing = append(missing, "1 key missing")
+		case lacks > 1:
+			missing = append(missing, fmt.Sprintf("%d keys missing", lacks))
+		}
+		if len(missing) == 0 {
+			s.AsAsked = append(s.AsAsked, n.Name)
+			continue
+		}
+		s.Left = append(s.Left, LeftUser{Name: n.Name, Missing: missing})
+	}
+	return s, nil
 }

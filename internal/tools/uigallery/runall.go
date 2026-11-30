@@ -58,7 +58,22 @@ func raYML(port int) string { return raYMLFor("george", 1, port) }
 
 // raYMLFor is raYML asking for user, with the key of seed.
 func raYMLFor(user string, seed byte, port int) string {
-	return "username: " + user + "\nsshKeys:\n  - \"" + synthKey(seed, user+"@laptop-1") + "\"\n" +
+	return raYMLUsers("users:\n"+raUser(user, seed, false), port)
+}
+
+// raUser is one entry of hardn.yml's users: user with the key of seed.
+func raUser(user string, seed byte, noPassword bool) string {
+	e := "  - name: " + user + "\n"
+	if noPassword {
+		e += "    adminNoPassword: true\n"
+	}
+	return e + "    sshKeys:\n      - \"" + synthKey(seed, user+"@laptop-1") + "\"\n"
+}
+
+// raYMLUsers is raYML asking for users, the key's lines as the file has
+// them.
+func raYMLUsers(users string, port int) string {
+	return users +
 		fmt.Sprintf("sshPort: %d\n", port) +
 		"nameservers:\n  - \"" + dnsList[0] + "\"\n  - \"" + dnsList[1] + "\"\n" +
 		"enableBackups: true\nbackupPath: /var/backups/hardn\n" +
@@ -68,7 +83,7 @@ func raYMLFor(user string, seed byte, port int) string {
 // raDefaultYML is a hardn.yml that asks Run All for nothing: every key at
 // its default and no permitRootLogin line. Not the file hardn creates,
 // whose permitRootLogin: false asks for root login off.
-const raDefaultYML = "username: \"\"\nsshKeys: []\nsshPort: 22\nnameservers: []\nenableBackups: true\nbackupPath: /var/backups/hardn\n" +
+const raDefaultYML = "users: []\nsshPort: 22\nnameservers: []\nenableBackups: true\nbackupPath: /var/backups/hardn\n" +
 	"enableAutoUpdates: false\nenableUfwSshPolicy: false\nconfigureDns: false\ndisableRootSSH: false\n"
 
 // raResolved writes resolv.conf listing dnsList, as Configure DNS leaves
@@ -106,7 +121,7 @@ func raHosts() []raHost {
 		{name: "container", label: "LXC container", about: "DNS N/A", host: raContainer,
 			note: deb + "debian13 in an LXC container: DNS is the host's; the firewall is checked here. " + yml},
 		{name: "nothing-asked", label: "Nothing asked", about: "No key asks", host: raNothingAsked,
-			note: deb + "debian13 with a hardn.yml that asks nothing: no username, no nameserver, every Run All key false, no permitRootLogin line. The file hardn creates has that line, and asks for root login off."},
+			note: deb + "debian13 with a hardn.yml that asks nothing: no user, no nameserver, every Run All key false, no permitRootLogin line. The file hardn creates has that line, and asks for root login off."},
 		{name: "refused", label: "One refuses", about: "Auto Updates refuses", host: raRefusedHost,
 			note: deb + "debian13 with apt-daily-upgrade.timer disabled by the administrator: Auto Updates refuses; Run All plans the rest (decision 2)."},
 		{name: "pending", label: "Confirm pending", about: "A change waits", host: raPendingHost,
@@ -122,7 +137,7 @@ func raHosts() []raHost {
 
 // raVariants are hosts play opens by name ("runall/<host>") that the menu
 // does not list: Run All's Allowed Users row (design-allowed-users.md, R4,
-// B3 and B4).
+// B3 and B4), and two users listed (design-users-list.md §3).
 func raVariants() []raHost {
 	const deb = hostFQDN + " runs Debian 13. "
 	return []raHost{
@@ -137,6 +152,9 @@ func raVariants() []raHost {
 			h := raResolved(raDebian13()).sshFile(sshd.HardnDropIn, sshAllowedHead+"AllowUsers george deploy\nPermitRootLogin no\n", 0o644)
 			return h.withHardnYML(raYML(22) + "sshAllowedUsers: [alice]\n")
 		}, note: deb + "partial with root login off, 00-hardn.conf's AllowUsers george deploy, and sshAllowedUsers: [alice]: alice is added, deploy stays."},
+		{name: "two-users", host: func() *fakeHost {
+			return raFresh().withHardnYML(raYMLUsers("users:\n"+raUser("george", 1, false)+raUser("carol", 3, true), 22))
+		}, note: deb + "fresh, with hardn.yml's users listing george and carol, each with a key, carol's adminNoPassword true: one row creates both, each user's changes in the plan."},
 	}
 }
 

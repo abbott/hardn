@@ -375,18 +375,33 @@ func TestUsersPVE(t *testing.T) {
 	}
 }
 
-// TestUsersFileListNotFlag: "Use hardn.yml's list" is the file's: its
-// names and its username, never -u's.
-func TestUsersFileListNotFlag(t *testing.T) {
-	h := usersHost(t, "users-one")
-	cfg := loadYML(t, h, "username: alice\nsshPort: 22\nsshAllowedUsers: [george]\n")
-	cfg.Username = "bob" // -u bob
-	p := playWith(h, false, func(o *sshscreen.Options) { o.Config = cfg }, "7", "0", "0")
-	if p.err != nil {
-		t.Fatal(p.err)
-	}
-	sub, _, _ := strings.Cut(usersScreen(p.out), "# SSH #")
-	if !shows(sub, "3) Use hardn.yml's list george, alice") || strings.Contains(sub, "bob") {
-		t.Errorf("the list offered is not hardn.yml's:\n%s", sub)
+// TestUsersFileList: "Use hardn.yml's list" is the file's, as Run All
+// sets it: its names and the listed users found as asked
+// (sshchange.Reading.FileList; docs/engine/design-users-list.md, decision
+// 5 (a) and §7). A listed user left to User Management, or with no
+// account, is not offered; nor is any list where users is not valid. The
+// deprecated username is offered as before.
+func TestUsersFileList(t *testing.T) {
+	missing := "    sshKeys: [\"" + synthKey(7, "alice@laptop") + "\"]\n"
+	for _, tt := range []struct{ name, yml, want string }{
+		{"as asked", "users:\n  - name: george\n  - name: alice\n", "3) Use hardn.yml's list deploy, george, alice"},
+		{"one left to User Management, one with no account", "users:\n  - name: george\n  - name: alice\n" + missing + "  - name: carol\n", "3) Use hardn.yml's list deploy, george"},
+		{"users not valid", "users:\n  - name: george\n  - name: root\n", ""},
+		{"the old username, root", "username: root\n", "3) Use hardn.yml's list deploy, root"},
+		{"the old username, no plain name", "username: \"dave smith\"\n", "3) Use hardn.yml's list deploy"},
+		{"the old username", "username: alice\n" + strings.Replace(missing, "    ", "", 1), "3) Use hardn.yml's list deploy, alice"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			h := usersHost(t, "users-one")
+			cfg := loadYML(t, h, tt.yml+"sshPort: 22\nsshAllowedUsers: [deploy]\n")
+			p := playWith(h, false, func(o *sshscreen.Options) { o.Config = cfg }, "7", "0", "0")
+			if p.err != nil {
+				t.Fatal(p.err)
+			}
+			sub, _, _ := strings.Cut(usersScreen(p.out), "# SSH #")
+			if tt.want == "" && shows(sub, "Use hardn.yml's list") || tt.want != "" && !shows(sub, tt.want) {
+				t.Errorf("want %q:\n%s", tt.want, sub)
+			}
+		})
 	}
 }

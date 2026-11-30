@@ -10,20 +10,21 @@ import (
 // Editing hardn.yml from the Configuration screen
 // (docs/engine/design-config-edit.md, adopted 2026-11-15): the screen's one
 // item, "Edit a setting"; the keys it edits, numbered, each with its value
-// (ConfigEdit); a list key's screen, its entries and Add and Remove
-// (ConfigList); and the title bar a key's flow runs under (ConfigStep). Here
+// (ConfigEdit); a list key's screen, its entries and Add and Remove, and
+// for users a user's Add key and Remove key (ConfigList;
+// docs/engine/design-users-list.md, decision 7 (a)); and the title bar a key's flow runs under (ConfigStep). Here
 // with no colour and ASCII glyphs:
 //
 //	# Edit a setting ###############################################
 //
-//	   1) username             george
-//	   2) sshKeys              1 key
+//	   1) users                george (1 key)
+//	   2) sshPort              22
 //	   ...
-//	  12) enableAutoUpdates    false
+//	  11) enableAutoUpdates    false
 //
 //	   0) Return
 //
-//	    > Option [0-12 or q]:
+//	    > Option [0-11 or q]:
 //
 // There is no Figma frame.
 
@@ -31,11 +32,20 @@ import (
 const ConfigEditItem = "1"
 
 // The list screen's items, by key: Remove only where the list has an entry,
-// and Change protocol only for syslogServers with one.
+// and Change protocol only for syslogServers with one. users has Add key
+// with a user, and Remove key where a user has a key.
 const (
-	ConfigListAdd    = "1"
-	ConfigListRemove = "2"
-	ConfigListChange = "3"
+	ConfigListAdd       = "1"
+	ConfigListRemove    = "2"
+	ConfigListChange    = "3"
+	ConfigListAddKey    = "3"
+	ConfigListRemoveKey = "4"
+)
+
+// users' items for one user's keys.
+const (
+	configAddKey    = "Add key"
+	configRemoveKey = "Remove key"
 )
 
 // configChangeProto is syslogServers' change of a server's protocol.
@@ -54,14 +64,14 @@ const (
 // (decision 1 (a)): the keys no other screen saves, checkReleases, and
 // enableAutoUpdates, which Auto Updates saves only as it changes the host.
 var configEditKeys = []string{
-	"username", "sshKeys", "sshPort", "permitRootLogin", "enableUfwSshPolicy", "configureDns",
+	"users", "sshPort", "permitRootLogin", "enableUfwSshPolicy", "configureDns",
 	"syslogServers", "ntpServers", "kernel", "confirmTimeout", "checkReleases", "enableAutoUpdates",
 }
 
 // configListWords are a list key's words: its section, its rows' key, and
 // its items.
 var configListWords = map[string]struct{ title, row, add, remove string }{
-	"sshKeys":       {"Keys", "Key", "Add key", "Remove key"},
+	"users":         {"Users", "User", "Add user", "Remove user"},
 	"ntpServers":    {"Servers", "Server", "Add server", "Remove server"},
 	"syslogServers": {"Servers", "Server", "Add server", "Remove server"},
 }
@@ -105,20 +115,22 @@ func ConfigStep(key string) WorkflowStep {
 	return WorkflowStep{Title: trail(configTitle, configEditLabel, key)}
 }
 
-// ConfigList is a list key's screen: sshKeys, ntpServers or syslogServers.
+// ConfigList is a list key's screen: users, ntpServers or syslogServers.
 type ConfigList struct {
 	// Key is the key as the file writes it.
 	Key string
 	// Entries are the list's, in the file's order, each as it is shown: a
-	// server, or an SSH key's type, comment and fingerprint.
+	// server, or a user with their keys counted.
 	Entries []string
+	// Keys: an entry of users has a key, so there is one to remove.
+	Keys bool
 	// Note is a warning under the entries; "" for none.
 	Note string
 }
 
 // SubMenu returns the screen: the title bar; a row for each entry, None with
-// none; the note; Add, and Remove (and syslogServers' Change protocol) where
-// there is an entry; Return; "Option".
+// none; the note; Add, and Remove (and syslogServers' Change protocol, or
+// users' Add key and Remove key) where there is an entry; Return; "Option".
 func (v ConfigList) SubMenu() SubMenu {
 	w := configListWords[v.Key]
 	var rows []component.KeyValue
@@ -136,6 +148,12 @@ func (v ConfigList) SubMenu() SubMenu {
 		items = append(items, component.MenuItem{Key: ConfigListRemove, Label: w.remove})
 		if v.Key == "syslogServers" {
 			items = append(items, component.MenuItem{Key: ConfigListChange, Label: configChangeProto})
+		}
+		if v.Key == "users" {
+			items = append(items, component.MenuItem{Key: ConfigListAddKey, Label: configAddKey})
+			if v.Keys {
+				items = append(items, component.MenuItem{Key: ConfigListRemoveKey, Label: configRemoveKey})
+			}
 		}
 	}
 	return SubMenu{

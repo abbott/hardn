@@ -544,7 +544,7 @@ func TestCreateUserThenDisallowRoot(t *testing.T) {
 		name, host string
 		args       []string
 		tty        bool
-		nopass     bool // hardn.yml's adminNoPassword: true
+		nopass     bool // carol's adminNoPassword: true
 		lines      []string
 		code       int // the exit status; 0: hardn did not exit
 		said       []string
@@ -568,7 +568,7 @@ func TestCreateUserThenDisallowRoot(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			h, _ := newSSHHost(t, tc.host)
 			cfg := withKeys(t, h.usrTestHost, key)
-			cfg.AdminNoPassword = tc.nopass
+			cfg.Users[0].AdminNoPassword = tc.nopass
 			was, before := h.rootLogin(), len(h.writes())
 			var env func() term.Env
 			if tc.tty {

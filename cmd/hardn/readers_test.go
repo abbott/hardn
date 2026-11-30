@@ -401,28 +401,28 @@ func TestUnusedKeysWarning(t *testing.T) {
 		warned     []string // the keys warned of
 		deprecated bool     // a deprecation said (none here since the bool's went, 2026-11-07)
 	}{
-		{"left out", "username: alice\n", nil, false},
-		{"the defaults, as SaveConfig writes them", "username: alice\npermitRootLogin: \"no\"\nsshAllowedUsers: []\nsshListenAddress: 0.0.0.0\n" +
+		{"left out", "users: [{name: alice}]\n", nil, false},
+		{"the defaults, as SaveConfig writes them", "users: [{name: alice}]\npermitRootLogin: \"no\"\nsshAllowedUsers: []\nsshListenAddress: 0.0.0.0\n" +
 			"disableRootSSH: false\nsshKeyPath: .ssh_%u\nsshPort: 22\nsshConfigFile: /etc/ssh/sshd_config.d/hardn.conf\n" +
 			"ufwAllowedPorts: []\nenableAppArmor: false\nenableLynis: false\n", nil, false},
-		{"permitRootLogin yes", "username: alice\npermitRootLogin: \"yes\"\n", nil, false},
-		{"permitRootLogin prohibit-password, loaded (decision 6 (a))", "username: alice\npermitRootLogin: prohibit-password\n", nil, false},
-		{"permitRootLogin forced-commands-only", "username: alice\npermitRootLogin: forced-commands-only\n", nil, false},
-		{"permitRootLogin without-password, a deprecation", "username: alice\npermitRootLogin: without-password\n", nil, true},
-		{"permitRootLogin true, the bool", "username: alice\npermitRootLogin: true\n", nil, false},
-		{"permitRootLogin false, as hardn writes it", "username: alice\npermitRootLogin: false\n", nil, false},
-		{"sshAllowedUsers, used again: its own note", "username: alice\nsshAllowedUsers:\n  - george\n", nil, false},
-		{"sshListenAddress", "username: alice\nsshListenAddress: 192.0.2.10\n", []string{"sshListenAddress"}, false},
-		{"sshKeyPath", "username: alice\nsshKeyPath: .ssh/authorized_keys\n", []string{"sshKeyPath"}, false},
-		{"logsconfig, origin/main's as its save wrote it", "username: alice\nlogsconfig:\n  logfilepath: /var/log/hardn.log\n", nil, false},
-		{"logsconfig", "username: alice\nlogsconfig:\n  logfilepath: /srv/log/hardn.log\n", []string{"logsconfig"}, false},
-		{"ufwAllowedPorts", "username: alice\nufwAllowedPorts: [22, 443]\n", []string{"ufwAllowedPorts"}, false},
-		{"enableAppArmor", "username: alice\nenableAppArmor: true\n", []string{"enableAppArmor"}, false},
-		{"enableLynis", "username: alice\nenableLynis: true\n", []string{"enableLynis"}, false},
-		{"disableRootSSH true, deprecated", "username: alice\ndisableRootSSH: true\n", nil, true},
-		{"disableRootSSH false", "username: alice\ndisableRootSSH: false\n", nil, false},
-		{"sshPort and sshConfigFile", "username: alice\nsshPort: 2020\nsshConfigFile: /etc/ssh/sshd_config.d/old.conf\n", nil, false},
-		{"all six", "username: alice\npermitRootLogin: \"yes\"\nsshAllowedUsers: [george]\nsshListenAddress: 192.0.2.10\n" +
+		{"permitRootLogin yes", "users: [{name: alice}]\npermitRootLogin: \"yes\"\n", nil, false},
+		{"permitRootLogin prohibit-password, loaded (decision 6 (a))", "users: [{name: alice}]\npermitRootLogin: prohibit-password\n", nil, false},
+		{"permitRootLogin forced-commands-only", "users: [{name: alice}]\npermitRootLogin: forced-commands-only\n", nil, false},
+		{"permitRootLogin without-password, a deprecation", "users: [{name: alice}]\npermitRootLogin: without-password\n", nil, true},
+		{"permitRootLogin true, the bool", "users: [{name: alice}]\npermitRootLogin: true\n", nil, false},
+		{"permitRootLogin false, as hardn writes it", "users: [{name: alice}]\npermitRootLogin: false\n", nil, false},
+		{"sshAllowedUsers, used again: its own note", "users: [{name: alice}]\nsshAllowedUsers:\n  - george\n", nil, false},
+		{"sshListenAddress", "users: [{name: alice}]\nsshListenAddress: 192.0.2.10\n", []string{"sshListenAddress"}, false},
+		{"sshKeyPath", "users: [{name: alice}]\nsshKeyPath: .ssh/authorized_keys\n", []string{"sshKeyPath"}, false},
+		{"logsconfig, origin/main's as its save wrote it", "users: [{name: alice}]\nlogsconfig:\n  logfilepath: /var/log/hardn.log\n", nil, false},
+		{"logsconfig", "users: [{name: alice}]\nlogsconfig:\n  logfilepath: /srv/log/hardn.log\n", []string{"logsconfig"}, false},
+		{"ufwAllowedPorts", "users: [{name: alice}]\nufwAllowedPorts: [22, 443]\n", []string{"ufwAllowedPorts"}, false},
+		{"enableAppArmor", "users: [{name: alice}]\nenableAppArmor: true\n", []string{"enableAppArmor"}, false},
+		{"enableLynis", "users: [{name: alice}]\nenableLynis: true\n", []string{"enableLynis"}, false},
+		{"disableRootSSH true, deprecated", "users: [{name: alice}]\ndisableRootSSH: true\n", nil, true},
+		{"disableRootSSH false", "users: [{name: alice}]\ndisableRootSSH: false\n", nil, false},
+		{"sshPort and sshConfigFile", "users: [{name: alice}]\nsshPort: 2020\nsshConfigFile: /etc/ssh/sshd_config.d/old.conf\n", nil, false},
+		{"all six", "users: [{name: alice}]\npermitRootLogin: \"yes\"\nsshAllowedUsers: [george]\nsshListenAddress: 192.0.2.10\n" +
 			"sshKeyPath: .ssh/authorized_keys\nufwAllowedPorts: [22]\nenableAppArmor: true\nenableLynis: true\n", keys[1:6], false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -452,7 +452,7 @@ func TestUnusedKeysWarning(t *testing.T) {
 		loadConfig = func(string) (*config.Config, error) {
 			const path = "/etc/hardn/hardn.yml"
 			f := hostfake.New(host.Options{})
-			f.AddFile(path, []byte("username: alice\nenableLynis: true\n"), 0o644, 0, 0)
+			f.AddFile(path, []byte("users: [{name: alice}]\nenableLynis: true\n"), 0o644, 0, 0)
 			return config.Read(context.Background(), f, path)
 		}
 	}, "-r")
@@ -882,7 +882,7 @@ func TestConfigScreenHook(t *testing.T) {
 			for _, w := range []string{"# Configuration ###", "   2) DNS Settings         Configure nameservers\n", "   3) NTP Settings         Keep the clock in sync\n",
 				"   4) Syslog Settings      Send logs to a syslog server\n",
 				"Option [0-4 or q]: ", "   -  Path                 " + path + "\n", "   -  From                 Search path\n",
-				"   -  username             alice\n", "   -  sshPort              2020\n", "   -  dryRun               false (default)", "   0) Return"} {
+				"   -  users                alice (no key)\n", "   -  sshPort              2020\n", "   -  dryRun               false (default)", "   0) Return"} {
 				if !strings.Contains(s.out.String(), w) {
 					t.Errorf("no %q in:\n%s", w, s.out.String())
 				}

@@ -562,7 +562,7 @@ func TestCreateForm(t *testing.T) {
 	}
 }
 
-// TestCreateDefaults: Create's defaults are hardn.yml's username and first
+// TestCreateDefaults: Create's defaults are hardn.yml's user and their first
 // key, never a user the rows are about (decision 7), each an empty line's
 // answer; "Grant admin rights?" is no. With no hardn.yml, none: an empty
 // name is refused.
@@ -672,10 +672,56 @@ func TestCreateSetsPassword(t *testing.T) {
 		})
 	}
 	h := newHost(t, "yml-missing")
-	cfg := loadYML(t, h, "username: deploy\nadminNoPassword: true\n")
+	cfg := loadYML(t, h, "users:\n  - name: deploy\n    adminNoPassword: true\n")
 	if p := playWith(h, true, func(o *usrscreen.Options) { o.Config = cfg }, "2", "", "y", "", "n", "0"); p.err != nil || !shows(p.out, "Require password for admin rights? [y/N") ||
 		!shows(p.out, "Enabled, passwordless") || !shows(p.out, planned) {
 		t.Errorf("adminNoPassword: true: Run = %v:\n%s", p.err, p.out)
+	}
+}
+
+// TestCreateDefaultsListed: Create's defaults are hardn.yml's first listed user
+// with no account, their first key, and a password question that follows
+// their adminNoPassword (docs/engine/design-users-list.md, decision 8 (a));
+// none where every listed user is there, or the list is not valid.
+func TestCreateDefaultsListed(t *testing.T) {
+	const deployKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB deploy@ci"
+	h := newHost(t, "debian13")
+	cfg := loadYML(t, h, "users:\n  - name: george\n  - name: deploy\n    adminNoPassword: true\n    sshKeys:\n      - "+deployKey+"\n      - "+carolKey+"\n  - name: carol\n")
+	p := playWith(h, true, func(o *usrscreen.Options) { o.Config = cfg }, "2", "", "y", "", "", "", "0")
+	if p.err != nil || p.unread != 0 {
+		t.Fatalf("Run = %v, %d unread:\n%s", p.err, p.unread, p.out)
+	}
+	for _, w := range []string{"Default: deploy", "Require password for admin rights? [y/N", "Default: hardn.yml's key", "Create user deploy", "Enabled, passwordless", "deploy@ci", planned} {
+		if !shows(p.out, w) {
+			t.Errorf("no %q in:\n%s", w, p.out)
+		}
+	}
+	if shows(p.out, "carol@laptop") {
+		t.Errorf("a key that is not the user's first:\n%s", p.out)
+	}
+	// Another listed user typed: their own key and password default, not
+	// the first's; a name not listed: no key default.
+	h = newHost(t, "debian13")
+	cfg = loadYML(t, h, "users:\n  - name: deploy\n    adminNoPassword: true\n    sshKeys:\n      - "+deployKey+"\n  - name: carol\n    sshKeys:\n      - "+carolKey+"\n")
+	p = playWith(h, true, func(o *usrscreen.Options) { o.Config = cfg }, "2", "carol", "y", "", "", "", "0")
+	if p.err != nil || p.unread != 0 || !shows(p.out, "Require password for admin rights? [Y/n") || !shows(p.out, "Create user carol") || !shows(p.out, "carol@laptop") || shows(p.out, "deploy@ci") {
+		t.Errorf("carol typed: Run = %v, %d unread:\n%s", p.err, p.unread, p.out)
+	}
+	p = playWith(h, true, func(o *usrscreen.Options) { o.Config = cfg }, "2", "dave", "n", "", "0")
+	if p.err != nil || p.unread != 0 || !shows(p.out, "Add SSH key? [y/N") || shows(p.out, "Default: hardn.yml's key") || shows(p.out, "deploy@ci") {
+		t.Errorf("dave typed: Run = %v, %d unread:\n%s", p.err, p.unread, p.out)
+	}
+	for name, yml := range map[string]string{
+		"every listed user there": "users:\n  - name: george\n  - name: alice\n",
+		"not valid":               "users:\n  - name: deploy\n  - name: deploy\n",
+		"none listed":             "sshPort: 22\n",
+	} {
+		h := newHost(t, "debian13")
+		cfg := loadYML(t, h, yml)
+		p := playWith(h, true, func(o *usrscreen.Options) { o.Config = cfg }, "2", "0", "0")
+		if p.err != nil || shows(p.out, "Default:") {
+			t.Errorf("%s: Run = %v, or a default:\n%s", name, p.err, p.out)
+		}
 	}
 }
 

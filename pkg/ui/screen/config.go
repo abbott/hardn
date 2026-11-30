@@ -49,7 +49,7 @@ var configGroups = []struct {
 	title string
 	keys  []string
 }{
-	{"Users", []string{"username", "adminNoPassword", "sshKeys"}},
+	{"Users", []string{"users"}},
 	{"SSH", []string{"sshPort", "permitRootLogin", "sshAllowedUsers", "sshConfigFile"}},
 	{"Firewall", []string{"enableUfwSshPolicy", "ufwAppProfiles", "ufwTrustedInterfaces"}},
 	{"DNS", []string{"configureDns", "nameservers"}},
@@ -61,9 +61,9 @@ var configGroups = []struct {
 	{"General", []string{"dryRun", "confirmTimeout", "checkReleases"}},
 }
 
-// configLists are the keys whose value is a list of servers, which stacks
-// under its key rather than being cut (design-syslog-servers.md §2.1).
-var configLists = map[string]bool{"syslogServers": true}
+// configLists are the keys whose value is a list of servers or users, which
+// stacks under its key rather than being cut (design-syslog-servers.md §2.1).
+var configLists = map[string]bool{"syslogServers": true, "users": true}
 
 // ConfigKeys returns the hardn.yml keys the screen has a row for, in its order.
 func ConfigKeys() []string {

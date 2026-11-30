@@ -70,8 +70,9 @@ func TestAllowedUsersRow(t *testing.T) {
 		words                    string
 		refusal                  error
 		line                     string // the AllowUsers line the plan writes
+		none                     bool   // hardn.yml lists no user
 	}{
-		{name: "no list: the key and username", host: "partial", more: "sshAllowedUsers: [alice]\n", kind: runall.Planned, words: "Allow alice, george", line: "+AllowUsers alice george"},
+		{name: "no list: the key and the user listed, as asked", host: "partial", more: "sshAllowedUsers: [alice]\n", kind: runall.Planned, words: "Allow alice, george", line: "+AllowUsers alice george"},
 		{name: "one name", host: "partial", more: "sshAllowedUsers: [george]\n", kind: runall.Planned, words: "Allow george alone", line: "+AllowUsers george"},
 		{name: "names added", host: "partial", more: "sshAllowedUsers: [alice]\n", dropIn: hardnHead + "AllowUsers george\n", kind: runall.Planned, words: "Add alice",
 			line: "+AllowUsers george alice"},
@@ -84,7 +85,7 @@ func TestAllowedUsersRow(t *testing.T) {
 		{name: "a name alone, no list", host: "partial", more: "sshAllowedUsers: george\n", kind: runall.Refused, refusal: config.ErrAllowedUsers},
 		{name: "a pattern in hardn's line", host: "partial", more: "sshAllowedUsers: [george]\n", dropIn: hardnHead + "AllowUsers george@10.0.0.0/8\n", kind: runall.Refused,
 			refusal: sshchange.ErrUsersPattern},
-		{name: "the session's user left out", host: "george-no-sudo", more: "sshAllowedUsers: [alice]\nusername: \"\"\n", kind: runall.Refused, refusal: sshchange.ErrUsersSession},
+		{name: "the session's user left out", host: "george-no-sudo", more: "sshAllowedUsers: [alice]\n", none: true, kind: runall.Refused, refusal: sshchange.ErrUsersSession},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			more := tt.more
@@ -93,8 +94,8 @@ func TestAllowedUsersRow(t *testing.T) {
 				h.sshFile(sshd.HardnDropIn, tt.dropIn, 0o644)
 			}
 			data, _ := h.ReadFile(context.Background(), yml)
-			if strings.Contains(more, "username: ") {
-				data = []byte(strings.Replace(string(data), "username: george\n", "", 1))
+			if tt.none {
+				data = []byte(noUsers(string(data)))
 			}
 			h = withYML(t, h.sshHost, string(data)+more)
 			r := h.read(t, tt.host)
@@ -220,7 +221,7 @@ func TestCreateRowAllowed(t *testing.T) {
 	if c, ok := us.Control.(sshchange.Create); !ok || !c.WarnOnly || c.Save != nil {
 		t.Fatalf("root login off planned too: User's control %#v", us.Control)
 	}
-	i := slices.IndexFunc(r.Plan.Changes, func(c engine.Change) bool { return c.ID == users.ChangeCreate })
+	i := slices.IndexFunc(r.Plan.Changes, func(c engine.Change) bool { return c.ID == users.ChangeFor(users.ChangeCreate, "carol") })
 	if i < 0 || !slices.ContainsFunc(r.Plan.Changes[i].Findings, func(f engine.Finding) bool { return f.Detail == "carol isn't in Allowed Users" }) {
 		t.Errorf("no finding that carol isn't in Allowed Users")
 	}
@@ -246,27 +247,52 @@ func TestCreateRowAllowed(t *testing.T) {
 	}
 }
 
-// TestAllowedUsersNoAccount: a username the User row does not create in
-// this plan is no account coming, so the list that adds it says it has no
-// local account; one the same plan creates is not warned of
+// TestAllowedUsersNotCreated: a listed user the User row does not create
+// in this plan is not added to the list (design-users-list.md, decision 5
+// (a)); one the same plan creates is, and is not warned of
 // (TestAllowedUsersWithCreate).
-func TestAllowedUsersNoAccount(t *testing.T) {
+func TestAllowedUsersNotCreated(t *testing.T) {
 	h := newHost(t, "partial")
 	h.sshFile(sshd.HardnDropIn, hardnHead+"AllowUsers george\n", 0o644)
 	h.AddDir("/home/gerge", 0o755, 0, 0) // the User row is refused: its home is there
 	data, _ := h.ReadFile(context.Background(), yml)
-	h = withYML(t, h.sshHost, strings.Replace(string(data), "username: george\n", "username: gerge\n", 1)+"sshAllowedUsers: [george]\n")
+	h = withYML(t, h.sshHost, strings.Replace(string(data), "name: george\n", "name: gerge\n", 1)+"sshAllowedUsers: [george]\n")
 	r := h.read(t, "partial")
 	us, _ := r.Row(users.ID)
 	al, _ := r.Row(allowed)
-	if us.Kind == runall.Planned || al.Kind != runall.Planned || al.Words != "Add gerge" {
+	if us.Kind != runall.Refused || al.Kind != runall.AsAsked || al.Words != runall.WordsAsked {
 		t.Fatalf("User %v (%s); Allowed Users %v %q (%s)", us.Kind, us.Refusal, al.Kind, al.Words, al.Refusal)
 	}
+}
+
+// TestAllowedUsersListed is decision 5 (a) with several users listed
+// (design-users-list.md §7): sshAllowedUsers' names are added to sshd's
+// list with every listed user created or as asked, none removed; a listed
+// user left to User Management is not added.
+func TestAllowedUsersListed(t *testing.T) {
+	h := newHost(t, "partial") // george, an admin with his key; alice, an admin with no key
+	h.sshFile(sshd.HardnDropIn, hardnHead+"AllowUsers george deploy\nPermitRootLogin no\n", 0o644)
+	data, _ := h.ReadFile(context.Background(), yml)
+	more := "  - name: alice\n    sshKeys:\n      - \"" + synthKey(7, "alice@laptop-1") + "\"\n  - name: carol\n    sshKeys:\n      - \"" + synthKey(3, "carol@laptop-1") + "\"\n"
+	s := strings.Replace(string(data), "sshPort: ", more+"sshPort: ", 1)
+	h = withYML(t, h.sshHost, s+"sshAllowedUsers: [bob]\n")
+	r := h.read(t, "partial")
+	us, _ := r.Row(users.ID)
+	al, _ := r.Row(allowed)
+	if us.Kind != runall.Planned || us.Words != "Create carol. User Management's: alice" {
+		t.Errorf("User %v %q (%s)", us.Kind, us.Words, us.Refusal)
+	}
+	if al.Kind != runall.Planned || al.Words != "Add bob, carol; sshd also allows deploy" {
+		t.Fatalf("Allowed Users %v %q (%s)", al.Kind, al.Words, al.Refusal)
+	}
 	c := write(t, r)
-	if !slices.ContainsFunc(c.Findings, func(f engine.Finding) bool {
-		return f.Code == sshchange.CodeUsersNoAccount && f.Detail == "gerge has no local account"
-	}) {
-		t.Errorf("no finding that gerge has no local account: %v\n%s", c.Findings, c.Diff)
+	if !strings.Contains(c.Diff, "+AllowUsers george deploy bob carol\n") {
+		t.Errorf("the write:\n%s", c.Diff)
+	}
+	for _, f := range c.Findings {
+		if f.Code == sshchange.CodeUsersNoAccount && strings.HasPrefix(f.Detail, "carol") {
+			t.Errorf("carol, created by this plan, is warned of: %v", f)
+		}
 	}
 }
 
@@ -281,7 +307,7 @@ func TestAllowedUsersPVE(t *testing.T) {
 		data, _ := h.ReadFile(context.Background(), yml)
 		s := strings.Replace(string(data), "enableUfwSshPolicy: true", "enableUfwSshPolicy: false", 1)
 		s = strings.Replace(s, rootNoYML, "", 1)
-		s = strings.Replace(s, "username: george\n", "username: \"\"\n", 1)
+		s = noUsers(s)
 		h = withYML(t, h.sshHost, s+"sshAllowedUsers: ["+key+"]\n")
 		return h, h.read(t, "pve9")
 	}
@@ -301,5 +327,76 @@ func TestAllowedUsersPVE(t *testing.T) {
 	}
 	if r.Plan != nil && slices.ContainsFunc(r.Plan.Changes, func(c engine.Change) bool { return c.Target == sshd.HardnDropIn }) {
 		t.Errorf("root alone: 00-hardn.conf is written")
+	}
+}
+
+// TestAllowedUsersNoUsers: where users is not valid the Allowed Users row
+// is refused as the User row is: a list set from sshAllowedUsers alone
+// would leave the listed admins out.
+func TestAllowedUsersNoUsers(t *testing.T) {
+	h := listing(t, "debian13", "users:\n"+entry("george", "", 1)+entry("root", ""))
+	data, _ := h.ReadFile(context.Background(), yml)
+	h = withYML(t, h.sshHost, string(data)+"sshAllowedUsers: [alice]\n")
+	r := h.read(t, "debian13")
+	us, _ := r.Row(users.ID)
+	al, _ := r.Row(allowed)
+	const why = "hardn.yml's users is not valid: entry 2 is root."
+	if us.Kind != runall.Refused || al.Kind != runall.Refused || al.Refusal != why || !errors.Is(al.Err, config.ErrUsers) {
+		t.Errorf("User %v; Allowed Users %v %q (%s)", us.Kind, al.Kind, al.Words, al.Refusal)
+	}
+}
+
+// TestAllowedUsersOldUser: the deprecated username is added to the list
+// whatever the host has of it, as before users (design-users-list.md §5):
+// alice, an admin missing the key listed, is left to User Management and
+// still added.
+func TestAllowedUsersOldUser(t *testing.T) {
+	h := newHost(t, "partial")
+	h.sshFile(sshd.HardnDropIn, hardnHead+"AllowUsers george deploy\nPermitRootLogin no\n", 0o644)
+	data, _ := h.ReadFile(context.Background(), yml)
+	s := string(data)
+	h = withYML(t, h.sshHost, "username: alice\nsshKeys:\n  - \""+synthKey(7, "alice@laptop-1")+"\"\n"+s[strings.Index(s, "sshPort: "):]+"sshAllowedUsers: [bob]\n")
+	r := h.read(t, "partial")
+	us, _ := r.Row(users.ID)
+	al, _ := r.Row(allowed)
+	if us.Kind != runall.Elsewhere || al.Kind != runall.Planned || al.Words != "Add bob, alice; sshd also allows george, deploy" {
+		t.Errorf("User %v %q; Allowed Users %v %q (%s)", us.Kind, us.Words, al.Kind, al.Words, al.Refusal)
+	}
+}
+
+// TestOldUserNotChecked: the deprecated username is not checked as a users
+// entry is, so a file with it plans what it did before users
+// (design-users-list.md §5). root is a name taken, User Management's, and
+// joins the list; a name that is no plain name is refused by Create alone,
+// and the list is sshAllowedUsers' without it.
+func TestOldUserNotChecked(t *testing.T) {
+	for _, tt := range []struct {
+		name, username string
+		kind           runall.Kind
+		words          string
+		diff           string
+	}{
+		{"root", "root", runall.Elsewhere, "User Management's: name taken", "+AllowUsers george deploy bob root\n"},
+		{"not a plain name", "\"dave smith\"", runall.Refused, runall.WordsRefused, "+AllowUsers george deploy bob\n"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			h := newHost(t, "partial")
+			h.sshFile(sshd.HardnDropIn, hardnHead+"AllowUsers george deploy\nPermitRootLogin no\n", 0o644)
+			data, _ := h.ReadFile(context.Background(), yml)
+			s := string(data)
+			h = withYML(t, h.sshHost, "username: "+tt.username+"\n"+s[strings.Index(s, "sshPort: "):]+"sshAllowedUsers: [bob]\n")
+			r := h.read(t, "partial")
+			us, _ := r.Row(users.ID)
+			al, _ := r.Row(allowed)
+			if us.Kind != tt.kind || us.Words != tt.words || errors.Is(us.Err, config.ErrUsers) {
+				t.Errorf("User %v %q (%s)", us.Kind, us.Words, us.Refusal)
+			}
+			if al.Kind != runall.Planned {
+				t.Fatalf("Allowed Users %v %q (%s)", al.Kind, al.Words, al.Refusal)
+			}
+			if c := write(t, r); !strings.Contains(c.Diff, tt.diff) {
+				t.Errorf("the write:\n%s", c.Diff)
+			}
+		})
 	}
 }

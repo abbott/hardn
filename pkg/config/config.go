@@ -33,7 +33,11 @@ const defaultLogFile = "/var/log/hardn.log"
 // Config represents the main configuration structure
 type Config struct {
 	// Basic Configuration
-	Username string `yaml:"username"`
+	// Username is deprecated for users (docs/engine/design-users-list.md,
+	// decision 1 (a)): still read, with sshKeys and adminNoPassword as one
+	// entry where the file has no users (UserList), and not written when
+	// empty, so a hardn.yml hardn creates holds none.
+	Username string `yaml:"username,omitempty"`
 	// LogFile is retired (decision 6 (a)): hardn always writes /var/log/hardn.log, and
 	// warns where this names another path. SaveConfig writes it only then.
 	LogFile       string `yaml:"logFile,omitempty"`
@@ -70,14 +74,17 @@ type Config struct {
 	SshAllowedUsers AllowedUsers `yaml:"sshAllowedUsers,omitempty"`
 
 	// User Configuration
-	// AdminNoPassword is the opt-in to admin rights that ask no password
-	// (sudo's NOPASSWD, doas's nopass) for the user Create makes: -c's and
-	// Run All's grant, and the default of the screen's question. False,
-	// the default, hardn's grant asks the user's password (the maintainer,
-	// 2026-11-11). It replaces sudoNoPassword, retired (retired.go). Not
-	// written when false.
+	// Users are the admins Run All and -c create, each with their own keys
+	// (users.go; docs/engine/design-users-list.md). None, the default,
+	// hardn creates no one. Written either way, so that a hardn.yml hardn
+	// creates holds the key. Read it through UserList or UsersAsked.
+	Users Users `yaml:"users"`
+	// AdminNoPassword and SshKeys are deprecated for users, as Username
+	// is: the one user's opt-in to admin rights that ask no password (it
+	// replaced sudoNoPassword, retired: retired.go), and their keys. Not
+	// written when empty.
 	AdminNoPassword bool     `yaml:"adminNoPassword,omitempty"`
-	SshKeys         []string `yaml:"sshKeys"`
+	SshKeys         []string `yaml:"sshKeys,omitempty"`
 
 	// Firewall Configuration
 	// UfwAppProfiles represents UFW application profiles
@@ -141,6 +148,7 @@ func DefaultConfig() *Config {
 		SshConfigFile:   "/etc/ssh/sshd_config.d/hardn.conf",
 
 		// User Configuration
+		Users:   Users{},
 		SshKeys: []string{},
 
 		// Firewall Configuration
@@ -454,10 +462,13 @@ func CreateDefaultConfig(path string, config *Config) error {
 	// Ask for basic configuration if interactive
 	if isInteractive() {
 		// Ask for username: none by default (refactor plan §3.11, "george"
-		// dropped), so that -c asks for -u and the screens for a name.
+		// dropped), so that -c asks for -u and the screens for a name. It
+		// and the key asked below are written as one users entry
+		// (docs/engine/design-users-list.md, decision 6 (a)).
 		fmt.Fprint(stdout(), "Enter default username (optional, press Enter to skip): ")
-		if username := strings.TrimSpace(readAnswer()); username != "" {
-			config.Username = username
+		username := strings.TrimSpace(readAnswer())
+		if username != "" {
+			config.Users = Users{{Name: username}}
 		}
 
 		// Ask for SSH port
@@ -477,12 +488,15 @@ func CreateDefaultConfig(path string, config *Config) error {
 		autoUpdates = strings.TrimSpace(strings.ToLower(autoUpdates))
 		config.EnableAutoUpdates = (autoUpdates == "y" || autoUpdates == "yes")
 
-		// Ask for SSH key
+		// Ask for the user's SSH key. With no username there is no user to
+		// give it to: it is not saved, said.
 		fmt.Fprint(stdout(), "Add SSH public key (optional, press Enter to skip): ")
-		sshKey := readAnswer()
-		sshKey = strings.TrimSpace(sshKey)
-		if sshKey != "" {
-			config.SshKeys = []string{sshKey}
+		switch sshKey := strings.TrimSpace(readAnswer()); {
+		case sshKey == "":
+		case username == "":
+			fmt.Fprintln(stdout(), keyNotSaved)
+		default:
+			config.Users[0].SshKeys = []string{sshKey}
 		}
 
 		// Ask for one NTP server and one syslog server, each checked
@@ -529,6 +543,9 @@ func CreateDefaultConfig(path string, config *Config) error {
 
 	return nil
 }
+
+// keyNotSaved is the line for a first-run key given with no username.
+const keyNotSaved = "No username given: the key isn't saved."
 
 // The lines that refuse a first-run server answer.
 const (

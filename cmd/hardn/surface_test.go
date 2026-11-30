@@ -28,11 +28,11 @@ func TestDisableRootWarning(t *testing.T) {
 		name, file, words string
 		want              bool
 	}{
-		{"disableRootSSH alone", "username: alice\ndisableRootSSH: true\n",
+		{"disableRootSSH alone", "users: [{name: alice}]\ndisableRootSSH: true\n",
 			`hardn.yml: disableRootSSH (line 2) is deprecated; write permitRootLogin: "no", which means the same`, true},
 		{"disableRootSSH and permitRootLogin", "permitRootLogin: \"yes\"\ndisableRootSSH: true\n",
 			"hardn.yml: disableRootSSH (line 2) is deprecated; permitRootLogin, which this file sets too, is used", true},
-		{"disableRoot alone", "username: alice\ndisableRoot: true\n",
+		{"disableRoot alone", "users: [{name: alice}]\ndisableRoot: true\n",
 			`hardn.yml: disableRoot (line 2) is deprecated; write permitRootLogin: "no", which means the same`, true},
 		{"both", "disableRoot: true\ndisableRootSSH: false\n",
 			"hardn.yml: disableRoot (line 1) is now disableRootSSH, which this file sets too; disableRootSSH is used", false},

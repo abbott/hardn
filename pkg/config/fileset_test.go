@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"testing"
 
 	"github.com/abbott/hardn/pkg/host"
@@ -109,32 +110,19 @@ func TestFileSetsFirstRun(t *testing.T) {
 		t.Fatal(err)
 	}
 	set := setOf(data)
-	for _, k := range []string{"username", "sshPort", "sshKeys", "enableBackups"} {
+	for _, k := range []string{UsersKey, "sshPort", "enableBackups"} {
 		if _, ok := set[k]; !ok {
 			t.Errorf("the first run's file does not set %s:\n%s", k, data)
 		}
 	}
-	if setOf([]byte("- a\n")) != nil || setOf([]byte(":\n\t")) != nil {
-		t.Error("setOf of no mapping")
-	}
-}
-
-// TestFileUsername: username as the loader read it, a string whatever else
-// its scalar reads as, where FileWord's is yaml.v3's own reading; the
-// session's -u does not change it, and no file gives none.
-func TestFileUsername(t *testing.T) {
-	for _, name := range []string{"0755", "0x10", "1.5", "2026-01-01", "true", "alice"} {
-		c := load(t, "username: "+name+"\n")
-		c.Username = "bob" // -u bob
-		if got := c.FileUsername(); got != name {
-			t.Errorf("username: %s: FileUsername = %q", name, got)
+	// users, and none of the three keys it replaces (design-users-list.md §7).
+	for _, k := range []string{usernameKey, sshKeysKey, adminNoPasswordKey} {
+		if _, ok := set[k]; ok || strings.Contains(string(data), k+":") {
+			t.Errorf("the first run's file holds %s:\n%s", k, data)
 		}
 	}
-	if got := load(t, "username: 0755\n").FileWord("username"); got != "493" {
-		t.Errorf("FileWord(username) of 0755 = %q, want yaml.v3's 493", got)
-	}
-	if got := load(t, "sshPort: 2222\n").FileUsername() + DefaultConfig().FileUsername(); got != "" {
-		t.Errorf("FileUsername with none = %q", got)
+	if setOf([]byte("- a\n")) != nil || setOf([]byte(":\n\t")) != nil {
+		t.Error("setOf of no mapping")
 	}
 }
 
@@ -171,9 +159,6 @@ func TestFileSetsMerged(t *testing.T) {
 		}
 		if c.FileSets("sshPort") && c.FileWord("sshPort") != strconv.Itoa(tt.port) {
 			t.Errorf("%q: FileWord(sshPort) = %q, want %d", tt.yml, c.FileWord("sshPort"), tt.port)
-		}
-		if got := c.FileUsername(); got != tt.username {
-			t.Errorf("%q: FileUsername = %q, want %q", tt.yml, got, tt.username)
 		}
 	}
 }

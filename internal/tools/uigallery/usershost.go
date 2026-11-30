@@ -421,7 +421,7 @@ func usrGroupHome() *fakeHost {
 }
 
 // usrYML is hardn.yml naming a user the host does not have.
-const usrYML = "username: deploy\nsudoNoPassword: true\nsshKeys:\n  - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB deploy@ci\n"
+const usrYML = "users:\n  - name: deploy\n    sshKeys:\n      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB deploy@ci\nsudoNoPassword: true\n"
 
 func usrYMLMissing() *fakeHost { return usrDebian13().withHardnYML(usrYML) }
 

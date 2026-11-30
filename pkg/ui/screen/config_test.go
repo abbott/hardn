@@ -8,13 +8,13 @@ import (
 	"github.com/abbott/hardn/pkg/ui/component"
 )
 
-// configValues are every key at a default, but username, which the file sets.
+// configValues are every key at a default, but users, which the file sets.
 func configValues() map[string]ConfigValue {
 	v := map[string]ConfigValue{}
 	for _, k := range ConfigKeys() {
 		v[k] = ConfigValue{Text: "false"}
 	}
-	v["username"] = ConfigValue{Text: "george", Set: true}
+	v["users"] = ConfigValue{Text: "george (1 key)", Set: true}
 	v["sshConfigFile"] = ConfigValue{}
 	return v
 }
@@ -58,7 +58,7 @@ func TestConfigRows(t *testing.T) {
 	c := Config{Path: "/etc/hardn/hardn.yml", By: ConfigBySearch, Values: configValues()}
 	out := strings.Join(drawn(c.SubMenu().Render(plainAt(24, false))), "\n")
 	at := 0
-	for _, want := range append([]string{"File", "Users", "username", "SSH", "Firewall", "DNS", "Auto Updates", "Backup", "General"}, "0) Return") {
+	for _, want := range append([]string{"File", "Users", "users", "SSH", "Firewall", "DNS", "Auto Updates", "Backup", "General"}, "0) Return") {
 		i := strings.Index(out[at:], want)
 		if i < 0 {
 			t.Fatalf("no %q after offset %d in:\n%s", want, at, out)
@@ -71,11 +71,11 @@ func TestConfigRows(t *testing.T) {
 		}
 	}
 	users := c.SubMenu().Sections[1].Rows.Items
-	if want := (component.KeyValue{Key: "username", Value: "george"}); users[0] != want {
+	if want := (component.KeyValue{Key: "users", Value: "george (1 key)", StackLong: true}); users[0] != want {
 		t.Errorf("a key the file sets: %+v", users[0])
 	}
-	if want := (component.KeyValue{Key: "adminNoPassword", Value: "false", Note: "(default)", KeepNote: true}); users[1] != want {
-		t.Errorf("a default: %+v", users[1])
+	if want := (component.KeyValue{Key: "sshPort", Value: "false", Note: "(default)", KeepNote: true}); c.SubMenu().Sections[2].Rows.Items[0] != want {
+		t.Errorf("a default: %+v", c.SubMenu().Sections[2].Rows.Items[0])
 	}
 	if !strings.Contains(out, "Not set (default)") || strings.Contains(out, "Not used") {
 		t.Errorf("an empty value, or Not used with no key:\n%s", out)
