@@ -1,5 +1,14 @@
 # Run All's planner (slice 8, unit (b))
 
+*Since `next/allowed-users` (2026-11-28; [design-allowed-users.md](design-allowed-users.md) §7): the Allowed Users row.*
+
+- *Listed after SSH Port where `sshAllowedUsers` names users (`IDsFor`); its control is `sshchange.Users` with `UsersInclude`, its list the key's names and `username` (`config.AllowedUsersAsked`). Names are added, none removed.*
+- *Words: "Allow george, alice" where the list starts, "Add bob" where names are added, and "sshd also allows deploy" for names the key lacks, after the change's words or alone.*
+- *Root login off and the list, both planned, are one control (`sshchange.LoginUsers`, on SSH Login's row; `Row.With` on the other): two controls that each write 00-hardn.conf are `engine.ErrConflict`. `Reading.Controls` skips a row with no control of its own.*
+- *Later: after the firewall and after the openssh upgrade, as root login off; and "After the user: run Run All again" (`WordsAfterUser`) where the list is refused for want of an admin (`sshchange.ErrNoAdmin`) and the User row is planned.*
+- *An entry that is no plain name refuses the row (`CONFIG_ALLOWED_USERS_INVALID`).*
+- *The User row's Create is `sshchange.Create` where the Allowed Users row is not planned: the new user joins hardn's list in the same plan, or, where another planned row changes sshd, the plan only says the user isn't in Allowed Users. No plan saves hardn.yml, as before.*
+
 *Since `next/log-forwarding` and `next/time-sync` (2026-11-14): Run All also plans Log Forwarding's Set server where hardn.yml names a server ([screen-logforward.md](screen-logforward.md)) and Time Sync's Set servers where it names servers ([screen-timesync.md](screen-timesync.md)). The main menu's keys are unchanged from v0.9.0: Run All is 6.*
 
 *Since `next/s8-replace`: main menu 7 and `hardn -r` plan through it; the legacy Run All is deleted, and the keys it leaves unused warn at load ([cmd-engine.md](cmd-engine.md) §2.19).*

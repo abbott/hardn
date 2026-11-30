@@ -486,3 +486,24 @@ func TestRunAllFlagVersion(t *testing.T) {
 		t.Errorf("the engine planned with the session %+v, the planner's is %+v", planned, got.Session)
 	}
 }
+
+// TestRunAllFlagWaiting: -r says on stderr each row left to the next Run
+// All, with its words (the maintainer, 2026-11-28): on a new host run as
+// root the list waits for the user, and nothing else said so.
+func TestRunAllFlagWaiting(t *testing.T) {
+	h, cfg := newRunAllHost(t, "debian13", "")
+	was := runAllRead
+	t.Cleanup(func() { runAllRead = was })
+	runAllRead = func(ctx context.Context, in planner.Input) (planner.Reading, error) {
+		r, err := was(ctx, in)
+		r.Rows = append(r.Rows, planner.Row{ID: "ssh.users", Title: "Allowed Users", Kind: planner.Later, Words: planner.WordsAfterUser})
+		return r, err
+	}
+	r, s := runD(t, h, cfg, nil, nil, nil, "-r")
+	if r.ended {
+		t.Fatalf("ended with %d; stdout:\n%s\nstderr:\n%s", r.code, s.out.String(), r.stderr)
+	}
+	if want := "Allowed Users: After the user: run Run All again\n"; !strings.Contains(r.stderr, want) {
+		t.Errorf("stderr lacks %q:\n%s", want, r.stderr)
+	}
+}

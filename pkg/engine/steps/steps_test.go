@@ -158,7 +158,7 @@ func TestWanted(t *testing.T) {
 		{"the clean-up: 22 still listening", after, []migrate.Directive{d("Port", "2020")}, []uint16{22}, false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			err := wanted(tc.after, tc.set, tc.gone)
+			err := wanted(tc.after, tc.set, nil, tc.gone)
 			if (err == nil) != tc.ok || err != nil && !errors.Is(err, ErrNotInEffect) {
 				t.Errorf("wanted: %v, want ok %v", err, tc.ok)
 			}

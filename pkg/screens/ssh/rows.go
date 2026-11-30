@@ -2,10 +2,13 @@ package ssh
 
 import (
 	"context"
+	"fmt"
 	"path"
 	"slices"
 	"strconv"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 
 	"github.com/abbott/hardn/pkg/engine"
 	sshctl "github.com/abbott/hardn/pkg/engine/controls/ssh"
@@ -33,7 +36,7 @@ const (
 	off          = "Off"
 	on           = "On"
 	onKbd        = "On, keyboard-interactive"
-	anyone       = "Anyone"
+	anyone       = screen.SSHUsersAnyone
 	letsMore     = "Lets more in"
 	notKnown     = "Not known"
 	byKey        = ", by key"
@@ -43,6 +46,18 @@ const (
 	noteBy      = "by "
 	noteMethods = "by AuthenticationMethods"
 	noteSocket  = "ssh.socket"
+	// Root SSH Login's note where the allowed users leave root out
+	// (design-allowed-users.md, R5).
+	noteRootOut = "not in Allowed Users"
+	// Allowed Users' notes where more than one file, or a Match block,
+	// sets a list.
+	noteFiles      = "by %d files"
+	noteMatch      = "Match block in "
+	noteMatchToo   = ", and a Match block"
+	wordGroup      = "group "
+	wordsBut       = " but "
+	wordsNot       = "; not "
+	wordsListSplit = "; "
 )
 
 // statusRows are the one SSH row, the main menu's: the three checks',
@@ -80,7 +95,11 @@ type checked struct{ login, port engine.Status }
 
 // mainView is h as the screen draws it.
 func mainView(h reading) screen.SSH {
-	v := screen.SSH{Status: h.status, Rows: sectionRows(h), Ports: portWords(h), OldFiles: len(h.Found.Artifacts) > 0, NotRead: h.notRead(), Keys: h.keys}
+	v := screen.SSH{Status: h.status, Rows: sectionRows(h), Ports: portWords(h), OldFiles: len(h.Found.Artifacts) > 0, NotRead: h.notRead(), Keys: h.keys,
+		Users: cantRead}
+	if !v.NotRead {
+		v.Users = screen.SSHUsersNow(usersValue(h.Effective), len(h.Effective.AllowUsers.Values) > 0)
+	}
 	switch {
 	case h.PVE:
 		v.Root = screen.SSHPVERoot
@@ -136,13 +155,7 @@ func sectionRows(h reading) []component.KeyValue {
 			{Key: screen.SSHPasswordKey, Value: cantRead, State: component.ValueUnknown},
 			{Key: screen.SSHPortKey, Value: cantRead, State: component.ValueUnknown}}
 	}
-	rows := []component.KeyValue{rootRow(h), passwordRow(h), portRow(h)}
-	if us := h.Effective.AllowUsers.Values; len(us) > 0 {
-		rows = append(rows, component.KeyValue{Key: screen.SSHUsersKey, Value: strings.Join(us, " "), Note: byNote(h, "allowusers")})
-	} else {
-		rows = append(rows, component.KeyValue{Key: screen.SSHUsersKey, Value: anyone})
-	}
-	rows = append(rows, limitRow(h))
+	rows := []component.KeyValue{rootRow(h), passwordRow(h), portRow(h), usersRow(h), limitRow(h)}
 	ms := slices.Concat(h.MatchMore("permitrootlogin", h.RootValue()), h.MatchMore("passwordauthentication", h.Effective.PasswordAuthentication.Value))
 	if h.Effective.UsePAM.Value == "yes" {
 		ms = append(ms, h.MatchMore("kbdinteractiveauthentication", h.Effective.KbdInteractiveAuthentication.Value)...)
@@ -154,6 +167,98 @@ func sectionRows(h reading) []component.KeyValue {
 		rows = append(rows, component.KeyValue{Key: screen.SSHOldKey, Value: oldNames(h), State: component.ValueWarn})
 	}
 	return append(rows, youRow(h))
+}
+
+// usersValue is who sshd lets in, each list that is set said
+// (design-allowed-users.md, R7), from sshd -T's four lists: "Anyone";
+// "george, alice"; "Group ssh-users"; "george; group ssh-users"; "Anyone but
+// bob" for DenyUsers alone; "Anyone but group nossh" for DenyGroups alone;
+// with an allow list and a deny list, "george; not bob".
+func usersValue(e sshd.Effective) string {
+	safe := func(vs []string) string {
+		out := make([]string, len(vs))
+		for i, v := range vs {
+			out[i] = logview.Safe(v)
+		}
+		return strings.Join(out, ", ")
+	}
+	var allow, deny []string
+	if us := e.AllowUsers.Values; len(us) > 0 {
+		allow = append(allow, safe(us))
+	}
+	if gs := e.AllowGroups.Values; len(gs) > 0 {
+		allow = append(allow, wordGroup+safe(gs))
+	}
+	if us := e.DenyUsers.Values; len(us) > 0 {
+		deny = append(deny, safe(us))
+	}
+	if gs := e.DenyGroups.Values; len(gs) > 0 {
+		deny = append(deny, wordGroup+safe(gs))
+	}
+	var v string
+	switch {
+	case len(allow) == 0 && len(deny) == 0:
+		return anyone
+	case len(allow) == 0:
+		return anyone + wordsBut + strings.Join(deny, ", ")
+	case len(deny) == 0:
+		v = strings.Join(allow, wordsListSplit)
+	default:
+		v = strings.Join(allow, wordsListSplit) + wordsNot + strings.Join(deny, ", ")
+	}
+	r, n := utf8.DecodeRuneInString(v)
+	if len(e.AllowUsers.Values) == 0 { // "Group ssh-users": a name keeps its case
+		return string(unicode.ToUpper(r)) + v[n:]
+	}
+	return v
+}
+
+// usersRow is Allowed Users: usersValue, with the file that sets the
+// lists where it is not hardn's own, how many where several do, and a
+// Match block that sets one, which sshd -T's global lists do not show,
+// marked.
+func usersRow(h reading) component.KeyValue {
+	row := component.KeyValue{Key: screen.SSHUsersKey, Value: usersValue(h.Effective)}
+	var files []string
+	match := ""
+	for _, l := range h.Access().Elsewhere {
+		f := logview.Safe(path.Base(l.File))
+		switch {
+		case l.Match != nil && match == "":
+			match = f
+		case l.Match == nil && !slices.Contains(files, f) && f != path.Base(sshd.HardnDropIn):
+			files = append(files, f)
+		}
+	}
+	switch len(files) {
+	case 0:
+	case 1:
+		row.Note = noteBy + files[0]
+	default:
+		row.Note = fmt.Sprintf(noteFiles, len(files))
+	}
+	switch {
+	case match != "" && row.Note == "":
+		row.Note, row.State = noteMatch+match, component.ValueWarn
+	case match != "":
+		row.Note, row.State = row.Note+noteMatchToo, component.ValueWarn
+	}
+	return row
+}
+
+// rootOut reports whether the allowed users leave root out: a list is
+// set, and no entry names root from the session's address.
+func rootOut(h reading) bool {
+	us := h.Effective.AllowUsers.Values
+	if len(us) == 0 {
+		return false
+	}
+	addr := "0.0.0.0"
+	if c := strings.Fields(h.Session.Conn); len(c) == 4 {
+		addr = c[0]
+	}
+	ok, _, _ := sshd.Listed(us, "root", addr)
+	return !ok
 }
 
 // limitRow is Brute-Force Limit: sshd's PerSourcePenalties as sshd -T
@@ -185,7 +290,9 @@ func limitRow(h reading) component.KeyValue {
 // rootRow is Root SSH Login: Locked where no account logs in as root, else
 // PermitRootLogin's value; marked (ValueWarn) where SSH Login's check is
 // Partial for root's own login (sshctl.RootPartial), a Match block's being
-// the Match row's, and an Unknown check marking nothing.
+// the Match row's, and an Unknown check marking nothing. Where root's
+// login is not off and the allowed users leave root out, its note says so
+// in the file's place (noteRootOut).
 func rootRow(h reading) component.KeyValue {
 	row := component.KeyValue{Key: screen.SSHRootKey, Value: keyOnly, Note: byNote(h, "permitrootlogin")}
 	switch v := h.RootValue(); {
@@ -200,6 +307,9 @@ func rootRow(h reading) component.KeyValue {
 	}
 	if row.State == component.ValuePlain && sshctl.RootPartial(h.checked.login) {
 		row.State = component.ValueWarn
+	}
+	if row.Value != disallowed && row.Value != locked && rootOut(h) {
+		row.Note = noteRootOut
 	}
 	return row
 }

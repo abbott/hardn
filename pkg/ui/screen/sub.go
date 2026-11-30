@@ -66,6 +66,9 @@ type SubMenu struct {
 	Framed component.FramedList
 	// Sections are the area's details, in order.
 	Sections []Section
+	// Note is a note after the sections, such as why the Allowed Users
+	// screen offers no change here; nil for none.
+	Note *component.Callout
 	// Heading is the menu heading's title, such as "Select an option",
 	// with no mode beside it; empty shows none.
 	Heading string
@@ -105,6 +108,9 @@ func (vm SubMenu) above(c component.Ctx, withTrail bool) string {
 	blocks := []string{titleBar(vm.Title, withTrail).Render(c), vm.Subject.Render(c), vm.Status.Render(c), vm.Alert.render(c, vm.Menu), vm.Framed.Render(c)}
 	for _, s := range vm.Sections {
 		blocks = append(blocks, s.Render(c))
+	}
+	if vm.Note != nil {
+		blocks = append(blocks, vm.Note.Render(c))
 	}
 	blocks = append(blocks, component.MenuHeading{Title: vm.Heading}.Render(c))
 	return join(blocks...)

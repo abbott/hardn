@@ -228,7 +228,31 @@ func loadWarnings(c *config.Config) string {
 	for _, key := range notUsed(c) {
 		retired = append(retired, fmt.Sprintf(keyNotUsed, key))
 	}
+	if note := allowedUsersNote(c); note != "" {
+		retired = append(retired, note)
+	}
 	return deprecationWarnings(stderrEnv(), c.Path(), c.Deprecations(), retired...)
+}
+
+// The notes of sshAllowedUsers, said for this release where the file sets
+// it (docs/engine/design-allowed-users.md, B1): the key was retired, "isn't
+// used", from slice 6 until 2026-11-28, so a file may hold a list nobody
+// meant for this host. A list that is not valid says why instead.
+const (
+	allowedUsersUsed    = "hardn.yml's sshAllowedUsers is used again: see SSH, Allowed users"
+	allowedUsersInvalid = "hardn.yml's sshAllowedUsers isn't used: %s"
+)
+
+// allowedUsersNote is the note of c's sshAllowedUsers; "" where the file
+// c was read from sets none.
+func allowedUsersNote(c *config.Config) string {
+	if !c.FileSets(config.AllowedUsersKey) || len(c.SshAllowedUsers) == 0 {
+		return ""
+	}
+	if _, err := c.SshAllowedUsers.Resolve(); err != nil {
+		return fmt.Sprintf(allowedUsersInvalid, strings.TrimPrefix(err.Error(), config.ErrAllowedUsers.Error()+": "))
+	}
+	return allowedUsersUsed
 }
 
 // logFileNotUsed is decision 6 (a)'s warning, and the Logs screen's row.
@@ -249,7 +273,7 @@ const keyNotUsed = "hardn.yml's %s isn't used"
 // reads it, so that the bool of §3.17, which loadWarnings already says is
 // deprecated, warns here only where it is true), then the keys Config has
 // no field for (config.Retired, read from the file's own keys):
-// sshAllowedUsers, sshListenAddress, sshKeyPath, the ufw policies,
+// sshListenAddress, sshKeyPath, the ufw policies,
 // ufwAllowedPorts, enableAppArmor, enableLynis, the keys the legacy
 // package, sources and localization code read, logsconfig, and
 // sudoNoPassword. A value equal to the

@@ -308,6 +308,13 @@ var sentinels = map[string]error{
 	"sshchange.ErrPVENoRootKey":         sshchange.ErrPVENoRootKey,
 	"sshchange.ErrPortRestricted":       sshchange.ErrPortRestricted,
 	"sshchange.ErrPortSession":          sshchange.ErrPortSession,
+	"sshchange.ErrUsersElsewhere":       sshchange.ErrUsersElsewhere,
+	"sshchange.ErrUsersGroups":          sshchange.ErrUsersGroups,
+	"sshchange.ErrUsersPattern":         sshchange.ErrUsersPattern,
+	"sshchange.ErrUsersName":            sshchange.ErrUsersName,
+	"sshchange.ErrUserDenied":           sshchange.ErrUserDenied,
+	"sshchange.ErrUsersSession":         sshchange.ErrUsersSession,
+	"sshchange.ErrPVERootKept":          sshchange.ErrPVERootKept,
 	"ufw.ErrCantCopy":                   ufw.ErrCantCopy,
 	"ufw.ErrSessionSource":              ufw.ErrSessionSource,
 	"updates.ErrNotRead":                updates.ErrNotRead,
@@ -780,6 +787,9 @@ func TestFindingCodes(t *testing.T) {
 	want = append(want, users.CodeEmptyPassword)                                                                                 // account hygiene
 	want = append(want, engine.CodeCustom, updates.CodeRaspiOSNotUpgraded)                                                       // custom distributions
 	want = append(want, updates.CodeLastRunFailed, updates.CodeLastRunOverdue)                                                   // the Last Run row
+	// Allowed Users' warnings (docs/engine/design-allowed-users.md, R5)
+	want = append(want, sshchange.CodeUsersKeysOut, sshchange.CodeUsersNoAccount, sshchange.CodeUsersRootOut, sshchange.CodeUsersRootOff, sshchange.CodeUsersUsername)
+	want = append(want, sshchange.CodeCreateNotListed) // a user hardn creates (B5)
 	for prefix, words := range map[string][]string{
 		"SSHD":    kinds(func(k int) string { return sshd.FindingKind(k).String() }),
 		"PVE":     kinds(func(k int) string { return pve.FindingKind(k).String() }),

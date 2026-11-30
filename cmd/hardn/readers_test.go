@@ -347,12 +347,47 @@ func TestSudoNoPasswordWarning(t *testing.T) {
 	}
 }
 
+// TestAllowedUsersNote: for this release hardn says at load, where the
+// file sets sshAllowedUsers, that the key is used again
+// (design-allowed-users.md, B1): once; nothing for a key left out, null or
+// empty; and a list with an entry that is no plain name says why it isn't
+// used.
+func TestAllowedUsersNote(t *testing.T) {
+	const used = "hardn.yml's sshAllowedUsers is used again: see SSH, Allowed users"
+	for _, tc := range []struct{ name, yml, want string }{
+		{"left out", "username: alice\n", ""},
+		{"empty", "username: alice\nsshAllowedUsers: []\n", ""},
+		{"null", "username: alice\nsshAllowedUsers:\n", ""},
+		{"a list", "username: alice\nsshAllowedUsers: [george, alice]\n", used},
+		{"v0.3.1's saved value", "username: alice\nsshAllowedUsers:\n  - sysadmin\n", used},
+		{"a pattern", "username: alice\nsshAllowedUsers: [george, \"deploy*\"]\n", "hardn.yml's sshAllowedUsers isn't used: entry 2 is not a plain account name"},
+		{"USER@HOST", "username: alice\nsshAllowedUsers: [\"alice@10.0.0.0/8\"]\n", "hardn.yml's sshAllowedUsers isn't used: entry 1 is not a plain account name"},
+		{"a name twice", "username: alice\nsshAllowedUsers: [george, george]\n", "hardn.yml's sshAllowedUsers isn't used: entry 2 is named twice"},
+		{"a name alone, no list", "username: alice\nsshAllowedUsers: george\n", "hardn.yml's sshAllowedUsers isn't used: it is not a list"},
+		{"a mapping", "username: alice\nsshAllowedUsers: {a: b}\n", "hardn.yml's sshAllowedUsers isn't used: it is not a list"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			const path = "/etc/hardn/hardn.yml"
+			f := hostfake.New(host.Options{})
+			f.AddFile(path, []byte(tc.yml), 0o644, 0, 0)
+			c, err := config.Read(context.Background(), f, path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			w := strings.ReplaceAll(loadWarnings(c), "\n# ", " ")
+			if tc.want == "" && strings.Contains(w, "sshAllowedUsers") || tc.want != "" && strings.Count(w, tc.want) != 1 {
+				t.Errorf("warnings:\n%s\nwant %q once", w, tc.want)
+			}
+		})
+	}
+}
+
 // TestUnusedKeysWarning: where hardn.yml loads, each key nothing reads
 // warns once, in slice 6's decision 9 (a) and slice 8's decision 4 (a)
 // words, where its value is not config.DefaultConfig's: permitRootLogin,
 // as RootLogin reads it ("yes", prohibit-password, which loads since the
 // legacy-left unit's decision 6 (a), or the bool true, no deprecation since
-// 2026-11-07; false and "no", the default, nothing), sshAllowedUsers, sshListenAddress, sshKeyPath,
+// 2026-11-07; false and "no", the default, nothing), sshListenAddress, sshKeyPath,
 // ufwAllowedPorts, enableAppArmor, enableLynis and logsconfig; set to the default, as
 // origin/main's SaveConfig writes it, none warns. disableRootSSH, which
 // Run All reads, sshPort and sshConfigFile never warn. Through hardn,
@@ -360,7 +395,7 @@ func TestSudoNoPasswordWarning(t *testing.T) {
 func TestUnusedKeysWarning(t *testing.T) {
 	const deprecated = "is deprecated"
 	words := func(key string) string { return "hardn.yml's " + key + " isn't used" }
-	keys := []string{"permitRootLogin", "sshAllowedUsers", "sshListenAddress", "sshKeyPath", "ufwAllowedPorts", "enableAppArmor", "enableLynis",
+	keys := []string{"permitRootLogin", "sshListenAddress", "sshKeyPath", "ufwAllowedPorts", "enableAppArmor", "enableLynis", "sshAllowedUsers",
 		"disableRootSSH", "sshPort", "sshConfigFile", "logsconfig"}
 	for _, tc := range []struct {
 		name, yml  string
@@ -375,7 +410,7 @@ func TestUnusedKeysWarning(t *testing.T) {
 		{"permitRootLogin prohibit-password, loaded (decision 6 (a))", "username: alice\npermitRootLogin: prohibit-password\n", []string{"permitRootLogin"}, false},
 		{"permitRootLogin true, the bool", "username: alice\npermitRootLogin: true\n", []string{"permitRootLogin"}, false},
 		{"permitRootLogin false, as hardn writes it", "username: alice\npermitRootLogin: false\n", nil, false},
-		{"sshAllowedUsers", "username: alice\nsshAllowedUsers:\n  - george\n", []string{"sshAllowedUsers"}, false},
+		{"sshAllowedUsers, used again: its own note", "username: alice\nsshAllowedUsers:\n  - george\n", nil, false},
 		{"sshListenAddress", "username: alice\nsshListenAddress: 192.0.2.10\n", []string{"sshListenAddress"}, false},
 		{"sshKeyPath", "username: alice\nsshKeyPath: .ssh/authorized_keys\n", []string{"sshKeyPath"}, false},
 		{"logsconfig, origin/main's as its save wrote it", "username: alice\nlogsconfig:\n  logfilepath: /var/log/hardn.log\n", nil, false},
@@ -385,8 +420,8 @@ func TestUnusedKeysWarning(t *testing.T) {
 		{"enableLynis", "username: alice\nenableLynis: true\n", []string{"enableLynis"}, false},
 		{"disableRootSSH, read by Run All", "username: alice\ndisableRootSSH: true\n", nil, false},
 		{"sshPort and sshConfigFile", "username: alice\nsshPort: 2020\nsshConfigFile: /etc/ssh/sshd_config.d/old.conf\n", nil, false},
-		{"all seven", "username: alice\npermitRootLogin: \"yes\"\nsshAllowedUsers: [george]\nsshListenAddress: 192.0.2.10\n" +
-			"sshKeyPath: .ssh/authorized_keys\nufwAllowedPorts: [22]\nenableAppArmor: true\nenableLynis: true\n", keys[:7], false},
+		{"all six", "username: alice\npermitRootLogin: \"yes\"\nsshAllowedUsers: [george]\nsshListenAddress: 192.0.2.10\n" +
+			"sshKeyPath: .ssh/authorized_keys\nufwAllowedPorts: [22]\nenableAppArmor: true\nenableLynis: true\n", keys[:6], false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			const path = "/etc/hardn/hardn.yml"

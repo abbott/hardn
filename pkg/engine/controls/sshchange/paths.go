@@ -87,7 +87,9 @@ func (r Reading) RootPath(ctx context.Context, sys host.System) Admin {
 // keyboard-interactive is KbdInteractiveAuthentication yes, PAM in use and
 // a password set. One of AuthenticationMethods' lists must be made of
 // those alone (sshd.MethodsMet). The account's lock counts where sshd has
-// no PAM (locked).
+// no PAM (locked). On a Reading made by withAllow, AllowUsers is the list
+// given, not sshd's: the proof of a change of the allowed users, run on
+// the list as it would be.
 func (r Reading) loginPath(ctx context.Context, sys host.System, u accounts.User, pw accounts.Password, locked, keyOnly bool) Admin {
 	a := Admin{Name: u.Name}
 	addr := r.addr()
@@ -110,8 +112,19 @@ func (r Reading) loginPath(ctx context.Context, sys host.System, u accounts.User
 		a.Why = u.Name + " is in DenyUsers"
 		return a
 	}
-	if len(v.AllowUsers) > 0 {
-		if ok, host, named := sshd.Listed(v.AllowUsers, u.Name, addr); !ok {
+	allow := v.AllowUsers
+	if r.allowSet { // the list as a change of the allowed users would leave it (withAllow)
+		// sshd's own answer for this user is the global list, unless a
+		// Match block sets another for them: then hardn's line is not
+		// the one in force, and the list given proves nothing.
+		if !slices.Equal(sorted(v.AllowUsers), sorted(r.Effective.AllowUsers.Values)) {
+			a.Why = "a Match block sets AllowUsers for " + u.Name
+			return a
+		}
+		allow = r.allow
+	}
+	if len(allow) > 0 {
+		if ok, host, named := sshd.Listed(allow, u.Name, addr); !ok {
 			switch {
 			case named:
 				a.Why = "AllowUsers names " + u.Name + "@" + host + ", a host name hardn doesn't match"
@@ -178,4 +191,11 @@ func (r Reading) loginPath(ctx context.Context, sys host.System, u accounts.User
 		a.Why = "AuthenticationMethods " + strings.Join(v.AuthenticationMethods, " ") + " asks more than " + u.Name + " has"
 	}
 	return a
+}
+
+// sorted is names in order, each once.
+func sorted(names []string) []string {
+	out := slices.Clone(names)
+	slices.Sort(out)
+	return slices.Compact(out)
 }

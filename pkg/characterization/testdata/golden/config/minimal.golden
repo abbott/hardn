@@ -17,6 +17,7 @@
   "SshPort": 22,
   "PermitRootLogin": false,
   "SshConfigFile": "/etc/ssh/sshd_config.d/hardn.conf",
+  "SshAllowedUsers": null,
   "AdminNoPassword": false,
   "SshKeys": [],
   "UfwAppProfiles": [],

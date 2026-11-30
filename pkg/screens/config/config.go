@@ -193,6 +193,7 @@ func texts(cfg *config.Config) map[string]string {
 	return map[string]string{
 		"username": cfg.FileUsername(), "adminNoPassword": strconv.FormatBool(cfg.AdminNoPassword), "sshKeys": sshKeys,
 		"sshPort": strconv.Itoa(cfg.SshPort), "disableRootSSH": strconv.FormatBool(cfg.DisableRootSSH), "sshConfigFile": cfg.SshConfigFile,
+		"sshAllowedUsers":    allowedUsers(cfg),
 		"enableUfwSshPolicy": strconv.FormatBool(cfg.EnableUfwSshPolicy), "ufwAppProfiles": profiles, "ufwTrustedInterfaces": list(cfg.UfwTrustedInterfaces),
 		"configureDns": strconv.FormatBool(cfg.ConfigureDns), "nameservers": list(cfg.Nameservers),
 		"enableAutoUpdates": strconv.FormatBool(cfg.EnableAutoUpdates),
@@ -218,6 +219,20 @@ func logServers(cfg *config.Config) string {
 	var names []string
 	for _, s := range servers {
 		names = append(names, s.Address)
+	}
+	return strings.Join(names, ", ")
+}
+
+// allowedUsers is sshAllowedUsers as the SSH screen's Allowed Users says
+// the names, "george, alice"; None with none; notValid where an entry is
+// no plain name, which the SSH screen then does not offer.
+func allowedUsers(cfg *config.Config) string {
+	names, err := cfg.SshAllowedUsers.Resolve()
+	switch {
+	case err != nil:
+		return notValid
+	case len(names) == 0:
+		return none
 	}
 	return strings.Join(names, ", ")
 }

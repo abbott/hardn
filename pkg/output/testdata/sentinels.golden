@@ -204,6 +204,7 @@ sshchange.ErrNotRead SSH_SETTINGS_NOT_READ
 sshchange.ErrPVEKeyOnly SSH_PVE_ROOT_KEY_ONLY
 sshchange.ErrPVENoRootKey SSH_PVE_NO_ROOT_KEY
 sshchange.ErrPVEPasswordSession SSH_PVE_ROOT_PASSWORD_SESSION
+sshchange.ErrPVERootKept SSH_PVE_ROOT_KEPT
 sshchange.ErrPasswordOnly SSH_ADMIN_PASSWORD_ONLY
 sshchange.ErrPasswordSession SSH_PASSWORD_SESSION
 sshchange.ErrPasswordsUnfixed SSH_PASSWORDS_UNFIXED
@@ -211,6 +212,12 @@ sshchange.ErrPortRestricted SSH_PORT_SOURCE_RESTRICTED
 sshchange.ErrPortSession SSH_PORT_SESSION_SOURCE
 sshchange.ErrRootSession SSH_ROOT_SESSION
 sshchange.ErrUpgradeUnknown SSH_UPGRADE_UNKNOWN
+sshchange.ErrUserDenied SSH_USER_DENIED
+sshchange.ErrUsersElsewhere SSH_USERS_SET_ELSEWHERE
+sshchange.ErrUsersGroups SSH_USERS_GROUPS_SET
+sshchange.ErrUsersName SSH_USERS_NAME
+sshchange.ErrUsersPattern SSH_USERS_PATTERN
+sshchange.ErrUsersSession SSH_USERS_SESSION_LEFT_OUT
 sshd.ErrConfig SSHD_CONFIG_INVALID
 sshd.ErrEnvironment SSHD_ENVIRONMENT
 sshd.ErrNotIncluded SSHD_DROPIN_NOT_INCLUDED

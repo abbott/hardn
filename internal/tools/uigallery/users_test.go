@@ -48,6 +48,9 @@ func TestPlayUsersGolden(t *testing.T) {
 		{"users-plan-only-create", []string{"-sequence", "dry-run", "users/debian13"}, []string{"2", "carol", "y", "", "n", "0"}, nil},
 		{"users-plan-only-remove", []string{"-sequence", "dry-run", "users/second-admin"}, []string{"1", "2", "1", "0", "0", "0"}, nil},
 		{"users-hosts", []string{"users"}, []string{"3", "0", "0"}, nil},
+		// Create where a list of allowed users is in force (design-allowed-users.md, B5).
+		{"users-create-allowed", []string{"users/allowed"}, []string{"2", "carol", "y", "n", "n", "y", "0"}, append(uitest.Core(), asciiColour)},
+		{"users-create-not-allowed", []string{"users/allowed-elsewhere"}, []string{"2", "carol", "y", "n", "n", "y", "0"}, nil},
 	}
 	for _, tt := range tests {
 		cells := tt.cells

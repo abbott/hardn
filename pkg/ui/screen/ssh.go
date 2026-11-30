@@ -125,6 +125,7 @@ const (
 	SSHMigrateItem  = "4" // Move old settings, with hardn's old files
 	SSHUpgradeItem  = "5" // Upgrade openssh, where sshd lacks the fix
 	SSHKeysEntry    = "6" // SSH keys, where Keys is set (keys.go)
+	SSHUsersEntry   = "7" // Allowed users, where Users is set (sshusers.go)
 )
 
 // SSHRoot is what item 1 does.
@@ -168,6 +169,9 @@ type SSH struct {
 	// Keys is the SSH keys item's description (SSHKeys.Entry), such as "14
 	// keys, 3 to review"; "" shows no item.
 	Keys string
+	// Users is the Allowed users item's description (SSHUsersNow), such as
+	// "Now anyone" or "Now george, alice"; "" shows no item.
+	Users string
 }
 
 // SubMenu returns the SSH screen (02-SSH_LOGIN): the title bar; the one
@@ -210,6 +214,9 @@ func (s SSH) SubMenu() SubMenu {
 	if s.Keys != "" {
 		items = append(items, component.MenuItem{Key: SSHKeysEntry, Label: sshKeysEntryLabel, Description: s.Keys})
 	}
+	if s.Users != "" {
+		items = append(items, component.MenuItem{Key: SSHUsersEntry, Label: sshUsersEntryLabel, Description: s.Users})
+	}
 	return SubMenu{
 		Title:    trail(sshTitle),
 		Status:   s.Status,
@@ -232,8 +239,13 @@ type SSHChange struct {
 // sshChange is a change named label, its review row the section's row as
 // the change leaves it.
 func sshChange(label, question string, row component.KeyValue) SSHChange {
-	return SSHChange{Step: WorkflowStep{Title: trail(sshTitle, label)}, Question: question,
-		Review: flow.Review{Title: sshSection, Items: []component.KeyValue{row}}}
+	return SSHChange{Step: WorkflowStep{Title: trail(sshTitle, label)}, Question: question, Review: flowReview(row)}
+}
+
+// flowReview is a change's review: the SSH Configuration section's row as
+// the change leaves it.
+func flowReview(row component.KeyValue) flow.Review {
+	return flow.Review{Title: sshSection, Items: []component.KeyValue{row}}
 }
 
 // SSHRootChange is item 1's change, its Root SSH Login row value as it

@@ -5,6 +5,8 @@
 
 The User control is Figma's User row and every change the User Management screen makes: admin rights, a user's SSH keys, a new user. `Read` gives the screen what it draws; `Plan` refuses before anything is written, in the decided words, or plans the change on the real engine.
 
+*Since `next/allowed-users` (2026-11-28; [design-allowed-users.md](design-allowed-users.md), B5): Create, from the screen, `-c` and Run All, is `sshchange.Create`, which wraps `users.Admin` (it can't live here: `sshchange` imports this package). Where hardn's `AllowUsers` line in 00-hardn.conf is the list in force, the new user is added to it in the same plan (`users.admin/allow/files`, `/reload`, `/verify`), a plain change, and the screen and `-c` save `sshAllowedUsers` (`/save`). Where a list hardn doesn't change leaves the user out, Create goes ahead with the finding `SSH_USERS_NEW_NOT_LISTED`, "<name> isn't in Allowed Users". Where §1 to §8 say Create never touches sshd, this note is current. hardn has no Delete user, so nothing takes a name out of the list but SSH's Remove a user.*
+
 *Since `next/sudo-password-opt-in` (2026-11-11): admin rights without a password are opt-in (§8), which replaces decision 3 (a)'s grant for Create and the Made here call for Grant. Where §1 to §6 say a new user's grant asks no password, or that a password asked of a new user is refused, §8 is current.*
 
 ## 1. What it does

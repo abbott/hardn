@@ -1,5 +1,7 @@
 # Run All mock (slice 8, unit (a))
 
+*Since `next/allowed-users` (2026-11-28; [design-allowed-users.md](design-allowed-users.md) §7): where hardn.yml's `sshAllowedUsers` names users, Run All has a row "Allowed Users" after SSH Port. Decision 4 (a)'s "unused: `sshAllowedUsers`" is revised. Variants, not in the hosts' menu: `allowed-admin` (Create carol, the list and root login off in one plan, one write of 00-hardn.conf), `allowed-fresh` (root alone: the row waits, "After the user: run Run All again") and `allowed-more` ("Add alice; sshd also allows deploy"); goldens `play/runall-allowed-*`. The other hosts' rows and goldens are unchanged. With the row the screen is one line taller.*
+
 *Since `next/ssh-row` (2026-11-15; [gallery-menu-layout.md](gallery-menu-layout.md) §7): Run All's rows are unchanged, SSH Login, SSH Auth and SSH Port each its own. The port left to the screen reads "SSH's: 2020", the screen now being "SSH"; it read "SSH Login's: 2020".*
 
 *Since `next/menu-layout` (2026-11-14; [gallery-menu-layout.md](gallery-menu-layout.md)): Run All's rows are unchanged, v0.10.0's: User, SSH Login, SSH Auth, SSH Port, Firewall, DNS, Auto Updates, AppArmor, then Syslog, NTP and Kernel where hardn.yml asks, then Backup. They are no longer the main menu's rows (`runall.IDs`).*

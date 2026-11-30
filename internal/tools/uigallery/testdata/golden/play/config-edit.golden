@@ -33,6 +33,7 @@ $
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216msshPort␛[m              ␛[38;2;129;134;156m2222␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mdisableRootSSH␛[m       ␛[38;2;129;134;156mtrue␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216msshAllowedUsers␛[m      ␛[38;2;129;134;156mNone␛[m ␛[38;2;129;134;156m(default)␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216msshConfigFile␛[m$
       ␛[38;2;129;134;156m/etc/ssh/sshd_config.d/hardn.conf␛[m ␛[38;2;129;134;156m(default)␛[m$
 $
@@ -322,6 +323,7 @@ $
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216msshPort␛[m              ␛[38;2;129;134;156m2022␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mdisableRootSSH␛[m       ␛[38;2;129;134;156mtrue␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216msshAllowedUsers␛[m      ␛[38;2;129;134;156mNone␛[m ␛[38;2;129;134;156m(default)␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216msshConfigFile␛[m$
       ␛[38;2;129;134;156m/etc/ssh/sshd_config.d/hardn.conf␛[m ␛[38;2;129;134;156m(default)␛[m$
 $
@@ -437,6 +439,7 @@ $
 $
    -  sshPort              2222$
    -  disableRootSSH       true$
+   -  sshAllowedUsers      None (default)$
    -  sshConfigFile$
       /etc/ssh/sshd_config.d/hardn.conf (default)$
 $
@@ -722,6 +725,7 @@ $
 $
    -  sshPort              2022$
    -  disableRootSSH       true$
+   -  sshAllowedUsers      None (default)$
    -  sshConfigFile$
       /etc/ssh/sshd_config.d/hardn.conf (default)$
 $
@@ -845,6 +849,8 @@ $
       ␛[38;2;129;134;156m2222␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mdisableRootSSH␛[m$
       ␛[38;2;129;134;156mtrue␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216msshAllowedUsers␛[m$
+      ␛[38;2;129;134;156mNone␛[m ␛[38;2;129;134;156m(default)␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216msshConfigFile␛[m$
       ␛[38;2;129;134;156m/etc/ssh/sshd_config.d/hardn.conf␛[m ␛[38;2;129;134;156m(default)␛[m$
 $
@@ -1211,6 +1217,8 @@ $
       ␛[38;2;129;134;156m2022␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mdisableRootSSH␛[m$
       ␛[38;2;129;134;156mtrue␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216msshAllowedUsers␛[m$
+      ␛[38;2;129;134;156mNone␛[m ␛[38;2;129;134;156m(default)␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216msshConfigFile␛[m$
       ␛[38;2;129;134;156m/etc/ssh/sshd_config.d/hardn.conf␛[m ␛[38;2;129;134;156m(default)␛[m$
 $

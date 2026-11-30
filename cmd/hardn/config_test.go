@@ -37,6 +37,7 @@ const configReport = `# Configuration ##########################################
 
    -  sshPort              2020
    -  disableRootSSH       true
+   -  sshAllowedUsers      None (default)
    -  sshConfigFile        /etc/ssh/sshd_config.d/hardn.conf (default)
 
   Firewall -----------------------------------------------------

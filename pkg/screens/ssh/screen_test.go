@@ -632,9 +632,11 @@ func TestHeights(t *testing.T) {
 	// With Brute-Force Limit's row and item 6, SSH keys; the one SSH row
 	// (2026-11-15) and, on most hosts, one line under it: the port on 22, or
 	// "Counted as not configured", which not-read's three parts share. A
-	// host with no line is a line shorter.
-	want := map[string]int{"match-allows": 25, "legacy-main": 25, "legacy-v032": 26, "not-read": 21,
-		"alpine323": 23, "hardened": 23, "pve9": 23, "nopam-locked": 23}
+	// host with no line is a line shorter. With item 7, Allowed users
+	// (design-allowed-users.md, 2026-11-28), each is a line longer: 25 on
+	// most hosts, so at 80x24 the title bar scrolls off.
+	want := map[string]int{"match-allows": 26, "legacy-main": 26, "legacy-v032": 27, "not-read": 22,
+		"alpine323": 24, "hardened": 24, "pve9": 24, "nopam-locked": 24}
 
 	for _, rows := range []int{24, 40} {
 		for _, unicode := range []bool{true, false} {
@@ -649,7 +651,7 @@ func TestHeights(t *testing.T) {
 				plain := escapes.ReplaceAllString(out.String(), "")
 				w, ok := want[name]
 				if !ok {
-					w = 24 // the SSH row and the line under it
+					w = 25 // the SSH row and the line under it
 				}
 				if got := drawn(plain); len(got) != 1 || got[0] != w {
 					t.Errorf("%s at 80x%d, unicode %v: %v lines, want %d", name, rows, unicode, got, w)

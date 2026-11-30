@@ -119,9 +119,30 @@ func raHosts() []raHost {
 	}
 }
 
-// findRAHost returns the host named name, after raPrefix.
+// raVariants are hosts play opens by name ("runall/<host>") that the menu
+// does not list: Run All's Allowed Users row (design-allowed-users.md, R4,
+// B3 and B4).
+func raVariants() []raHost {
+	const deb = hostFQDN + " runs Debian 13. "
+	return []raHost{
+		{name: "allowed-admin", host: func() *fakeHost {
+			return raResolved(withApt(sshDebian13(), autoOn).withHardnYML(raYMLFor("carol", 3, 22) + "sshAllowedUsers: [george]\n"))
+		}, note: deb + "new-admin, with sshAllowedUsers: [george]: Create carol, allow george and carol, and root login off, in one plan with one write of 00-hardn.conf."},
+		{name: "allowed-fresh", host: func() *fakeHost {
+			h := raFresh()
+			return h.withHardnYML(raYML(22) + "sshAllowedUsers: [george]\n")
+		}, note: deb + "fresh, with sshAllowedUsers: [george]: root is the only login and george doesn't exist yet, so the list waits for the next Run All."},
+		{name: "allowed-more", host: func() *fakeHost {
+			h := raResolved(raDebian13()).sshFile(sshd.HardnDropIn, sshAllowedHead+"AllowUsers george deploy\nPermitRootLogin no\n", 0o644)
+			return h.withHardnYML(raYML(22) + "sshAllowedUsers: [alice]\n")
+		}, note: deb + "partial with root login off, 00-hardn.conf's AllowUsers george deploy, and sshAllowedUsers: [alice]: alice is added, deploy stays."},
+	}
+}
+
+// findRAHost returns the host named name, after raPrefix: the menu's, then
+// the variants.
 func findRAHost(name string) (raHost, bool) {
-	all := raHosts()
+	all := slices.Concat(raHosts(), raVariants())
 	i := slices.IndexFunc(all, func(h raHost) bool { return h.name == name })
 	if i < 0 {
 		return raHost{}, false
@@ -192,7 +213,7 @@ func raGeorgeNoSudo() *fakeHost {
 // on 2020 where sshd listens there.
 func raEnvOf(name string) map[string]string {
 	switch name {
-	case "fresh", "pve9", "george-no-sudo":
+	case "fresh", "pve9", "george-no-sudo", "allowed-fresh":
 		return raRootEnv
 	case "hardened":
 		return map[string]string{"SSH_CONNECTION": confirmConn, "SUDO_USER": "george"}

@@ -35,6 +35,11 @@ type SSH struct {
 	// port change writes (PermitRootLogin prohibit-password,
 	// PasswordAuthentication no).
 	Set []migrate.Directive
+	// Unset are keywords whose every line 00-hardn.conf loses, and none is
+	// written for ("AllowUsers", where the last allowed user is removed:
+	// docs/engine/design-allowed-users.md, decision 7); sshd -T must then
+	// show no value of it. A keyword in Set too is fs.ErrInvalid.
+	Unset []string
 	// Port, when not 0, is a port to add: 00-hardn.conf gets a Port line
 	// for it beside the ports sshd listens on now (reload.HoldPorts), held
 	// until the change is confirmed and the clean-up drops them
@@ -48,6 +53,53 @@ type SSH struct {
 	// is left to do, too, so that one SSH change serves a plan that asks
 	// for SSH settings and ufw's enable together.
 	UFW UFW
+	// Widens says the change only adds names to an AllowUsers list sshd
+	// has in force (docs/engine/design-allowed-users.md, B5: a user hardn
+	// creates): it shuts no one out, so its changes are not of lockout
+	// risk, no hostname is typed and nothing waits for hardn confirm. The
+	// write is plain, the reload a service reload, the check plain; sshd
+	// -t, the reload and the check after it run as for any change, and a
+	// failure rolls the file back. PlanSSH holds it to that: Set must be
+	// one AllowUsers directive, with no Unset, Port or UFW, sshd -T must
+	// show a list now, every name of it must be in the line written, and
+	// whatever else the file is given (Proxmox VE's root key-only) must
+	// be what sshd -T shows already; anything else is fs.ErrInvalid,
+	// nothing planned.
+	Widens bool
+}
+
+// widens is why s, which says it only widens the allowed users, does not
+// (SSH.Widens): nil where the line e writes holds every name sshd -T shows
+// allowed now, and there is such a list.
+func (st sshState) widens(s SSH, e *edit) error {
+	bad := func(why string) error {
+		return fmt.Errorf("steps: an AllowUsers change planned as widening only: %s: %w", why, fs.ErrInvalid)
+	}
+	if len(s.Set) != 1 || !strings.EqualFold(s.Set[0].Keyword, "AllowUsers") || len(s.Unset) > 0 || s.Port != 0 || s.UFW != 0 {
+		return bad("it must set AllowUsers alone")
+	}
+	now := st.before.AllowUsers
+	if !now.Known || len(now.Values) == 0 {
+		return bad("sshd -T shows no AllowUsers list now")
+	}
+	var line []string
+	for _, d := range e.set {
+		switch {
+		case strings.EqualFold(d.Keyword, "AllowUsers"):
+			line = d.Args
+		case len(mismatch(st.before, []migrate.Directive{d}, nil)) > 0:
+			// Proxmox VE's root key-only, which pve.PlanSSH adds: fine
+			// where sshd -T shows it already, a change of root's login
+			// where it does not.
+			return bad("it would set " + d.Keyword + " " + strings.Join(d.Args, " ") + " too")
+		}
+	}
+	for _, n := range now.Values {
+		if !slices.Contains(line, n) {
+			return bad(n + " is allowed now and would not be")
+		}
+	}
+	return nil
 }
 
 // PlanSSH plans s: on a host whose sshd_config starts with the stock
@@ -68,7 +120,7 @@ type SSH struct {
 // installed files already shows what is asked and 00-hardn.conf says so
 // (idempotency); when only the file says so, it is refused (inForce).
 func PlanSSH(ctx context.Context, sys host.System, in engine.Input, s SSH) ([]engine.Change, error) {
-	if len(s.Set) == 0 && s.Port == 0 {
+	if len(s.Set) == 0 && len(s.Unset) == 0 && s.Port == 0 {
 		if s.UFW == UFWEnable {
 			return PlanUFWEnable(ctx, sys, in, s.Prefix)
 		}
@@ -107,15 +159,20 @@ func PlanSSH(ctx context.Context, sys host.System, in engine.Input, s SSH) ([]en
 		}
 		set = append(ports, set...)
 	}
-	if len(set) == 0 {
+	if len(set) == 0 && len(s.Unset) == 0 {
 		return st.enableUFW(ctx, sys, s.Prefix, s.UFW)
 	}
-	e, err := st.edit(ctx, sys, s.Prefix, set)
+	e, err := st.edit(ctx, sys, s.Prefix, set, s.Unset)
 	if err != nil {
 		return nil, err
 	}
 	if e == nil {
 		return st.enableUFW(ctx, sys, s.Prefix, s.UFW)
+	}
+	if s.Widens {
+		if err := st.widens(s, e); err != nil {
+			return nil, err
+		}
 	}
 	rp, err := reload.PlanFor(reload.Input{SSH: in.Facts.SSH, DropIns: e.drops,
 		Change: reload.Change{Keywords: e.keywords, Before: st.before.Listeners, After: e.cand.Listeners.SSHD}})
@@ -154,13 +211,22 @@ func PlanSSH(ctx context.Context, sys host.System, in engine.Input, s SSH) ([]en
 	}
 	out = append(out, files,
 		reloadChange(s.Prefix, r, rp, nil),
-		st.verifyChange(s.Prefix, "sshd -T shows "+directiveWords(e.set), func(ctx context.Context, sys host.System, after sshd.Effective) error {
-			if err := wanted(after, e.set, nil); err != nil || !st.pve {
+		st.verifyChange(s.Prefix, "sshd -T shows "+showsWords(e.set, e.unset), func(ctx context.Context, sys host.System, after sshd.Effective) error {
+			if err := wanted(after, e.set, e.unset, nil); err != nil || !st.pve {
 				return err
 			}
 			return st.checkPVE(ctx, sys, after, e.groups)
 		}))
-	out[len(out)-1].Title = engine.FitTitle(checkTitle(e.set), "Check the values with sshd -T")
+	out[len(out)-1].Title = engine.FitTitle(checkTitle(e.set, e.unset), "Check the values with sshd -T")
+	if s.Widens {
+		if len(out) != 3 { // a firewall change is no part of adding a name
+			return nil, fmt.Errorf("steps: an AllowUsers change planned as widening only has %d changes, not the write, the reload and the check: %w", len(out), fs.ErrInvalid)
+		}
+		for i := range out {
+			out[i].Risk, out[i].ConfirmVia = engine.RiskPlain, nil
+		}
+		out[1].Risk = engine.RiskServiceRestart
+	}
 	return claim(out), nil
 }
 
@@ -227,7 +293,10 @@ type edit struct {
 	// set is what the file sets, as pve.PlanSSH left it on Proxmox VE
 	// (PermitRootLogin prohibit-password, never no; root added to a kept
 	// AllowUsers): what sshd -T must show after the reload.
-	set      []migrate.Directive
+	set []migrate.Directive
+	// unset are the keywords the file loses (SSH.Unset): sshd -T must show
+	// no value of them after the reload.
+	unset    []string
 	old      []byte
 	absent   bool
 	data     []byte
@@ -244,29 +313,31 @@ type edit struct {
 // (setDirectives leaves it as it is, or it has set's lines in another
 // layout: saysAlready), there is nothing to write, and edit returns nil
 // once sshd -T shows them too (inForce).
-func (st sshState) edit(ctx context.Context, sys host.System, prefix string, set []migrate.Directive) (*edit, error) {
+func (st sshState) edit(ctx context.Context, sys host.System, prefix string, set []migrate.Directive, unset []string) (*edit, error) {
 	old, absent, err := readOptional(ctx, sys, sshd.HardnDropIn)
 	if err != nil {
 		return nil, err
 	}
-	e := &edit{id: prefix + "/files", old: old, absent: absent, keywords: keywordsOf(set)}
+	e := &edit{id: prefix + "/files", old: old, absent: absent, unset: slices.Clone(unset)}
 	if st.pve {
 		if e.groups, err = pve.RootGroups(ctx, sys); err != nil {
 			return nil, err
 		}
 		var pf []pve.Finding
-		if set, pf, err = pveSet(st.in.Facts.Proxmox, old, set, e.groups); err != nil {
+		if set, pf, err = pveSet(st.in.Facts.Proxmox, old, set, unset, e.groups); err != nil {
 			return nil, err
 		}
 		e.findings = pveFindings(pf)
-		e.keywords = keywordsOf(set)
 	}
 	e.set = set
-	if e.data, err = setDirectives(old, set); err != nil {
+	e.keywords = append(keywordsOf(set), unset...)
+	if e.data, err = setDirectives(old, set, unset...); err != nil {
 		return nil, err
 	}
-	if !absent && (bytes.Equal(e.data, old) || saysAlready(old, set)) {
-		return nil, st.inForce(set)
+	// Nothing to write: the file says so already, or, with nothing set, it
+	// has no line to lose (an absent file among them).
+	if (!absent && (bytes.Equal(e.data, old) || len(unset) == 0 && saysAlready(old, set))) || (absent && len(set) == 0) {
+		return nil, st.inForce(set, unset)
 	}
 	rep, err := sshd.Validate(ctx, sys, sshd.Request{Changes: []sshd.Change{{Path: sshd.HardnDropIn, Data: e.data}},
 		RunDir: st.in.RunDir, Platform: st.in.Facts.Platform, Binary: st.binary})
@@ -328,6 +399,24 @@ func (st sshState) checkPVECandidate(ctx context.Context, sys host.System, e *ed
 		sshd.HardnDropIn, chk.RootKeyOnly, chk.RootByKey, chk.Port22, strings.Join(why, "; "), ErrProxmoxRoot)
 }
 
+// summary is the write's Summary: the keywords it sets, or, setting none,
+// the ones it removes.
+func (e *edit) summary() string {
+	if len(e.set) == 0 {
+		return "Remove " + strings.Join(e.unset, ", ") + " from " + sshd.HardnDropIn
+	}
+	return "Set " + strings.Join(e.keywords, ", ") + " in " + sshd.HardnDropIn
+}
+
+// title is the write's Title: setTitle's, or, setting none, "Remove
+// AllowUsers".
+func (e *edit) title() string {
+	if len(e.set) == 0 {
+		return engine.FitTitle("Remove "+strings.Join(e.unset, ", "), "Remove an SSH setting")
+	}
+	return setTitle(e.set, e.keywords)
+}
+
 // change is the write of 00-hardn.conf (StageFiles), after the engine has
 // backed it up, and only while the backup shows it as planned. The ssh
 // reload r is journalled with it, IfUp, before the write: an sshd that
@@ -344,7 +433,7 @@ func (e *edit) change(r revert.Reload) engine.Change {
 	sum := sha256.Sum256(e.old)
 	data, absent := e.data, e.absent
 	c := engine.Change{
-		ID: e.id, Summary: "Set " + strings.Join(e.keywords, ", ") + " in " + sshd.HardnDropIn, Title: setTitle(e.set, e.keywords), Target: sshd.HardnDropIn,
+		ID: e.id, Summary: e.summary(), Title: e.title(), Target: sshd.HardnDropIn,
 		Diff: engine.FileDiff(sshd.HardnDropIn, before, &after), Risk: engine.RiskLockout, Stage: engine.StageFiles,
 		Backups: []string{sshd.HardnDropIn}, Rollback: engine.Undo{Reloads: []revert.Reload{r}}, Findings: slices.Clone(e.findings),
 	}
@@ -459,22 +548,64 @@ func (st sshState) verifyChange(prefix, summary string, want func(ctx context.Co
 // host as asked while sshd says otherwise (brief §3 principle 3: the
 // effective value, not the file). Refused with ErrNotInEffect, naming the
 // lines sshd reads first.
-func (st sshState) inForce(set []migrate.Directive) error {
-	bad := mismatch(st.before, set, nil)
+func (st sshState) inForce(set []migrate.Directive, unset []string) error {
+	bad := append(mismatch(st.before, set, nil), stillSet(st.before, unset)...)
 	if len(bad) == 0 {
 		return nil
 	}
 	return fmt.Errorf("%s already says %s, but sshd -T over the installed files shows %s%s: %w",
-		sshd.HardnDropIn, directiveWords(set), strings.Join(bad, "; "), setFirstBy(st.found, set), ErrNotInEffect)
+		sshd.HardnDropIn, showsWords(set, unset), strings.Join(bad, "; "), setFirstBy(st.found, set), ErrNotInEffect)
 }
 
-// wanted checks that sshd -T shows what set asked for (mismatch), after
-// the reload: ErrNotInEffect otherwise.
-func wanted(after sshd.Effective, set []migrate.Directive, gone []uint16) error {
-	if bad := mismatch(after, set, gone); len(bad) > 0 {
+// wanted checks that sshd -T shows what set asked for (mismatch) and no
+// value of unset's keywords (stillSet), after the reload: ErrNotInEffect
+// otherwise.
+func wanted(after sshd.Effective, set []migrate.Directive, unset []string, gone []uint16) error {
+	if bad := append(mismatch(after, set, gone), stillSet(after, unset)...); len(bad) > 0 {
 		return fmt.Errorf("sshd -T after the reload: %s: %w", strings.Join(bad, "; "), ErrNotInEffect)
 	}
 	return nil
+}
+
+// stillSet is what sshd -T, after, still shows of the keywords unset
+// names, which 00-hardn.conf lost: a value another file gives, or one not
+// read. Only AllowUsers is removed so far; any other keyword is a
+// mismatch, as nothing here reads it.
+func stillSet(after sshd.Effective, unset []string) []string {
+	var bad []string
+	for _, k := range unset {
+		switch strings.ToLower(k) {
+		case "allowusers":
+			if !after.AllowUsers.Known || len(after.AllowUsers.Values) > 0 {
+				bad = append(bad, fmt.Sprintf("allowusers %v still set (known %v)", after.AllowUsers.Values, after.AllowUsers.Known))
+			}
+		default:
+			bad = append(bad, fmt.Sprintf("%s: hardn does not check a removed %s", strings.ToLower(k), k))
+		}
+	}
+	return bad
+}
+
+// sameNames reports whether a and b hold the same names, in any order,
+// each counted once.
+func sameNames(a, b []string) bool {
+	a, b = slices.Clone(a), slices.Clone(b)
+	slices.Sort(a)
+	slices.Sort(b)
+	return slices.Equal(slices.Compact(a), slices.Compact(b))
+}
+
+// showsWords is what a change's check says sshd -T shows: set's directives
+// (directiveWords), then each keyword of unset as "no <keyword>".
+func showsWords(set []migrate.Directive, unset []string) string {
+	var out []string
+	if w := directiveWords(set); w != "" {
+		out = append(out, w)
+	}
+	for _, k := range unset {
+		out = append(out, "no "+k)
+	}
+	return strings.Join(out, ", ")
 }
 
 // mismatch is what sshd -T, after, does not show of what set asks for:
@@ -506,6 +637,12 @@ func mismatch(after sshd.Effective, set []migrate.Directive, gone []uint16) []st
 			bad = appendSetting(bad, "kbdinteractiveauthentication", v, after.KbdInteractiveAuthentication)
 		case "pubkeyauthentication":
 			bad = appendSetting(bad, "pubkeyauthentication", v, after.PubkeyAuthentication)
+		case "allowusers":
+			// The list as a set: sshd adds up every file's AllowUsers, so a
+			// name more or less than hardn's line is not what was asked.
+			if !after.AllowUsers.Known || !sameNames(after.AllowUsers.Values, dir.Args) {
+				bad = append(bad, fmt.Sprintf("allowusers %v, want %v (known %v)", after.AllowUsers.Values, dir.Args, after.AllowUsers.Known))
+			}
 		}
 	}
 	for _, p := range gone {
@@ -556,13 +693,20 @@ func wordsOf(set []migrate.Directive) (w settingWord, ok bool) {
 }
 
 // checkTitle is the Title of the check of set after the reload: "sshd -T
-// shows no password login", "sshd -T shows ports 22, 2020"; the Summary
-// keeps the directives.
-func checkTitle(set []migrate.Directive) string {
-	if w, ok := wordsOf(set); ok {
+// shows no password login", "sshd -T shows ports 22, 2020", "sshd -T shows
+// allowed users george" and, the AllowUsers line removed, "sshd -T shows no
+// allowed users list"; the Summary keeps the directives.
+func checkTitle(set []migrate.Directive, unset []string) string {
+	if w, ok := wordsOf(set); ok && len(unset) == 0 {
 		return "sshd -T shows " + w.shows
 	}
-	return "sshd -T shows " + directiveWords(set)
+	if len(set) == 1 && len(unset) == 0 && strings.EqualFold(set[0].Keyword, "AllowUsers") {
+		return "sshd -T shows allowed users " + strings.Join(set[0].Args, ", ")
+	}
+	if len(set) == 0 && len(unset) == 1 && strings.EqualFold(unset[0], "AllowUsers") {
+		return "sshd -T shows no allowed users list"
+	}
+	return "sshd -T shows " + showsWords(set, unset)
 }
 
 // setTitle is a set change's Title: its settings' own words

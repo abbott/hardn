@@ -172,6 +172,34 @@ func sshVariants() []sshHost {
 		{name: "pve9-password", note: "pve9, root logged in by password.", env: map[string]string{"SSH_CONNECTION": applyConn}, host: func() *fakeHost {
 			return usersOn(pve9Platform, false).rootLike(syntheticHash).withLog("password", "root", 0)
 		}},
+		// Allowed Users (design-allowed-users.md §3's mocks).
+		{name: "allowed", note: "00-hardn.conf sets AllowUsers george alice; hardn.yml's sshAllowedUsers names both.", env: sudo, host: sshAllowed("george", "alice")},
+		{name: "allowed-one", note: "00-hardn.conf sets AllowUsers george; hardn.yml's sshAllowedUsers names george.", env: sudo, host: sshAllowed("george")},
+		{name: "allowed-match", note: "20-site.conf's Match Address 192.0.2.0/24 sets AllowUsers george.", env: sudo, host: func() *fakeHost {
+			return sshDebian13().sshFile(sshd.DropInDir+"/20-site.conf", "Match Address 192.0.2.0/24\n    AllowUsers george\n", 0o644)
+		}},
+		deb("allowed-groups", "AllowGroups ssh-users.", "AllowGroups ssh-users\n"),
+		{name: "allowed-pattern", note: "00-hardn.conf's AllowUsers line, carried from an old file, has deploy*.", env: sudo, host: func() *fakeHost {
+			return sshDebian13().sshFile(sshd.HardnDropIn, "# Managed by hardn.\n# From /etc/ssh/sshd_config.d/hardn.conf:\nAllowUsers george deploy*\n", 0o644)
+		}},
+		{name: "allowed-pve", note: "pve9 with alice, by key; 00-hardn.conf sets AllowUsers alice root. hardn runs from root's login.", env: map[string]string{"SSH_CONNECTION": applyConn}, host: func() *fakeHost {
+			a := alice()
+			a.keys = []byte{3}
+			h := usersOn(pve9Platform, false, a).rootLike("*").withLog("publickey", "root", 1)
+			return h.sshFile(sshd.HardnDropIn, sshAllowedHead+"AllowUsers alice root\n", 0o644).withHardnYML("sshAllowedUsers: [alice]\n")
+		}},
+	}
+}
+
+// sshAllowedHead opens a 00-hardn.conf hardn writes.
+const sshAllowedHead = "# Managed by hardn.\n# Set by hardn:\n"
+
+// sshAllowed is debian13 with hardn's AllowUsers line naming names, and
+// hardn.yml's sshAllowedUsers the same.
+func sshAllowed(names ...string) func() *fakeHost {
+	return func() *fakeHost {
+		h := sshDebian13().sshFile(sshd.HardnDropIn, sshAllowedHead+"AllowUsers "+strings.Join(names, " ")+"\n", 0o644)
+		return h.withHardnYML(strings.Replace(sshYML, "sshAllowedUsers: []", "sshAllowedUsers: ["+strings.Join(names, ", ")+"]", 1))
 	}
 }
 

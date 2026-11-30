@@ -7,6 +7,7 @@ import (
 
 	"github.com/abbott/hardn/pkg/config"
 	"github.com/abbott/hardn/pkg/engine"
+	"github.com/abbott/hardn/pkg/engine/controls/sshchange"
 	usersctl "github.com/abbott/hardn/pkg/engine/controls/users"
 	"github.com/abbott/hardn/pkg/host/accounts"
 	"github.com/abbott/hardn/pkg/host/detect"
@@ -418,12 +419,15 @@ func (r *runner) createForm(ctx context.Context, h reading) error {
 				return screen.UsersCreateReview(t, addKey, next)
 			},
 		},
-		Controls: func(*config.Config) []engine.Control {
+		// With hardn's list of allowed users in force the new user is
+		// added to it in the same plan, and hardn.yml's sshAllowedUsers
+		// saved (sshchange.Create; design-allowed-users.md, B5).
+		Controls: func(cfg *config.Config) []engine.Control {
 			n := usersctl.New{Name: name, Admin: admin, NoPassword: admin && !password, SetPassword: setNext()}
 			if addKey {
 				n.Keys = []string{key}
 			}
-			return []engine.Control{r.control(usersctl.Admin{Action: usersctl.ActionCreate, New: n})}
+			return []engine.Control{sshchange.Create{Admin: r.control(usersctl.Admin{Action: usersctl.ActionCreate, New: n}), Save: cfg}}
 		},
 	})
 	if err != nil || !setNext() {

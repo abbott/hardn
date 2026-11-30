@@ -36,7 +36,14 @@ const setMarker = "# Set by hardn:"
 // need quoting: either would make this simple reading differ from sshd's
 // (fs.ErrInvalid). It is p2drive's edit (vmtest.md §2.4) with hardn's
 // header and label.
-func setDirectives(old []byte, set []migrate.Directive) ([]byte, error) {
+//
+// Every line of a keyword unset names is dropped too, and none is written
+// for it (docs/engine/design-allowed-users.md, decision 7: removing the
+// last allowed user removes the AllowUsers line, and no AllowUsers line
+// with no name is ever written, as render refuses one). With unset alone,
+// nothing set, every other line stays where it is, the label too: the file
+// less those lines; an absent file stays absent (nil).
+func setDirectives(old []byte, set []migrate.Directive, unset ...string) ([]byte, error) {
 	setting := map[string]bool{}
 	var head []string
 	for _, d := range set {
@@ -47,9 +54,29 @@ func setDirectives(old []byte, set []migrate.Directive) ([]byte, error) {
 		setting[strings.ToLower(d.Keyword)] = true
 		head = append(head, line)
 	}
+	for _, k := range unset {
+		if setting[strings.ToLower(k)] {
+			return nil, fmt.Errorf("directive %q set and removed in one change: %w", k, fs.ErrInvalid)
+		}
+	}
 	lines := strings.SplitAfter(string(old), "\n")
 	if lines[len(lines)-1] == "" {
 		lines = lines[:len(lines)-1]
+	}
+	for _, k := range unset {
+		setting[strings.ToLower(k)] = true
+	}
+	if len(set) == 0 {
+		var b bytes.Buffer
+		for _, l := range lines {
+			switch kw := keyword(l); {
+			case kw == "match" || kw == "include":
+				return nil, fmt.Errorf("%s line %q: hardn does not edit a file with Match or Include lines: %w", sshd.HardnDropIn, strings.TrimSpace(l), fs.ErrInvalid)
+			case !setting[kw]:
+				b.WriteString(withNewline(l))
+			}
+		}
+		return b.Bytes(), nil
 	}
 	var top, rest []string
 	inTop := true
@@ -192,11 +219,16 @@ func keywordsOf(set []migrate.Directive) []string {
 // PermitRootLogin made prohibit-password) and the lines it added, so that
 // setDirectives writes those in place of the old ones; every other kept
 // line stays as it is. A refusal of PlanSSH's refuses the change. It is
-// p2drive's (vmtest.md §2.4).
-func pveSet(px detect.Proxmox, old []byte, set []migrate.Directive, groups pve.Groups) ([]migrate.Directive, []pve.Finding, error) {
+// p2drive's (vmtest.md §2.4). The lines of a keyword unset names are
+// dropped by the change, so they are not kept, and PlanSSH does not read
+// them.
+func pveSet(px detect.Proxmox, old []byte, set []migrate.Directive, unset []string, groups pve.Groups) ([]migrate.Directive, []pve.Finding, error) {
 	setting := map[string]bool{}
 	for _, d := range set {
 		setting[strings.ToLower(d.Keyword)] = true
+	}
+	for _, k := range unset { // lines the change drops are not kept
+		setting[strings.ToLower(k)] = true
 	}
 	var kept []migrate.Directive
 	for _, l := range sshd.ReadOrder([]byte(sshd.IncludeLine+"\n"), []sshd.File{{Path: sshd.HardnDropIn, Data: old}}) {

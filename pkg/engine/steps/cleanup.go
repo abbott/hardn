@@ -134,7 +134,7 @@ func PlanCleanup(ctx context.Context, sys host.System, in engine.Input, prefix s
 	if err := pve.CheckPort(in.Facts.Proxmox, left); err != nil {
 		return nil, err
 	}
-	e, err := st.edit(ctx, sys, prefix, set)
+	e, err := st.edit(ctx, sys, prefix, set, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -161,7 +161,7 @@ func PlanCleanup(ctx context.Context, sys host.System, in engine.Input, prefix s
 	files.Title = engine.FitTitle("Drop SSH "+portWords(portStrings(drop)), "Drop the held SSH ports")
 	out = claim(append(out, files, reloadChange(prefix, r, rp, nil),
 		st.verifyChange(prefix, "sshd -T shows "+portWords(portStrings(left)), func(_ context.Context, _ host.System, after sshd.Effective) error {
-			return wanted(after, e.set, drop)
+			return wanted(after, e.set, nil, drop)
 		})))
 	if c.Proven {
 		for i := range out {

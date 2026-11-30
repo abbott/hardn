@@ -63,6 +63,11 @@ type Config struct {
 	SshPort         int    `yaml:"sshPort"`
 	PermitRootLogin bool   `yaml:"permitRootLogin"`
 	SshConfigFile   string `yaml:"sshConfigFile"`
+	// SshAllowedUsers are the accounts sshd lets log in: hardn's one
+	// AllowUsers line (allowedusers.go). None, the default: no line,
+	// anyone. The SSH screen's Allowed users saves it. Not written when
+	// unset.
+	SshAllowedUsers AllowedUsers `yaml:"sshAllowedUsers,omitempty"`
 
 	// User Configuration
 	// AdminNoPassword is the opt-in to admin rights that ask no password
