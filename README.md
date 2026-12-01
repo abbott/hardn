@@ -17,7 +17,7 @@ For anyone administering a Linux server, container or virtual machine without a 
 
 ## What It Does
 
-`sudo hardn` displays a [**risk level**](docs/usage.md#the-risk-level) for the host's users, SSH, firewall, kernel settings, automatic updates and AppArmor, and a menu for each:
+`sudo hardn` displays a [**risk level**](docs/main-menu.md#the-risk-level) for the host's users, SSH, firewall, kernel settings, automatic updates and AppArmor, and a menu for each:
 
 | # | Option | Description |
 |---|---|---|
@@ -32,7 +32,7 @@ For anyone administering a Linux server, container or virtual machine without a 
 | 9 | System Details | Display: host details |
 | 10 | Logs | Display: `/var/log/hardn.log` |
 
-AppArmor is displayed, not configured. What each option shows and changes: [usage.md](docs/usage.md#the-menu).
+AppArmor is displayed, not configured. What each option shows and changes: [main-menu.md](docs/main-menu.md).
 
 > [!IMPORTANT]
 > `hardn` should be part of a broader security strategy, not a _"set it and forget it"_ solution — regular security audits, updates, and monitoring are still required.
@@ -139,7 +139,7 @@ Use "hardn [command] --help" for more information about a command.
 </details>
 
 > [!TIP]
-> See [usage.md](docs/usage.md) for every flag and command, scripts and cron, exit statuses, JSON and logs. 
+> See [help.md](docs/help.md) for every flag and command, scripts and cron, exit statuses and JSON. 
 
 ### hardn.yml
 See [configuration.md](docs/configuration.md) for every `hardn.yml` key.
@@ -180,7 +180,8 @@ What differs on Alpine, on Rocky, Alma, RHEL, CentOS Stream and Oracle, on Proxm
 
 | Page | What it covers |
 |---|---|
-| [usage.md](docs/usage.md) | the menu, flags, commands, exit statuses, output, logs |
+| [main-menu.md](docs/main-menu.md) | the menu, its status rows and risk level, a page for each screen |
+| [help.md](docs/help.md) | flags, commands, exit statuses, output |
 | [configuration.md](docs/configuration.md) | `hardn.yml` and `HARDN_CONFIG` |
 | [safeguards.md](docs/safeguards.md) | refusals, the revert timer, backups |
 | [install.md](docs/install.md) | install by hand, build from source, troubleshooting |
@@ -204,7 +205,7 @@ hardn reads the host first, shows each change with diffs before it happens, refu
 <details>
 <summary>Is VPS supported?</summary>
 
-Yes, with a supported distribution: a VPS is a virtual machine. hardn secures the host directly on your VPS provider. [usage.md](docs/usage.md#the-menu)
+Yes, with a supported distribution: a VPS is a virtual machine. hardn secures the host directly on your VPS provider. [main-menu.md](docs/main-menu.md)
 
 </details>
 
@@ -253,7 +254,7 @@ Until a lockout-risk change is confirmed, `sudo hardn rollback <id>` undoes it. 
 <details>
 <summary>Can it run unattended, from a script or cron?</summary>
 
-Yes. Off a terminal hardn never asks: `--yes` applies a change that can't lock you out, and one that could is refused even with it. Exit statuses say what happened, the flags, `check` and `system-details` print JSON with `--output json`, and `hardn check` from cron tells you when a host is no longer as you left it. [usage.md](docs/usage.md#flags-and-commands)
+Yes. Off a terminal hardn never asks: `--yes` applies a change that can't lock you out, and one that could is refused even with it. Exit statuses say what happened, the flags, `check` and `system-details` print JSON with `--output json`, and `hardn check` from cron tells you when a host is no longer as you left it. [help.md](docs/help.md#flags-and-commands)
 
 </details>
 
