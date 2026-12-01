@@ -168,14 +168,6 @@ checkReleases: false                # true: ask GitHub for the latest release's 
 
 **`logFile` is retired.** hardn always writes and reads `/var/log/hardn.log`. A file that sets `logFile` to another path is still accepted, and hardn warns: "hardn.yml's logFile, <path>, isn't used".
 
-### Network Configuration
-
-```yaml
-nameservers:                        # DNS servers to configure
-  - "1.1.1.1"
-  - "1.0.0.1"
-```
-
 #### `confirmTimeout`: the time to confirm
 
 ```yaml
