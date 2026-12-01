@@ -57,21 +57,6 @@ Kernel Settings shows 19 settings of the kernel (sysctl): redirects, source rout
 
 What differs by distribution: [platforms.md](platforms.md#kernel).
 
-### Account Review
-
-User Management's `3) Account Review` lists accounts to look at. hardn changes none of them: each row is the command to run.
-
-| Section | Lists | Command |
-|---|---|---|
-| Empty password | accounts whose password field in `/etc/shadow` is empty. A locked account (`!`) or one with `*` isn't listed | `passwd -l NAME` locks it |
-| Password never expires | accounts with a password and no expiry date | `chage -M 365 NAME` sets one |
-| No login in 90 days | users (uid 1000 or more, a login shell, not expired) with no login in 90 days, or none on record ("Never") | `usermod -e 1 NAME` disables the account |
-
-- **An empty password also shows on the main menu**, as "Empty password" under User, and lowers the security level.
-- **"This host keeps no login record"** means hardn found no last-login record (`/var/log/lastlog` or lastlog2's database). It then lists no one: it never guesses.
-- **"The login record has no login in 90 days"** means the record is there but may no longer be written. It lists no one then too.
-- **"Can't read the login record"** means the record is there but `lslogins` (util-linux) is missing or failed.
-
 ## Flags and commands
 
 `hardn` needs root, except `-p` alone, `--version`, `--help`, `completion`, `config` and `system-details`. Run it with `sudo hardn` or `doas hardn`.
