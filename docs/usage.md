@@ -1,24 +1,5 @@
 # Using hardn
 
-## The menu
-
-`sudo hardn` opens the main menu. Above the options it shows the risk level and a status row for each of options 1 to 5 and for AppArmor: [The status rows](#the-status-rows). Each option shows the current state, and most configure it:
-
-| Option | Displays | Configures |
-|---|---|---|
-| 1) User | users, their admin rights (`sudo` or `doas`), SSH keys, password state; under Account Review, accounts with an empty password, a password that never expires or no login in 90 days, each with the command to run | create a user, grant or remove admin rights, ask or don't ask a password for them, add or remove an SSH key |
-| 2) SSH | root login, password login, the port, the listen address, allowed users, sshd's brute-force limit, as sshd reads them; every account's SSH keys, with weak and shared ones marked | root login off or key-only, password login off or on, the SSH port, the listen address, who is allowed to log in, key-based authentication, moves hardn's old sshd settings into `00-hardn.conf` |
-| 3) Firewall | `ufw` state, policy, rules, application profiles, and each listening port: open, blocked or local only | installs `ufw`, enables secure defaults (SSH let through, incoming denied, started at boot), disables it, applies profiles, limits repeated SSH connections. On Rocky, Alma, RHEL, CentOS Stream and Oracle: firewalld, without profiles or interfaces. On Proxmox: "View pve-firewall", read only |
-| 4) Kernel | the kernel's network and kernel settings against hardn's baseline, each with its value and what it means | sets the ones below the baseline in one file, `/etc/sysctl.d/90-hardn.conf`, and at once; puts the earlier values back. [More](#kernel-settings) |
-| 5) Auto Updates | whether the host updates itself | turns on unattended-upgrades (Debian, Ubuntu), apk-cron and crond (Alpine) or dnf-automatic's security updates (Rocky, Alma, RHEL, CentOS Stream, Oracle); turns off only what hardn turned on. Read only on Proxmox |
-| 6) Run All | what `hardn.yml` would change | one plan for the user, root login, the firewall, kernel settings, automatic updates, DNS, log forwarding and time servers. Where the firewall and root login both change, root login waits for the next Run All |
-| 7) Backup | backups on or off, the backup path, past backup runs | automatic backup of modified configuration files, changes the path |
-| 8) Configuration | a menu of four screens, below | nameservers, time servers and log forwarding |
-| 9) System Details | OS, kernel, the time service and the clock, addresses, listening ports, users, CPU, disk, memory, last logins | nothing |
-| 10) Logs | `/var/log/hardn.log` | nothing |
-
-_The hardn status for **AppArmor** only displays current state, nothing more._
-
 `8) Configuration` opens a menu of its own:
 
 | Option | Displays | Configures |
@@ -28,60 +9,12 @@ _The hardn status for **AppArmor** only displays current state, nothing more._
 | 3) NTP Settings | the service that keeps the host's time, whether the clock is in sync, the servers it uses and where each is set | makes that service use `hardn.yml`'s servers in place of its own; puts its own back. [More](#ntp-settings) |
 | 4) Syslog Settings | the host's logger, the syslog servers it sends logs to, by whose file, and the servers `hardn.yml` names | sends every log to `hardn.yml`'s servers over UDP, TCP or TLS; stops only what hardn set. [More](#syslog-settings) |
 
-### The status rows
-
-```
-  [+] User                 + non-root, sudo
-                             ~ passwordless sudo
-  [ ] SSH                  Review ~ password auth on
-                             ~ Default port (22)
-  [+] Firewall             + deny policy
-  [ ] Kernel               Review ~ 6 unset
-  [+] Auto Updates         + unattended-upgrades
-  [+] AppArmor             + 10 profiles enforced
-
-   -  Syslog               192.0.2.50:514 TCP
-                             ~ Unreachable
-```
-
-- **`+` means Configured.**
-- **Review** means not configured: the row needs work. Partial and Unknown keep their words. After the word, `~` and what hardn found: `Review ~ no ufw`.
-- **A row that doesn't apply shows why alone**: `Alpine default`, `in a container`.
-- The same on every screen's own row. `hardn check`, the JSON and the Markdown report keep the words "Configured", "Not Configured" and "Not Applicable".
-- **A line starting with `~`** under a row says what else lowers the risk level, or what hardn could not read.
 - **SSH** is root login, password login and the port in one row.
   - All three set: `+ key-only, no root, port 2020`.
   - Only the port left on 22: `Partial ~ default port (22)`.
   - Root or password login not set: the worse of the two and what is off, with `~ Default port (22)` under it where the port is 22.
   - `hardn check`, the JSON and the report keep the three controls, `ssh.login`, `ssh.auth` and `ssh.port`.
 - **Kernel** is on every host: "6 unset", "6 items applied" once hardn's file sets them, "baseline default" where the host met the baseline as it was, and "in a container" there. It counts 5 points of the [risk level](#the-risk-level).
-- **DNS, NTP and Syslog have a row only with a problem**, under the others: the host's value, and the problem under it. For example nameservers that are not `hardn.yml`'s, a clock not in sync, or a syslog server that is unreachable. No time service, and no log forwarding, are a problem only where `hardn.yml` names servers for it. These rows never change the risk level.
-
-### The risk level
-
-The line above the rows, such as `Moderate ≈ medium security`, is a score of 100 made from the rows:
-
-| Row | Points |
-|---|---|
-| User | 10 |
-| SSH | 40: root login 15, password login 20, port 5 |
-| Firewall | 20 |
-| Kernel | 5 |
-| Auto Updates | 15 |
-| AppArmor | 10 |
-
-- A row earns its points when configured, half when Partial, and none when it needs review or hardn can't read it. A Partial row that protects nothing yet, such as a firewall with an allow policy, earns none.
-- A row that doesn't apply, such as AppArmor in a container, is left out, and the others make up the 100.
-- Some findings cost points of their own, each shown as a line under its row, or in the host block for a reboot: a pending reboot, 30 days up without automatic updates, a second root account, an empty password, sudo without a password, ufw rules that may block SSH after a restart, an unpatched sshd.
-- A firewall that blocks SSH, or an sshd that lets anyone log in, makes it Critical whatever the score.
-
-| Score | Level |
-|---|---|
-| below 25 | Critical ≈ no security |
-| 25 | High ≈ weak security |
-| 50 | Moderate ≈ medium security |
-| 75 | Low ≈ strong security |
-| 95, with none of those lines | Minimal ≈ hardened security |
 
 ### Syslog Settings
 
@@ -124,7 +57,6 @@ Kernel Settings shows 19 settings of the kernel (sysctl): redirects, source rout
 
 What differs by distribution: [platforms.md](platforms.md#kernel).
 
-From 90 days before a release's vendor support ends, the main menu says so, and every plan carries a warning. It changes nothing hardn does. The dates: [platforms.md](platforms.md#end-of-support).
 ### Account Review
 
 User Management's `3) Account Review` lists accounts to look at. hardn changes none of them: each row is the command to run.
@@ -319,4 +251,3 @@ confirmTimeout: "5m"
 
 > [!TIP]
 > See [configuration.md](configuration.md) for every key, where hardn looks for the file, and how to keep `HARDN_CONFIG` under sudo. Example: [hardn.yml.example](../hardn.yml.example)
-

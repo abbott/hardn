@@ -127,7 +127,6 @@ export HARDN_CONFIG=$HOME/hardn.yml
 
 This setting will reset when you close the terminal or log out. -->
 
-
 ## Command Line Flags
 
 You can specify a different configuration file with the `-f` flag or environment variable:
