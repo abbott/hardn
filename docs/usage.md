@@ -146,19 +146,6 @@ MAILTO=root
 ### JSON
 `hardn system-details --output json` and `hardn check --output json` each print one JSON document on stdout. So does each operation flag with `--output json`, one flag per call: `sudo hardn -g --yes --output json`. Its exit status is the flag's. With `--output json` nothing is asked, even on a terminal: a change that could lock you out is refused (exit 1), and any other needs `--yes`. `-r` lists each row it skipped in `errors`. A refusal before the plan (not root, a hardn.yml that doesn't load, `-c` with no user named or listed, a change waiting for `hardn confirm` under `-r`) prints no document: stdout is empty and the reason is on stderr. [reference/output.md](reference/output.md) describes its fields and the stable error and finding codes.
 
-### Markdown report
-`sudo hardn system-details --output markdown > web-01.md` writes a report to hand to an auditor or a manager, as one Markdown document:
-
-- the host, its platform and whether hardn supports it;
-- the risk level, and each thing that raised it;
-- each control's status, with the evidence it was read from (SSH Login, SSH Auth and SSH Port each on its own row, and "Configured" in words);
-- the findings, and any check that failed;
-- System Details: addresses, users, CPU and load, disk, memory, last login.
-
-It changes nothing and exits 0 whatever it found. It doesn't need root, but without root what only root can read shows Unknown, and the report says so. It reads hardn.yml, for the DNS row, which the report lists whether it has a problem or not; a hardn.yml that doesn't load is an error (exit 1).
-
-The document has no colour. Text read from the host is escaped or shown as code, so a hostname or a file's content can't add formatting, links or HTML to the report.
-
 ### Plain output and colour
 Output off a terminal is plain: no colour, no animation, ASCII symbols. `--color=always` colours it anyway, and wins over `--plain`, `NO_COLOR` and `TERM=dumb` too. hardn's messages go to stderr, so stdout holds only a command's output. The environment variables match the flags: `NO_COLOR` (any non-empty value turns colour off), `HARDN_PLAIN=1`, `HARDN_ASCII=1`, `HARDN_THEME=dark|light|auto`. `--color` and `--theme` win over their variables; `--plain` and `--ascii` can only turn plain or ASCII on.
 
