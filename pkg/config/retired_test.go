@@ -54,6 +54,34 @@ func TestRetired(t *testing.T) {
 	}
 }
 
+// TestDNSKeysNotUsed: with DNSSupport off, a file that sets configureDns
+// or nameservers still loads, its fields filled, and is told the keys are
+// not used, after the retired keys; at the old default, false and no
+// list, nothing is said. With it on neither key is named.
+func TestDNSKeysNotUsed(t *testing.T) {
+	for _, tt := range []struct {
+		yml  string
+		want []string
+	}{
+		{"configureDns: false\nnameservers: []\n", nil},
+		{"nameservers:\n", nil},
+		{"nameservers: [192.0.2.53]\n", []string{"nameservers"}},
+		{"tz: UTC\nnameservers: [192.0.2.53]\nconfigureDns: true\n", []string{"tz", "configureDns", "nameservers"}},
+	} {
+		c := load(t, tt.yml)
+		want := tt.want
+		if DNSSupport {
+			want = slices.DeleteFunc(slices.Clone(want), func(k string) bool { return k == "configureDns" || k == "nameservers" })
+		}
+		if keys := c.Retired(); !slices.Equal(keys, want) {
+			t.Errorf("%q: Retired = %v, want %v", tt.yml, keys, want)
+		}
+	}
+	if c := load(t, "nameservers: [192.0.2.53]\nconfigureDns: true\n"); !c.ConfigureDns || !slices.Equal(c.Nameservers, []string{"192.0.2.53"}) {
+		t.Errorf("the fields: configureDns %t, nameservers %q", c.ConfigureDns, c.Nameservers)
+	}
+}
+
 // TestSaveKeepsRetired: a save edits only the settings it changes, so a
 // retired key the file sets stays in it, its line as it was, and still
 // warns when the file is read again.
@@ -76,7 +104,11 @@ func TestSaveKeepsRetired(t *testing.T) {
 		t.Errorf("saved:\n%s\nwant:\n%s", saved.Data, want)
 	}
 	again, err := Read(ctx, sys, path)
-	if err != nil || !slices.Equal(again.Retired(), []string{"dmzSubnet", "tz"}) {
+	want := []string{"dmzSubnet", "tz"}
+	if !DNSSupport {
+		want = append(want, "nameservers") // not used either (TestDNSKeysNotUsed)
+	}
+	if err != nil || !slices.Equal(again.Retired(), want) {
 		t.Errorf("read again: Retired %v, %v", again.Retired(), err)
 	}
 }

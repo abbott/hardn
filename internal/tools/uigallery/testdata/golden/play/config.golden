@@ -47,19 +47,18 @@ $
     ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-10 or q]:␛[m 8$
 $
 ␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mInfo: config/menu␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mMain menu 8: hardn.yml, DNS Settings, NTP Settings and Syslog␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mSettings. It reads nothing.␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mMain menu 8: hardn.yml, NTP Settings and Syslog Settings. It␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mreads nothing.␛[m$
 $
 ␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mConfiguration␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
 $
    ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mhardn.yml␛[m            ␛[38;2;129;134;156mView or edit the file hardn reads␛[m$
-   ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216mDNS Settings␛[m         ␛[38;2;129;134;156mConfigure nameservers␛[m$
-   ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216mNTP Settings␛[m         ␛[38;2;129;134;156mKeep the clock in sync␛[m$
-   ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mSyslog Settings␛[m      ␛[38;2;129;134;156mSend logs to a syslog server␛[m$
+   ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216mNTP Settings␛[m         ␛[38;2;129;134;156mKeep the clock in sync␛[m$
+   ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216mSyslog Settings␛[m      ␛[38;2;129;134;156mSend logs to a syslog server␛[m$
 $
    ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
 $
-    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-4 or q]:␛[m 1$
+    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-3 or q]:␛[m 1$
 ␛[H␛[2J$
 $
 ␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mInfo: config/etc␛[m$
@@ -91,11 +90,6 @@ $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216menableUfwSshPolicy␛[m   ␛[38;2;129;134;156mtrue␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mufwAppProfiles␛[m       ␛[38;2;129;134;156mtailscale␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mufwTrustedInterfaces␛[m ␛[38;2;129;134;156mNone␛[m ␛[38;2;129;134;156m(default)␛[m$
-$
-  ␛[1;38;2;129;134;156mDNS␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
-$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mconfigureDns␛[m         ␛[38;2;129;134;156mtrue␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mnameservers␛[m          ␛[38;2;129;134;156m2: 1.1.1.1, 1.0.0.1␛[m$
 $
   ␛[1;38;2;129;134;156mAuto Updates␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
 $
@@ -136,13 +130,12 @@ $
 ␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mConfiguration␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
 $
    ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mhardn.yml␛[m            ␛[38;2;129;134;156mView or edit the file hardn reads␛[m$
-   ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216mDNS Settings␛[m         ␛[38;2;129;134;156mConfigure nameservers␛[m$
-   ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216mNTP Settings␛[m         ␛[38;2;129;134;156mKeep the clock in sync␛[m$
-   ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mSyslog Settings␛[m      ␛[38;2;129;134;156mSend logs to a syslog server␛[m$
+   ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216mNTP Settings␛[m         ␛[38;2;129;134;156mKeep the clock in sync␛[m$
+   ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216mSyslog Settings␛[m      ␛[38;2;129;134;156mSend logs to a syslog server␛[m$
 $
    ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
 $
-    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-4 or q]:␛[m 0$
+    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-3 or q]:␛[m 0$
 $
 ␛[1;38;2;192;196;216mhardn␛[m ␛[38;2;129;134;156;48;2;22;24;29m v0.4.0 ␛[m             ␛[38;2;86;91;107mhttps://github.com/abbott/hardn␛[m$
 $
@@ -230,19 +223,18 @@ $
     > Option [0-10 or q]: 8$
 $
 # Info: config/menu$
-# Main menu 8: hardn.yml, DNS Settings, NTP Settings and Syslog$
-# Settings. It reads nothing.$
+# Main menu 8: hardn.yml, NTP Settings and Syslog Settings. It$
+# reads nothing.$
 $
 # Configuration ################################################$
 $
    1) hardn.yml            View or edit the file hardn reads$
-   2) DNS Settings         Configure nameservers$
-   3) NTP Settings         Keep the clock in sync$
-   4) Syslog Settings      Send logs to a syslog server$
+   2) NTP Settings         Keep the clock in sync$
+   3) Syslog Settings      Send logs to a syslog server$
 $
    0) Return$
 $
-    > Option [0-4 or q]: 1$
+    > Option [0-3 or q]: 1$
 $
 # Info: config/etc$
 # A typical file, the first on the search path. A key the file$
@@ -273,11 +265,6 @@ $
    -  enableUfwSshPolicy   true$
    -  ufwAppProfiles       tailscale$
    -  ufwTrustedInterfaces None (default)$
-$
-  DNS ----------------------------------------------------------$
-$
-   -  configureDns         true$
-   -  nameservers          2: 1.1.1.1, 1.0.0.1$
 $
   Auto Updates -------------------------------------------------$
 $
@@ -317,13 +304,12 @@ $
 # Configuration ################################################$
 $
    1) hardn.yml            View or edit the file hardn reads$
-   2) DNS Settings         Configure nameservers$
-   3) NTP Settings         Keep the clock in sync$
-   4) Syslog Settings      Send logs to a syslog server$
+   2) NTP Settings         Keep the clock in sync$
+   3) Syslog Settings      Send logs to a syslog server$
 $
    0) Return$
 $
-    > Option [0-4 or q]: 0$
+    > Option [0-3 or q]: 0$
 $
 hardn  v0.4.0              https://github.com/abbott/hardn$
 $
@@ -432,23 +418,21 @@ $
     ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-10 or q]:␛[m 8$
 $
 ␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mInfo: config/menu␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mMain menu 8: hardn.yml, DNS Settings, NTP Settings and␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mSyslog Settings. It reads nothing.␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mMain menu 8: hardn.yml, NTP Settings and Syslog Settings.␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mIt reads nothing.␛[m$
 $
 ␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mConfiguration␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
 $
    ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mhardn.yml␛[m$
       ␛[38;2;129;134;156mView or edit the file hardn reads␛[m$
-   ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216mDNS Settings␛[m$
-      ␛[38;2;129;134;156mConfigure nameservers␛[m$
-   ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216mNTP Settings␛[m$
+   ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216mNTP Settings␛[m$
       ␛[38;2;129;134;156mKeep the clock in sync␛[m$
-   ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mSyslog Settings␛[m$
+   ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216mSyslog Settings␛[m$
       ␛[38;2;129;134;156mSend logs to a syslog server␛[m$
 $
    ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
 $
-    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-4 or q]:␛[m 1$
+    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-3 or q]:␛[m 1$
 ␛[H␛[2J$
 $
 ␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mInfo: config/etc␛[m$
@@ -490,13 +474,6 @@ $
       ␛[38;2;129;134;156mtailscale␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mufwTrustedInterfaces␛[m$
       ␛[38;2;129;134;156mNone␛[m ␛[38;2;129;134;156m(default)␛[m$
-$
-  ␛[1;38;2;129;134;156mDNS␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
-$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mconfigureDns␛[m$
-      ␛[38;2;129;134;156mtrue␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mnameservers␛[m$
-      ␛[38;2;129;134;156m2: 1.1.1.1, 1.0.0.1␛[m$
 $
   ␛[1;38;2;129;134;156mAuto Updates␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
 $
@@ -548,16 +525,14 @@ $
 $
    ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mhardn.yml␛[m$
       ␛[38;2;129;134;156mView or edit the file hardn reads␛[m$
-   ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216mDNS Settings␛[m$
-      ␛[38;2;129;134;156mConfigure nameservers␛[m$
-   ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216mNTP Settings␛[m$
+   ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216mNTP Settings␛[m$
       ␛[38;2;129;134;156mKeep the clock in sync␛[m$
-   ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mSyslog Settings␛[m$
+   ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216mSyslog Settings␛[m$
       ␛[38;2;129;134;156mSend logs to a syslog server␛[m$
 $
    ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
 $
-    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-4 or q]:␛[m 0$
+    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-3 or q]:␛[m 0$
 $
 ␛[1;38;2;192;196;216mhardn␛[m ␛[38;2;129;134;156;48;2;22;24;29m v0.4.0 ␛[m$
 ␛[38;2;86;91;107mhttps://github.com/abbott/hardn␛[m$

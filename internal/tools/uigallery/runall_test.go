@@ -10,6 +10,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/abbott/hardn/pkg/config"
 	"github.com/abbott/hardn/pkg/engine"
 	backupctl "github.com/abbott/hardn/pkg/engine/controls/backup"
 	dnsctl "github.com/abbott/hardn/pkg/engine/controls/dns"
@@ -206,6 +207,10 @@ func TestRunAllHosts(t *testing.T) {
 			case runall.Later:
 				later = append(later, rw.ID)
 			}
+		}
+		if !config.DNSSupport { // DNS support is off: no DNS row
+			noDNS := func(id string) bool { return id == dnsctl.ID }
+			w.planned, w.na = slices.DeleteFunc(slices.Clone(w.planned), noDNS), slices.DeleteFunc(slices.Clone(w.na), noDNS)
 		}
 		if !slices.Equal(planned, w.planned) || !slices.Equal(refused, w.refused) || !slices.Equal(na, w.na) || !slices.Equal(later, w.later) || r.Lockout() != w.lockout {
 			t.Errorf("%s: planned %q, refused %q, not applicable %q, later %q, lockout %v; want %q, %q, %q, %q, %v", rh.name, planned, refused, na, later, r.Lockout(), w.planned, w.refused, w.na, w.later, w.lockout)

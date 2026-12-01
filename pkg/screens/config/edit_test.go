@@ -6,9 +6,11 @@ import (
 	"encoding/base64"
 	"encoding/binary"
 	"errors"
+	"fmt"
 	"io/fs"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -104,6 +106,19 @@ func key(seed byte, comment string) string {
 	return "ssh-ed25519 " + base64.StdEncoding.EncodeToString(blob) + " " + comment
 }
 
+// item is key's number under "Edit a setting", as the user types it: the
+// keys after configureDns are one lower with config.DNSSupport off.
+func item(key string) string {
+	keys := screen.ConfigEditKeys()
+	if !config.DNSSupport {
+		keys = slices.DeleteFunc(keys, func(k string) bool { return k == "configureDns" })
+	}
+	return strconv.Itoa(slices.Index(keys, key) + 1)
+}
+
+// row is key's row under "Edit a setting", up to its value.
+func row(key string) string { return fmt.Sprintf("%4s) %-21s", item(key), key) }
+
 // done is the transcript's part that ends one save.
 const done = "  [+] Save the configuration  Done\n\n# Operation Successful\n"
 
@@ -122,9 +137,9 @@ func TestEditSaves(t *testing.T) {
 		saves int
 		want  []string
 	}{
-		{"a yes/no key the file does not hold", "# site\nusername: george\n", []string{"8", "y"}, "# site\nusername: george\nkernel: true\n", 1,
-			[]string{"# kernel ####", "  Save kernel: true? [y/N, 0 or q]: y", "\n  Run All applies it.\n", "   8) kernel               true\n"}},
-		{"a yes/no key back to its default", "kernel: true # on\n", []string{"8", "y"}, "kernel: false # on\n", 1, []string{"  Save kernel: false? [y/N, 0 or q]: y"}},
+		{"a yes/no key the file does not hold", "# site\nusername: george\n", []string{item("kernel"), "y"}, "# site\nusername: george\nkernel: true\n", 1,
+			[]string{"# kernel ####", "  Save kernel: true? [y/N, 0 or q]: y", "\n  Run All applies it.\n", row("kernel") + "true\n"}},
+		{"a yes/no key back to its default", "kernel: true # on\n", []string{item("kernel"), "y"}, "kernel: false # on\n", 1, []string{"  Save kernel: false? [y/N, 0 or q]: y"}},
 		{"permitRootLogin typed, its comment kept", "permitRootLogin: false # root\nenableUfwSshPolicy: true\n", []string{"3", "prohibit-password", "y"},
 			"permitRootLogin: prohibit-password # root\nenableUfwSshPolicy: true\n", 1,
 			[]string{"  Enter root login [no] [0 or q]: prohibit-password\n", "      -permitRootLogin: false # root\n      +permitRootLogin: prohibit-password # root\n",
@@ -146,10 +161,10 @@ func TestEditSaves(t *testing.T) {
 		{"permitRootLogin as it is", "permitRootLogin: \"no\"\n", []string{"3", ""}, "permitRootLogin: \"no\"\n", 0, []string{"  Nothing needs changing.\n"}},
 		{"enableUfwSshPolicy", "disableRootSSH: true\nenableUfwSshPolicy: true\nconfigureDns: true\n", []string{"4", "y"}, "disableRootSSH: true\nenableUfwSshPolicy: false\nconfigureDns: true\n", 1,
 			[]string{"  Save enableUfwSshPolicy: false? [y/N, 0 or q]: y", "\n  Run All applies it.\n", "   4) enableUfwSshPolicy   false\n"}},
-		{"configureDns", "disableRootSSH: true\nenableUfwSshPolicy: true\nconfigureDns: true\n", []string{"5", "y"}, "disableRootSSH: true\nenableUfwSshPolicy: true\nconfigureDns: false\n", 1,
-			[]string{"  Save configureDns: false? [y/N, 0 or q]: y", "\n  Run All applies it.\n", "   5) configureDns         false\n"}},
-		{"checkReleases", "username: george\n", []string{"10", "y"}, "username: george\ncheckReleases: true\n", 1, []string{"\n  From the next start.\n"}},
-		{"enableAutoUpdates", "username: george\n", []string{"11", "y"}, "username: george\nenableAutoUpdates: true\n", 1, []string{"\n  Run All applies it.\n"}},
+		{"configureDns", "disableRootSSH: true\nenableUfwSshPolicy: true\nconfigureDns: true\n", []string{item("configureDns"), "y"}, "disableRootSSH: true\nenableUfwSshPolicy: true\nconfigureDns: false\n", 1,
+			[]string{"  Save configureDns: false? [y/N, 0 or q]: y", "\n  Run All applies it.\n", row("configureDns") + "false\n"}},
+		{"checkReleases", "username: george\n", []string{item("checkReleases"), "y"}, "username: george\ncheckReleases: true\n", 1, []string{"\n  From the next start.\n"}},
+		{"enableAutoUpdates", "username: george\n", []string{item("enableAutoUpdates"), "y"}, "username: george\nenableAutoUpdates: true\n", 1, []string{"\n  Run All applies it.\n"}},
 		{"sshPort, its comment kept", "username: george\nsshPort: 2222 # moved\ndisableRootSSH: true\n", []string{"2", "2022", "y"},
 			"username: george\nsshPort: 2022 # moved\ndisableRootSSH: true\n", 1,
 			[]string{"  Enter SSH port [2222] [0 or q]: 2022\n", "      -sshPort: 2222 # moved\n      +sshPort: 2022 # moved\n", "  Save sshPort? [y/N, 0 or q]: y",
@@ -157,8 +172,8 @@ func TestEditSaves(t *testing.T) {
 		{"sshPort back to its default", "sshPort: 2222\n", []string{"2", "22", "y"}, "sshPort: 22\n", 1, nil},
 		{"sshPort as it is", "username: george\n", []string{"2", ""}, "username: george\n", 0, []string{"  Nothing needs changing.\n"}},
 		{"sshPort declined", "sshPort: 2222\n", []string{"2", "2022", "n"}, "sshPort: 2222\n", 0, []string{"# Operation Cancelled"}},
-		{"confirmTimeout set, then emptied", "username: george\n", []string{"9", "5m", "y", "9", "", "y"}, "username: george\nconfirmTimeout: \"\"\n", 2,
-			[]string{"   9) confirmTimeout       5m\n", "+confirmTimeout: 5m\n"}},
+		{"confirmTimeout set, then emptied", "username: george\n", []string{item("confirmTimeout"), "5m", "y", item("confirmTimeout"), "", "y"}, "username: george\nconfirmTimeout: \"\"\n", 2,
+			[]string{row("confirmTimeout") + "5m\n", "+confirmTimeout: 5m\n"}},
 		{"users: two added, a key each, all removed", "sshPort: 22\n",
 			[]string{"1", "1", "george", "y", "1", "carol", "y", "3", "1", k1, "y", "3", "2", k2, "y", "4", "1", "y", "2", "1", "y", "2", "1", "y"}, "sshPort: 22\nusers: []\n", 7,
 			[]string{"  Enter username [0 or q]: george\n", "      +users:\n      +  - name: george\n", "  Save users? [y/N, 0 or q]: y", "\n  Run All applies it.\n",
@@ -178,24 +193,27 @@ func TestEditSaves(t *testing.T) {
 		{"users: old keys beside users stay as written", "username: george\nsshKeys:\n  - \"" + k1 + "\"\nusers:\n  - name: dave\n", []string{"1", "1", "carol", "y"},
 			"username: george\nsshKeys:\n  - \"" + k1 + "\"\nusers:\n  - name: dave\n  - name: carol\n", 1, nil},
 		{"users: the deprecated keys' user removed", "username: george\n", []string{"1", "2", "1", "y"}, "username: \"\"\n", 1, []string{"   -  User                 None\n"}},
-		{"ntpServers: one added, both removed", "ntpServers:\n  - time.example.net # ours\n", []string{"7", "1", "192.0.2.10", "y", "2", "1", "y", "2", "1", "y"}, "ntpServers: []\n", 3,
+		{"ntpServers: one added, both removed", "ntpServers:\n  - time.example.net # ours\n", []string{item("ntpServers"), "1", "192.0.2.10", "y", "2", "1", "y", "2", "1", "y"}, "ntpServers: []\n", 3,
 			[]string{"      +  - 192.0.2.10\n", "\n  Set them under NTP Settings, or with Run All.\n", "   -  Server               time.example.net\n   -  Server               192.0.2.10\n",
 				"  Select a server to remove\n", "   1) Add server\n\n   0) Return"}},
 		{"syslogServers: two added, both removed", "username: george\n",
-			[]string{"6", "1", "192.0.2.50", "udp", "1514", "y", "1", "logs.example.net", "", "", "y", "2", "1", "y", "2", "1", "y"}, "username: george\nsyslogServers: []\n", 4,
+			[]string{item("syslogServers"), "1", "192.0.2.50", "udp", "1514", "y", "1", "logs.example.net", "", "", "y", "2", "1", "y", "2", "1", "y"}, "username: george\nsyslogServers: []\n", 4,
 			[]string{"      +  - server: 192.0.2.50\n      +    port: 1514\n      +    protocol: udp\n", "      +  - server: logs.example.net\n\n",
 				"\n  Set them under Syslog Settings, or with Run All.\n", "   -  Server               192.0.2.50:1514 UDP\n   -  Server               logs.example.net:514 TCP\n", "   3. Enter port [514] [0 or q]: "}},
 		{"sshListenAddress: the one address made a list, one added, both removed", "sshListenAddress: 192.0.2.10 # lan\n",
-			[]string{"12", "1", "2001:db8::10", "y", "2", "1", "y", "2", "1", "y"}, "sshListenAddress: [] # lan\n", 3,
-			[]string{"  12) sshListenAddress     192.0.2.10\n", "      +sshListenAddress: [192.0.2.10, '2001:db8::10'] # lan\n",
+			[]string{item("sshListenAddress"), "1", "2001:db8::10", "y", "2", "1", "y", "2", "1", "y"}, "sshListenAddress: [] # lan\n", 3,
+			[]string{row("sshListenAddress") + "192.0.2.10\n", "      +sshListenAddress: [192.0.2.10, '2001:db8::10'] # lan\n",
 				"\n  Run All adds no address. Add it under SSH, Listen address.\n", "\n  Run All applies it.\n",
 				"   -  Address              192.0.2.10\n   -  Address              2001:db8::10\n", "  Select an address to remove\n", "   1) Add address\n\n   0) Return"}},
-		{"sshListenAddress: where the file has no line", "username: george\n", []string{"12", "1", "192.0.2.10", "y"}, "username: george\nsshListenAddress:\n  - 192.0.2.10\n", 1,
+		{"sshListenAddress: where the file has no line", "username: george\n", []string{item("sshListenAddress"), "1", "192.0.2.10", "y"}, "username: george\nsshListenAddress:\n  - 192.0.2.10\n", 1,
 			[]string{"   -  Address              None\n", "   1) Add address\n   2) Remove address\n"}},
-		{"syslogServers: tls", "username: george\n", []string{"6", "1", "logs.example.net", "tls", "", "/etc/ssl/ca.pem", "y"},
+		{"syslogServers: tls", "username: george\n", []string{item("syslogServers"), "1", "logs.example.net", "tls", "", "/etc/ssl/ca.pem", "y"},
 			"username: george\nsyslogServers:\n  - server: logs.example.net\n    protocol: tls\n    caFile: /etc/ssl/ca.pem\n", 1,
 			[]string{"   3. Enter port [6514] [0 or q]: ", "   4. Enter CA file [0 or q]: /etc/ssl/ca.pem", "   -  Server               logs.example.net:6514 TLS\n"}},
 	} {
+		if tt.name == "configureDns" && !config.DNSSupport {
+			continue // DNS support is off: Edit a setting has no configureDns
+		}
 		h, cfg := site(t, tt.yml)
 		p := edit(h, cfg, nil, append(append([]string{"1"}, tt.lines...), "q")...)
 		if !errors.Is(p.err, nav.ErrQuit) || p.unread != 0 {
@@ -224,10 +242,10 @@ func TestEditListenActs(t *testing.T) {
 		lines        []string
 		adds, applys int
 	}{
-		{"one added", "sshListenAddress: 192.0.2.10\n", []string{"12", "1", "2001:db8::10", "y"}, 1, 0},
-		{"the first added", "username: george\n", []string{"12", "1", "192.0.2.10", "y"}, 1, 0},
-		{"one of two removed", "sshListenAddress: [192.0.2.10, 192.0.2.11]\n", []string{"12", "2", "1", "y"}, 0, 1},
-		{"the last removed", "sshListenAddress: 192.0.2.10\n", []string{"12", "2", "1", "y"}, 0, 0},
+		{"one added", "sshListenAddress: 192.0.2.10\n", []string{item("sshListenAddress"), "1", "2001:db8::10", "y"}, 1, 0},
+		{"the first added", "username: george\n", []string{item("sshListenAddress"), "1", "192.0.2.10", "y"}, 1, 0},
+		{"one of two removed", "sshListenAddress: [192.0.2.10, 192.0.2.11]\n", []string{item("sshListenAddress"), "2", "1", "y"}, 0, 1},
+		{"the last removed", "sshListenAddress: 192.0.2.10\n", []string{item("sshListenAddress"), "2", "1", "y"}, 0, 0},
 	} {
 		h, cfg := site(t, tt.yml)
 		p := edit(h, cfg, nil, append(append([]string{"1"}, tt.lines...), "q")...)
@@ -241,7 +259,7 @@ func TestEditListenActs(t *testing.T) {
 // each with its comment.
 func TestEditListKept(t *testing.T) {
 	h, cfg := site(t, "syslogServers:\n  - server: 192.0.2.50 # first\n  - server: 192.0.2.51 # second\n    protocol: udp\nsshPort: 2222\n")
-	p := edit(h, cfg, nil, "1", "6", "2", "1", "y", "q")
+	p := edit(h, cfg, nil, "1", item("syslogServers"), "2", "1", "y", "q")
 	if got, want := file(t, h), "syslogServers:\n  - server: 192.0.2.51 # second\n    protocol: udp\nsshPort: 2222\n"; got != want {
 		t.Errorf("the file is\n%s\n%s", got, p.out)
 	}
@@ -261,18 +279,18 @@ func TestEditRefused(t *testing.T) {
 		{"port", []string{"2", "99999", "0", "22x", "65536", "-1"}, []string{"  (x) Not a port between 1 and 65535\n  Enter SSH port [22] [0 or q]: "}},
 		{"user", []string{"1", "1", "George", "1bob", "a b", "", "root", "george"}, []string{"  (x) Use lower-case letters, digits, - and _, starting with a\n      letter or _, up to 32\n  Enter username [0 or q]: ",
 			"root can't be listed\n", "george is in users already"}},
-		{"timeout", []string{"9", "soon", "30s", "59"}, []string{"  (x) Not a time of 1m or more, such as 90s or 5m\n  Enter confirm timeout (Enter for 3m) [0 or q]: "}},
+		{"timeout", []string{item("confirmTimeout"), "soon", "30s", "59"}, []string{"  (x) Not a time of 1m or more, such as 90s or 5m\n  Enter confirm timeout (Enter for 3m) [0 or q]: "}},
 		{"key", []string{"1", "3", "ssh-ed25519 AAAA george", "not a key", ""}, []string{"  (x) Not an SSH public key hardn takes\n  Enter SSH public key [0 or q]: "}},
 		{"key twice", []string{"1", "3", key(1, "again")}, []string{"george has this key already"}},
-		{"ntp", []string{"7", "1", "2001:db8::1", "time_example", "", "TIME.example.net"},
+		{"ntp", []string{item("ntpServers"), "1", "2001:db8::1", "time_example", "", "TIME.example.net"},
 			[]string{"  (x) An IPv6 address, which hardn does not set yet\n  Enter NTP server [0 or q]: ", "  (x) Not an IPv4 address or a host name\n", "  (x) Server 2 is named twice\n"}},
-		{"listen address", []string{"12", "1", "web-01", "192.0.2.10:22", "fe80::1", ""},
+		{"listen address", []string{item("sshListenAddress"), "1", "web-01", "192.0.2.10:22", "fe80::1", ""},
 			[]string{"  (x) \"web-01\" is not an IPv4 or IPv6 address\n  Enter listen address [0 or q]: ", "  (x) \"192.0.2.10:22\" has a port, which is sshPort's\n",
 				"  (x) \"fe80::1\" is a link-local address, which needs a zone\n"}},
-		{"syslog server", []string{"6", "1", "2001:db8::1", "[::1]:514", ""}, []string{"  (x) An IPv6 address, which hardn does not set yet\n", "  (x) Not an IPv4 address or a host name\n"}},
-		{"syslog protocol", []string{"6", "1", "192.0.2.51", "relp", "TCP", "tls"}, []string{"  (x) Not udp, tcp or tls\n", "  (x) TLS needs the server's name, as its certificate has it\n"}},
-		{"syslog port", []string{"6", "1", "192.0.2.50", "udp", "70000", "x", ""}, []string{"  (x) Not a port between 1 and 65535\n", "  (x) The same address and port as server 1\n"}},
-		{"syslog CA file", []string{"6", "1", "logs.example.net", "tls", "", "", "ca.pem", "/etc/ssl/my ca.pem"},
+		{"syslog server", []string{item("syslogServers"), "1", "2001:db8::1", "[::1]:514", ""}, []string{"  (x) An IPv6 address, which hardn does not set yet\n", "  (x) Not an IPv4 address or a host name\n"}},
+		{"syslog protocol", []string{item("syslogServers"), "1", "192.0.2.51", "relp", "TCP", "tls"}, []string{"  (x) Not udp, tcp or tls\n", "  (x) TLS needs the server's name, as its certificate has it\n"}},
+		{"syslog port", []string{item("syslogServers"), "1", "192.0.2.50", "udp", "70000", "x", ""}, []string{"  (x) Not a port between 1 and 65535\n", "  (x) The same address and port as server 1\n"}},
+		{"syslog CA file", []string{item("syslogServers"), "1", "logs.example.net", "tls", "", "", "ca.pem", "/etc/ssl/my ca.pem"},
 			[]string{"  (x) TLS needs caFile\n", "  (x) caFile is not an absolute path of letters, digits and . _\n      + - /\n"}},
 	} {
 		h, cfg := site(t, yml)
@@ -287,13 +305,13 @@ func TestEditRefused(t *testing.T) {
 	}
 	// A fifth server is refused by the whole list's check.
 	h, cfg := site(t, "ntpServers: [192.0.2.1, 192.0.2.2, 192.0.2.3, 192.0.2.4]\n")
-	p := edit(h, cfg, nil, "1", "7", "1", "192.0.2.5", "q")
+	p := edit(h, cfg, nil, "1", item("ntpServers"), "1", "192.0.2.5", "q")
 	has(t, "a fifth", p.out, "  (x) More than 4 servers\n")
 	// A fault of an entry the file already holds keeps its number, so that
 	// it does not read as the typed server's.
 	const held = "syslogServers:\n  - server: logs.example.net\n    protocol: tls\n"
 	h, cfg = site(t, held)
-	p = edit(h, cfg, nil, "1", "6", "1", "192.0.2.60", "", "", "q")
+	p = edit(h, cfg, nil, "1", item("syslogServers"), "1", "192.0.2.60", "", "", "q")
 	has(t, "an entry already not valid", p.out, "  (x) Server 1: tls needs caFile\n")
 	if got := file(t, h); got != held || strings.Contains(p.out, "Save the configuration") {
 		t.Errorf("an entry already not valid: saved, or planned:\n%s\n%s", got, p.out)
@@ -314,7 +332,7 @@ func TestEditFlags(t *testing.T) {
 
 	h, cfg = site(t, yml)
 	cfg.ResolveDryRun(true, true)
-	p = edit(h, cfg, func(o *configscreen.Options) { o.DryRun = true }, "1", "2", "2022", "8", "1", "1", "bob", "q")
+	p = edit(h, cfg, func(o *configscreen.Options) { o.DryRun = true }, "1", "2", "2022", item("kernel"), "1", "1", "bob", "q")
 	if got := file(t, h); got != yml || cfg.SshPort != 2222 || len(cfg.Users) != 0 || strings.Contains(p.out, "[y/N") || strings.Contains(p.out, "dryRun: ") {
 		t.Errorf("-n: file\n%s\n%s", got, p.out)
 	}
@@ -396,11 +414,11 @@ func TestLoggerNote(t *testing.T) {
 		return func(o *configscreen.Options) { o.Facts = f }
 	}
 	h, cfg, f := alpine(t, tcp)
-	p := edit(h, cfg, facts(f), "1", "6", "q")
+	p := edit(h, cfg, facts(f), "1", item("syslogServers"), "q")
 	has(t, "tcp on busybox", p.out, "   -  syslogServers        192.0.2.50\n  [ ] "+note+"\n", "   -  Server               192.0.2.50:514 TCP\n  [ ] "+note+"\n")
 
 	h, cfg, f = alpine(t, udp)
-	p = edit(h, cfg, facts(f), "1", "6", "1", "192.0.2.51", "", "", "y", "q")
+	p = edit(h, cfg, facts(f), "1", item("syslogServers"), "1", "192.0.2.51", "", "", "y", "q")
 	if n, m := strings.Count(p.out, said), strings.Count(p.out, note); n != 1 || m != 1 || strings.Index(p.out, said) < strings.Index(p.out, "Set them under Syslog Settings") {
 		t.Errorf("after a save: the warning %d times, the row %d:\n%s", n, m, p.out)
 	}
@@ -409,17 +427,17 @@ func TestLoggerNote(t *testing.T) {
 	for name, run := range map[string]func() played{
 		"udp on busybox": func() played {
 			h, cfg, f := alpine(t, udp)
-			return edit(h, cfg, facts(f), "1", "6", "q")
+			return edit(h, cfg, facts(f), "1", item("syslogServers"), "q")
 		},
 		"tcp on rsyslog's host": func() played {
 			h, cfg := site(t, tcp)
-			return edit(h, cfg, nil, "1", "6", "q")
+			return edit(h, cfg, nil, "1", item("syslogServers"), "q")
 		},
 		"the logger not read": func() played {
 			h, cfg := site(t, tcp)
 			f := debian
 			f.Platform.Distro = detect.DistroAlpine // no apk database on h
-			return edit(h, cfg, facts(f), "1", "6", "q")
+			return edit(h, cfg, facts(f), "1", item("syslogServers"), "q")
 		},
 	} {
 		if p := run(); strings.Contains(p.out, "busybox") || !errors.Is(p.err, nav.ErrQuit) {
@@ -510,7 +528,7 @@ func TestEditChangeProtocol(t *testing.T) {
 			[]string{"  (x) Not udp, tcp or tls\n", "  (x) TLS needs the server's name, as its certificate has it\n"}},
 	} {
 		h, cfg := site(t, tt.yml)
-		p := edit(h, cfg, nil, append(append([]string{"1", "6", "3"}, tt.lines...), "q")...)
+		p := edit(h, cfg, nil, append(append([]string{"1", item("syslogServers"), "3"}, tt.lines...), "q")...)
 		if !errors.Is(p.err, nav.ErrQuit) || p.unread != 0 {
 			t.Errorf("%s: Run = %v, %d unread", tt.name, p.err, p.unread)
 		}
@@ -526,7 +544,7 @@ func TestEditChangeProtocol(t *testing.T) {
 	// Under -n the change is planned and not written.
 	h, cfg := site(t, two)
 	cfg.ResolveDryRun(true, true)
-	p := edit(h, cfg, func(o *configscreen.Options) { o.DryRun = true }, "1", "6", "3", "1", "udp", "", "q")
+	p := edit(h, cfg, func(o *configscreen.Options) { o.DryRun = true }, "1", item("syslogServers"), "3", "1", "udp", "", "q")
 	if got := file(t, h); got != two || strings.Contains(p.out, "[y/N") {
 		t.Errorf("-n: file\n%s\n%s", got, p.out)
 	}
@@ -534,7 +552,7 @@ func TestEditChangeProtocol(t *testing.T) {
 
 	// No Change protocol with no server.
 	h, cfg = site(t, "username: george\n")
-	if p := edit(h, cfg, nil, "1", "6", "q"); strings.Contains(p.out, "Change protocol") {
+	if p := edit(h, cfg, nil, "1", item("syslogServers"), "q"); strings.Contains(p.out, "Change protocol") {
 		t.Errorf("Change protocol with no server:\n%s", p.out)
 	}
 }
@@ -583,12 +601,12 @@ func TestEditForgetsReleaseMark(t *testing.T) {
 		dry   bool
 		kept  bool
 	}{
-		{"to true", "false", []string{"10", "y"}, false, false},
-		{"to true, then false", "false", []string{"10", "y", "10", "y"}, false, false},
-		{"to false", "true", []string{"10", "y"}, false, false},
-		{"another key", "false", []string{"8", "y"}, false, true},
-		{"declined", "false", []string{"10", "n"}, false, true},
-		{"plan only", "false", []string{"10", "y"}, true, true},
+		{"to true", "false", []string{item("checkReleases"), "y"}, false, false},
+		{"to true, then false", "false", []string{item("checkReleases"), "y", item("checkReleases"), "y"}, false, false},
+		{"to false", "true", []string{item("checkReleases"), "y"}, false, false},
+		{"another key", "false", []string{item("kernel"), "y"}, false, true},
+		{"declined", "false", []string{item("checkReleases"), "n"}, false, true},
+		{"plan only", "false", []string{item("checkReleases"), "y"}, true, true},
 	} {
 		h, cfg := site(t, "checkReleases: "+tt.yml+"\n")
 		a := &version.Asker{System: h, Now: func() time.Time { return now }}

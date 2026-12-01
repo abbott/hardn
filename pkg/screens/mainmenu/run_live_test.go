@@ -27,6 +27,7 @@ import (
 	"github.com/abbott/hardn/pkg/ui/screen"
 	"github.com/abbott/hardn/pkg/ui/term"
 	"github.com/abbott/hardn/pkg/ui/theme"
+	"github.com/abbott/hardn/pkg/ui/uitest"
 )
 
 // The main menu live (refactor plan slice 2, next/s2-menu-live): its
@@ -222,6 +223,10 @@ const (
 // show, then the journal: no start since boot).
 var statusRuns = map[string]int{"debian13": 36, "ubuntu2604": 40, "alpine324": 15, "pve9": 19, "hardened": 40}
 
+// statusDNSRuns are those of statusRuns that are the DNS check's, which
+// does not run with config.DNSSupport off.
+var statusDNSRuns = map[string]int{"debian13": 1, "ubuntu2604": 3, "pve9": 1, "hardened": 1}
+
 // queries are the commands a status may run, by their first words: each
 // only reads (_internal/docs/engineering/engine/vmcheck.md §2.5 has each one's arguments).
 var queries = []string{"sshd -T", "/usr/sbin/sshd -T", "systemctl is-active", "systemctl is-enabled", "systemctl show",
@@ -242,6 +247,9 @@ var queries = []string{"sshd -T", "/usr/sbin/sshd -T", "systemctl is-active", "s
 func TestLiveStatusOnHosts(t *testing.T) {
 	ctx := context.Background()
 	for name, runs := range statusRuns {
+		if !config.DNSSupport {
+			runs -= statusDNSRuns[name]
+		}
 		t.Run(name, func(t *testing.T) {
 			f, sys := loadStatusHost(t, name)
 			cfg, err := config.Read(ctx, sys, hardnYML)
@@ -332,7 +340,7 @@ func TestLiveMainMenuGolden(t *testing.T) {
 // (screen.MainMenuFixture), having no item 5 yet (withUpdatesItem).
 func galleryStatus(t *testing.T, name string) string {
 	t.Helper()
-	data, err := os.ReadFile(filepath.Join(goldenDir, name+".golden"))
+	data, err := os.ReadFile(uitest.GoldenPath(filepath.Join(goldenDir, name+".golden")))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -482,7 +490,7 @@ func visibleScreen(screen string) string {
 
 func assertRenderGolden(t *testing.T, rel, got string) {
 	t.Helper()
-	path := filepath.Join("testdata", "golden", filepath.FromSlash(rel))
+	path := uitest.GoldenPath(filepath.Join("testdata", "golden", filepath.FromSlash(rel)))
 	if updating() {
 		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 			t.Fatal(err)
@@ -555,6 +563,12 @@ func TestProblemRows(t *testing.T) {
 		}
 	}
 	got := with.Info.Rows
+	if !config.DNSSupport { // DNS support is off: no DNS row, whatever hardn.yml lists
+		if len(got) != 1 || got[0].Label != "Syslog" {
+			t.Fatalf("the rows %+v, want Syslog's alone", got)
+		}
+		got = append([]component.StatusRow{{Label: "DNS", Info: true, Detail: "-", Lines: []component.StatusLine{{Text: "Not hardn.yml's", Warn: true}}}}, got...)
+	}
 	if len(got) != 2 || got[0].Label != "DNS" || !got[0].Info || got[0].Problem || got[0].Detail == "" || got[0].Detail == "192.0.2.53" ||
 		len(got[0].Lines) != 1 || got[0].Lines[0] != (component.StatusLine{Text: "Not hardn.yml's", Warn: true}) {
 		t.Errorf("the DNS row %+v", got)

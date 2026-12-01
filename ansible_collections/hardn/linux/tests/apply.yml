@@ -9,6 +9,17 @@
   vars:
     _argv_file: "{{ lookup('ansible.builtin.env', 'HARDN_TEST_TMP') }}/argv"
     cases:
+      # DNS support is off in hardn (pkg/config's DNSSupport): hardn refuses
+      # -g, and the role fails with hardn's line. The dns cases after this
+      # one are hardn with DNS support on.
+      - name: dns, DNS support off
+        scenario: hand-dns-off
+        controls: [dns]
+        state: failed
+        msg: "no report from hardn (exit 2): DNS support is off."
+        argv: [[-g, --dry-run=false, --yes, --output, json]]
+        results:
+          dns: {rc: 2, outcome: "", id: "", risk: "", codes: [], changes: []}
       # apply: 0 nothing-to-do -> ok
       - name: dns, nothing to do
         scenario: g-nothing-to-do

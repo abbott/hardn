@@ -9,8 +9,9 @@ argument_specs:
     options:
       hardn_controls:
         description:
-          - The controls to run, in order. C(dns) is C(-g), C(user) C(-c), C(firewall) C(-w),
+          - The controls to run, in order. C(user) is C(-c), C(firewall) C(-w),
             C(root_login) C(-d), C(run_all) C(-r).
+          - C(dns) fails. DNS support is off in this release, and hardn refuses C(-g).
         type: list
         elements: str
         required: true

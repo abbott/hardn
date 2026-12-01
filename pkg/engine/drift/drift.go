@@ -9,6 +9,8 @@ package drift
 import (
 	"slices"
 	"strings"
+
+	"github.com/abbott/hardn/pkg/config"
 )
 
 // The facts, by id. An id is part of the baseline's format and of hardn
@@ -173,6 +175,9 @@ type Note struct {
 // established.
 func Compare(base, now Facts) (diffs []Difference, notes []Note) {
 	for _, sp := range Specs {
+		if sp.ID == Nameservers && !config.DNSSupport {
+			continue // DNS support is off: no difference and no note
+		}
 		if !slices.ContainsFunc(base, func(f Fact) bool { return f.ID == sp.ID }) {
 			notes = append(notes, Note{Fact: sp.ID, Title: sp.Title, Why: NotInBaseline})
 			continue

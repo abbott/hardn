@@ -1,6 +1,8 @@
 package screen
 
 import (
+	"slices"
+
 	"github.com/abbott/hardn/pkg/ui/component"
 	"github.com/abbott/hardn/pkg/ui/nav"
 	"github.com/abbott/hardn/pkg/ui/term"
@@ -257,6 +259,8 @@ const (
 // Item 1's aside names the host's elevation tool, tool: "doas" where the
 // host runs hardn as root through doas (detect.Elevation.Command), else
 // sudo; "" is sudo.
+//
+// MainMenuNoDNS has item 8's words without DNS.
 func MainMenuItems(pve, el bool, tool string) []component.MenuItem {
 	if tool == "" {
 		tool = "sudo"
@@ -283,6 +287,19 @@ func MainMenuItems(pve, el bool, tool string) []component.MenuItem {
 		item("9", "System Details", "View system info", ""),
 		item("10", "Logs", "View hardn logs", ""),
 	}
+}
+
+// MainMenuNoDNS returns items, the main menu's, with item 8,
+// Configuration, described without DNS: "hardn.yml, ntp, syslog". The
+// area's glue calls it while DNS support is off (config.DNSSupport).
+func MainMenuNoDNS(items []component.MenuItem) []component.MenuItem {
+	out := slices.Clone(items)
+	for i, it := range out {
+		if it.Label == configTitle {
+			out[i].Description = "hardn.yml, ntp, syslog"
+		}
+	}
+	return out
 }
 
 // selectOption leads an alert's route to its fix: the menu's item, by its

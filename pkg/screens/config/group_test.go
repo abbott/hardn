@@ -9,21 +9,34 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/abbott/hardn/pkg/config"
 	configscreen "github.com/abbott/hardn/pkg/screens/config"
 	"github.com/abbott/hardn/pkg/ui/component"
 	"github.com/abbott/hardn/pkg/ui/nav"
 	"github.com/abbott/hardn/pkg/ui/prompt"
+	"github.com/abbott/hardn/pkg/ui/screen"
 	"github.com/abbott/hardn/pkg/ui/uitest"
 )
 
 // The Configuration group (group.go): main menu 8, which leads to hardn.yml, DNS
 // Settings, NTP Settings and Syslog Settings, each cmd/hardn's screen.
 
-// groupItems are the group's rows, plain at 80 columns.
-const groupItems = "   1) hardn.yml            View or edit the file hardn reads\n" +
+// groupItems are the group's rows, plain at 80 columns, and groupPrompt its
+// prompt; ntpKey and syslogKey are NTP Settings' and Syslog Settings' keys.
+// With config.DNSSupport off the group has no DNS Settings: three items.
+var groupItems, groupPrompt, ntpKey, syslogKey = "   1) hardn.yml            View or edit the file hardn reads\n" +
 	"   2) DNS Settings         Configure nameservers\n" +
 	"   3) NTP Settings         Keep the clock in sync\n" +
-	"   4) Syslog Settings      Send logs to a syslog server\n"
+	"   4) Syslog Settings      Send logs to a syslog server\n", "    > Option [0-4 or q]: ", "3", "4"
+
+func init() {
+	if !config.DNSSupport {
+		groupItems = "   1) hardn.yml            View or edit the file hardn reads\n" +
+			"   2) NTP Settings         Keep the clock in sync\n" +
+			"   3) Syslog Settings      Send logs to a syslog server\n"
+		groupPrompt, ntpKey, syslogKey = "    > Option [0-3 or q]: ", "2", "3"
+	}
+}
 
 // playGroup runs the group, plain at 80 columns, the user typing lines: each screen
 // records its name and returns what returns has for it.
@@ -58,10 +71,10 @@ func TestGroupKeys(t *testing.T) {
 	}{
 		{"1 opens hardn.yml", []string{"1", "0"}, nil, []string{"file"}, 2, nil},
 		{"2 opens DNS Settings", []string{"2", "0"}, nil, []string{"dns"}, 2, nil},
-		{"3 opens NTP Settings", []string{"3", "0"}, nil, []string{"timeSync"}, 2, nil},
-		{"4 opens Syslog Settings", []string{"4", "0"}, nil, []string{"logForwarding"}, 2, nil},
+		{"3 opens NTP Settings", []string{ntpKey, "0"}, nil, []string{"timeSync"}, 2, nil},
+		{"4 opens Syslog Settings", []string{syslogKey, "0"}, nil, []string{"logForwarding"}, 2, nil},
 		{"each in turn", []string{"1", "2", "3", "4", "0"}, nil, []string{"file", "dns", "timeSync", "logForwarding"}, 5, nil},
-		{"a screen left by back", []string{"4", "3", "q"}, map[string]error{"logForwarding": nav.ErrBack}, []string{"logForwarding", "timeSync"}, 3, nav.ErrQuit},
+		{"a screen left by back", []string{syslogKey, ntpKey, "q"}, map[string]error{"logForwarding": nav.ErrBack}, []string{"logForwarding", "timeSync"}, 3, nav.ErrQuit},
 		{"0 returns", []string{"0"}, nil, nil, 1, nil},
 		{"q quits", []string{"q"}, nil, nil, 1, nav.ErrQuit},
 		{"Q quits", []string{"Q"}, nil, nil, 1, nav.ErrQuit},
@@ -69,6 +82,9 @@ func TestGroupKeys(t *testing.T) {
 		{"the end of the input", nil, nil, nil, 1, prompt.ErrAborted},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
+			if !config.DNSSupport && (tc.name == "2 opens DNS Settings" || tc.name == "each in turn") {
+				t.Skip("DNS support is off")
+			}
 			p, opened := playGroup(tc.returns, tc.lines...)
 			if !errors.Is(p.err, tc.want) || (tc.want == nil && p.err != nil) || p.unread != 0 {
 				t.Errorf("= %v, %d lines unread; want %v, none", p.err, p.unread, tc.want)
@@ -82,7 +98,7 @@ func TestGroupKeys(t *testing.T) {
 			if n, refused := strings.Count(p.out, nav.InvalidOption), map[string]int{"keys no item has": 4}[tc.name]; n != refused {
 				t.Errorf("%d lines refused, want %d:\n%s", n, refused, p.out)
 			}
-			has(t, tc.name, p.out, "# Configuration ####", "    > Option [0-4 or q]: ")
+			has(t, tc.name, p.out, "# Configuration ####", groupPrompt)
 		})
 	}
 }
@@ -92,7 +108,10 @@ func TestGroupKeys(t *testing.T) {
 func TestGroupEnds(t *testing.T) {
 	broken := errors.New("the screen failed")
 	for _, end := range []error{nav.ErrQuit, prompt.ErrAborted, broken} {
-		for key, name := range map[string]string{"1": "file", "2": "dns", "3": "timeSync", "4": "logForwarding"} {
+		for key, name := range map[string]string{"1": "file", screen.ConfigGroup{DNS: config.DNSSupport}.Key(screen.ConfigDNSItem): "dns", ntpKey: "timeSync", syslogKey: "logForwarding"} {
+			if key == "" {
+				continue // DNS support is off: no DNS Settings item
+			}
 			p, opened := playGroup(map[string]error{name: end}, key)
 			if !errors.Is(p.err, end) || !slices.Equal(opened, []string{name}) || strings.Count(p.out, groupItems) != 1 {
 				t.Errorf("%s ending with %v: = %v, opened %q:\n%s", name, end, p.err, opened, p.out)

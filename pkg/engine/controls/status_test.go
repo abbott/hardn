@@ -30,7 +30,9 @@ func TestStatus(t *testing.T) {
 	for _, r := range risk.Rows() {
 		want = append(want, r.ID+" "+r.Title)
 	}
-	want = append(want, dns.ID+" DNS")
+	if config.DNSSupport {
+		want = append(want, dns.ID+" DNS")
+	}
 	if !slices.Equal(got, want) {
 		t.Errorf("controls %q, want the rows and DNS %q", got, want)
 	}
@@ -48,9 +50,16 @@ func TestMenu(t *testing.T) {
 	cfg := config.DefaultConfig()
 	menu, status := controls.Menu(cfg), controls.Status(cfg)
 	n := len(menu)
-	if n != len(status)+2 || !slices.Equal([]string{menu[n-3].ID(), menu[n-2].ID(), menu[n-1].ID()}, controls.Info) ||
-		!slices.Equal(controls.Info, []string{dns.ID, timesync.ID, logforward.ID}) {
-		t.Fatalf("Menu ends %q, %q, %q, of %d", menu[n-3].ID(), menu[n-2].ID(), menu[n-1].ID(), n)
+	info := []string{dns.ID, timesync.ID, logforward.ID}
+	if !config.DNSSupport {
+		info = info[1:] // DNS support is off: no DNS control
+	}
+	var ends []string
+	for _, c := range menu[n-len(info):] {
+		ends = append(ends, c.ID())
+	}
+	if n != len(status)+2 || !slices.Equal(ends, controls.Info) || !slices.Equal(controls.Info, info) {
+		t.Fatalf("Menu ends %q, of %d", ends, n)
 	}
 	for _, r := range risk.Rows() {
 		if slices.Contains(controls.Info, r.ID) {

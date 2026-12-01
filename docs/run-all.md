@@ -5,7 +5,6 @@
 ```yaml
 enableAutoUpdates: false            # Run All: true turns automatic updates on
 enableUfwSshPolicy: false           # Run All: true enables the firewall
-configureDns: false                 # Run All: true sets the nameservers
 ```
 
 The main menu's Run All (6) and `hardn -r` plan these keys' changes as one plan:
@@ -21,7 +20,6 @@ The main menu's Run All (6) and `hardn -r` plan these keys' changes as one plan:
   - A `Match` block that lets root in more than the value asked skips the row, also where nothing would change. Change the block first.
 - **`disableRootSSH`** is deprecated. `true` is read as `permitRootLogin: "no"` where the file has no `permitRootLogin`, with a warning: rename it. Where the file has both, `permitRootLogin` is used. `false` does nothing. **`disableRoot`**, its older name, is read the same way.
 - **`enableUfwSshPolicy: true`:** enables the firewall. On Rocky Linux, AlmaLinux, RHEL, CentOS Stream and Oracle Linux the firewall is left to the Firewall screen.
-- **`configureDns: true`** with **`nameservers`:** sets the nameservers.
 - **`enableAutoUpdates: true`:** turns automatic updates on; false changes nothing. hardn's first-run setup asks "Enable automatic security updates? [y/N]" and sets it.
 - **`enableUnattendedUpgrades`**, its old name, is read as `enableAutoUpdates`, with a warning. Rename it.
 - **`syslogServers`:** sends the host's logs to them, as Syslog Settings' Set servers. With none the row is not listed. Run All never stops forwarding.

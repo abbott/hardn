@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io/fs"
 
+	"github.com/abbott/hardn/pkg/config"
 	"github.com/abbott/hardn/pkg/ui/nav"
 	"github.com/abbott/hardn/pkg/ui/screen"
 )
@@ -38,12 +39,13 @@ func RunGroup(_ context.Context, o GroupOptions) error {
 	if o.Prompter.In == nil || o.Prompter.Out == nil || o.File == nil || o.DNS == nil || o.TimeSync == nil || o.LogForwarding == nil {
 		return fmt.Errorf("configuration menu: %w: it needs a Prompter with In and Out, and its four screens", fs.ErrInvalid)
 	}
-	sub := screen.ConfigGroup{}.SubMenu()
+	group := screen.ConfigGroup{DNS: config.DNSSupport} // off: no DNS Settings item
+	sub := group.SubMenu()
 	actions := map[string]func() error{
-		screen.ConfigFileItem:       o.File,
-		screen.ConfigDNSItem:        o.DNS,
-		screen.ConfigTimeSyncItem:   o.TimeSync,
-		screen.ConfigLogForwardItem: o.LogForwarding,
+		group.Key(screen.ConfigFileItem):       o.File,
+		group.Key(screen.ConfigDNSItem):        o.DNS,
+		group.Key(screen.ConfigTimeSyncItem):   o.TimeSync,
+		group.Key(screen.ConfigLogForwardItem): o.LogForwarding,
 	}
 	menu := nav.Menu{Exit: sub.Menu.Exit}
 	for _, it := range sub.Menu.Items {

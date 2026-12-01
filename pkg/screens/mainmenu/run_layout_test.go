@@ -280,6 +280,10 @@ func TestMainMenuItems(t *testing.T) {
 	item := func(key, label, description, aside string) component.MenuItem {
 		return component.MenuItem{Key: key, Label: label, Description: description, Aside: aside}
 	}
+	configuration := "hardn.yml, dns, ntp, syslog"
+	if !config.DNSSupport {
+		configuration = "hardn.yml, ntp, syslog"
+	}
 	if want := []component.MenuItem{
 		item("1", "User", "Create, manage", "sudo, SSH keys"),
 		item("2", "SSH", "Disable root and passwords, set port", ""),
@@ -288,13 +292,16 @@ func TestMainMenuItems(t *testing.T) {
 		item("5", "Auto Updates", "Enable automatic updates", ""),
 		item("6", "Run All", "Queue hardening actions", ""),
 		item("7", "Backup", "Configure hardn backup", ""),
-		item("8", "Configuration", "hardn.yml, dns, ntp, syslog", ""),
+		item("8", "Configuration", configuration, ""),
 		item("9", "System Details", "View system info", ""),
 		item("10", "Logs", "View hardn logs", ""),
 	}; !slices.Equal(view.Items, want) {
 		t.Errorf("the items:\n%+v\nwant the maintainer's:\n%+v", view.Items, want)
 	}
 	fixture := screen.MainMenuFixture()
+	if !config.DNSSupport { // the mock's item 8 names DNS
+		fixture.Menu.Items = screen.MainMenuNoDNS(fixture.Menu.Items)
+	}
 	if !slices.Equal(view.Items, withUpdatesItem(fixture.Menu.Items)) || view.Exit != fixture.Menu.Exit || fixture.Heading != mainHeading || fixture.Prompt != mainPrompt {
 		t.Errorf("the items are not the main-menu mock's:\n%+v\n%+v", view, fixture.Menu)
 	}
@@ -504,6 +511,9 @@ func TestMainMenuDraw(t *testing.T) {
 	vm := screen.MainMenuFixture()
 	vm.Mode = component.ModeIndicator{}
 	vm.Menu.Items = withUpdatesItem(vm.Menu.Items)
+	if !config.DNSSupport { // the mock's item 8 names DNS
+		vm.Menu.Items = screen.MainMenuNoDNS(vm.Menu.Items)
+	}
 	want := clearTopOn(env) + written(env, vm.Render(component.NewCtx(env))) + " \n" + clearTopOn(env) // two blank lines under each clear (clearTop)
 	if ended || out != want {
 		t.Errorf("ended %v; the screen:\n%s\nwant the main-menu mock's, Figma's fixture with origin/main's items, in full:\n%s", ended, out, want)

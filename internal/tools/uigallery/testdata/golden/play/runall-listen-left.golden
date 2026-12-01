@@ -28,7 +28,6 @@ $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mSSH Port␛[m             ␛[38;2;129;134;156mAlready as asked␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mListen Address␛[m       ␛[38;2;129;134;156mLeft as it is: 192.0.2.20␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mFirewall␛[m             ␛[38;2;129;134;156mAlready as asked␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mDNS␛[m                  ␛[38;2;129;134;156mAlready as asked␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mAuto Updates␛[m         ␛[38;2;129;134;156mAlready as asked␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mAppArmor␛[m             ␛[38;2;129;134;156mStatus only␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mBackups␛[m              ␛[38;2;129;134;156mUsed, not changed␛[m$
@@ -74,7 +73,6 @@ $
    -  SSH Port             Already as asked$
    -  Listen Address       Left as it is: 192.0.2.20$
    -  Firewall             Already as asked$
-   -  DNS                  Already as asked$
    -  Auto Updates         Already as asked$
    -  AppArmor             Status only$
    -  Backups              Used, not changed$
@@ -126,8 +124,6 @@ $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mListen Address␛[m$
       ␛[38;2;129;134;156mLeft as it is: 192.0.2.20␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mFirewall␛[m$
-      ␛[38;2;129;134;156mAlready as asked␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mDNS␛[m$
       ␛[38;2;129;134;156mAlready as asked␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mAuto Updates␛[m$
       ␛[38;2;129;134;156mAlready as asked␛[m$

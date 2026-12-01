@@ -8,6 +8,7 @@ import (
 	"os"
 	osuser "os/user"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -85,6 +86,33 @@ func resetFlags() {
 	}
 }
 
+// letDNSFlagRun lets the root command run -g for the test while DNS support
+// is off (dnsFlag), where hardn refuses the flag before anything runs. Most
+// tests that pass -g test what every operation flag shares, with -g as
+// their operation: the root check, --yes, --confirm-timeout, the audit log,
+// --output json. They run whatever config.DNSSupport says. TestDNSOff sets
+// dnsOffRuns to see the refusal; a test of DNS itself calls needsDNS.
+func letDNSFlagRun(t *testing.T, args []string) {
+	t.Helper()
+	if dnsFlag || dnsOffRuns || !slices.Contains(args, "-g") && !slices.Contains(args, "--configure-dns") {
+		return
+	}
+	dnsFlag = true
+	t.Cleanup(func() { dnsFlag = config.DNSSupport })
+}
+
+// needsDNS skips a test of DNS itself: -g's own plan and apply, and Run
+// All's DNS row.
+func needsDNS(t *testing.T) {
+	t.Helper()
+	if !config.DNSSupport {
+		t.Skip("DNS support is off")
+	}
+}
+
+// dnsOffRuns keeps -g refused with DNS support off (letDNSFlagRun).
+var dnsOffRuns bool
+
 func runHardn(t *testing.T, mode hostMode, args ...string) result {
 	t.Helper()
 	return runHardnWith(t, mode, nil, args...)
@@ -94,6 +122,7 @@ func runHardn(t *testing.T, mode hostMode, args ...string) result {
 // place and before hardn runs, to point a seam elsewhere.
 func runHardnWith(t *testing.T, mode hostMode, setup func(), args ...string) result {
 	t.Helper()
+	letDNSFlagRun(t, args)
 	t.Setenv("SUDO_USER", "alice")
 	t.Setenv("USER", "root")
 	t.Setenv("HARDN_CONFIG", "")

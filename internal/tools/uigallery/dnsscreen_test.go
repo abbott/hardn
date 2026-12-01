@@ -225,11 +225,13 @@ func TestPlayDNSUsage(t *testing.T) {
 			t.Errorf("play %v: exit %d, stdout %q, stderr %q, stdin read %t; want exit %d, a message, no output", args, code, out.String(), errs.String(), read, exitUsage)
 		}
 	}
-	code, out, errs, unread := playGallery([]string{"8", "2", "0", "0", "0"}, "-profile", "plain")
-	if code != exitOK || errs != "" || unread != 0 || !strings.Contains(out, "Info: "+dnsMainHost) || !strings.Contains(out, "# DNS Settings #") {
-		t.Errorf("play, 8 then 2: exit %d, stderr %q, %d unread:\n%s", code, errs, unread, out)
+	if config.DNSSupport { // off, the Configuration group has no DNS Settings item
+		code, out, errs, unread := playGallery([]string{"8", "2", "0", "0", "0"}, "-profile", "plain")
+		if code != exitOK || errs != "" || unread != 0 || !strings.Contains(out, "Info: "+dnsMainHost) || !strings.Contains(out, "# DNS Settings #") {
+			t.Errorf("play, 8 then 2: exit %d, stderr %q, %d unread:\n%s", code, errs, unread, out)
+		}
 	}
-	code, out, _, unread = playGallery([]string{"7", "0", "0"}, "-profile", "plain", dnsPrefix)
+	code, out, _, unread := playGallery([]string{"7", "0", "0"}, "-profile", "plain", dnsPrefix)
 	if code != exitOK || unread != 0 || !strings.Contains(out, "DNS hosts") || !strings.Contains(out, "Info: "+dnsPrefix+"/one") {
 		t.Errorf("play dns, 7: exit %d, %d unread:\n%s", code, unread, out)
 	}

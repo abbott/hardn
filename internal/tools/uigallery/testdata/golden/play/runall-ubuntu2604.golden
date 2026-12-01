@@ -28,7 +28,6 @@ $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mSSH Auth␛[m             ␛[38;2;129;134;156mNothing asked␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mSSH Port␛[m             ␛[38;2;129;134;156mAlready as asked␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mFirewall␛[m             ␛[38;2;129;134;156mAlready as asked␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mDNS␛[m                  ␛[38;2;129;134;156mSet 2 nameservers␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mAuto Updates␛[m         ␛[38;2;129;134;156mAlready as asked␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mAppArmor␛[m             ␛[38;2;129;134;156mStatus only␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mBackups␛[m              ␛[38;2;129;134;156mUsed, not changed␛[m$
@@ -47,8 +46,6 @@ $
   ␛[1;38;2;129;134;156mRun All␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mSSH Login␛[m            ␛[38;2;129;134;156mRoot login off␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mDNS␛[m                  ␛[38;2;129;134;156mSet 2 nameservers␛[m$
-   ␛[38;2;219;184;83m-␛[m  ␛[38;2;219;184;83meth0 still uses its own nameserver 192.0.2.1␛[m$
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mInstall hardn's boot unit␛[m$
       ␛[38;2;129;134;156m/etc/systemd/system/hardn-boot.service␛[m$
@@ -97,18 +94,6 @@ $
       ␛[38;2;112;212;127m+# Set by hardn:␛[m$
       ␛[38;2;112;212;127m+PermitRootLogin no␛[m$
 $
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mSet the nameservers␛[m$
-      ␛[38;2;129;134;156m/etc/systemd/resolved.conf.d/zz-hardn.conf␛[m$
-      ␛[38;2;86;91;107m@@ -0,0 +1,5 @@␛[m$
-      ␛[38;2;112;212;127m+# Written by hardn: the system DNS servers for␛[m$
-      ␛[38;2;112;212;127m↪ systemd-resolved.␛[m$
-      ␛[38;2;112;212;127m+# An empty assignment resets the list that earlier files␛[m$
-      ␛[38;2;112;212;127m↪ built.␛[m$
-      ␛[38;2;112;212;127m+[Resolve]␛[m$
-      ␛[38;2;112;212;127m+DNS=␛[m$
-      ␛[38;2;112;212;127m+DNS=192.0.2.54 2001:db8::54␛[m$
-      ␛[38;2;129;134;156m$ systemctl try-reload-or-restart systemd-resolved.service␛[m$
-$
    ␛[1;38;2;219;184;83m⭘␛[m  ␛[1;38;2;219;184;83mLockout risk␛[m$
       ␛[38;2;192;196;216mReload sshd (ssh.socket)␛[m$
 $
@@ -127,7 +112,6 @@ $
 $
    ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mInstall hardn's boot unit␛[m    ␛[38;2;112;212;127mDone␛[m$
    ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mDisallow root login␛[m          ␛[38;2;112;212;127mDone␛[m$
-   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mSet the nameservers␛[m          ␛[38;2;112;212;127mDone␛[m$
    ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mReload sshd (ssh.socket)␛[m     ␛[38;2;112;212;127mDone␛[m$
    ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216msshd -T shows no root login␛[m  ␛[38;2;112;212;127mDone␛[m$
 $
@@ -152,7 +136,6 @@ $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mSSH Auth␛[m             ␛[38;2;129;134;156mNothing asked␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mSSH Port␛[m             ␛[38;2;129;134;156mAlready as asked␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mFirewall␛[m             ␛[38;2;129;134;156mChange pending␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mDNS␛[m                  ␛[38;2;129;134;156mChange pending␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mAuto Updates␛[m         ␛[38;2;129;134;156mChange pending␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mAppArmor␛[m             ␛[38;2;129;134;156mStatus only␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mBackups␛[m              ␛[38;2;129;134;156mUsed, not changed␛[m$
@@ -187,11 +170,6 @@ $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mApplied: Disallow root login␛[m$
       ␛[38;2;129;134;156m/etc/ssh/sshd_config.d/00-hardn.conf␛[m$
 $
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mApplied: Set the nameservers␛[m$
-      ␛[38;2;129;134;156m/etc/systemd/resolved.conf.d,␛[m$
-      ␛[38;2;129;134;156m↪ /etc/systemd/resolved.conf.d/zz-hardn.conf␛[m$
-      ␛[38;2;129;134;156m$ systemctl try-reload-or-restart systemd-resolved.service␛[m$
-$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mApplied: Reload sshd (ssh.socket)␛[m$
       ␛[38;2;129;134;156m$ systemctl reload ssh.service␛[m$
 $
@@ -222,7 +200,6 @@ $
    -  SSH Auth             Nothing asked$
    -  SSH Port             Already as asked$
    -  Firewall             Already as asked$
-   -  DNS                  Set 2 nameservers$
    -  Auto Updates         Already as asked$
    -  AppArmor             Status only$
    -  Backups              Used, not changed$
@@ -241,8 +218,6 @@ $
   Run All ------------------------------------------------------$
 $
    -  SSH Login            Root login off$
-   -  DNS                  Set 2 nameservers$
-  [ ] eth0 still uses its own nameserver 192.0.2.1$
 $
    -  Install hardn's boot unit$
       /etc/systemd/system/hardn-boot.service$
@@ -291,18 +266,6 @@ $
       +# Set by hardn:$
       +PermitRootLogin no$
 $
-   -  Set the nameservers$
-      /etc/systemd/resolved.conf.d/zz-hardn.conf$
-      @@ -0,0 +1,5 @@$
-      +# Written by hardn: the system DNS servers for$
-      | systemd-resolved.$
-      +# An empty assignment resets the list that earlier files$
-      | built.$
-      +[Resolve]$
-      +DNS=$
-      +DNS=192.0.2.54 2001:db8::54$
-      $ systemctl try-reload-or-restart systemd-resolved.service$
-$
   [ ] Lockout risk$
       Reload sshd (ssh.socket)$
 $
@@ -321,7 +284,6 @@ $
 $
   [+] Install hardn's boot unit    Done$
   [+] Disallow root login          Done$
-  [+] Set the nameservers          Done$
   [+] Reload sshd (ssh.socket)     Done$
   [+] sshd -T shows no root login  Done$
 $
@@ -346,7 +308,6 @@ $
    -  SSH Auth             Nothing asked$
    -  SSH Port             Already as asked$
    -  Firewall             Change pending$
-   -  DNS                  Change pending$
    -  Auto Updates         Change pending$
    -  AppArmor             Status only$
    -  Backups              Used, not changed$
@@ -380,11 +341,6 @@ $
 $
    -  Applied: Disallow root login$
       /etc/ssh/sshd_config.d/00-hardn.conf$
-$
-   -  Applied: Set the nameservers$
-      /etc/systemd/resolved.conf.d,$
-      | /etc/systemd/resolved.conf.d/zz-hardn.conf$
-      $ systemctl try-reload-or-restart systemd-resolved.service$
 $
    -  Applied: Reload sshd (ssh.socket)$
       $ systemctl reload ssh.service$
@@ -423,8 +379,6 @@ $
       ␛[38;2;129;134;156mAlready as asked␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mFirewall␛[m$
       ␛[38;2;129;134;156mAlready as asked␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mDNS␛[m$
-      ␛[38;2;129;134;156mSet 2 nameservers␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mAuto Updates␛[m$
       ␛[38;2;129;134;156mAlready as asked␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mAppArmor␛[m$
@@ -448,9 +402,6 @@ $
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mSSH Login␛[m$
       ␛[38;2;129;134;156mRoot login off␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mDNS␛[m$
-      ␛[38;2;129;134;156mSet 2 nameservers␛[m$
-   ␛[38;2;219;184;83m-␛[m  ␛[38;2;219;184;83meth0 still uses its own nameserver 192.0.2.1␛[m$
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mInstall hardn's boot unit␛[m$
       ␛[38;2;129;134;156m/etc/systemd/system/hardn-boot.service␛[m$
@@ -502,19 +453,6 @@ $
       ␛[38;2;112;212;127m+# Set by hardn:␛[m$
       ␛[38;2;112;212;127m+PermitRootLogin no␛[m$
 $
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mSet the nameservers␛[m$
-      ␛[38;2;129;134;156m/etc/systemd/resolved.conf.d/zz-hardn.conf␛[m$
-      ␛[38;2;86;91;107m@@ -0,0 +1,5 @@␛[m$
-      ␛[38;2;112;212;127m+# Written by hardn: the system DNS servers for␛[m$
-      ␛[38;2;112;212;127m↪ systemd-resolved.␛[m$
-      ␛[38;2;112;212;127m+# An empty assignment resets the list that earlier␛[m$
-      ␛[38;2;112;212;127m↪ files built.␛[m$
-      ␛[38;2;112;212;127m+[Resolve]␛[m$
-      ␛[38;2;112;212;127m+DNS=␛[m$
-      ␛[38;2;112;212;127m+DNS=192.0.2.54 2001:db8::54␛[m$
-      ␛[38;2;129;134;156m$ systemctl try-reload-or-restart␛[m$
-      ␛[38;2;129;134;156m↪ systemd-resolved.service␛[m$
-$
    ␛[1;38;2;219;184;83m⭘␛[m  ␛[1;38;2;219;184;83mLockout risk␛[m$
       ␛[38;2;192;196;216mReload sshd (ssh.socket)␛[m$
 $
@@ -534,8 +472,6 @@ $
    ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mInstall hardn's boot unit␛[m$
       ␛[38;2;112;212;127mDone␛[m$
    ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mDisallow root login␛[m$
-      ␛[38;2;112;212;127mDone␛[m$
-   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mSet the nameservers␛[m$
       ␛[38;2;112;212;127mDone␛[m$
    ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mReload sshd (ssh.socket)␛[m$
       ␛[38;2;112;212;127mDone␛[m$
@@ -567,8 +503,6 @@ $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mSSH Port␛[m$
       ␛[38;2;129;134;156mAlready as asked␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mFirewall␛[m$
-      ␛[38;2;129;134;156mChange pending␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mDNS␛[m$
       ␛[38;2;129;134;156mChange pending␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mAuto Updates␛[m$
       ␛[38;2;129;134;156mChange pending␛[m$
@@ -608,12 +542,6 @@ $
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mApplied: Disallow root login␛[m$
       ␛[38;2;129;134;156m/etc/ssh/sshd_config.d/00-hardn.conf␛[m$
-$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mApplied: Set the nameservers␛[m$
-      ␛[38;2;129;134;156m/etc/systemd/resolved.conf.d,␛[m$
-      ␛[38;2;129;134;156m↪ /etc/systemd/resolved.conf.d/zz-hardn.conf␛[m$
-      ␛[38;2;129;134;156m$ systemctl try-reload-or-restart␛[m$
-      ␛[38;2;129;134;156m↪ systemd-resolved.service␛[m$
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mApplied: Reload sshd (ssh.socket)␛[m$
       ␛[38;2;129;134;156m$ systemctl reload ssh.service␛[m$

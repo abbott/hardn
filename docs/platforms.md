@@ -18,7 +18,7 @@ hardn knows when each release's free security updates end. From 90 days before, 
 
 ## Syslog
 
-What Syslog Settings (main menu 8, then 4) does differs by the host's logger:
+What Syslog Settings (main menu 8, then 3) does differs by the host's logger:
 
 | Distribution | Logger hardn finds | Set servers |
 |---|---|---|
@@ -33,7 +33,7 @@ What Syslog Settings (main menu 8, then 4) does differs by the host's logger:
 
 ## NTP
 
-What NTP Settings (main menu 8, then 3) does differs by the host's time service. hardn sets the service the host already runs:
+What NTP Settings (main menu 8, then 2) does differs by the host's time service. hardn sets the service the host already runs:
 
 | Distribution | Service hardn finds | Set servers |
 |---|---|---|
@@ -84,7 +84,6 @@ On Rocky, Alma, RHEL, CentOS Stream and Oracle:
 - Run All and `-w` leave the firewall to that screen. ufw is never installed or enabled.
 - The Firewall screen has no Limit SSH: firewalld has no limit per address. The SSH screen's Brute-Force Limit row shows sshd's own.
 - Auto Updates turns on dnf-automatic's daily security updates; restarts stay as automatic.conf sets them (never, as shipped). Off undoes only what hardn did.
-- DNS is only read.
 - RHEL's repositories come with its subscription: on a host with none enabled, such as one that isn't registered, hardn refuses to install firewalld or dnf-automatic.
 - On a host behind its repositories, hardn refuses an install that would upgrade other packages: update the host (`dnf upgrade`) or install it by hand, then try again.
 - CentOS Linux 8 and 7 are not supported.

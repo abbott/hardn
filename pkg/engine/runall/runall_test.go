@@ -88,6 +88,9 @@ func TestHosts(t *testing.T) {
 			want []string
 		}{{runall.Planned, w.planned}, {runall.Refused, w.refused}, {runall.NotApplicable, w.na}, {runall.Elsewhere, w.elsewhere},
 			{runall.Later, w.later}, {runall.Pending, w.pending}} {
+			if !config.DNSSupport { // DNS support is off: no DNS row
+				c.want = slices.DeleteFunc(slices.Clone(c.want), func(id string) bool { return id == dnsctl.ID })
+			}
 			if got := ids(c.kind); !slices.Equal(got, c.want) {
 				t.Errorf("%s: %v %q, want %q", name, c.kind, got, c.want)
 			}
@@ -262,6 +265,9 @@ func TestAsked(t *testing.T) {
 		{"backup", backupctl.ID, debian, nil, nil, "", 0},
 	}
 	for _, tt := range tests {
+		if tt.id == dnsctl.ID && !config.DNSSupport {
+			tt.want, tt.words = nil, "" // DNS support is off: configureDns asks nothing
+		}
 		cfg := full()
 		if tt.set != nil {
 			tt.set(cfg)
@@ -512,6 +518,10 @@ func TestCombined(t *testing.T) {
 		{"fresh", []engine.Stage{engine.StageAccounts, engine.StageFiles}, false},
 	}
 	for _, tt := range tests {
+		if !config.DNSSupport && (tt.host == "carol-ufw-inactive" || tt.host == "fresh") {
+			// DNS support is off: these hosts' one files change was DNS's
+			tt.want = slices.DeleteFunc(slices.Clone(tt.want), func(s engine.Stage) bool { return s == engine.StageFiles })
+		}
 		r := newHost(t, tt.host).read(t, tt.host)
 		if r.Plan == nil || r.Refusal != "" {
 			t.Fatalf("%s: plan %v, refusal %q", tt.host, r.Plan != nil, r.Refusal)
@@ -643,6 +653,9 @@ func TestFirewallRocky(t *testing.T) {
 // row Run All would plan is refused, in the user's words, and nothing is
 // planned.
 func TestTrueNAS(t *testing.T) {
+	if !config.DNSSupport {
+		t.Skip("DNS support is off") // the row this host's fake can plan is DNS's
+	}
 	p := debian13()
 	p.facts.Platform.Variant = detect.VariantTrueNAS
 	h := withYML(t, vm(p), "configureDns: true\nnameservers: [192.0.2.53]\n")

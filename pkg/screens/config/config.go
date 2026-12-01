@@ -196,7 +196,7 @@ func texts(cfg *config.Config) map[string]string {
 	if timeout == "" {
 		timeout = strings.TrimSuffix(revert.DefaultTimeout.String(), "0s") // "3m"
 	}
-	return map[string]string{
+	values := map[string]string{
 		config.UsersKey: users(cfg),
 		"sshPort":       strconv.Itoa(cfg.SshPort), config.RootLoginKey: rootLogin(cfg), "sshConfigFile": cfg.SshConfigFile,
 		"sshAllowedUsers":       allowedUsers(cfg),
@@ -210,6 +210,11 @@ func texts(cfg *config.Config) map[string]string {
 		"enableBackups":     strconv.FormatBool(cfg.EnableBackups), "backupPath": cfg.BackupPath,
 		"dryRun": strconv.FormatBool(cfg.FileDryRun()), "confirmTimeout": timeout, "checkReleases": strconv.FormatBool(cfg.CheckReleases),
 	}
+	if !config.DNSSupport { // no row for them: the file's are under Not used
+		delete(values, "configureDns")
+		delete(values, "nameservers")
+	}
+	return values
 }
 
 // rootLogin is permitRootLogin as hardn.yml asks it, one of sshd's four

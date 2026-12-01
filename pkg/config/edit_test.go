@@ -212,17 +212,19 @@ func TestEdit(t *testing.T) {
 }
 
 // TestEditExample edits the example configuration, comments on nearly
-// every line: the three settings changed, nothing else.
+// every line: the three settings changed, nothing else. The example has no
+// nameservers since DNS support went off, so its old lines lead it here.
 func TestEditExample(t *testing.T) {
-	c := load(t, ExampleConfigContent)
+	const example = "nameservers:                      # DNS servers to configure\n  - \"1.1.1.1\"\n  - \"1.0.0.1\"\n\n" + ExampleConfigContent
+	c := load(t, example)
 	c.Nameservers = []string{"9.9.9.9", "1.1.1.1"}
 	c.SshPort = 2020
 	c.ConfirmTimeout = "3m"
-	got, err := Edit([]byte(ExampleConfigContent), c)
+	got, err := Edit([]byte(example), c)
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := strings.Replace(ExampleConfigContent, "nameservers:                      # DNS servers to configure\n  - \"1.1.1.1\"\n",
+	want := strings.Replace(example, "nameservers:                      # DNS servers to configure\n  - \"1.1.1.1\"\n",
 		"nameservers:                      # DNS servers to configure\n  - \"9.9.9.9\"\n  - \"1.1.1.1\"\n", 1)
 	want = strings.Replace(want, "\n  - \"1.0.0.1\"\n", "\n", 1)
 	want = strings.Replace(want, "sshPort: 22                       # SSH port", "sshPort: 2020                       # SSH port", 1)

@@ -11,9 +11,11 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
 
 	"github.com/spf13/cobra"
 
+	"github.com/abbott/hardn/pkg/config"
 	"github.com/abbott/hardn/pkg/engine/drift"
 	"github.com/abbott/hardn/pkg/host"
 	"github.com/abbott/hardn/pkg/host/revert"
@@ -68,7 +70,7 @@ func checkCmd(run func(CheckForm, error)) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "check [--accept]",
 		Short: "Compare the host with its saved baseline",
-		Long: `Read the host and compare it with the baseline saved earlier: the accounts that
+		Long: checkLong(`Read the host and compare it with the baseline saved earlier: the accounts that
 can become root and their SSH keys, accounts with an empty password, sshd's
 root login, password login, ports and allowed users, the firewall and its
 rules, the listening ports the firewall lets in, the nameservers, automatic
@@ -85,7 +87,7 @@ again after each change you mean to keep.
 Examples (doas in place of sudo on a doas host):
   sudo hardn check --accept
   sudo hardn check
-  sudo hardn check --output json`,
+  sudo hardn check --output json`),
 		Args:             cobra.NoArgs,
 		PersistentPreRun: noRevertNotices,
 		Run: func(cmd *cobra.Command, _ []string) {
@@ -95,6 +97,19 @@ Examples (doas in place of sudo on a doas host):
 	cmd.Flags().BoolVar(&f.accept, "accept", false, "Save the host as it is now as the baseline")
 	cmd.Flags().StringVar(&f.output, "output", "", "Print the result in this format (json)")
 	return cmd
+}
+
+// checkLong is long, the check command's help, as it reads with
+// config.DNSSupport off: the nameservers are not compared.
+func checkLong(long string) string {
+	if config.DNSSupport {
+		return long
+	}
+	return strings.Replace(long, `lets in, the nameservers, automatic
+updates, and the syslog and NTP servers. Each difference is one line: what it
+was and what it is.`, `lets in, automatic updates, and the
+syslog and NTP servers. Each difference is one line: what it was and what it
+is.`, 1)
 }
 
 // Seams for the tests: the host a check reads, with no run log, as every

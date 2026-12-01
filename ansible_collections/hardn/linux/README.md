@@ -23,11 +23,11 @@ hardn must already be installed on each host.
 ```yaml
 - hosts: web
   tasks:
-    - name: Set the nameservers and create the admin user
+    - name: Create the admin user and set up the firewall
       ansible.builtin.include_role:
         name: hardn.linux.apply
       vars:
-        hardn_controls: [dns, user]
+        hardn_controls: [user, firewall]
         hardn_username: carol
 ```
 
@@ -37,7 +37,7 @@ hardn must already be installed on each host.
 
 | Option | Default | What it does |
 |---|---|---|
-| `hardn_controls` | (required) | Any of `dns` (`-g`), `user` (`-c`), `firewall` (`-w`), `root_login` (`-d`), `run_all` (`-r`), run in order |
+| `hardn_controls` | (required) | Any of `user` (`-c`), `firewall` (`-w`), `root_login` (`-d`), `run_all` (`-r`), run in order |
 | `hardn_username` | | The user `-c` creates (`-u`). Needed for `user` |
 | `hardn_config_path` | | The hardn.yml to read (`-f`) |
 | `hardn_bin` | `/usr/local/bin/hardn` | Where hardn is |
@@ -47,6 +47,7 @@ Each control is one call: `hardn <flag> --dry-run=false --yes --output json`. No
 
 ## What it refuses
 
+- **`dns`**: "no report from hardn (exit 2): DNS support is off." hardn refuses `-g` and changes nothing.
 - **A change that could lock you out** (`PLAN_REFUSED`): "lockout risk: run it on a terminal". Turning root login off, enabling the firewall, and Run All's SSH and firewall rows stay manual: set those up at a terminal first.
 - **A Run All row skipped**: failed, the rows named, never ok.
 - **A change waiting for `hardn confirm`**, a rollback, or a plan that moved: failed. Run it again once it is resolved.

@@ -253,7 +253,11 @@ func TestAuditNotRotated(t *testing.T) {
 		t.Fatalf("ended %v with %d; stderr:\n%s", r.ended, r.code, r.stderr)
 	}
 	said := flat(r.stderr)
-	if !strings.Contains(said, output.AuditPath+" was not rotated: "+output.AuditPath+".1: refusing a symlink") || strings.Count(said, output.AuditPath) != 2 || strings.Count(said, "Warning") != 1 || strings.Contains(said, "not in the audit log") {
+	warnings := 1
+	if !config.DNSSupport { // and "hardn.yml's nameservers isn't used"
+		warnings = 2
+	}
+	if !strings.Contains(said, output.AuditPath+" was not rotated: "+output.AuditPath+".1: refusing a symlink") || strings.Count(said, output.AuditPath) != 2 || strings.Count(said, "Warning") != warnings || strings.Contains(said, "not in the audit log") {
 		t.Errorf("stderr:\n%s", r.stderr)
 	}
 	if e, _ := h.Entry(output.AuditPath); len(e.Data) <= output.AuditMaxSize+1 || e.Data[len(e.Data)-1] != '\n' {

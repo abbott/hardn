@@ -29,7 +29,7 @@ func TestSysctlMocks(t *testing.T) {
 		mock      string
 		has, lack []string
 	}{
-		{"menu", []string{"4) Kernel               Harden sysctl (network, kernel)", "8) Configuration        hardn.yml, dns, ntp, syslog"}, []string{"Kernel Settings"}},
+		{"menu", []string{"4) Kernel               Harden sysctl (network, kernel)", dnsWords("8) Configuration        hardn.yml, dns, ntp, syslog")}, []string{"Kernel Settings"}},
 		{"default", []string{"Review ~ 4 unset", "[ ] ICMP redirects       1 accepted, hardn sets 0", "[ ] Process tracing      0 unrestricted, hardn sets 1",
 			"[+] Reverse-path filter  1 strict", " -  Forwarding           0 off", "1) Apply settings       Set 4 settings", "[0-1 or q]"}, []string{" -  File ", "Remove settings"}},
 		{"configured", []string{"+ 4 items applied", "[+] ICMP redirects       0 ignored", "Set by hardn -", " -  File                 " + sysctl.File, "1) Remove settings      Undo hardn's change"},

@@ -10,6 +10,7 @@ import (
 
 	"github.com/abbott/hardn/pkg/ui/component"
 	"github.com/abbott/hardn/pkg/ui/prompt"
+	"github.com/abbott/hardn/pkg/ui/screen"
 )
 
 // The NTP Settings screen on simulated hosts (timesync.go): the control's
@@ -117,7 +118,7 @@ func TestTimeSyncUsage(t *testing.T) {
 // pools back; set and removed on Rocky Linux, Alpine and Ubuntu 24.04; and
 // a dry run stops at the plan. No command goes unanswered.
 func TestPlayTimeSync(t *testing.T) {
-	code, out, errs, unread := playGallery([]string{"8", "3", "1", "y", "1", "y", "0", "0", "0"}, "-profile", "plain")
+	code, out, errs, unread := playGallery([]string{"8", configGroup().Key(screen.ConfigTimeSyncItem), "1", "y", "1", "y", "0", "0", "0"}, "-profile", "plain")
 	for _, want := range []string{"Info: " + tsMainHost, "Set time servers? [y/N, 0 or q]:", "+ 192.0.2.10", "Server               192.0.2.10 by hardn",
 		"1) Remove servers       Undo hardn's change", "Remove hardn's time servers? [y/N, 0 or q]:", "$ chronyc reload sources", "Server               ntp-bootstrap.ubuntu.com\n"} {
 		if !strings.Contains(out, want) {

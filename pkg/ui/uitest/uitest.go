@@ -211,7 +211,7 @@ func Golden(t *testing.T, name string, cells []Cell, render func(term.Env) strin
 		sections = append(sections, section{name: c.Name, header: header(c), lines: notate(out)})
 	}
 	got := format(t.Name(), sections)
-	path := filepath.Join("testdata", "golden", filepath.FromSlash(name)+".golden")
+	path := GoldenPath(filepath.Join("testdata", "golden", filepath.FromSlash(name)+".golden"))
 	if *update {
 		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 			t.Fatal(err)
@@ -228,6 +228,27 @@ func Golden(t *testing.T, name string, cells []Cell, render func(term.Env) strin
 	if report := compare(string(want), got); report != "" {
 		t.Errorf("uitest: %s does not match the render.\n%s\nIf the change is intended, run make golden-update and give the reason in the review description.", path, report)
 	}
+}
+
+// Variant names a second set of golden files, testdata/golden-<Variant>,
+// for a build whose screens differ: "dns" while config.DNSSupport is on, set
+// by the packages whose screens show DNS. A golden with a file there is read
+// from it, and rewritten there under -update; every other golden is the one
+// under testdata/golden. Empty, there is one set.
+var Variant string
+
+// GoldenPath is path, a golden file under testdata/golden, or the Variant's
+// file of that name under testdata/golden-<Variant> where there is one.
+func GoldenPath(path string) string {
+	if Variant == "" {
+		return path
+	}
+	dir := filepath.Join("testdata", "golden") + string(filepath.Separator)
+	alt := strings.Replace(path, dir, filepath.Join("testdata", "golden-"+Variant)+string(filepath.Separator), 1)
+	if _, err := os.Stat(alt); err != nil || alt == path {
+		return path
+	}
+	return alt
 }
 
 // AssertFits fails t for every line of out wider than width cells, as

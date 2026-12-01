@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/abbott/hardn/pkg/config"
 	"github.com/abbott/hardn/pkg/host"
 	"github.com/abbott/hardn/pkg/host/detect"
 	"github.com/abbott/hardn/pkg/screens/mainmenu"
@@ -48,7 +49,11 @@ func TestReadStatus(t *testing.T) {
 	}
 	cfg.Nameservers = []string{"192.0.2.55"} // a list the DNS screen saved
 	vm, err = readStatus(context.Background(), cfg, "0.4.0")
-	if err != nil || !strings.Contains(rows(vm), "   -  DNS                  192.0.2.53, 192.0.2.54\n                             ~ Not hardn.yml's") {
+	if !config.DNSSupport { // DNS support is off: DNS is not read, and has no row
+		if err != nil || strings.Contains(rows(vm), "DNS") {
+			t.Errorf("a DNS row with DNS support off (%v):\n%s", err, rows(vm))
+		}
+	} else if err != nil || !strings.Contains(rows(vm), "   -  DNS                  192.0.2.53, 192.0.2.54\n                             ~ Not hardn.yml's") {
 		t.Errorf("the DNS row does not follow the configuration (%v):\n%s", err, rows(vm))
 	}
 	if vm, err = readStatus(context.Background(), cfg, ""); err != nil || vm.Header.Version != "" {

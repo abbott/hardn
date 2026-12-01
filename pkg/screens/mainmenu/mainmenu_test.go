@@ -81,11 +81,15 @@ func TestNothingRead(t *testing.T) {
 		t.Errorf("an SSH Login, SSH Auth, SSH Port or DNS row among the scored rows:\n%s", out)
 	}
 	// What is not read is a problem, drawn under the rows with no line.
-	if got := plain(t, vm.Info); got != "   -  DNS                  Can't read\n   -  NTP                  Can't read\n   -  Syslog               Can't read" {
+	info, first := "   -  DNS                  Can't read\n   -  NTP                  Can't read\n   -  Syslog               Can't read", "DNS"
+	if !config.DNSSupport { // DNS support is off: DNS is not read, and has no row
+		info, first = strings.TrimPrefix(info, "   -  DNS                  Can't read\n"), "NTP"
+	}
+	if got := plain(t, vm.Info); got != info {
 		t.Errorf("the rows under the scored ones:\n%s", got)
 	}
-	if r := append(vm.Info.Rows, component.StatusRow{})[0]; r.Label != "DNS" || !r.Info || r.Detail != "Can't read" || !r.Problem || len(r.Lines) != 0 {
-		t.Errorf("DNS: want the row \"Can't read\" under the scored rows: %+v", vm.Info.Rows)
+	if r := append(vm.Info.Rows, component.StatusRow{})[0]; r.Label != first || !r.Info || r.Detail != "Can't read" || !r.Problem || len(r.Lines) != 0 {
+		t.Errorf("%s: want the row \"Can't read\" under the scored rows: %+v", first, vm.Info.Rows)
 	}
 	if risk := plain(t, vm.Risk); !strings.Contains(risk, "Risk Level           Unknown") {
 		t.Errorf("the risk level is not Unknown:\n%s", risk)

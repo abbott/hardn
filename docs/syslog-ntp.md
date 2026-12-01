@@ -39,7 +39,7 @@ syslogServers:
     caFile: "/etc/ssl/example-ca.pem" # tls only
 ```
 
-The syslog servers Syslog Settings (main menu `8) Configuration`, then 4) and Run All send the host's logs to: one to four, each sent every message. Nothing is set by default: with no list, or an empty one, hardn changes nothing.
+The syslog servers Syslog Settings (main menu `8) Configuration`, then 3) and Run All send the host's logs to: one to four, each sent every message. Nothing is set by default: with no list, or an empty one, hardn changes nothing.
 
 - **`server`** is an IPv4 address or a host name. An IPv6 address isn't set yet.
 - **`protocol`** is `udp`, `tcp` or `tls`, in lower case, and may differ from server to server. UDP and TCP are not encrypted, and UDP doesn't notice a lost message. On Alpine only `udp` is set: busybox syslogd has no other.
@@ -58,7 +58,7 @@ ntpServers:
   - "192.0.2.11"
 ```
 
-The time servers NTP Settings (main menu `8) Configuration`, then 3) and Run All set on the host's time service, in place of its own. Nothing is set by default: with none, hardn changes nothing.
+The time servers NTP Settings (main menu `8) Configuration`, then 2) and Run All set on the host's time service, in place of its own. Nothing is set by default: with none, hardn changes nothing.
 
 - **One to four servers**, each an IPv4 address or a host name, in the order the service is given them. An IPv6 address isn't set yet. A name needs DNS before the clock is set.
 - **A value hardn doesn't accept is refused**, and nothing is written: the names go into the service's settings, so only letters, digits, dots and hyphens. No options (`prefer`, `nts`): hardn writes plain NTP servers.

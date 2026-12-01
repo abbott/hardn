@@ -48,3 +48,8 @@
 - **`hardn -r` says what it leaves to the next run**, such as "Allowed Users: After the user: run Run All again". It said nothing of these.
 - **`-c` and Create User can now change sshd**, for the one line above. Where the list is one hardn doesn't change, the plan says "<name> isn't in Allowed Users".
 - **Allowed users is refused where another file sets it**: `AllowUsers` or `DenyUsers` in another file or a `Match` block, or `AllowGroups` or `DenyGroups` anywhere. Edit that file.
+- **DNS support is off.** Setting nameservers is a network task, not hardening. There is no DNS Settings screen, no DNS row in Run All or on the main menu, and `hardn check` no longer compares the nameservers.
+- **`configureDns` and `nameservers` are no longer used.** A hardn.yml that sets them still loads, and hardn says at start that they aren't used.
+- **`-g` is refused**: "DNS support is off.", exit 2. So is the Ansible collection's `dns` control.
+- **Hosts hardn already configured keep their resolver files.** hardn no longer reads or changes them.
+- **Configuration's NTP Settings and Syslog Settings are items 2 and 3.** Edit a setting's items after `enableUfwSshPolicy` are one lower.

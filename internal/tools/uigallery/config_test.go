@@ -28,6 +28,11 @@ func TestConfigGolden(t *testing.T) { goldenListing(t, configListing) }
 // every other key a default, and the keys nothing reads.
 func TestConfigMocks(t *testing.T) {
 	typical := []string{"users", "sshPort", "permitRootLogin", "enableUfwSshPolicy", "ufwAppProfiles", "configureDns", "nameservers", "enableAutoUpdates"}
+	minimal := []string{"users", "nameservers"}
+	if !config.DNSSupport { // the mocks' files set no DNS key
+		noDNS := func(k string) bool { return k == "configureDns" || k == "nameservers" }
+		typical, minimal = slices.DeleteFunc(typical, noDNS), slices.DeleteFunc(minimal, noDNS)
+	}
 	tests := []struct {
 		mock   string
 		set    []string
@@ -37,11 +42,15 @@ func TestConfigMocks(t *testing.T) {
 		{mock: "flag", set: typical},
 		{mock: "env", set: typical},
 		{mock: "none"},
-		{mock: "minimal", set: []string{"users", "nameservers"}},
+		{mock: "minimal", set: minimal},
 		{mock: "syslog", set: append(slices.Clone(typical), "syslogServers")},
 		{mock: "alpine-tcp", set: append(slices.Clone(typical), "syslogServers")},
 		{mock: "unused", set: typical, unused: []string{"logFile /srv/log/hardn.log", "sshKeyPath .ssh", "enableLynis true", "sudoNoPassword false"}},
 		{mock: "missing"},
+	}
+	keys := screen.ConfigKeys()
+	if !config.DNSSupport { // no row for the DNS keys
+		keys = slices.DeleteFunc(keys, func(k string) bool { return k == "configureDns" || k == "nameservers" })
 	}
 	mocks := configMocks()
 	if len(tests) != len(mocks) {
@@ -54,7 +63,7 @@ func TestConfigMocks(t *testing.T) {
 			t.Fatalf("%s: mock %s, %v", tt.mock, m.name, err)
 		}
 		var set, unused []string
-		for _, k := range screen.ConfigKeys() {
+		for _, k := range keys {
 			val, ok := v.Values[k]
 			if !ok {
 				t.Errorf("%s: no value for %s", tt.mock, k)
@@ -71,8 +80,8 @@ func TestConfigMocks(t *testing.T) {
 		if !slices.Equal(set, tt.set) || !slices.Equal(unused, tt.unused) {
 			t.Errorf("%s: set %v, unused %v", tt.mock, set, unused)
 		}
-		if len(v.Values) != len(screen.ConfigKeys()) {
-			t.Errorf("%s: %d values, %d keys", tt.mock, len(v.Values), len(screen.ConfigKeys()))
+		if len(v.Values) != len(keys) {
+			t.Errorf("%s: %d values, %d keys", tt.mock, len(v.Values), len(keys))
 		}
 	}
 }
@@ -87,7 +96,7 @@ func TestConfigShowsNoKey(t *testing.T) {
 	if got := v.Values["users"].Text; got != "george (1 key)" {
 		t.Errorf("users: %q", got)
 	}
-	if got := v.Values["nameservers"].Text; got != "2: 1.1.1.1, 1.0.0.1" {
+	if got := v.Values["nameservers"].Text; got != dnsOn("2: 1.1.1.1, 1.0.0.1") {
 		t.Errorf("nameservers: %q", got)
 	}
 	if got := v.Values["confirmTimeout"]; got.Text != "3m" || got.Set {
@@ -143,11 +152,11 @@ func TestPlayConfigGolden(t *testing.T) {
 		{"config-missing", []string{"config/missing"}, []string{"1", "0"}},
 		{"config-mocks", []string{"config"}, []string{"4", "0", "0"}},
 		// Edit a setting: a port refused then saved, a yes/no key, an NTP server added and removed; the screen redrawn from the saved file.
-		{"config-edit", []string{"config/etc"}, []string{"1", "2", "99999", "2022", "y", "8", "y", "7", "1", "192.0.2.10", "y", "2", "1", "y", "0", "0", "0"}},
+		{"config-edit", []string{"config/etc"}, []string{"1", "2", "99999", "2022", "y", editItem("kernel"), "y", editItem("ntpServers"), "1", "192.0.2.10", "y", "2", "1", "y", "0", "0", "0"}},
 		// The same under plan only: each save stops at its plan.
-		{"config-edit-plan-only", []string{"-sequence", "dry-run", "config/etc"}, []string{"1", "2", "2022", "8", "0", "0"}},
+		{"config-edit-plan-only", []string{"-sequence", "dry-run", "config/etc"}, []string{"1", "2", "2022", editItem("kernel"), "0", "0"}},
 		// On Alpine a TCP server saved: the logger's note after the save and on both screens.
-		{"config-edit-alpine", []string{"config/alpine-tcp"}, []string{"1", "6", "1", "192.0.2.51", "", "", "y", "0", "0", "0"}},
+		{"config-edit-alpine", []string{"config/alpine-tcp"}, []string{"1", editItem("syslogServers"), "1", "192.0.2.51", "", "", "y", "0", "0", "0"}},
 	} {
 		uitest.Golden(t, "play/"+tt.name, uitest.Core(), func(env term.Env) string {
 			args := append(lookArgs(t, env), tt.args...)

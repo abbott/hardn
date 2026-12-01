@@ -33,6 +33,21 @@ const etc = "/etc/hardn/hardn.yml"
 const typical = "username: george\nsshKeys:\n  - \"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAISYNTHETICKEY george@laptop-1\"\n" +
 	"sshPort: 2222\npermitRootLogin: \"no\"\nconfigureDns: true\nnameservers:\n  - 192.0.2.53\n  - 192.0.2.54\nenableAutoUpdates: true\n"
 
+// rowKeys are the keys the screen has a row for: screen.ConfigKeys,
+// without DNS's while config.DNSSupport is off.
+func rowKeys() []string { return dnsOn(screen.ConfigKeys()...) }
+
+// dnsOn is want, without the strings that name DNS or its keys when
+// config.DNSSupport is off: the screen has no DNS section then.
+func dnsOn(want ...string) []string {
+	if config.DNSSupport {
+		return want
+	}
+	return slices.DeleteFunc(want, func(w string) bool {
+		return strings.Contains(w, "DNS") || strings.Contains(w, "configureDns") || strings.Contains(w, "nameservers")
+	})
+}
+
 // read is yml at path as hardn loads it.
 func read(t *testing.T, path, yml string) *config.Config {
 	t.Helper()
@@ -102,10 +117,14 @@ func TestFrom(t *testing.T) {
 		if p.err != nil || p.unread != 0 {
 			t.Errorf("%s: Run = %v, %d unread", tt.from, p.err, p.unread)
 		}
-		has(t, tt.from, p.out, "# Configuration ###", "  File ---", "   -  Path                 "+tt.path+"\n", "   -  From                 "+tt.from+"\n",
+		has(t, tt.from, p.out, dnsOn("# Configuration ###", "  File ---", "   -  Path                 "+tt.path+"\n", "   -  From                 "+tt.from+"\n",
 			"  Users ---", "  SSH ---", "  Firewall ---", "  DNS ---", "  Auto Updates ---", "  Backup ---", "  General ---",
-			"  Select an option", "   1) Edit a setting       Change a key in hardn.yml", "   0) Return", "[0-1 or q]:")
-		for _, w := range []string{"not found", "hardn is using its defaults.", "Not used", "None found", "2)", "Start hardn again"} {
+			"  Select an option", "   1) Edit a setting       Change a key in hardn.yml", "   0) Return", "[0-1 or q]:")...)
+		not := []string{"not found", "hardn is using its defaults.", "Not used", "None found", "2)", "Start hardn again"}
+		if !config.DNSSupport { // typical's DNS keys are under Not used, and the screen has no DNS section
+			not = append(slices.DeleteFunc(not, func(w string) bool { return w == "Not used" }), "  DNS ---")
+		}
+		for _, w := range not {
 			if strings.Contains(p.out, w) {
 				t.Errorf("%s: %q in:\n%s", tt.from, w, p.out)
 			}
@@ -156,22 +175,22 @@ func TestNoFile(t *testing.T) {
 // keys a count, never a key.
 func TestDefaultsMarked(t *testing.T) {
 	p := play(read(t, etc, typical), found(etc, config.FoundSearch), "0")
-	has(t, "typical", p.out,
+	has(t, "typical", p.out, dnsOn(
 		"   -  users                george (1 key)\n",
 		"   -  sshPort              2222\n", "   -  permitRootLogin      no\n",
 		"   -  enableUfwSshPolicy   false (default)\n", "   -  ufwAppProfiles       None (default)\n", "   -  ufwTrustedInterfaces None (default)\n",
 		"   -  configureDns         true\n", "   -  nameservers          2: 192.0.2.53, 192.0.2.54\n",
 		"   -  enableAutoUpdates    true\n",
 		"   -  enableBackups        true (default)\n", "   -  backupPath           /var/backups/hardn (default)\n",
-		"   -  dryRun               false (default)\n", "   -  confirmTimeout       3m (default)\n")
+		"   -  dryRun               false (default)\n", "   -  confirmTimeout       3m (default)\n")...)
 	if strings.Contains(p.out, "AAAAC3") || strings.Contains(p.out, "george@laptop-1") {
 		t.Errorf("a key's text:\n%s", p.out)
 	}
 	p = play(read(t, etc, "sshPort:\nnameservers: ~\nconfirmTimeout: \"\"\ndisableRoot: true\nsshKeys: [a, b]\nenableBackups: true\nufwTrustedInterfaces: [tailscale0]\n"+
 		"ufwAppProfiles:\n  - name: tailscale\n    ports: [\"41641/udp\"]\n  - name: web\n    ports: [\"443/tcp\"]\n"), found(etc, config.FoundSearch), "0")
-	has(t, "as the loader reads", p.out, "   -  sshPort              22 (default)\n", "   -  nameservers          None (default)\n",
+	has(t, "as the loader reads", p.out, dnsOn("   -  sshPort              22 (default)\n", "   -  nameservers          None (default)\n",
 		"   -  confirmTimeout       3m (default)\n", "   -  permitRootLogin      no\n", "   -  users                None (default)\n",
-		"   -  enableBackups        true\n", "   -  ufwTrustedInterfaces 1: tailscale0\n", "   -  ufwAppProfiles       tailscale, web\n")
+		"   -  enableBackups        true\n", "   -  ufwTrustedInterfaces 1: tailscale0\n", "   -  ufwAppProfiles       tailscale, web\n")...)
 	for _, k := range []string{"username", "sshKeys", "adminNoPassword"} {
 		if strings.Contains(p.out, k) {
 			t.Errorf("the deprecated %s has a row:\n%s", k, p.out)
@@ -251,6 +270,9 @@ func TestNotUsed(t *testing.T) {
 	rows, _, _ := strings.Cut(strings.TrimLeft(section, "-\n"), "\n\n")
 	want := "  [ ] logFile              /srv/log/hardn.log\n" +
 		"  [ ] enableLynis          true\n  [ ] sudoNoPassword       false"
+	if !config.DNSSupport { // typical's DNS keys, not used either
+		want += "\n  [ ] configureDns         true\n  [ ] nameservers          [\"192.0.2.53\",\"192.0.2.54\"]"
+	}
 	if rows != want {
 		t.Errorf("Not used:\n%s\nwant:\n%s", rows, want)
 	}
@@ -401,7 +423,7 @@ func TestInvalidOptions(t *testing.T) {
 // and no other.
 func TestViewHasEveryKey(t *testing.T) {
 	v := configscreen.View(config.DefaultConfig(), config.Found{})
-	keys := screen.ConfigKeys()
+	keys := rowKeys()
 	if len(v.Values) != len(keys) {
 		t.Errorf("%d values for %d keys", len(v.Values), len(keys))
 	}
@@ -419,7 +441,10 @@ func TestViewHasEveryKey(t *testing.T) {
 // of Config's: a new key cannot go without a row unseen.
 func TestEveryConfigKeyHasARow(t *testing.T) {
 	notUsed := []string{"logFile", "disableRootSSH", "username", "sshKeys", "adminNoPassword"}
-	rows := screen.ConfigKeys()
+	if !config.DNSSupport {
+		notUsed = append(notUsed, "configureDns", "nameservers") // no row: under Not used where the file sets them
+	}
+	rows := rowKeys()
 	var keys []string
 	for f := range reflect.TypeFor[config.Config]().Fields() {
 		tag, ok := f.Tag.Lookup("yaml")

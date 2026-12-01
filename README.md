@@ -26,9 +26,9 @@ For anyone administering a Linux server, container or virtual machine without a 
 | 3 | Firewall | Manage: `ufw` or firewalld, with SSH let through; show listening ports |
 | 4 | Kernel | Manage: network and kernel settings (sysctl) |
 | 5 | Auto Updates | Manage: automatic updates |
-| 6 | Run All | Queue: options 1 to 5, dns, ntp, syslog |
+| 6 | Run All | Queue: options 1 to 5, ntp, syslog |
 | 7 | Backup | Manage: backups of the files hardn changes |
-| 8 | Configuration | Manage: `hardn.yml`, dns, ntp, syslog |
+| 8 | Configuration | Manage: `hardn.yml`, ntp, syslog |
 | 9 | System Details | Display: host details |
 | 10 | Logs | Display: `/var/log/hardn.log` |
 
@@ -107,7 +107,6 @@ Flags:
                                    terminal unless NO_COLOR is set or TERM is
                                    dumb (default auto)
   -f, --config string              Specify configuration file path
-  -g, --configure-dns              Configure DNS resolvers
   -w, --configure-ufw              Configure UFW
       --confirm-timeout duration   How long a lockout-risk change waits for sudo
                                    hardn confirm before it is rolled back, such
@@ -120,7 +119,7 @@ Flags:
   -h, --help                       help for hardn
       --no-color                   Deprecated: use --color=never
       --output string              Print the result in this format (json), with
-                                   one of -c, -d, -w, -g or -r
+                                   one of -c, -d, -w or -r
       --plain                      Plain output: ASCII glyphs, no colour, no
                                    animation (or set HARDN_PLAIN=1)
   -p, --print-logs                 Print logs
