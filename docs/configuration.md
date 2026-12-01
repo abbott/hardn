@@ -328,47 +328,6 @@ A change that is refused, doesn't apply or has nothing to change is skipped, and
 
 The main menu's Auto Updates (5) reads the host, never `enableAutoUpdates`. It turns automatic updates on, and off where hardn turned them on; on Proxmox VE it changes nothing. Turning them on saves `enableAutoUpdates: true` where hardn.yml says false, and off saves false where it says true, so hardn.yml and the screen agree. Where hardn.yml can't be saved, on still turns them on, and its review says hardn.yml is not changed and why; off refuses.
 
-### Firewall Configuration with UFW Application Profiles
-
-The main menu's Firewall (3) installs, enables and disables ufw, and keeps your application profiles. On Proxmox VE it reads "View pve-firewall": it shows pve-firewall and changes nothing. On Rocky Linux, AlmaLinux, RHEL, CentOS Stream and Oracle Linux it installs, enables and disables firewalld; profiles and interfaces are refused.
-
-- **Where `ss` is missing** (stock Alpine), "Enable firewall" installs iproute2 first, with apk or apt, after showing the change, then enables ufw. If ufw already runs, the first item is "Install iproute2". `-w` refuses without it.
-- **Enabling asks you to type the hostname**, since a wrong rule could lock you out. It lets SSH through, denies incoming by default, starts ufw and starts it at boot. On a host with no SSH server, where `ss` shows nothing on port 22, it lets no SSH port through. Run `sudo hardn confirm` from a new session to keep it; if you don't, it is rolled back.
-- **`hardn -w` enables it the same way.** On a terminal, a change that could lock you out asks you to type the hostname; 0 or q declines, exit status 3. Off one it is refused, exit status 1: run `hardn -w` from a terminal. A change that can't lock you out, such as starting ufw at boot when it already runs, is applied without asking on a terminal; off one only with `--yes`, otherwise hardn shows the plan and exits 2. With `-n` it shows the plan. On Proxmox VE, Rocky Linux, AlmaLinux, RHEL, CentOS Stream and Oracle Linux `-w` is refused, exit status 1.
-- **Application Profiles (2)** adds a profile to hardn.yml, removes one, and applies them: Apply writes `/etc/ufw/applications.d/hardn` and lets their ports through ufw.
-- **Trusted Interfaces (3)** adds an interface to hardn.yml, removes one, and applies them: Apply lets everything arriving on each through ufw, every port, as `ufw allow in on <interface>` does.
-
-```yaml
-ufwAppProfiles:
-  - name: LabHTTPS
-    title: Lab Web Server (HTTPS)
-    description: Lab Web server secure port
-    ports:
-      - "30443/tcp" # non-standard 443
-```
-
-Each profile has these fields:
-- `name`: Unique identifier for the profile (used in UFW commands)
-- `title`: User-friendly title
-- `description`: Description of the service
-- `ports`: List of ports in the format "port/protocol" (e.g., "30443/tcp")
-- `interface` (optional): the one network interface its ports are let through on, such as `tailscale0`; left out, every interface
-
-- **In ufw's file the ports are joined by `|`**, as ufw requires: `ports=80/tcp|443/tcp`. Keep one port per entry in hardn.yml.
-- **Removing a profile leaves its rule in ufw.** It is taken out of hardn.yml only. Delete it with `ufw delete`.
-
-```yaml
-ufwTrustedInterfaces:
-  - tailscale0
-```
-
-- **A trusted interface lets everything arriving on it through:** every port, from every address on it. Trust only an interface whose peers you trust, such as your tailnet's.
-- **Interface names are ufw's:** up to 15 letters, digits and `_-.+,=%@`, no `:` (no alias such as `eth0:1`).
-- **Removing an interface leaves its rule in ufw**, as for a profile. Delete it with `ufw delete allow in on <interface>`.
-- **Apply needs ufw running**, for profiles and interfaces alike.
-
-Enabling, from main menu 3 or `-w`, denies incoming by default and leaves the outgoing policy as it is. Run All and `-r` enable it the same way, except on Rocky Linux, AlmaLinux, RHEL, CentOS Stream and Oracle Linux. `ufwDefaultIncomingPolicy` and `ufwDefaultOutgoingPolicy` are not used: where hardn.yml sets them, hardn warns, such as "hardn.yml's ufwDefaultIncomingPolicy isn't used". The file is still accepted.
-
 ## Configuration Recommendations
 <!-- 
 create configuration definition table with each measure linking to best practices resource (e.g., 
