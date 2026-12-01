@@ -1,14 +1,5 @@
 # Using hardn
 
-`8) Configuration` opens a menu of its own:
-
-| Option | Displays | Configures |
-|---|---|---|
-| 1) hardn.yml | which `hardn.yml` hardn read and each key's value | `hardn.yml` alone: Edit a setting saves one key, after showing the lines that change. [More](configuration.md#editing-from-the-menu) |
-| 2) DNS Settings | what manages `/etc/resolv.conf`, the nameservers in use | sets nameservers (custom, or Cloudflare, Quad9, Google); where NetworkManager, resolvconf or a container manages DNS, it only reports |
-| 3) NTP Settings | the service that keeps the host's time, whether the clock is in sync, the servers it uses and where each is set | makes that service use `hardn.yml`'s servers in place of its own; puts its own back. [More](#ntp-settings) |
-| 4) Syslog Settings | the host's logger, the syslog servers it sends logs to, by whose file, and the servers `hardn.yml` names | sends every log to `hardn.yml`'s servers over UDP, TCP or TLS; stops only what hardn set. [More](#syslog-settings) |
-
 ## Flags and commands
 
 `hardn` needs root, except `-p` alone, `--version`, `--help`, `completion`, `config` and `system-details`. Run it with `sudo hardn` or `doas hardn`.
@@ -130,6 +121,15 @@ MAILTO=root
 ## Dry run
 
 `sudo hardn -n` (or `dryRun: true` in hardn.yml) shows each operational plan and changes nothing. Operation flags exit 3 when there are changes. `--dry-run=false` overrides the file.
+
+- **User Management, SSH, Firewall, Backup, Auto Updates and Run All open.** Each of their changes stops at its plan, adding and removing a Firewall profile too.
+- **The flag wins.** `-n` turns dry run on, whatever the file says. `--dry-run=false` turns it off for one run, whatever the file says.
+- **Operation flags show their plan** in a dry run, as with `-n`: `-r`, `-c`, `-d`, `-g` and `-w` exit 3 when there are changes. To apply, add `--dry-run=false`.
+- **`hardn confirm` and `hardn rollback` still run** under the file's `dryRun: true`: they keep or undo a change already made. `-n` refuses them.
+- **Set it here, not in the menu.** The menu's saves write `dryRun` as the file had it, never the mode of the session.
+- **The main menu says so.** Beside "Select an option" it shows "Mode Dry run (hardn.yml)", or "(-n)" when the flag set it.
+
+> **Changed in v0.4.0.** `dryRun` used to be ignored: `hardn` ran live whatever the file said. It is now read. A `dryRun: true` an earlier `hardn` wrote now starts a dry run. The main menu's Dry-Run item (6) wrote one to `./hardn.yml`, as did any menu save made under `-n`. If changes are no longer applied, check the file `hardn` names at start for `dryRun: true`. Set it to `false`, or run with `--dry-run=false`. The Dry-Run item is now removed, and Run All no longer turns dry run on or off.
 
 ## Output
 

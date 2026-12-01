@@ -2,6 +2,15 @@
 
 This document explains how to configure `hardn`, the simple hardening tool for Linux.
 
+`8) Configuration` opens a menu of its own:
+
+| Option | Displays | Configures |
+|---|---|---|
+| 1) hardn.yml | which `hardn.yml` hardn read and each key's value | `hardn.yml` alone: Edit a setting saves one key, after showing the lines that change. [More](#editing-from-the-menu) |
+| [2) DNS Settings](dns.md) | what manages `/etc/resolv.conf`, the nameservers in use | sets nameservers (custom, or Cloudflare, Quad9, Google); where NetworkManager, resolvconf or a container manages DNS, it only reports |
+| [3) NTP Settings](syslog-ntp.md#ntp-settings) | the service that keeps the host's time, whether the clock is in sync, the servers it uses and where each is set | makes that service use `hardn.yml`'s servers in place of its own; puts its own back. [More](syslog-ntp.md#ntp-settings) |
+| [4) Syslog Settings](syslog-ntp.md#syslog-settings) | the host's logger, the syslog servers it sends logs to, by whose file, and the servers `hardn.yml` names | sends every log to `hardn.yml`'s servers over UDP, TCP or TLS; stops only what hardn set. [More](syslog-ntp.md#syslog-settings) |
+
 ## Configuration File Locations
 
 `hardn` searches for a YAML configuration file in the following order:
@@ -23,9 +32,9 @@ You can create a configuration file in several ways:
 
 On first run, `hardn` will offer to create a default configuration file interactively if no existing config is found.
 
-Say yes and it asks seven things: a username, the SSH port, automatic updates, an SSH key, an NTP server, a syslog server (then its protocol), and last "Check for new hardn releases, once a day? [Y/n]:", Enter yes. The file it writes holds `checkReleases` either way. The username and the key are written as one entry of [`users`](#users-user-management); a key with no username isn't saved.
+Say yes and it asks seven things: a username, the SSH port, automatic updates, an SSH key, an NTP server, a syslog server (then its protocol), and last "Check for new hardn releases, once a day? [Y/n]:", Enter yes. The file it writes holds `checkReleases` either way. The username and the key are written as one entry of [`users`](users.md#yml); a key with no username isn't saved.
 
-The NTP and syslog questions take one server each, and Enter skips them. The syslog server is `host` or `host:port`, port 514 (6514 for TLS) unless given. Its protocol is asked next: udp, tcp or tls, Enter tcp; tls asks a CA file and is refused without one. An answer hardn can't set, such as an IPv6 address, is refused and asked again. The answers only fill [`ntpServers`](#ntp) and [`syslogServers`](#syslog): Run All sets them, or Set servers on each screen. On Alpine's default logger a TCP server is refused when it is set: answer udp. At the main menu, say no and it asks that one question next, when it is due: see [`checkReleases`](#checkreleases-new-releases).
+The NTP and syslog questions take one server each, and Enter skips them. The syslog server is `host` or `host:port`, port 514 (6514 for TLS) unless given. Its protocol is asked next: udp, tcp or tls, Enter tcp; tls asks a CA file and is refused without one. An answer hardn can't set, such as an IPv6 address, is refused and asked again. The answers only fill [`ntpServers`](syslog-ntp.md#ntp) and [`syslogServers`](syslog-ntp.md#syslog): Run All sets them, or Set servers on each screen. On Alpine's default logger a TCP server is refused when it is set: answer udp. At the main menu, say no and it asks that one question next, when it is due: see [`checkReleases`](#checkreleases-new-releases).
 
 ### 2. Manual Creation
 
@@ -140,35 +149,27 @@ sudo hardn -f /path/to/custom-config.yml
 
 For a complete list of configuration options, see the example configuration file at `/etc/hardn/hardn.yml.example`.
 
+| Key | Page |
+|---|---|
+| `users` | [Users](users.md#yml) |
+| `sshPort`, `permitRootLogin`, `sshAllowedUsers`, `sshListenAddress`, `sshConfigFile` | [SSH](ssh.md#yml) |
+| `ufwAppProfiles`, `ufwTrustedInterfaces` | [Firewall](firewall.md#yml) |
+| `kernel` | [Kernel](kernel.md#yml) |
+| `enableAutoUpdates`, `enableUfwSshPolicy`, `configureDns` | [Run All](run-all.md#yml) |
+| `enableBackups`, `backupPath` | [Backup](backup.md#yml) |
+| `nameservers` | [DNS](dns.md#yml) |
+| `syslogServers`, `ntpServers` | [Syslog and NTP](syslog-ntp.md#yml) |
+| `confirmTimeout` | [Safeguards](safeguards.md#yml) |
+| `dryRun` | [Dry run](help.md#dry-run) |
+| `checkReleases` | [below](#checkreleases-new-releases) |
+
 **Keys nothing reads are warned.** `dmzSubnet`, the package lists (`linuxCorePackages`, `linuxDmzPackages`, `linuxLabPackages`, `pythonPackages`, `nonWslPythonPackages`, `pythonPipPackages`, `alpineCorePackages`, `alpineDmzPackages`, `alpineLabPackages`, `alpinePythonPackages`), the repository keys (`debianRepos`, `proxmoxSrcRepos`, `proxmoxCephRepo`, `proxmoxEnterpriseRepo`, `proxmoxPackagePatterns`, `alpineTestingRepo`), `useUvPackageManager`, `lang`, `language`, `lcAll`, `tz` and `pythonUnbuffered` are still accepted. Where hardn.yml sets one to other than its default, hardn warns, such as "hardn.yml's dmzSubnet isn't used".
 
-Here are the main configuration sections in YAML:
-
-### Basic Configuration
-
-```yaml
-users:                              # The admins Run All and -c create
-  - name: george
-dryRun: false                       # Preview changes without applying them
-checkReleases: false                # true: ask GitHub for the latest release's tag
-```
-
-#### `dryRun`: dry run
-
-`dryRun: true` starts `hardn` as a dry run: changes are shown, not applied. `-n` does the same for one run.
-
-- **User Management, SSH, Firewall, Backup, Auto Updates and Run All open.** Each of their changes stops at its plan, adding and removing a Firewall profile too.
-- **The flag wins.** `-n` turns dry run on, whatever the file says. `--dry-run=false` turns it off for one run, whatever the file says.
-- **Operation flags show their plan** in a dry run, as with `-n`: `-r`, `-c`, `-d`, `-g` and `-w` exit 3 when there are changes. To apply, add `--dry-run=false`.
-- **`hardn confirm` and `hardn rollback` still run** under the file's `dryRun: true`: they keep or undo a change already made. `-n` refuses them.
-- **Set it here, not in the menu.** The menu's saves write `dryRun` as the file had it, never the mode of the session.
-- **The main menu says so.** Beside "Select an option" it shows "Mode Dry run (hardn.yml)", or "(-n)" when the flag set it.
-
-> **Changed in v0.4.0.** `dryRun` used to be ignored: `hardn` ran live whatever the file said. It is now read. A `dryRun: true` an earlier `hardn` wrote now starts a dry run. The main menu's Dry-Run item (6) wrote one to `./hardn.yml`, as did any menu save made under `-n`. If changes are no longer applied, check the file `hardn` names at start for `dryRun: true`. Set it to `false`, or run with `--dry-run=false`. The Dry-Run item is now removed, and Run All no longer turns dry run on or off.
+**`ufwAllowedPorts`, `enableAppArmor` and `enableLynis` aren't used.** Where hardn.yml sets one to other than its default, hardn warns, such as "hardn.yml's enableLynis isn't used".
 
 **`logFile` is retired.** hardn always writes and reads `/var/log/hardn.log`. A file that sets `logFile` to another path is still accepted, and hardn warns: "hardn.yml's logFile, <path>, isn't used".
 
-#### `checkReleases`: new releases
+### `checkReleases`: new releases
 
 ```yaml
 checkReleases: true                 # off unless set or answered yes
@@ -194,8 +195,6 @@ Off, the default where no one answered, hardn makes no network request. On, the 
 - **Otherwise a key that is set is never asked about again**, nor is a yes. After a no with no hardn.yml, or no answer, hardn asks again after 30 days or 15 opens of the main menu, whichever comes first.
 - **`dryRun: true` in hardn.yml doesn't stop the question**, and the answer is still written to the file.
 - **If `/var/lib/hardn` can't be written, hardn doesn't ask.** It couldn't keep the answer.
-
-**`ufwAllowedPorts`, `enableAppArmor` and `enableLynis` aren't used.** Where hardn.yml sets one to other than its default, hardn warns, such as "hardn.yml's enableLynis isn't used".
 
 ## Configuration Recommendations
 <!-- 
