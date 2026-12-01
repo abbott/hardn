@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -113,6 +114,11 @@ func TestRunAllScreen(t *testing.T) {
 		{"the end of the input", false, nil, prompt.ErrAborted, false, nil},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
+			wantDNS := tc.applied
+			if !config.DNSSupport { // DNS support is off: no DNS row, and the nameservers are not written
+				wantDNS = false
+				tc.said = slices.DeleteFunc(slices.Clone(tc.said), func(w string) bool { return w == "DNS" || w == "Set 2 nameservers" })
+			}
 			h, cfg := newRunAllHost(t, "debian13", runAllYML)
 			yml, conf := h.content(dnsTestYML), h.content(hostdns.ResolvConf)
 			s := useSSHHost(t, h, tc.lines...)
@@ -127,7 +133,7 @@ func TestRunAllScreen(t *testing.T) {
 				t.Errorf("the screen lacks %q:\n%s", w, out)
 			}
 			dns := strings.Contains(h.content(hostdns.ResolvConf), "nameserver 192.0.2.53\n")
-			if got := h.rootLogin(); (got == "no") != tc.applied || h.armed() != tc.applied || dns != tc.applied ||
+			if got := h.rootLogin(); (got == "no") != tc.applied || h.armed() != tc.applied || dns != wantDNS ||
 				!tc.applied && (len(h.sshdWrites()) > 0 || h.content(hostdns.ResolvConf) != conf) {
 				t.Errorf("PermitRootLogin %s, armed %t, nameservers %t, wrote %q; want applied %t", got, h.armed(), dns, h.sshdWrites(), tc.applied)
 			}
@@ -312,6 +318,12 @@ func TestRunAllFlag(t *testing.T) {
 			args = append([]string{"-n"}, args...)
 		}
 		t.Run(tc.name, func(t *testing.T) {
+			if !config.DNSSupport {
+				if tc.yml == runAllDNSYML {
+					t.Skip("DNS support is off") // the plain plan is DNS's
+				}
+				tc.dns = false
+			}
 			h, cfg := newRunAllHost(t, "debian13", tc.yml)
 			yml, conf, was := h.content(dnsTestYML), h.content(hostdns.ResolvConf), h.rootLogin()
 			env := tc.env
@@ -421,7 +433,7 @@ func TestRunAllFlagAlone(t *testing.T) {
 		t.Run(strings.Join(args, " "), func(t *testing.T) {
 			r := runHardn(t, hostUnreachable, args...)
 			if !r.ended || r.code != output.ExitUsage || len(r.reached) != 0 ||
-				strings.TrimSpace(r.stderr) != "hardn -r runs alone: it can't be combined with -c, -d, -w or -g." {
+				strings.TrimSpace(r.stderr) != errRunAllAlone.Error() {
 				t.Errorf("ended %v with %d after %v; stderr:\n%s", r.ended, r.code, r.reached, r.stderr)
 			}
 		})

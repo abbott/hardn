@@ -76,7 +76,7 @@ func (c *Config) readRetired(m *yaml.Node) {
 			set[k.Value] = set[k.Value] || !atDefault(k.Value, m.Content[i+1])
 		}
 	}
-	for _, r := range retired {
+	for _, r := range retiredKeys() {
 		if set[r.name] {
 			c.loaded.retired = append(c.loaded.retired, r.name)
 		}
@@ -87,7 +87,8 @@ func (c *Config) readRetired(m *yaml.Node) {
 // default; false for a key that is not retired. A null kept the default,
 // as it did when the key had a field; an empty list is none.
 func atDefault(name string, v *yaml.Node) bool {
-	i := slices.IndexFunc(retired, func(r retiredKey) bool { return r.name == name })
+	keys := retiredKeys()
+	i := slices.IndexFunc(keys, func(r retiredKey) bool { return r.name == name })
 	if i < 0 {
 		return false
 	}
@@ -97,7 +98,7 @@ func atDefault(name string, v *yaml.Node) bool {
 	if v.Kind == yaml.ScalarNode && v.ShortTag() == "!!null" {
 		return true
 	}
-	switch r := retired[i]; r.kind {
+	switch r := keys[i]; r.kind {
 	case retiredList:
 		return v.Kind == yaml.SequenceNode && len(v.Content) == 0
 	case retiredFlag:

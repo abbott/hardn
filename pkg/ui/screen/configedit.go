@@ -81,22 +81,37 @@ var configListWords = map[string]struct{ title, row, add, remove string }{
 	"sshListenAddress": {"Addresses", "Address", "Add address", "Remove address"},
 }
 
-// ConfigEditKeys returns the keys Configuration edits, in the menu's order:
-// the key of item n is the n-th.
+// ConfigEditKeys returns the keys Configuration edits, in the menu's order
+// (ConfigEdit.Keys has those a menu lists).
 func ConfigEditKeys() []string { return append([]string(nil), configEditKeys...) }
 
 // ConfigEdit is "Edit a setting": the keys, each with its value as the
 // Configuration screen words it.
 type ConfigEdit struct {
-	// Values are the values, by key (ConfigEditKeys); "" is "Not set".
+	// Values are the values, by key (ConfigEditKeys); "" is "Not set". A
+	// key with no value here has no item, and the items after it move up:
+	// configureDns while DNS support is off (pkg/screens/config).
 	Values map[string]string
+}
+
+// Keys returns the keys the menu lists, in its order: the key of item n is
+// the n-th.
+func (v ConfigEdit) Keys() []string {
+	var keys []string
+	for _, k := range configEditKeys {
+		if _, ok := v.Values[k]; ok {
+			keys = append(keys, k)
+		}
+	}
+	return keys
 }
 
 // SubMenu returns the screen: the title bar; an item for each key, its value
 // beside it; Return; "Option".
 func (v ConfigEdit) SubMenu() SubMenu {
-	items := make([]component.MenuItem, len(configEditKeys))
-	for i, k := range configEditKeys {
+	keys := v.Keys()
+	items := make([]component.MenuItem, len(keys))
+	for i, k := range keys {
 		value := v.Values[k]
 		if value == "" {
 			value = configNotSet

@@ -12,6 +12,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/abbott/hardn/pkg/config"
 	"github.com/abbott/hardn/pkg/engine/drift"
 	"github.com/abbott/hardn/pkg/host"
 	"github.com/abbott/hardn/pkg/host/detect"
@@ -53,6 +54,12 @@ func TestReadEstablishes(t *testing.T) {
 				t.Fatalf("%d facts, %d specs", len(facts), len(drift.Specs))
 			}
 			for i, f := range facts {
+				if f.ID == drift.Nameservers && !config.DNSSupport {
+					if f.Known || f.Value != "" { // DNS support is off: not read
+						t.Errorf("fact %d: %+v", i, f)
+					}
+					continue
+				}
 				if f.ID != drift.Specs[i].ID || !f.Known || f.NotCompared {
 					t.Errorf("fact %d: %+v", i, f)
 				}
@@ -199,6 +206,9 @@ func TestDifferences(t *testing.T) {
 			want: []string{"firewall.boot changed [yes] [no]"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
+			if strings.HasPrefix(tc.name, "nameservers") && !config.DNSSupport {
+				t.Skip("DNS support is off")
+			}
 			distro := tc.distro
 			if distro == "" {
 				distro = "debian"
@@ -475,9 +485,13 @@ func TestCompare(t *testing.T) {
 
 	e1, e2 := slices.Clone(a), slices.Clone(a)
 	e1[14].Value, e2[14].Value = "", "192.0.2.53"
-	ds, _ = drift.Compare(e1, e2)
-	if got := lines(ds); !slices.Equal(got, []string{"dns.nameservers changed [] [192.0.2.53]"}) {
-		t.Errorf("an empty value: %q", got)
+	ds, notes = drift.Compare(e1, e2)
+	want = []string{"dns.nameservers changed [] [192.0.2.53]"}
+	if !config.DNSSupport {
+		want = nil // DNS support is off: the nameservers are not compared, and no note says so
+	}
+	if got := lines(ds); !slices.Equal(got, want) || len(notes) != 0 {
+		t.Errorf("an empty value: %q, %+v", got, notes)
 	}
 }
 

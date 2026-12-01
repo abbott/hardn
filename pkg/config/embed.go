@@ -21,13 +21,6 @@ backupPath: "/var/backups/hardn"  # Path to store backups
 checkReleases: false              # true: ask GitHub for the latest release's tag, at most once a day
 
 #################################################
-# Network Configuration
-#################################################
-nameservers:                      # DNS servers to configure
-  - "1.1.1.1"
-  - "1.0.0.1"
-
-#################################################
 # SSH Configuration
 #################################################
 sshPort: 22                       # SSH port (this is the authoritative SSH port used throughout the configuration)
@@ -67,7 +60,7 @@ ufwAppProfiles:
 #################################################
 # Syslog
 #################################################
-# The syslog servers Syslog Settings (main menu 8, then 4) and Run All send the host's logs to. None by default.
+# The syslog servers Syslog Settings (main menu 8, then 3) and Run All send the host's logs to. None by default.
 # syslogServers:                    # one to four
 #   - server: "192.0.2.50"          # IPv4 address or name
 #     port: 514                     # default 514; 6514 for tls
@@ -79,7 +72,7 @@ ufwAppProfiles:
 #################################################
 # NTP
 #################################################
-# The time servers NTP Settings (main menu 8, then 3) and Run All set on the host's time service, in place of its own. None by default.
+# The time servers NTP Settings (main menu 8, then 2) and Run All set on the host's time service, in place of its own. None by default.
 # ntpServers:                       # one to four, each an IPv4 address or name
 #   - "192.0.2.10"
 #   - "192.0.2.11"
@@ -94,7 +87,6 @@ ufwAppProfiles:
 # Feature Toggles
 #################################################
 enableUfwSshPolicy: false         # Configure UFW with SSH rules
-configureDns: false               # Configure DNS settings
 `
 
 // ExampleConfigPath is where hardn writes its example configuration.
@@ -107,7 +99,7 @@ const ExampleConfigPath = "/etc/hardn/hardn.yml.example"
 // first-run save after writing hardn.yml (CreateDefaultConfig).
 func EnsureExampleConfigExists() error { return EnsureExampleConfigAt(ExampleConfigPath) }
 
-// EnsureExampleConfigAt writes ExampleConfigContent to path, its directory
+// EnsureExampleConfigAt writes the example (Example) to path, its directory
 // made 0755 where missing and the file 0644, unless a file is there.
 func EnsureExampleConfigAt(path string) error {
 	if _, err := os.Stat(path); err == nil {
@@ -116,7 +108,7 @@ func EnsureExampleConfigAt(path string) error {
 	if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
 		return fmt.Errorf("failed to create directory for example config: %w", err)
 	}
-	if err := os.WriteFile(path, []byte(ExampleConfigContent), 0644); err != nil {
+	if err := os.WriteFile(path, []byte(Example()), 0644); err != nil {
 		return fmt.Errorf("failed to write example config file: %w", err)
 	}
 	return nil

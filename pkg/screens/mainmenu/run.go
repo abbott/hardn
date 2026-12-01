@@ -340,7 +340,11 @@ func (o Options) items() nav.Menu {
 	if o.Elevation != nil {
 		tool = o.Elevation()
 	}
-	for i, it := range screen.MainMenuItems(o.FirewallPVE != nil && o.FirewallPVE(), o.FirewallEL != nil && o.FirewallEL(), tool) {
+	items := screen.MainMenuItems(o.FirewallPVE != nil && o.FirewallPVE(), o.FirewallEL != nil && o.FirewallEL(), tool)
+	if !config.DNSSupport {
+		items = screen.MainMenuNoDNS(items)
+	}
+	for i, it := range items {
 		menu.Options = append(menu.Options, nav.Option{Item: it, Action: o.show(screens[i].run, screens[i].unset)})
 	}
 	return menu

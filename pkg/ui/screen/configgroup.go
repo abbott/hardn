@@ -24,7 +24,8 @@ import "github.com/abbott/hardn/pkg/ui/component"
 // It reads nothing: its items say what each screen is, with no state beside
 // them. There is no Figma frame.
 
-// The Configuration group's items, by key.
+// The Configuration group's items, by key with DNS Settings among them
+// (ConfigGroup.Key has each item's key as the group is drawn).
 const (
 	ConfigFileItem       = "1" // hardn.yml: the Configuration screen (Config)
 	ConfigDNSItem        = "2" // DNS Settings: the DNS screen
@@ -45,20 +46,45 @@ const (
 	configDNSDesc         = "Configure nameservers"
 )
 
-// ConfigGroup is the Configuration group. It has no field: nothing on it
-// depends on the host or on hardn.yml.
-type ConfigGroup struct{}
+// ConfigGroup is the Configuration group. Nothing on it depends on the host
+// or on hardn.yml.
+type ConfigGroup struct {
+	// DNS: the group has the DNS Settings item. Without it the items after
+	// it move up: NTP Settings 2, Syslog Settings 3. The area's glue sets it
+	// from config.DNSSupport.
+	DNS bool
+}
 
-// SubMenu returns the screen: the title bar, the four items, Return, "Option".
-func (ConfigGroup) SubMenu() SubMenu {
+// Key returns the key the group draws item with, one of the four item
+// constants; "" for DNS Settings where the group has none.
+func (g ConfigGroup) Key(item string) string {
+	switch {
+	case g.DNS || item == ConfigFileItem:
+		return item
+	case item == ConfigDNSItem:
+		return ""
+	case item == ConfigTimeSyncItem:
+		return ConfigDNSItem
+	}
+	return ConfigTimeSyncItem
+}
+
+// SubMenu returns the screen: the title bar, the items, Return, "Option".
+func (g ConfigGroup) SubMenu() SubMenu {
+	var items []component.MenuItem
+	for _, it := range []component.MenuItem{
+		{Key: ConfigFileItem, Label: configFileLabel, Description: configFileDesc},
+		{Key: ConfigDNSItem, Label: configDNSLabel, Description: configDNSDesc},
+		{Key: ConfigTimeSyncItem, Label: configTimeSyncLabel, Description: configTimeSyncDesc},
+		{Key: ConfigLogForwardItem, Label: configLogForwardLabel, Description: configLogForwardDesc},
+	} {
+		if it.Key = g.Key(it.Key); it.Key != "" {
+			items = append(items, it)
+		}
+	}
 	return SubMenu{
-		Title: trail(configTitle),
-		Menu: component.Menu{Items: []component.MenuItem{
-			{Key: ConfigFileItem, Label: configFileLabel, Description: configFileDesc},
-			{Key: ConfigDNSItem, Label: configDNSLabel, Description: configDNSDesc},
-			{Key: ConfigTimeSyncItem, Label: configTimeSyncLabel, Description: configTimeSyncDesc},
-			{Key: ConfigLogForwardItem, Label: configLogForwardLabel, Description: configLogForwardDesc},
-		}, Exit: returnItem()},
+		Title:  trail(configTitle),
+		Menu:   component.Menu{Items: items, Exit: returnItem()},
 		Prompt: menuPrompt,
 	}
 }

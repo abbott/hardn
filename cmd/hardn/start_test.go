@@ -72,6 +72,7 @@ func runStart(t *testing.T, sys host.System, args ...string) startRun {
 // before start runs, to point a seam elsewhere (asRootStart).
 func runStartWith(t *testing.T, sys host.System, setup func(), args ...string) startRun {
 	t.Helper()
+	letDNSFlagRun(t, args)
 	root := t.TempDir()
 
 	was := struct {
@@ -406,7 +407,7 @@ func TestStartLiveWrites(t *testing.T) {
 		if _, err := os.Stat(filepath.Join(r.root, startLog)); err != nil {
 			t.Errorf("the log: %v", err)
 		}
-		if b, err := os.ReadFile(filepath.Join(r.root, startExample)); err != nil || string(b) != config.ExampleConfigContent {
+		if b, err := os.ReadFile(filepath.Join(r.root, startExample)); err != nil || string(b) != config.Example() {
 			t.Errorf("the example: %v", err)
 		}
 		if r.stderr != "" || r.stdout != "" {
@@ -435,7 +436,7 @@ func TestStartLiveWrites(t *testing.T) {
 		if _, err := os.Stat(filepath.Join(r.root, startLog)); err != nil {
 			t.Errorf("the log: %v; stderr:\n%s", err, r.stderr)
 		}
-		if b, err := os.ReadFile(filepath.Join(r.root, startExample)); err != nil || string(b) != config.ExampleConfigContent {
+		if b, err := os.ReadFile(filepath.Join(r.root, startExample)); err != nil || string(b) != config.Example() {
 			t.Errorf("the example: %v", err)
 		}
 	})

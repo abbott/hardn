@@ -541,7 +541,7 @@ func TestRetiredKeysWarning(t *testing.T) {
 	if w := loadWarnings(read(t, defaults)); strings.Contains(w, "isn't used") {
 		t.Errorf("the defaults, as SaveConfig wrote them, warn:\n%s", w)
 	}
-	if keys := read(t, config.ExampleConfigContent).Retired(); len(keys) != 0 {
+	if keys := read(t, config.Example()).Retired(); len(keys) != 0 {
 		t.Errorf("the example hardn.yml sets %v", keys)
 	}
 }
@@ -881,10 +881,13 @@ func TestConfigScreenHook(t *testing.T) {
 			if n := strings.Count(s.out.String(), "   1) hardn.yml            View or edit the file hardn reads\n"); n != tc.drawn {
 				t.Errorf("the group drawn %d times, want %d:\n%s", n, tc.drawn, s.out.String())
 			}
-			for _, w := range []string{"# Configuration ###", "   2) DNS Settings         Configure nameservers\n", "   3) NTP Settings         Keep the clock in sync\n",
-				"   4) Syslog Settings      Send logs to a syslog server\n",
-				"Option [0-4 or q]: ", "   -  Path                 " + path + "\n", "   -  From                 Search path\n",
-				"   -  users                alice (no key)\n", "   -  sshPort              2020\n", "   -  dryRun               false (default)", "   0) Return"} {
+			group := []string{"   2) DNS Settings         Configure nameservers\n", "   3) NTP Settings         Keep the clock in sync\n",
+				"   4) Syslog Settings      Send logs to a syslog server\n", "Option [0-4 or q]: "}
+			if !config.DNSSupport { // no DNS Settings item
+				group = []string{"   2) NTP Settings         Keep the clock in sync\n", "   3) Syslog Settings      Send logs to a syslog server\n", "Option [0-3 or q]: "}
+			}
+			for _, w := range append(group, "# Configuration ###", "   -  Path                 "+path+"\n", "   -  From                 Search path\n",
+				"   -  users                alice (no key)\n", "   -  sshPort              2020\n", "   -  dryRun               false (default)", "   0) Return") {
 				if !strings.Contains(s.out.String(), w) {
 					t.Errorf("no %q in:\n%s", w, s.out.String())
 				}

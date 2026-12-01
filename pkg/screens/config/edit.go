@@ -187,9 +187,10 @@ func (r *runner) keys(ctx context.Context) error {
 		for k, v := range values {
 			values[k] = logview.Safe(v)
 		}
-		sub := screen.ConfigEdit{Values: values}.SubMenu()
+		edit := screen.ConfigEdit{Values: values} // texts has no configureDns while DNS support is off
+		sub := edit.SubMenu()
 		menu := nav.Menu{Exit: sub.Menu.Exit}
-		keys := screen.ConfigEditKeys()
+		keys := edit.Keys()
 		for i, it := range sub.Menu.Items {
 			menu.Options = append(menu.Options, nav.Option{Item: it, Action: func() error { return r.edit(ctx, keys[i]) }})
 		}

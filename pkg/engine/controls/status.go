@@ -33,17 +33,34 @@ import (
 func Status(cfg *config.Config) []engine.Control {
 	var out []engine.Control
 	for _, cs := range [][]engine.Control{users.Controls(), ssh.Controls(), firewall.Controls(), kernelsettings.Controls(), updates.Controls(),
-		apparmor.Controls(), dns.Controls(cfg)} {
+		apparmor.Controls(), dnsControls(cfg)} {
 		out = append(out, cs...)
 	}
 	return out
+}
+
+// dnsControls are dns.Controls(cfg); none with config.DNSSupport off, so
+// that no status reads or reports DNS.
+func dnsControls(cfg *config.Config) []engine.Control {
+	if !config.DNSSupport {
+		return nil
+	}
+	return dns.Controls(cfg)
 }
 
 // Info are the controls the main menu shows only with a problem, in its
 // order, the maintainer's (2026-11-14): DNS, NTP, Syslog. The risk level
 // never counts them (gallery-logforward.md, decision 10 (a);
 // gallery-timesync.md, decision 11 (a)).
-var Info = []string{dns.ID, timesync.ID, logforward.ID}
+// With config.DNSSupport off, DNS is not among them.
+var Info = info()
+
+func info() []string {
+	if !config.DNSSupport {
+		return []string{timesync.ID, logforward.ID}
+	}
+	return []string{dns.ID, timesync.ID, logforward.ID}
+}
 
 // Menu returns the controls the main menu checks: Status's, then NTP
 // Settings' and Syslog Settings' (Info's order). Kernel Settings is among

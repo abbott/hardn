@@ -10,6 +10,7 @@ import (
 	"github.com/charmbracelet/x/ansi"
 
 	"github.com/abbott/hardn/pkg/ui/component"
+	"github.com/abbott/hardn/pkg/ui/screen"
 )
 
 // The Syslog Settings screen on the simulated hosts (logforward.go): the
@@ -127,7 +128,7 @@ func TestLogForwardUsage(t *testing.T) {
 // with Stop forwarding; Stop forwarding applied; rsyslog installed on
 // Debian 13; and a dry run stops at the plan. No command goes unanswered.
 func TestPlayLogForward(t *testing.T) {
-	code, out, errs, unread := playGallery([]string{"8", "4", "1", "y", "1", "y", "0", "0", "0"}, "-profile", "plain")
+	code, out, errs, unread := playGallery([]string{"8", configGroup().Key(screen.ConfigLogForwardItem), "1", "y", "1", "y", "0", "0", "0"}, "-profile", "plain")
 	for _, want := range []string{"Info: " + lfMainHost, "Forward logs to 192.0.2.50? [y/N, 0 or q]:", "+ 192.0.2.50:514 TCP", "192.0.2.50:514 TCP Open",
 		"1) Stop forwarding      Undo hardn's change", "Stop forwarding logs? [y/N, 0 or q]:", "$ systemctl restart rsyslog", "$ logger -t hardn"} {
 		if !strings.Contains(out, want) {

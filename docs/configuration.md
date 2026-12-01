@@ -7,9 +7,8 @@ This document explains how to configure `hardn`, the simple hardening tool for L
 | Option | Displays | Configures |
 |---|---|---|
 | 1) hardn.yml | which `hardn.yml` hardn read and each key's value | `hardn.yml` alone: Edit a setting saves one key, after showing the lines that change. [More](#editing-from-the-menu) |
-| [2) DNS Settings](dns.md) | what manages `/etc/resolv.conf`, the nameservers in use | sets nameservers (custom, or Cloudflare, Quad9, Google); where NetworkManager, resolvconf or a container manages DNS, it only reports |
-| [3) NTP Settings](syslog-ntp.md#ntp-settings) | the service that keeps the host's time, whether the clock is in sync, the servers it uses and where each is set | makes that service use `hardn.yml`'s servers in place of its own; puts its own back. [More](syslog-ntp.md#ntp-settings) |
-| [4) Syslog Settings](syslog-ntp.md#syslog-settings) | the host's logger, the syslog servers it sends logs to, by whose file, and the servers `hardn.yml` names | sends every log to `hardn.yml`'s servers over UDP, TCP or TLS; stops only what hardn set. [More](syslog-ntp.md#syslog-settings) |
+| [2) NTP Settings](syslog-ntp.md#ntp-settings) | the service that keeps the host's time, whether the clock is in sync, the servers it uses and where each is set | makes that service use `hardn.yml`'s servers in place of its own; puts its own back. [More](syslog-ntp.md#ntp-settings) |
+| [3) Syslog Settings](syslog-ntp.md#syslog-settings) | the host's logger, the syslog servers it sends logs to, by whose file, and the servers `hardn.yml` names | sends every log to `hardn.yml`'s servers over UDP, TCP or TLS; stops only what hardn set. [More](syslog-ntp.md#syslog-settings) |
 
 ## Configuration File Locations
 
@@ -22,7 +21,7 @@ This document explains how to configure `hardn`, the simple hardening tool for L
 5. `~/.hardn.yml` (traditional dot-file in home directory)
 6. `./hardn.yml` (the directory `hardn` runs in)
 
-The flags that change the host (`-c`, `-d`, `-g`, `-w`, `-r`) say which file they read on stderr: "Using configuration from: <path>". The main menu shows nothing before it starts; its `8) Configuration`, then `1) hardn.yml`, shows which file was read, or run `sudo hardn config`.
+The flags that change the host (`-c`, `-d`, `-w`, `-r`) say which file they read on stderr: "Using configuration from: <path>". The main menu shows nothing before it starts; its `8) Configuration`, then `1) hardn.yml`, shows which file was read, or run `sudo hardn config`.
 
 ## Creating a Configuration File
 
@@ -61,14 +60,14 @@ If you decline, hardn goes on with its defaults and writes no hardn.yml. A live 
 
 `8) Configuration`, then `1) hardn.yml`, then `1) Edit a setting` changes one key at a time. hardn checks what you type and asks again if it can't be used, shows the lines that would change, and asks before saving. The rest of the file and its comments stay, and the file is backed up first.
 
-- **It edits** `users`, `sshPort`, `permitRootLogin`, `enableUfwSshPolicy`, `configureDns`, `syslogServers`, `ntpServers`, `kernel`, `confirmTimeout`, `checkReleases` and `enableAutoUpdates`.
+- **It edits** `users`, `sshPort`, `permitRootLogin`, `enableUfwSshPolicy`, `syslogServers`, `ntpServers`, `kernel`, `confirmTimeout`, `checkReleases` and `enableAutoUpdates`.
 - **`permitRootLogin` is typed:** `no`, `prohibit-password`, `forced-commands-only` or `yes`.
 - **Lists take one entry a save:** Add or Remove. A syslog server asks its address, protocol, port and, for TLS, its CA file.
 - **`users` has Add user, Remove user, Add key and Remove key.** A name's form is checked as Create User checks it, and it can't be `root` or listed twice. A key is added to one user, and shown by type, comment and fingerprint. `adminNoPassword` is edited by hand.
   - **In a file that still has `username`, `sshKeys` or `adminNoPassword`**, the first save writes that user to `users` and empties the three old keys. The lines are shown before the save.
 - **Change protocol** changes one syslog server's protocol. A port left at the default follows the new protocol's; another port is kept.
 - **It only saves.** A line after the save says where the key acts: Run All, NTP Settings or Syslog Settings. Saving `sshPort` never changes sshd: change the port under `2) SSH`.
-- **Other keys keep their own screen:** `nameservers` (DNS Settings), the firewall's lists (Firewall), `enableBackups` and `backupPath` (Backup). `dryRun` and `sshConfigFile` are edited by hand.
+- **Other keys keep their own screen:** the firewall's lists (Firewall), `enableBackups` and `backupPath` (Backup). `dryRun` and `sshConfigFile` are edited by hand.
 - **`-n` is never saved.** In a dry run the lines are shown and nothing is written.
 - **With no hardn.yml there is nothing to edit:** start hardn again to create one.
 - **On Alpine,** where the logger is busybox syslogd, a TCP or TLS syslog server gets a line saying it is UDP only, and to use Change protocol.
@@ -155,9 +154,8 @@ For a complete list of configuration options, see the example configuration file
 | `sshPort`, `permitRootLogin`, `sshAllowedUsers`, `sshListenAddress`, `sshConfigFile` | [SSH](ssh.md#yml) |
 | `ufwAppProfiles`, `ufwTrustedInterfaces` | [Firewall](firewall.md#yml) |
 | `kernel` | [Kernel](kernel.md#yml) |
-| `enableAutoUpdates`, `enableUfwSshPolicy`, `configureDns` | [Run All](run-all.md#yml) |
+| `enableAutoUpdates`, `enableUfwSshPolicy` | [Run All](run-all.md#yml) |
 | `enableBackups`, `backupPath` | [Backup](backup.md#yml) |
-| `nameservers` | [DNS](dns.md#yml) |
 | `syslogServers`, `ntpServers` | [Syslog and NTP](syslog-ntp.md#yml) |
 | `confirmTimeout` | [Safeguards](safeguards.md#yml) |
 | `dryRun` | [Dry run](help.md#dry-run) |
@@ -206,7 +204,6 @@ https://linux-audit.com/ssh/audit-and-harden-your-ssh-configuration/#do-not-use-
    ```yaml
    enableAutoUpdates: true
    enableUfwSshPolicy: true
-   configureDns: true
    ```
 
 2. **Development Environment**: For testing, you may want to use:
@@ -214,7 +211,7 @@ https://linux-audit.com/ssh/audit-and-harden-your-ssh-configuration/#do-not-use-
    dryRun: true      # dry run at every start
    enableBackups: true
    ```
-   With `dryRun: true`, every start is a dry run, scripts and cron jobs included: `-r`, `-c`, `-d`, `-g` and `-w` only show their plan. Use `--dry-run=false` to apply.
+   With `dryRun: true`, every start is a dry run, scripts and cron jobs included: `-r`, `-c`, `-d` and `-w` only show their plan. Use `--dry-run=false` to apply.
 
 3. **SSH Security**: Always use key-based authentication:
    ```yaml

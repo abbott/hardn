@@ -2,10 +2,12 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"os"
 	osuser "os/user"
+	"strings"
 
 	"github.com/spf13/cobra"
 
@@ -145,6 +147,9 @@ func init() {
 	rootCmd.PersistentFlags().BoolVarP(&createUser, "create-user", "c", false, "Create hardn.yml's users, each with sudo access")
 	rootCmd.PersistentFlags().BoolVarP(&disableRootSSH, "disable-root", "d", false, "Disable root SSH access")
 	rootCmd.PersistentFlags().BoolVarP(&configureDns, "configure-dns", "g", false, "Configure DNS resolvers")
+	if !config.DNSSupport { // -g is not in the help, and is refused (the root command's Run)
+		_ = rootCmd.PersistentFlags().MarkHidden("configure-dns")
+	}
 	rootCmd.PersistentFlags().BoolVarP(&configureUfw, "configure-ufw", "w", false, "Configure UFW")
 	rootCmd.PersistentFlags().BoolVarP(&runAll, "run-all", "r", false, "Run all hardening steps")
 	rootCmd.PersistentFlags().BoolVarP(&dryRun, "dry-run", "n", false, "Dry run mode (preview changes without applying)")
@@ -155,15 +160,37 @@ func init() {
 	addTimeoutFlag(rootCmd.PersistentFlags())
 	// A local flag, so that check's and system-details' own --output stay theirs
 	// (_internal/docs/engineering/engine/design-ansible.md §4.1, adopted 2026-11-18).
-	rootCmd.Flags().StringVar(&outputFormat, "output", "", "Print the result in this format (json), with one of -c, -d, -w, -g or -r")
+	rootCmd.Flags().StringVar(&outputFormat, "output", "", "Print the result in this format (json), with one of "+operationFlags(true))
 }
 
+// operationFlags names the flags --output goes with (r) or -r runs without:
+// "-c, -d, -w, -g or -r". With config.DNSSupport off, -g is not among them.
+func operationFlags(r bool) string {
+	s := "-c, -d, -w or -g"
+	if !config.DNSSupport {
+		s = "-c, -d or -w"
+	}
+	if r {
+		s = strings.Replace(s, " or", ",", 1) + " or -r"
+	}
+	return s
+}
+
+// errDNSOff is -g's refusal with config.DNSSupport off.
+var errDNSOff = errors.New(config.DNSOff)
+
+// dnsFlag is whether -g runs: config.DNSSupport. A variable for the tests
+// of what the operation flags share (--yes, --confirm-timeout, the audit
+// log, --output json), which run -g as their operation and set it.
+var dnsFlag = config.DNSSupport
+
 // The refusals of --output on the root command, in check's form (sdRefused).
-const (
-	outputNoOperation  = "it needs one of -c, -d, -w, -g or -r"
-	outputOneOperation = "it takes one of -c, -d, -w, -g or -r, not several"
-	outputNoPrint      = "run it without --output"
+var (
+	outputNoOperation  = "it needs one of " + operationFlags(true)
+	outputOneOperation = "it takes one of " + operationFlags(true) + ", not several"
 )
+
+const outputNoPrint = "run it without --output"
 
 // outputForm is whether the root command's --output asks for the JSON
 // document: false without it. With it, refused, for exit status 2
@@ -222,6 +249,10 @@ var rootCmd = &cobra.Command{
 	Short: "Linux hardening tool",
 	Long:  `A simple hardening tool for Debian, Ubuntu, Proxmox, Alpine, Rocky, Alma, RHEL, CentOS Stream and Oracle Linux.`,
 	Run: func(cmd *cobra.Command, args []string) {
+		// -g with DNS support off: refused before anything runs.
+		if configureDns && !dnsFlag && refuse(errDNSOff) {
+			return
+		}
 		// -r runs alone: with -c, -d, -w or -g a usage error before
 		// anything runs (runall.go; slice 9's defect 10).
 		if refuse(runAllAlone()) {

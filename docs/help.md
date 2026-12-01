@@ -11,13 +11,12 @@
 | `-c, --create-user` | Create hardn.yml's `users` who have no account, each with admin rights and their own keys. Their admin rights ask a password: set one with `passwd <name>` |
 | `-d, --disable-root` | Turn root's SSH login off (key-only on Proxmox). Refused unless another admin can still log in and become root |
 | `-w, --configure-ufw` | Enable `ufw` as Firewall does. Refused on Proxmox, Rocky, Alma, RHEL, CentOS Stream and Oracle |
-| `-g, --configure-dns` | Set hardn.yml's nameservers |
-| `-r, --run-all` | Run All's plan from hardn.yml. Can't be combined with `-c`, `-d`, `-w` or `-g` (exit 2) |
+| `-r, --run-all` | Run All's plan from hardn.yml. Can't be combined with `-c`, `-d` or `-w` (exit 2) |
 | `-n, --dry-run` | Dry run: show the plan, change nothing |
 | `-p, --print-logs` | Print `/var/log/hardn.log`. On its own, it doesn't need root |
 | `-v, --version` | Print the version, commit, build date and repository; as root with `checkReleases` on, a newer release too |
 | `--yes` | Off a terminal, apply a change that can't lock you out (see below) |
-| `--output json` | With one of `-c`, `-d`, `-w`, `-g` or `-r`: print the result as one JSON document. Nothing is asked (see [JSON](#json)) |
+| `--output json` | With one of `-c`, `-d`, `-w` or `-r`: print the result as one JSON document. Nothing is asked (see [JSON](#json)) |
 | `--confirm-timeout <time>` | How long a lockout-risk change waits for `hardn confirm`: seconds (`300`) or a duration (`5m`). Default 3m, at least 1m |
 | `--color auto\|always\|never` | When to use colour. `auto` (the default) colours a terminal unless `NO_COLOR` is set or `TERM` is `dumb` |
 | `--ascii` | ASCII symbols only |
@@ -25,7 +24,7 @@
 | `--theme dark\|light\|auto` | Colour theme. `auto` asks the terminal for its background. Default dark |
 | `-h, --help` | Help for hardn or a command |
 
-With no operation flag, `hardn` opens the main menu. Operation flags can be combined, and run in the order `-c`, `-d`, `-w`, `-g`, `-p`.
+With no operation flag, `hardn` opens the main menu. Operation flags can be combined, and run in the order `-c`, `-d`, `-w`, `-p`.
 
 | Command | What it does |
 |---|---|
@@ -42,7 +41,7 @@ With no operation flag, `hardn` opens the main menu. Operation flags can be comb
 
 | Flag | On a terminal | Off a terminal |
 |---|---|---|
-| `-c`, `-g` | Applies the change, unasked | Applies it only with `--yes` |
+| `-c` | Applies the change, unasked | Applies it only with `--yes` |
 | `-w`, `-d` | A change that could lock you out: type the hostname. Any other: applied, unasked | A change that could lock you out: refused (exit 1), even with `--yes`. Any other: only with `--yes` |
 | `-r` | Type the hostname, for any plan with changes, `--yes` or not | A change that could lock you out: refused (exit 1), even with `--yes`. Any other: only with `--yes` |
 
@@ -55,7 +54,7 @@ sudo hardn -n -r                # show Run All's plan
 sudo hardn -c                   # create hardn.yml's users
 sudo hardn -u george -c         # create george alone, with the keys users lists for him
 sudo hardn -c -d                # create the users, then turn root login off
-sudo hardn -g --yes             # from cron: set the nameservers
+sudo hardn -c --yes             # from cron: create the users
 sudo hardn system-details --output json > web-01.json
 sudo hardn system-details --output markdown > web-01.md
 ```
@@ -84,7 +83,6 @@ Admin added: carol
 | SSH | root login, password login, the port and listeners, allowed users, as `sshd -T` prints them |
 | Firewall | on or off, the incoming policy, whether it starts at boot, every rule (ufw's and their order, or each firewalld zone's) |
 | Listening ports | each port the firewall lets in from outside. A port on loopback alone is never counted. It needs `ss`: without it, ports aren't compared, and the result says so. After installing `ss`, run `--accept` again |
-| DNS | the nameservers in use |
 | Auto updates | on or off |
 | Syslog servers | each server the host forwards its logs to, hardn's or not, with its port and protocol. Connections aren't compared |
 | NTP servers | each server the time service uses, and where it is set: by hardn, from DHCP, built in, or another file. Whether the clock is in sync isn't compared. A baseline saved by an earlier hardn doesn't have them: the result says so, and `--accept` adds them |
@@ -114,7 +112,6 @@ MAILTO=root
 
 **Known false alarms:**
 
-- **DHCP rewrites the nameservers.** Where a DHCP client manages `/etc/resolv.conf`, a new lease can change them.
 - **A change you made on purpose**, until you run `sudo hardn check --accept`.
 - **IPv6 switched on**, which gives each ufw rule an IPv6 twin.
 
@@ -124,7 +121,7 @@ MAILTO=root
 
 - **User Management, SSH, Firewall, Backup, Auto Updates and Run All open.** Each of their changes stops at its plan, adding and removing a Firewall profile too.
 - **The flag wins.** `-n` turns dry run on, whatever the file says. `--dry-run=false` turns it off for one run, whatever the file says.
-- **Operation flags show their plan** in a dry run, as with `-n`: `-r`, `-c`, `-d`, `-g` and `-w` exit 3 when there are changes. To apply, add `--dry-run=false`.
+- **Operation flags show their plan** in a dry run, as with `-n`: `-r`, `-c`, `-d` and `-w` exit 3 when there are changes. To apply, add `--dry-run=false`.
 - **`hardn confirm` and `hardn rollback` still run** under the file's `dryRun: true`: they keep or undo a change already made. `-n` refuses them.
 - **Set it in hardn.yml, not in the menu.** The menu's saves write `dryRun` as the file had it, never the mode of the session.
 - **The main menu says so.** Beside "Select an option" it shows "Mode Dry run (hardn.yml)", or "(-n)" when the flag set it.
@@ -144,7 +141,7 @@ MAILTO=root
 | `130` | Interrupted: Ctrl-C, SIGTERM or a hangup. An apply that was running is rolled back first |
 
 ### JSON
-`hardn system-details --output json` and `hardn check --output json` each print one JSON document on stdout. So does each operation flag with `--output json`, one flag per call: `sudo hardn -g --yes --output json`. Its exit status is the flag's. With `--output json` nothing is asked, even on a terminal: a change that could lock you out is refused (exit 1), and any other needs `--yes`. `-r` lists each row it skipped in `errors`. A refusal before the plan (not root, a hardn.yml that doesn't load, `-c` with no user named or listed, a change waiting for `hardn confirm` under `-r`) prints no document: stdout is empty and the reason is on stderr. [reference/output.md](reference/output.md) describes its fields and the stable error and finding codes.
+`hardn system-details --output json` and `hardn check --output json` each print one JSON document on stdout. So does each operation flag with `--output json`, one flag per call: `sudo hardn -c --yes --output json`. Its exit status is the flag's. With `--output json` nothing is asked, even on a terminal: a change that could lock you out is refused (exit 1), and any other needs `--yes`. `-r` lists each row it skipped in `errors`. A refusal before the plan (not root, a hardn.yml that doesn't load, `-c` with no user named or listed, a change waiting for `hardn confirm` under `-r`) prints no document: stdout is empty and the reason is on stderr. [reference/output.md](reference/output.md) describes its fields and the stable error and finding codes.
 
 ### Plain output and colour
 Output off a terminal is plain: no colour, no animation, ASCII symbols. `--color=always` colours it anyway, and wins over `--plain`, `NO_COLOR` and `TERM=dumb` too. hardn's messages go to stderr, so stdout holds only a command's output. The environment variables match the flags: `NO_COLOR` (any non-empty value turns colour off), `HARDN_PLAIN=1`, `HARDN_ASCII=1`, `HARDN_THEME=dark|light|auto`. `--color` and `--theme` win over their variables; `--plain` and `--ascii` can only turn plain or ASCII on.

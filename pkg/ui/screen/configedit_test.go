@@ -33,6 +33,19 @@ func TestConfigEdit(t *testing.T) {
 			t.Errorf("%s in:\n%s", k, out)
 		}
 	}
+
+	// A key with no value has no item, and the items after it move up.
+	delete(values, "configureDns")
+	edit := ConfigEdit{Values: values}
+	out = strings.Join(drawn(edit.SubMenu().Render(plainAt(24, false))), "\n")
+	for _, want := range []string{"   4) enableUfwSshPolicy   false\n", "   5) syslogServers        false\n", "  11) sshListenAddress     false\n", "[0-11 or q]:"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("without configureDns, no %q in:\n%s", want, out)
+		}
+	}
+	if keys := edit.Keys(); strings.Contains(out, "configureDns") || len(keys) != len(ConfigEditKeys())-1 || keys[4] != "syslogServers" {
+		t.Errorf("without configureDns, the keys %q:\n%s", keys, out)
+	}
 }
 
 // TestConfigList: a list key's screen: a row for each entry, None with

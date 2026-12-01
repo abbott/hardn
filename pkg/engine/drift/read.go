@@ -6,6 +6,7 @@ import (
 	"path"
 	"strings"
 
+	"github.com/abbott/hardn/pkg/config"
 	"github.com/abbott/hardn/pkg/engine"
 	dnsctl "github.com/abbott/hardn/pkg/engine/controls/dns"
 	"github.com/abbott/hardn/pkg/engine/controls/firewall"
@@ -455,6 +456,9 @@ func portsFact(p firewall.Ports) Fact {
 // readDNS is the nameservers in use, in their order, as the DNS check
 // reads them: /etc/resolv.conf's, or systemd-resolved's global ones.
 func readDNS(ctx context.Context, sys host.System, f detect.Facts) Fact {
+	if !config.DNSSupport { // not read; Compare leaves the fact out
+		return unknown(Nameservers, config.DNSOff)
+	}
 	s, err := hostdns.Read(ctx, sys, f)
 	switch {
 	case err != nil:

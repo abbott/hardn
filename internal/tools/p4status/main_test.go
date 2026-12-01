@@ -118,7 +118,7 @@ func menuOf(out string) string {
 // pve-firewall".
 func galleryMenu(t *testing.T, name string) string {
 	t.Helper()
-	data, err := os.ReadFile(filepath.Join("..", "uigallery", "testdata", "golden", "status", name+".golden"))
+	data, err := os.ReadFile(goldenPath(filepath.Join("..", "uigallery", "testdata", "golden", "status", name+".golden")))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -196,7 +196,7 @@ func TestMainMenuOnEL(t *testing.T) {
 			for _, want := range []string{
 				"\n   3) Firewall             Manage firewalld, port listening\n",
 				"\n   4) Kernel               Harden sysctl (network, kernel)\n   5) Auto Updates         Enable automatic updates\n   6) Run All ",
-				"\n   8) Configuration        hardn.yml, dns, ntp, syslog\n",
+				map[bool]string{true: "\n   8) Configuration        hardn.yml, dns, ntp, syslog\n", false: "\n   8) Configuration        hardn.yml, ntp, syslog\n"}[config.DNSSupport],
 				"\n    > Option [0-10 or q]:",
 			} {
 				if !strings.Contains(menu, want) {
@@ -521,7 +521,9 @@ func TestStatusControls(t *testing.T) {
 	for _, r := range risk.Rows() {
 		want = append(want, r.ID)
 	}
-	want = append(want, "dns.nameservers")
+	if config.DNSSupport {
+		want = append(want, "dns.nameservers")
+	}
 	if !slices.Equal(got, want) {
 		t.Errorf("controls %v, want %v", got, want)
 	}

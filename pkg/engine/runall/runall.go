@@ -189,10 +189,19 @@ func (in Input) getenv(k string) string {
 // _internal/docs/engineering/engine/gallery-menu-layout.md; Run All's did not).
 func rows(cfg *config.Config) []engine.Control {
 	var out []engine.Control
-	for _, cs := range [][]engine.Control{users.Controls(), ssh.Controls(), fwctl.Controls(), dnsctl.Controls(cfg), updates.Controls(), apparmor.Controls()} {
+	for _, cs := range [][]engine.Control{users.Controls(), ssh.Controls(), fwctl.Controls(), dnsControls(cfg), updates.Controls(), apparmor.Controls()} {
 		out = append(out, cs...)
 	}
 	return out
+}
+
+// dnsControls are dnsctl.Controls(cfg); none with config.DNSSupport off:
+// Run All has no DNS row then, and configureDns asks nothing.
+func dnsControls(cfg *config.Config) []engine.Control {
+	if !config.DNSSupport {
+		return nil
+	}
+	return dnsctl.Controls(cfg)
 }
 
 // IDs are the rows' controls, in the screen's order: User, SSH Login, SSH
@@ -359,7 +368,7 @@ func Asked(in Input, id string) Ask {
 		}
 		return Ask{Control: fwctl.Incoming{Action: fwctl.ActionEnable}, Words: wordsEnableSSH}
 	case dnsctl.ID:
-		if !cfg.ConfigureDns || len(cfg.Nameservers) == 0 {
+		if !config.DNSSupport || !cfg.ConfigureDns || len(cfg.Nameservers) == 0 {
 			return Ask{}
 		}
 		return Ask{Control: dnsctl.Nameservers{Config: cfg}, Words: fmt.Sprintf("Set %d nameservers", len(cfg.Nameservers))}

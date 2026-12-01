@@ -1,0 +1,219 @@
+# Golden file of TestConfigGolden, written by pkg/ui/uitest. Do not edit: regenerate with make golden-update.
+# One section per cell: "=== <cell>: <env>", then the output as written through term.Env.Writer.
+# Control characters are Unicode Control Pictures (ESC is ␛) and every line ends with $.
+
+=== truecolor-dark-unicode-80: width 80, height 24, profile truecolor, dark, glyphs unicode
+  ␛[1;38;2;129;134;156mconfig edit-rootlogin␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
+$
+␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mNote␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mProposed: no Figma frame. permitRootLogin: typed, one of␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156msshd's four values. Another is refused under the field and␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156masked again; then the plan.␛[m$
+$
+␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mEdit a setting␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
+$
+   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216musers␛[m                ␛[38;2;129;134;156mgeorge (1 key)␛[m$
+   ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216msshPort␛[m              ␛[38;2;129;134;156m2222␛[m$
+   ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216mpermitRootLogin␛[m      ␛[38;2;129;134;156mno␛[m$
+   ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216menableUfwSshPolicy␛[m   ␛[38;2;129;134;156mtrue␛[m$
+   ␛[1;38;2;192;196;216m5)␛[m ␛[38;2;192;196;216mconfigureDns␛[m         ␛[38;2;129;134;156mtrue␛[m$
+   ␛[1;38;2;192;196;216m6)␛[m ␛[38;2;192;196;216msyslogServers␛[m        ␛[38;2;129;134;156mNone␛[m$
+   ␛[1;38;2;192;196;216m7)␛[m ␛[38;2;192;196;216mntpServers␛[m           ␛[38;2;129;134;156mNone␛[m$
+   ␛[1;38;2;192;196;216m8)␛[m ␛[38;2;192;196;216mkernel␛[m               ␛[38;2;129;134;156mfalse␛[m$
+   ␛[1;38;2;192;196;216m9)␛[m ␛[38;2;192;196;216mconfirmTimeout␛[m       ␛[38;2;129;134;156m3m␛[m$
+  ␛[1;38;2;192;196;216m10)␛[m ␛[38;2;192;196;216mcheckReleases␛[m        ␛[38;2;129;134;156mfalse␛[m$
+  ␛[1;38;2;192;196;216m11)␛[m ␛[38;2;192;196;216menableAutoUpdates␛[m    ␛[38;2;129;134;156mtrue␛[m$
+  ␛[1;38;2;192;196;216m12)␛[m ␛[38;2;192;196;216msshListenAddress␛[m     ␛[38;2;129;134;156mNone␛[m$
+$
+   ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
+$
+    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-12 or q]:␛[m $
+$
+␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mpermitRootLogin␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
+$
+  ␛[38;2;192;196;216mEnter root login [no]␛[m ␛[38;2;192;196;216m[0 or q]:␛[m $
+   ␛[38;2;231;70;105m⨳␛[m  ␛[38;2;231;70;105mNot no, prohibit-password, forced-commands-only or yes␛[m$
+  ␛[38;2;192;196;216mEnter root login [no]␛[m ␛[38;2;192;196;216m[0 or q]:␛[m $
+$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mSave the configuration␛[m$
+      ␛[38;2;129;134;156m/etc/hardn/hardn.yml␛[m$
+      ␛[38;2;86;91;107m@@ -3,7 +3,7 @@␛[m$
+      ␛[38;2;129;134;156m     sshKeys:␛[m$
+      ␛[38;2;129;134;156m       - "ssh-ed25519␛[m$
+      ␛[38;2;129;134;156m↪ AAAAC3NzaC1lZDI1NTE5AAAAIAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB␛[m$
+      ␛[38;2;129;134;156m↪AQEBAQEBAQEB george@laptop-1"␛[m$
+      ␛[38;2;129;134;156m sshPort: 2222␛[m$
+      ␛[38;2;231;70;105m-permitRootLogin: "no"␛[m$
+      ␛[38;2;112;212;127m+permitRootLogin: "prohibit-password"␛[m$
+      ␛[38;2;129;134;156m enableUfwSshPolicy: true␛[m$
+      ␛[38;2;129;134;156m ufwAppProfiles:␛[m$
+      ␛[38;2;129;134;156m   - name: tailscale␛[m$
+$
+  ␛[38;2;192;196;216mSave permitRootLogin?␛[m ␛[38;2;192;196;216m[y/N, 0 or q]:␛[m $
+$
+$
+
+=== plain-80: width 80, height 24, profile notty, dark, glyphs ascii, plain
+  config edit-rootlogin ----------------------------------------$
+$
+# Note$
+# Proposed: no Figma frame. permitRootLogin: typed, one of$
+# sshd's four values. Another is refused under the field and$
+# asked again; then the plan.$
+$
+# Edit a setting ###############################################$
+$
+   1) users                george (1 key)$
+   2) sshPort              2222$
+   3) permitRootLogin      no$
+   4) enableUfwSshPolicy   true$
+   5) configureDns         true$
+   6) syslogServers        None$
+   7) ntpServers           None$
+   8) kernel               false$
+   9) confirmTimeout       3m$
+  10) checkReleases        false$
+  11) enableAutoUpdates    true$
+  12) sshListenAddress     None$
+$
+   0) Return$
+$
+    > Option [0-12 or q]: $
+$
+# permitRootLogin ##############################################$
+$
+  Enter root login [no] [0 or q]: $
+  (x) Not no, prohibit-password, forced-commands-only or yes$
+  Enter root login [no] [0 or q]: $
+$
+   -  Save the configuration$
+      /etc/hardn/hardn.yml$
+      @@ -3,7 +3,7 @@$
+           sshKeys:$
+             - "ssh-ed25519$
+      | AAAAC3NzaC1lZDI1NTE5AAAAIAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB$
+      |AQEBAQEBAQEB george@laptop-1"$
+       sshPort: 2222$
+      -permitRootLogin: "no"$
+      +permitRootLogin: "prohibit-password"$
+       enableUfwSshPolicy: true$
+       ufwAppProfiles:$
+         - name: tailscale$
+$
+  Save permitRootLogin? [y/N, 0 or q]: $
+$
+$
+
+=== truecolor-dark-unicode-60: width 60, height 24, profile truecolor, dark, glyphs unicode
+  ␛[1;38;2;129;134;156mconfig edit-rootlogin␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
+$
+␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mNote␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mProposed: no Figma frame. permitRootLogin: typed, one of␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156msshd's four values. Another is refused under the field and␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156masked again; then the plan.␛[m$
+$
+␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mEdit a setting␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
+$
+   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216musers␛[m$
+      ␛[38;2;129;134;156mgeorge (1 key)␛[m$
+   ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216msshPort␛[m$
+      ␛[38;2;129;134;156m2222␛[m$
+   ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216mpermitRootLogin␛[m$
+      ␛[38;2;129;134;156mno␛[m$
+   ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216menableUfwSshPolicy␛[m$
+      ␛[38;2;129;134;156mtrue␛[m$
+   ␛[1;38;2;192;196;216m5)␛[m ␛[38;2;192;196;216mconfigureDns␛[m$
+      ␛[38;2;129;134;156mtrue␛[m$
+   ␛[1;38;2;192;196;216m6)␛[m ␛[38;2;192;196;216msyslogServers␛[m$
+      ␛[38;2;129;134;156mNone␛[m$
+   ␛[1;38;2;192;196;216m7)␛[m ␛[38;2;192;196;216mntpServers␛[m$
+      ␛[38;2;129;134;156mNone␛[m$
+   ␛[1;38;2;192;196;216m8)␛[m ␛[38;2;192;196;216mkernel␛[m$
+      ␛[38;2;129;134;156mfalse␛[m$
+   ␛[1;38;2;192;196;216m9)␛[m ␛[38;2;192;196;216mconfirmTimeout␛[m$
+      ␛[38;2;129;134;156m3m␛[m$
+  ␛[1;38;2;192;196;216m10)␛[m ␛[38;2;192;196;216mcheckReleases␛[m$
+      ␛[38;2;129;134;156mfalse␛[m$
+  ␛[1;38;2;192;196;216m11)␛[m ␛[38;2;192;196;216menableAutoUpdates␛[m$
+      ␛[38;2;129;134;156mtrue␛[m$
+  ␛[1;38;2;192;196;216m12)␛[m ␛[38;2;192;196;216msshListenAddress␛[m$
+      ␛[38;2;129;134;156mNone␛[m$
+$
+   ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
+$
+    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-12 or q]:␛[m $
+$
+␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mpermitRootLogin␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
+$
+  ␛[38;2;192;196;216mEnter root login [no]␛[m ␛[38;2;192;196;216m[0 or q]:␛[m $
+   ␛[38;2;231;70;105m⨳␛[m  ␛[38;2;231;70;105mNot no, prohibit-password, forced-commands-only or yes␛[m$
+  ␛[38;2;192;196;216mEnter root login [no]␛[m ␛[38;2;192;196;216m[0 or q]:␛[m $
+$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mSave the configuration␛[m$
+      ␛[38;2;129;134;156m/etc/hardn/hardn.yml␛[m$
+      ␛[38;2;86;91;107m@@ -3,7 +3,7 @@␛[m$
+      ␛[38;2;129;134;156m     sshKeys:␛[m$
+      ␛[38;2;129;134;156m       - "ssh-ed25519␛[m$
+      ␛[38;2;129;134;156m↪ AAAAC3NzaC1lZDI1NTE5AAAAIAEBAQEBAQEBAQEBAQEBAQEBAQEB␛[m$
+      ␛[38;2;129;134;156m↪AQEBAQEBAQEBAQEB george@laptop-1"␛[m$
+      ␛[38;2;129;134;156m sshPort: 2222␛[m$
+      ␛[38;2;231;70;105m-permitRootLogin: "no"␛[m$
+      ␛[38;2;112;212;127m+permitRootLogin: "prohibit-password"␛[m$
+      ␛[38;2;129;134;156m enableUfwSshPolicy: true␛[m$
+      ␛[38;2;129;134;156m ufwAppProfiles:␛[m$
+      ␛[38;2;129;134;156m   - name: tailscale␛[m$
+$
+  ␛[38;2;192;196;216mSave permitRootLogin?␛[m ␛[38;2;192;196;216m[y/N, 0 or q]:␛[m $
+$
+$
+
+=== truecolor-dark-ascii-80: width 80, height 24, profile truecolor, dark, glyphs ascii
+  ␛[1;38;2;129;134;156mconfig edit-rootlogin␛[m ␛[38;2;22;24;29m----------------------------------------␛[m$
+$
+␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mNote␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mProposed: no Figma frame. permitRootLogin: typed, one of␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156msshd's four values. Another is refused under the field and␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156masked again; then the plan.␛[m$
+$
+␛[38;2;43;47;59m#␛[m ␛[1;38;2;192;196;216mEdit a setting␛[m ␛[38;2;43;47;59m###############################################␛[m$
+$
+   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216musers␛[m                ␛[38;2;129;134;156mgeorge (1 key)␛[m$
+   ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216msshPort␛[m              ␛[38;2;129;134;156m2222␛[m$
+   ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216mpermitRootLogin␛[m      ␛[38;2;129;134;156mno␛[m$
+   ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216menableUfwSshPolicy␛[m   ␛[38;2;129;134;156mtrue␛[m$
+   ␛[1;38;2;192;196;216m5)␛[m ␛[38;2;192;196;216mconfigureDns␛[m         ␛[38;2;129;134;156mtrue␛[m$
+   ␛[1;38;2;192;196;216m6)␛[m ␛[38;2;192;196;216msyslogServers␛[m        ␛[38;2;129;134;156mNone␛[m$
+   ␛[1;38;2;192;196;216m7)␛[m ␛[38;2;192;196;216mntpServers␛[m           ␛[38;2;129;134;156mNone␛[m$
+   ␛[1;38;2;192;196;216m8)␛[m ␛[38;2;192;196;216mkernel␛[m               ␛[38;2;129;134;156mfalse␛[m$
+   ␛[1;38;2;192;196;216m9)␛[m ␛[38;2;192;196;216mconfirmTimeout␛[m       ␛[38;2;129;134;156m3m␛[m$
+  ␛[1;38;2;192;196;216m10)␛[m ␛[38;2;192;196;216mcheckReleases␛[m        ␛[38;2;129;134;156mfalse␛[m$
+  ␛[1;38;2;192;196;216m11)␛[m ␛[38;2;192;196;216menableAutoUpdates␛[m    ␛[38;2;129;134;156mtrue␛[m$
+  ␛[1;38;2;192;196;216m12)␛[m ␛[38;2;192;196;216msshListenAddress␛[m     ␛[38;2;129;134;156mNone␛[m$
+$
+   ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
+$
+    ␛[1;38;2;129;134;156m>␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-12 or q]:␛[m $
+$
+␛[38;2;43;47;59m#␛[m ␛[1;38;2;192;196;216mpermitRootLogin␛[m ␛[38;2;43;47;59m##############################################␛[m$
+$
+  ␛[38;2;192;196;216mEnter root login [no]␛[m ␛[38;2;192;196;216m[0 or q]:␛[m $
+  ␛[38;2;231;70;105m(x)␛[m ␛[38;2;231;70;105mNot no, prohibit-password, forced-commands-only or yes␛[m$
+  ␛[38;2;192;196;216mEnter root login [no]␛[m ␛[38;2;192;196;216m[0 or q]:␛[m $
+$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mSave the configuration␛[m$
+      ␛[38;2;129;134;156m/etc/hardn/hardn.yml␛[m$
+      ␛[38;2;86;91;107m@@ -3,7 +3,7 @@␛[m$
+      ␛[38;2;129;134;156m     sshKeys:␛[m$
+      ␛[38;2;129;134;156m       - "ssh-ed25519␛[m$
+      ␛[38;2;129;134;156m| AAAAC3NzaC1lZDI1NTE5AAAAIAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB␛[m$
+      ␛[38;2;129;134;156m|AQEBAQEBAQEB george@laptop-1"␛[m$
+      ␛[38;2;129;134;156m sshPort: 2222␛[m$
+      ␛[38;2;231;70;105m-permitRootLogin: "no"␛[m$
+      ␛[38;2;112;212;127m+permitRootLogin: "prohibit-password"␛[m$
+      ␛[38;2;129;134;156m enableUfwSshPolicy: true␛[m$
+      ␛[38;2;129;134;156m ufwAppProfiles:␛[m$
+      ␛[38;2;129;134;156m   - name: tailscale␛[m$
+$
+  ␛[38;2;192;196;216mSave permitRootLogin?␛[m ␛[38;2;192;196;216m[y/N, 0 or q]:␛[m $
+$
+$

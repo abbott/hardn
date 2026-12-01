@@ -487,6 +487,7 @@ func runG(t *testing.T, h *dnsHost, cfg *config.Config, setup func(*dnsSeams), a
 // never saved. The signals are registered for the apply alone: once with
 // an apply, never for a plan alone or refused.
 func TestConfigureDNSFlag(t *testing.T) {
+	needsDNS(t)
 	const drop = hostdns.DropIn
 	for _, tc := range []struct {
 		name, host string
@@ -592,6 +593,7 @@ func TestConfigureDNSFlag(t *testing.T) {
 // operation flag is still refused, naming that flag alone, before
 // anything runs.
 func TestConfigureDNSFlagWithOthers(t *testing.T) {
+	needsDNS(t)
 	t.Run("-g refused, then -p", func(t *testing.T) {
 		h, cfg := newDNSHost(t, "resolvconf", dnsTestList)
 		ran := withLog(t, false)

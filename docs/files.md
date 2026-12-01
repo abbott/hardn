@@ -19,12 +19,11 @@ hardn's own files in the host's configuration directories:
 | `/etc/ufw/applications.d/hardn` | `3) Firewall`: Apply profiles | Debian, Ubuntu, Alpine | nothing |
 | `/etc/sysctl.d/90-hardn.conf` | `4) Kernel`: Apply settings | every distribution | Remove settings |
 | `/etc/apt/apt.conf.d/52hardn-auto-upgrades` | `5) Auto Updates`: Enable automatic updates | Debian, Ubuntu | Disable automatic updates |
-| `/etc/systemd/resolved.conf.d/zz-hardn.conf` | DNS Settings | Debian, Ubuntu, where systemd-resolved manages DNS | nothing |
 | `/etc/chrony/sources.d/hardn.sources` | NTP Settings: Set servers | chrony that reads `sources.d`: Ubuntu 26.04, Debian, Proxmox | Remove servers |
 | `/etc/systemd/timesyncd.conf.d/60-hardn.conf` | NTP Settings: Set servers | systemd-timesyncd: Debian, Ubuntu 24.04 and 22.04 | Remove servers |
 | `/etc/rsyslog.d/60-hardn-forward.conf` | Syslog Settings: Set servers | every distribution but Alpine | Stop forwarding |
 
-- DNS, NTP and Syslog Settings are under `8) Configuration`.
+- NTP and Syslog Settings are under `8) Configuration`.
 - `00-hardn.conf` is written only where `sshd_config` starts with the stock `Include /etc/ssh/sshd_config.d/*.conf`. Elsewhere the SSH items are refused.
 - `authorized_keys` is edited where it exists, and made with `~/.ssh` where it doesn't.
 - The kernel, NTP and syslog files start with a "Written by hardn" line. A file at one of those paths without it is not hardn's, and is left.
@@ -56,15 +55,13 @@ hardn changes only the lines named here, and keeps each file's mode and owner:
 
 | File | Edited by | On | What changes | Put back by |
 |---|---|---|---|---|
-| `/etc/resolv.conf` | DNS Settings | Alpine, Proxmox, and Debian or Ubuntu without systemd-resolved | its `nameserver` lines | nothing |
-| `/etc/udhcpc/udhcpc.conf` | DNS Settings, if you answer yes to "Stop udhcpc rewriting /etc/resolv.conf?" | Alpine | `RESOLV_CONF="no"` | nothing |
 | `/etc/chrony/chrony.conf`; `/etc/chrony.conf` on Rocky, Alma, RHEL, CentOS Stream, Oracle | NTP Settings: Set servers | hosts with chrony | its own servers switched off behind `#hardn: `; hardn's added under a comment where chrony reads no `sources.d` | Remove servers |
 | `/etc/chrony/sources.d/ubuntu-ntp-pools.sources` | NTP Settings: Set servers | Ubuntu 26.04 | its pools switched off behind `#hardn: ` | Remove servers |
 | `/etc/conf.d/ntpd` | NTP Settings: Set servers | Alpine | the `-p` words of `NTPD_OPTS` | Remove servers |
 | `/etc/conf.d/syslog` | Syslog Settings: Set servers | Alpine | `-R` and `-L` added to `SYSLOGD_OPTS` | Stop forwarding |
 | `/etc/dnf/automatic.conf` | `5) Auto Updates`: Enable automatic updates | Rocky, Alma, RHEL, CentOS Stream, Oracle | `upgrade_type = security` | Disable automatic updates |
 
-DNS is only read where NetworkManager, resolvconf or cloud-init manages `/etc/resolv.conf`, and on Rocky, Alma, RHEL, CentOS Stream and Oracle. What each distribution gets: [platforms.md](platforms.md).
+What each distribution gets: [platforms.md](platforms.md).
 
 ## Older files
 

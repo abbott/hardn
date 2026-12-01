@@ -10,6 +10,7 @@ import (
 	"github.com/charmbracelet/colorprofile"
 	"github.com/charmbracelet/x/ansi"
 
+	"github.com/abbott/hardn/pkg/config"
 	"github.com/abbott/hardn/pkg/host/detect"
 	"github.com/abbott/hardn/pkg/screens/mainmenu"
 	"github.com/abbott/hardn/pkg/ui/component"
@@ -42,7 +43,7 @@ func mlDraw(t *testing.T, name string) string {
 // risk level to the Exit item: the maintainer's text of 2026-11-14 with
 // what he adopted after it: "~" under a row, and the one SSH row and item
 // 2's label of 2026-11-15.
-const mlMenuText = `   ⛬  Risk Level           Low ≈ strong security
+var mlMenuText = dnsWords(`   ⛬  Risk Level           Low ≈ strong security
 
    ⛛  User                 + non-root, sudo
                              ~ passwordless sudo
@@ -68,7 +69,16 @@ const mlMenuText = `   ⛬  Risk Level           Low ≈ strong security
   10) Logs                 View hardn logs
 
    0) Exit                 q to quit
-`
+`)
+
+// dnsWords is s, the main menu as drawn with config.DNSSupport on, as it is
+// drawn with it off: item 8's words without "dns".
+func dnsWords(s string) string {
+	if config.DNSSupport {
+		return s
+	}
+	return strings.Replace(s, "hardn.yml, dns, ntp, syslog", "hardn.yml, ntp, syslog", 1)
+}
 
 // TestMenuLayoutMenu: "menu" is the adopted main menu, cell for cell,
 // drawn through hardn's own mapping and items; it says "Configured"
@@ -214,6 +224,9 @@ func TestMenuLayoutHosts(t *testing.T) {
 		"pve":         {"   3) Firewall             View pve-firewall\n", "   5) Auto Updates         Configure automatic updates\n", "  [+] Kernel               + 4 items applied\n"},
 		"config-menu": {"   1) hardn.yml ", "   2) DNS Settings         Configure nameservers\n", "   3) NTP Settings ", "   4) Syslog Settings ", "[0-4 or q]"},
 	} {
+		if name == "config-menu" && !config.DNSSupport { // no DNS Settings item
+			want = []string{"   1) hardn.yml ", "   2) NTP Settings ", "   3) Syslog Settings ", "[0-3 or q]"}
+		}
 		draw := mlDraw(t, name)
 		for _, w := range want {
 			if !strings.Contains(draw, w) {

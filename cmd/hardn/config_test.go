@@ -20,7 +20,7 @@ const configYML = "username: alice\nsshPort: 2020\npermitRootLogin: \"no\"\nconf
 
 // configReport is hardn config off a terminal for configYML at PATH, found on the
 // search path.
-const configReport = `# Configuration ################################################
+var configReport = dnsOffReport(`# Configuration ################################################
 
   File ---------------------------------------------------------
 
@@ -79,7 +79,19 @@ const configReport = `# Configuration ##########################################
 
   Not used -----------------------------------------------------
 
-  [ ] enableLynis          true`
+  [ ] enableLynis          true`)
+
+// dnsOffReport is report, hardn config's with DNS support on, as it is
+// with config.DNSSupport off: no DNS section, and configYML's DNS keys
+// under Not used.
+func dnsOffReport(report string) string {
+	if config.DNSSupport {
+		return report
+	}
+	before, rest, _ := strings.Cut(report, "  DNS ---")
+	_, after, _ := strings.Cut(rest, "\n\n  Auto Updates")
+	return before + "  Auto Updates" + after + "\n  [ ] configureDns         true\n  [ ] nameservers          [\"192.0.2.53\",\"192.0.2.54\"]"
+}
 
 // writeYML writes a hardn.yml holding yml in the test's directory.
 func writeYML(t *testing.T, yml string) string {

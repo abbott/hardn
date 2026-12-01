@@ -19,6 +19,7 @@ import (
 	"github.com/charmbracelet/colorprofile"
 	"github.com/charmbracelet/x/ansi"
 
+	"github.com/abbott/hardn/pkg/config"
 	"github.com/abbott/hardn/pkg/ui/component"
 	"github.com/abbott/hardn/pkg/ui/prompt"
 	"github.com/abbott/hardn/pkg/ui/screen"
@@ -104,6 +105,10 @@ func TestPlayGolden(t *testing.T) {
 		{"dns-failed-save", []string{"dns/failed-save"}, []string{"4", "y", "0"}, exitOK},
 	}
 	for _, tt := range tests {
+		if tt.name == "dns" && !config.DNSSupport {
+			t.Log("skipped play/dns: DNS support is off, and the Configuration group has no DNS Settings item")
+			continue
+		}
 		uitest.Golden(t, "play/"+tt.name, uitest.Core(), func(env term.Env) string {
 			args := append(lookArgs(t, env), tt.args...)
 			code, out, errs, unread := playGallery(tt.lines, args...)

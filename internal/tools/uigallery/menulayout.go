@@ -132,13 +132,13 @@ var mlBars = map[detect.Distro]component.ContextBar{
 // fixture's header and host, its bar or f's distribution's (mlBars);
 // hardn's rows and items.
 func mlMenu(f detect.Facts, reports []engine.Report) screen.MainMenu {
-	vm := screen.MainMenuFixture()
+	vm := mainFixture()
 	if bar, ok := mlBars[f.Platform.Distro]; ok {
 		vm.Context = bar
 	}
 	v := mlView(reports)
 	vm.Risk, vm.Status, vm.Info = v.Risk, v.Status, v.Info
-	vm.Menu.Items = screen.MainMenuItems(f.Proxmox.Installed == detect.Yes, f.Platform.Distro.EL(), f.Elevation.Command())
+	vm.Menu.Items = mainItems(screen.MainMenuItems(f.Proxmox.Installed == detect.Yes, f.Platform.Distro.EL(), f.Elevation.Command()))
 	return vm
 }
 
@@ -310,7 +310,7 @@ func mlMocks() []listMock {
 				{reports: []engine.Report{mlOK(mlFirewall, mlDetail40)}}}
 		}), note: "Details of 35 and 40 cells, made up: no scored row's is this long. At 64 columns a detail after \"+\" has 35 cells; a longer one is cut."},
 		{name: "config-menu", draw: func(_ context.Context, c component.Ctx) (string, error) {
-			return screen.ConfigGroup{}.SubMenu().Render(c), nil
+			return configGroup().SubMenu().Render(c), nil
 		},
 			note: "Main menu 8: hardn.yml, DNS, NTP, Syslog. Kernel Settings is main menu 4."},
 		{name: "el", draw: menu(mlRocky),

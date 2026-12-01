@@ -230,6 +230,9 @@ func TestOutputJSON(t *testing.T) {
 			outcome: output.OutcomeRefused, risk: "lockout", codes: []string{"PLAN_REFUSED", "UFW_NOT_INSTALLED"}, skipped: "firewall.incoming"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
+			if strings.HasPrefix(tc.name, "-r,") {
+				needsDNS(t) // each -r plan here has DNS's change
+			}
 			was := Version
 			t.Cleanup(func() { Version = was })
 			Version = jsonTestVersion
@@ -282,13 +285,13 @@ func TestOutputJSONRefused(t *testing.T) {
 		said string
 	}{
 		{[]string{"-g", "--output", "yaml"}, "hardn: --output yaml is refused: use --output json"},
-		{[]string{"--output", "json"}, "hardn: --output json is refused: it needs one of -c, -d, -w, -g or -r"},
-		{[]string{"-n", "--output", "json"}, "hardn: --output json is refused: it needs one of -c, -d, -w, -g or -r"},
+		{[]string{"--output", "json"}, "hardn: --output json is refused: it needs one of " + operationFlags(true)},
+		{[]string{"-n", "--output", "json"}, "hardn: --output json is refused: it needs one of " + operationFlags(true)},
 		{[]string{"-p", "--output", "json"}, "hardn: -p is refused: run it without --output"},
 		{[]string{"-g", "-p", "--output", "json"}, "hardn: -p is refused: run it without --output"},
 		{[]string{"-v", "--output", "json"}, "hardn: -v is refused: run it without --output"},
-		{[]string{"-g", "-w", "--output", "json"}, "hardn: --output json is refused: it takes one of -c, -d, -w, -g or -r, not several"},
-		{[]string{"-c", "-d", "-u", "carol", "--output", "json"}, "hardn: --output json is refused: it takes one of -c, -d, -w, -g or -r, not several"},
+		{[]string{"-g", "-w", "--output", "json"}, "hardn: --output json is refused: it takes one of " + operationFlags(true) + ", not several"},
+		{[]string{"-c", "-d", "-u", "carol", "--output", "json"}, "hardn: --output json is refused: it takes one of " + operationFlags(true) + ", not several"},
 	} {
 		t.Run(strings.Join(tc.args, " "), func(t *testing.T) {
 			r := runHardn(t, asRoot, tc.args...)

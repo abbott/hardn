@@ -9,9 +9,9 @@
 | [3) Firewall](firewall.md) | `ufw` state, policy, rules, application profiles, and each listening port: open, blocked or local only | installs `ufw`, enables secure defaults (SSH let through, incoming denied, started at boot), disables it, applies profiles, limits repeated SSH connections. On Rocky, Alma, RHEL, CentOS Stream and Oracle: firewalld, without profiles or interfaces. On Proxmox: "View pve-firewall", read only |
 | [4) Kernel](kernel.md) | the kernel's network and kernel settings against hardn's baseline, each with its value and what it means | sets the ones below the baseline in one file, `/etc/sysctl.d/90-hardn.conf`, and at once; puts the earlier values back. [More](kernel.md) |
 | [5) Auto Updates](auto-updates.md) | whether the host updates itself | turns on unattended-upgrades (Debian, Ubuntu), apk-cron and crond (Alpine) or dnf-automatic's security updates (Rocky, Alma, RHEL, CentOS Stream, Oracle); turns off only what hardn turned on. Read only on Proxmox |
-| [6) Run All](run-all.md) | what `hardn.yml` would change | one plan for the user, root login, the firewall, kernel settings, automatic updates, DNS, log forwarding and time servers. Where the firewall and root login both change, root login waits for the next Run All |
+| [6) Run All](run-all.md) | what `hardn.yml` would change | one plan for the user, root login, the firewall, kernel settings, automatic updates, log forwarding and time servers. Where the firewall and root login both change, root login waits for the next Run All |
 | [7) Backup](backup.md) | backups on or off, the backup path, past backup runs | automatic backup of modified configuration files, changes the path |
-| [8) Configuration](configuration.md) | a menu of four screens | nameservers, time servers and log forwarding |
+| [8) Configuration](configuration.md) | a menu of three screens | time servers and log forwarding |
 | [9) System Details](system-details.md) | OS, kernel, the time service and the clock, addresses, listening ports, users, CPU, disk, memory, last logins | nothing |
 | [10) Logs](logs.md) | `/var/log/hardn.log` | nothing |
 
@@ -40,7 +40,7 @@ From 90 days before a release's vendor support ends, the main menu says so, and 
 - **A row that doesn't apply shows why alone**: `Alpine default`, `in a container`.
 - The same on every screen's own row. `hardn check`, the JSON and the Markdown report keep the words "Configured", "Not Configured" and "Not Applicable".
 - **A line starting with `~`** under a row says what else lowers the risk level, or what hardn could not read.
-- **DNS, NTP and Syslog have a row only with a problem**, under the others: the host's value, and the problem under it. For example nameservers that are not `hardn.yml`'s, a clock not in sync, or a syslog server that is unreachable. No time service, and no log forwarding, are a problem only where `hardn.yml` names servers for it. These rows never change the risk level.
+- **NTP and Syslog have a row only with a problem**, under the others: the host's value, and the problem under it. For example a clock not in sync, or a syslog server that is unreachable. No time service, and no log forwarding, are a problem only where `hardn.yml` names servers for it. These rows never change the risk level.
 
 ## The risk level
 
