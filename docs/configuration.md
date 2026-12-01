@@ -150,8 +150,6 @@ Here are the main configuration sections in YAML:
 users:                              # The admins Run All and -c create
   - name: george
 dryRun: false                       # Preview changes without applying them
-enableBackups: true                 # Backup files before modifying them
-backupPath: "/var/backups/hardn"    # Path to store backups
 checkReleases: false                # true: ask GitHub for the latest release's tag
 ```
 
@@ -167,18 +165,6 @@ checkReleases: false                # true: ask GitHub for the latest release's 
 - **The main menu says so.** Beside "Select an option" it shows "Mode Dry run (hardn.yml)", or "(-n)" when the flag set it.
 
 > **Changed in v0.4.0.** `dryRun` used to be ignored: `hardn` ran live whatever the file said. It is now read. A `dryRun: true` an earlier `hardn` wrote now starts a dry run. The main menu's Dry-Run item (6) wrote one to `./hardn.yml`, as did any menu save made under `-n`. If changes are no longer applied, check the file `hardn` names at start for `dryRun: true`. Set it to `false`, or run with `--dry-run=false`. The Dry-Run item is now removed, and Run All no longer turns dry run on or off.
-
-#### `enableBackups` and `backupPath`: the Backup screen
-
-The main menu's Backup (7) shows and changes these two settings.
-
-- **Showing it writes nothing.** With backups on, it used to write a test file to the backup path each time.
-- **Verify Directory writes nothing.** It checks that only root can change the path.
-- **Some paths are refused** as you type them: a relative path, or one under a directory others can change, such as `/tmp`.
-- **Each change is shown first.** Confirm it, and only that setting is saved, in the file `hardn` loaded. Without a loaded file, nothing can be saved.
-- **A path change backs up under the new path**, as does every change after it.
-- **Backups off still keeps what a rollback needs.** Changes from the DNS and Backup screens and `-g` still copy the files they change to the backup path.
-- **Backup Runs lists the backups in the path in use**, newest first. It only reads.
 
 **`logFile` is retired.** hardn always writes and reads `/var/log/hardn.log`. A file that sets `logFile` to another path is still accepted, and hardn warns: "hardn.yml's logFile, <path>, isn't used".
 
