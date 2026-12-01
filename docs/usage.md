@@ -9,11 +9,6 @@
 | 3) NTP Settings | the service that keeps the host's time, whether the clock is in sync, the servers it uses and where each is set | makes that service use `hardn.yml`'s servers in place of its own; puts its own back. [More](#ntp-settings) |
 | 4) Syslog Settings | the host's logger, the syslog servers it sends logs to, by whose file, and the servers `hardn.yml` names | sends every log to `hardn.yml`'s servers over UDP, TCP or TLS; stops only what hardn set. [More](#syslog-settings) |
 
-- **SSH** is root login, password login and the port in one row.
-  - All three set: `+ key-only, no root, port 2020`.
-  - Only the port left on 22: `Partial ~ default port (22)`.
-  - Root or password login not set: the worse of the two and what is off, with `~ Default port (22)` under it where the port is 22.
-  - `hardn check`, the JSON and the report keep the three controls, `ssh.login`, `ssh.auth` and `ssh.port`.
 - **Kernel** is on every host: "6 unset", "6 items applied" once hardn's file sets them, "baseline default" where the host met the baseline as it was, and "in a container" there. It counts 5 points of the [risk level](#the-risk-level).
 
 ### Syslog Settings
