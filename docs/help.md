@@ -1,4 +1,4 @@
-# Using hardn
+# Commands and flags
 
 ## Flags and commands
 
@@ -36,7 +36,7 @@ With no operation flag, `hardn` opens the main menu. Operation flags can be comb
 | `hardn rollback <id>` | Undo that change now, or finish a rollback that stopped partway |
 | `hardn rollback --abandon <id>` | Give up a rollback that can never finish. The host stays as the rollback left it |
 | `hardn rollback --boot` | What hardn's boot unit runs. You don't run it yourself |
-| `hardn system-details` | Print the System Details report. `--output json` prints it as JSON; `--output markdown` prints a [report to hand over](#markdown-report). Save it with `> file` |
+| `hardn system-details` | Print the System Details report. `--output json` prints it as JSON; `--output markdown` prints a [report to hand over](system-details.md#markdown-report). Save it with `> file` |
 
 **On a terminal, and off one (scripts, cron).** Off a terminal, hardn never asks a question.
 
@@ -126,7 +126,7 @@ MAILTO=root
 - **The flag wins.** `-n` turns dry run on, whatever the file says. `--dry-run=false` turns it off for one run, whatever the file says.
 - **Operation flags show their plan** in a dry run, as with `-n`: `-r`, `-c`, `-d`, `-g` and `-w` exit 3 when there are changes. To apply, add `--dry-run=false`.
 - **`hardn confirm` and `hardn rollback` still run** under the file's `dryRun: true`: they keep or undo a change already made. `-n` refuses them.
-- **Set it here, not in the menu.** The menu's saves write `dryRun` as the file had it, never the mode of the session.
+- **Set it in hardn.yml, not in the menu.** The menu's saves write `dryRun` as the file had it, never the mode of the session.
 - **The main menu says so.** Beside "Select an option" it shows "Mode Dry run (hardn.yml)", or "(-n)" when the flag set it.
 
 > **Changed in v0.4.0.** `dryRun` used to be ignored: `hardn` ran live whatever the file said. It is now read. A `dryRun: true` an earlier `hardn` wrote now starts a dry run. The main menu's Dry-Run item (6) wrote one to `./hardn.yml`, as did any menu save made under `-n`. If changes are no longer applied, check the file `hardn` names at start for `dryRun: true`. Set it to `false`, or run with `--dry-run=false`. The Dry-Run item is now removed, and Run All no longer turns dry run on or off.
@@ -151,22 +151,3 @@ Output off a terminal is plain: no colour, no animation, ASCII symbols. `--color
 
 > [!TIP]
 > `TERM=linux`, as under Proxmox VE's `pct console`, gets basic colours and ASCII symbols. Where your terminal can show more, add `[ "$TERM" = linux ] && alias hardn='TERM=xterm-256color LANG=C.UTF-8 hardn'` to `/root/.profile`.
-
-## hardn.yml
-
-hardn reads `users`, `dryRun`, `enableBackups`, `backupPath`, `nameservers`, `sshPort` (the default for Change SSH port), `sshListenAddress` (the addresses sshd listens on), `sshAllowedUsers` (who can log in over SSH), `sshConfigFile` (where hardn's old settings are), `confirmTimeout`, `checkReleases`, `ufwAppProfiles`, `ufwTrustedInterfaces`, `syslogServers`, `ntpServers`, `kernel`, `permitRootLogin` (what Run All sets root login to), and Run All's switches: `enableAutoUpdates`, `enableUfwSshPolicy` and `configureDns`.
-
-```yaml
-users:
-  - name: george
-    sshKeys:
-      - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI... george@example.net"
-nameservers: ["192.0.2.53", "192.0.2.54"]
-enableUfwSshPolicy: true
-configureDns: true
-permitRootLogin: "no"
-confirmTimeout: "5m"
-```
-
-> [!TIP]
-> See [configuration.md](configuration.md) for every key, where hardn looks for the file, and how to keep `HARDN_CONFIG` under sudo. Example: [hardn.yml.example](../hardn.yml.example)
