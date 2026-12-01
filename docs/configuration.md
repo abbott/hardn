@@ -264,19 +264,6 @@ The time servers NTP Settings (main menu `8) Configuration`, then 3) and Run All
 
 What changes on each distribution: [platforms.md](platforms.md#ntp).
 
-### Kernel
-
-```yaml
-kernel: true
-```
-
-`true` puts Kernel Settings (main menu `4) Kernel`) in Run All. Off by default: hardn then sets no kernel setting unless you choose Apply settings on the screen, which works either way.
-
-- Change it under `8) Configuration`, hardn.yml, [Edit a setting](#editing-from-the-menu). Remove settings leaves it: set it to `false` too, or the next Run All applies the settings again.
-- There is no list of settings to skip. To keep one of your own, set it in a file read after hardn's, such as `/etc/sysctl.d/99-sysctl.conf`: hardn shows it and leaves it.
-
-What differs by distribution: [platforms.md](platforms.md#kernel).
-
 ### Feature Toggles
 
 ```yaml

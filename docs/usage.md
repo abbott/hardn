@@ -9,8 +9,6 @@
 | 3) NTP Settings | the service that keeps the host's time, whether the clock is in sync, the servers it uses and where each is set | makes that service use `hardn.yml`'s servers in place of its own; puts its own back. [More](#ntp-settings) |
 | 4) Syslog Settings | the host's logger, the syslog servers it sends logs to, by whose file, and the servers `hardn.yml` names | sends every log to `hardn.yml`'s servers over UDP, TCP or TLS; stops only what hardn set. [More](#syslog-settings) |
 
-- **Kernel** is on every host: "6 unset", "6 items applied" once hardn's file sets them, "baseline default" where the host met the baseline as it was, and "in a container" there. It counts 5 points of the [risk level](#the-risk-level).
-
 ### Syslog Settings
 
 Syslog Settings sends every message the host logs to each syslog server `hardn.yml` names ([`syslogServers`](configuration.md#syslog), one to four). The screen has no form: add the servers under `8) Configuration`, hardn.yml, Edit a setting, or type them in the file.
@@ -35,22 +33,6 @@ NTP Settings shows which service keeps the host's time (chrony, systemd-timesync
 - **hardn's servers are plain NTP.** Where the host's own are authenticated (NTS, Ubuntu 26.04's default), the review says so before you answer.
 - **Clock** is the service's or the kernel's own word, read again after each change. Right after a restart it can read "Not in sync" for a while.
 - **On the main menu** an NTP row shows only with a problem: the clock not in sync, the service not running, servers that are not `hardn.yml`'s, or no time service where `hardn.yml` names servers. It never changes the risk level.
-
-### Kernel Settings
-
-Kernel Settings shows 19 settings of the kernel (sysctl): redirects, source routing, SYN cookies, the reverse-path filter, kernel addresses and the kernel log, address randomizing, process tracing, BPF, and link and `/tmp` protection. Each row has its value, what it means and, below hardn's baseline, what hardn sets. A row reads every network interface and shows the weakest.
-
-- **Apply settings** writes only the settings below the baseline to hardn's own file, `/etc/sysctl.d/90-hardn.conf`, each under the value it had, sets each with `sysctl -w`, and reads each back. If one doesn't take, the file and every value are put back.
-- **Remove settings** deletes the file and sets each earlier value again.
-- **A stricter value is never lowered**, and hardn never changes forwarding or IPv6 router advertisements.
-- **A host that routes** (forwarding on, or a Proxmox VE node) keeps Sending redirects and Reverse-path filter as they are. The rows say why.
-- **A setting another file sets back** after hardn's (`99-sysctl.conf`) is shown with that file's name, and left. That is the way to keep a setting of your own.
-- **With Process tracing set**, `gdb -p` and `strace -p` need root. The review says so before you answer.
-- **In a container** the values are shown and nothing is set: the kernel is the host's.
-- **On Alpine** with the `sysctl` service not enabled, the values are set now and not at boot. The screen says so, with the fix: `rc-update add sysctl boot`.
-- **On the main menu** the Kernel row shows on every host, and counts 5 points of the risk level. **In Run All** only with [`kernel: true`](configuration.md#kernel) in `hardn.yml`.
-
-What differs by distribution: [platforms.md](platforms.md#kernel).
 
 ## Flags and commands
 
