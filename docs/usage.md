@@ -9,31 +9,6 @@
 | 3) NTP Settings | the service that keeps the host's time, whether the clock is in sync, the servers it uses and where each is set | makes that service use `hardn.yml`'s servers in place of its own; puts its own back. [More](#ntp-settings) |
 | 4) Syslog Settings | the host's logger, the syslog servers it sends logs to, by whose file, and the servers `hardn.yml` names | sends every log to `hardn.yml`'s servers over UDP, TCP or TLS; stops only what hardn set. [More](#syslog-settings) |
 
-### Syslog Settings
-
-Syslog Settings sends every message the host logs to each syslog server `hardn.yml` names ([`syslogServers`](configuration.md#syslog), one to four). The screen has no form: add the servers under `8) Configuration`, hardn.yml, Edit a setting, or type them in the file.
-
-- **Set servers** makes hardn's own file, `/etc/rsyslog.d/60-hardn-forward.conf`, hold exactly `hardn.yml`'s list, has rsyslogd check it (`rsyslogd -N1`), restarts rsyslog, then logs one line, `log forwarding set`, for you to find on each server. Adding or removing a server is the same one change. A failed check or restart puts everything back. On a host with journald alone it installs rsyslog first (not on Proxmox, where hardn installs no package); for TLS, `rsyslog-gnutls`. On Alpine it adds one `-R <server>:<port>` for each server, and `-L`, to busybox syslogd's options.
-- **A list hardn can't set whole is refused**, before anything is asked: an entry that is not valid, a CA file that is not there, a TCP or TLS server on Alpine.
-- **Stop forwarding** takes out every server hardn set, and nothing else, and restarts the logger. rsyslog stays installed.
-- **Servers set by a file hardn didn't write are shown, never changed.** Set servers is then unavailable.
-- **Each Server row** ends in its connection: Open, or unreachable, for TCP and TLS. The host can't know what the server received: look for the test line there. UDP has no connection: its row says losses are unseen.
-- **One server unreachable makes the row Partial**, "1 of 3 unreachable". Where two servers given by name share a port and one connection is open, hardn can say how many are open, not which: "1 of 2 open".
-- **On the main menu** a Syslog row shows only with a problem: a server unreachable, servers that are not `hardn.yml`'s, settings hardn can't read, or no forwarding where `hardn.yml` names a server. It never changes the risk level.
-- It forwards the host's logs, not hardn's audit log (`/var/log/hardn/audit.jsonl`).
-
-### NTP Settings
-
-NTP Settings shows which service keeps the host's time (chrony, systemd-timesyncd, or busybox ntpd on Alpine), whether it runs, whether the clock is in sync and to which server. It sets the servers `hardn.yml` names ([`ntpServers`](configuration.md#ntp)) on that service. The screen has no form: add the servers under `8) Configuration`, hardn.yml, Edit a setting, or type them in the file.
-
-- **Set servers** makes the service use your servers in place of its own. Servers handed out by DHCP stay. What is written differs by service: [platforms.md](platforms.md#ntp).
-- **Remove servers** undoes only what hardn set: the host's own servers are used again, each file as it was.
-- **hardn installs, starts and swaps no time service.** With none, or one that is not running, Set servers is unavailable. In a container it is too: the host keeps the time.
-- **Servers set by a file hardn didn't write are shown, never changed.** Set servers is then unavailable.
-- **hardn's servers are plain NTP.** Where the host's own are authenticated (NTS, Ubuntu 26.04's default), the review says so before you answer.
-- **Clock** is the service's or the kernel's own word, read again after each change. Right after a restart it can read "Not in sync" for a while.
-- **On the main menu** an NTP row shows only with a problem: the clock not in sync, the service not running, servers that are not `hardn.yml`'s, or no time service where `hardn.yml` names servers. It never changes the risk level.
-
 ## Flags and commands
 
 `hardn` needs root, except `-p` alone, `--version`, `--help`, `completion`, `config` and `system-details`. Run it with `sudo hardn` or `doas hardn`.

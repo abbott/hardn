@@ -203,45 +203,6 @@ Off, the default where no one answered, hardn makes no network request. On, the 
 - **`dryRun: true` in hardn.yml doesn't stop the question**, and the answer is still written to the file.
 - **If `/var/lib/hardn` can't be written, hardn doesn't ask.** It couldn't keep the answer.
 
-### Syslog
-
-```yaml
-syslogServers:
-  - server: "192.0.2.50"            # IPv4 address or name
-    port: 514                       # default 514; 6514 for tls
-    protocol: tcp                   # udp, tcp or tls; default tcp
-  - server: "logs.example.net"
-    protocol: tls
-    caFile: "/etc/ssl/example-ca.pem" # tls only
-```
-
-The syslog servers Syslog Settings (main menu `8) Configuration`, then 4) and Run All send the host's logs to: one to four, each sent every message. Nothing is set by default: with no list, or an empty one, hardn changes nothing.
-
-- **`server`** is an IPv4 address or a host name. An IPv6 address isn't set yet.
-- **`protocol`** is `udp`, `tcp` or `tls`, in lower case, and may differ from server to server. UDP and TCP are not encrypted, and UDP doesn't notice a lost message. On Alpine only `udp` is set: busybox syslogd has no other.
-- **`tls`** needs the server's name, as its certificate has it, and **`caFile`**: the CA's certificate, a file already on the host, each TLS server's own. hardn checks the server's certificate against it and sends no client certificate.
-- **A list hardn doesn't accept is refused whole**, saying which entry ("server 2: port is not between 1 and 65535"), and nothing is written. That is more than four servers, a block with no `server`, the same address and port twice (whatever the protocol), or a value that is not plain: only letters, digits, dots and hyphens in `server`, and letters, digits and `._+-/` in `caFile`. One TCP or TLS server on Alpine, or one missing CA file, refuses the list too: hardn never sets part of it.
-- **Each server has its own queue**, in memory, so that one that is away does not hold up the others or the host's own log files: rsyslog keeps retrying it, and drops that server's messages once the queue is full.
-- Edit the list under `8) Configuration`, hardn.yml, [Edit a setting](#editing-from-the-menu). Stop forwarding leaves it: remove the servers too, or the next Run All sets them again.
-
-What changes on each distribution: [platforms.md](platforms.md#syslog).
-
-### NTP
-
-```yaml
-ntpServers:
-  - "192.0.2.10"
-  - "192.0.2.11"
-```
-
-The time servers NTP Settings (main menu `8) Configuration`, then 3) and Run All set on the host's time service, in place of its own. Nothing is set by default: with none, hardn changes nothing.
-
-- **One to four servers**, each an IPv4 address or a host name, in the order the service is given them. An IPv6 address isn't set yet. A name needs DNS before the clock is set.
-- **A value hardn doesn't accept is refused**, and nothing is written: the names go into the service's settings, so only letters, digits, dots and hyphens. No options (`prefer`, `nts`): hardn writes plain NTP servers.
-- Edit the list under `8) Configuration`, hardn.yml, [Edit a setting](#editing-from-the-menu). Remove servers leaves it: take the servers out too, or the next Run All sets them again.
-
-What changes on each distribution: [platforms.md](platforms.md#ntp).
-
 **`ufwAllowedPorts`, `enableAppArmor` and `enableLynis` aren't used.** Where hardn.yml sets one to other than its default, hardn warns, such as "hardn.yml's enableLynis isn't used".
 
 ## Configuration Recommendations
