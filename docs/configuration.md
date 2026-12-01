@@ -168,14 +168,6 @@ checkReleases: false                # true: ask GitHub for the latest release's 
 
 **`logFile` is retired.** hardn always writes and reads `/var/log/hardn.log`. A file that sets `logFile` to another path is still accepted, and hardn warns: "hardn.yml's logFile, <path>, isn't used".
 
-#### `confirmTimeout`: the time to confirm
-
-```yaml
-confirmTimeout: "3m"                # seconds, such as 300, or a duration
-```
-
-A change that could lock you out rolls back unless `sudo hardn confirm` keeps it within this time. It is 3 minutes when unset; less than 60 seconds is refused. `--confirm-timeout` wins over it.
-
 #### `checkReleases`: new releases
 
 ```yaml
