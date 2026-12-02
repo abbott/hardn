@@ -1,4 +1,4 @@
-# Syslog and NTP
+# NTP and Syslog
 
 ## Syslog Settings
 
