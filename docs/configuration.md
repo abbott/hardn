@@ -7,8 +7,8 @@ This document explains how to configure `hardn`, the simple hardening tool for L
 | Option | Displays | Configures |
 |---|---|---|
 | 1) hardn.yml | which `hardn.yml` hardn read and each key's value | `hardn.yml` alone: Edit a setting saves one key, after showing the lines that change. [More](#editing-from-the-menu) |
-| [2) NTP Settings](syslog-ntp.md#ntp-settings) | the service that keeps the host's time, whether the clock is in sync, the servers it uses and where each is set | makes that service use `hardn.yml`'s servers in place of its own; puts its own back. [More](syslog-ntp.md#ntp-settings) |
-| [3) Syslog Settings](syslog-ntp.md#syslog-settings) | the host's logger, the syslog servers it sends logs to, by whose file, and the servers `hardn.yml` names | sends every log to `hardn.yml`'s servers over UDP, TCP or TLS; stops only what hardn set. [More](syslog-ntp.md#syslog-settings) |
+| [2) NTP Settings](ntp-syslog.md#ntp-settings) | the service that keeps the host's time, whether the clock is in sync, the servers it uses and where each is set | makes that service use `hardn.yml`'s servers in place of its own; puts its own back. [More](ntp-syslog.md#ntp-settings) |
+| [3) Syslog Settings](ntp-syslog.md#syslog-settings) | the host's logger, the syslog servers it sends logs to, by whose file, and the servers `hardn.yml` names | sends every log to `hardn.yml`'s servers over UDP, TCP or TLS; stops only what hardn set. [More](ntp-syslog.md#syslog-settings) |
 
 ## Configuration File Locations
 
@@ -33,7 +33,7 @@ On first run, `hardn` will offer to create a default configuration file interact
 
 Say yes and it asks seven things: a username, the SSH port, automatic updates, an SSH key, an NTP server, a syslog server (then its protocol), and last "Check for new hardn releases, once a day? [Y/n]:", Enter yes. The file it writes holds `checkReleases` either way. The username and the key are written as one entry of [`users`](users.md#yml); a key with no username isn't saved.
 
-The NTP and syslog questions take one server each, and Enter skips them. The syslog server is `host` or `host:port`, port 514 (6514 for TLS) unless given. Its protocol is asked next: udp, tcp or tls, Enter tcp; tls asks a CA file and is refused without one. An answer hardn can't set, such as an IPv6 address, is refused and asked again. The answers only fill [`ntpServers`](syslog-ntp.md#ntp) and [`syslogServers`](syslog-ntp.md#syslog): Run All sets them, or Set servers on each screen. On Alpine's default logger a TCP server is refused when it is set: answer udp. At the main menu, say no and it asks that one question next, when it is due: see [`checkReleases`](#checkreleases-new-releases).
+The NTP and syslog questions take one server each, and Enter skips them. The syslog server is `host` or `host:port`, port 514 (6514 for TLS) unless given. Its protocol is asked next: udp, tcp or tls, Enter tcp; tls asks a CA file and is refused without one. An answer hardn can't set, such as an IPv6 address, is refused and asked again. The answers only fill [`ntpServers`](ntp-syslog.md#ntp) and [`syslogServers`](ntp-syslog.md#syslog): Run All sets them, or Set servers on each screen. On Alpine's default logger a TCP server is refused when it is set: answer udp. At the main menu, say no and it asks that one question next, when it is due: see [`checkReleases`](#checkreleases-new-releases).
 
 ### 2. Manual Creation
 
@@ -156,7 +156,7 @@ For a complete list of configuration options, see the example configuration file
 | `kernel` | [Kernel](kernel.md#yml) |
 | `enableAutoUpdates`, `enableUfwSshPolicy` | [Run All](run-all.md#yml) |
 | `enableBackups`, `backupPath` | [Backup](backup.md#yml) |
-| `syslogServers`, `ntpServers` | [Syslog and NTP](syslog-ntp.md#yml) |
+| `syslogServers`, `ntpServers` | [NTP and Syslog](ntp-syslog.md#yml) |
 | `confirmTimeout` | [Safeguards](safeguards.md#yml) |
 | `dryRun` | [Dry run](help.md#dry-run) |
 | `checkReleases` | [below](#checkreleases-new-releases) |
