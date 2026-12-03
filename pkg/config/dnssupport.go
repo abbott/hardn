@@ -1,11 +1,17 @@
 package config
 
-import "strings"
+import (
+	"slices"
+	"strings"
+
+	"go.yaml.in/yaml/v3"
+)
 
 // DNSSupport: DISABLED 2026-11-30. Flip to true to restore. It is hardn's
 // DNS support: the DNS Settings screen, -g, Run All's DNS row, hardn.yml's
 // configureDns and nameservers, and the nameservers in the status, hardn
-// check and the Ansible collection's dns control. It is off because setting
+// check and the Ansible collection's dns control, and the DNS keys in the
+// hardn.yml the first-run save writes (withoutDNSKeys). It is off because setting
 // nameservers is a network function, not hardening. Every gate reads this
 // one flag; the code, tests and goldens behind it stay. The Ansible
 // collection has no switch: its dns control fails on -g's refusal.
@@ -31,6 +37,21 @@ func retiredKeys() []retiredKey {
 		return retired
 	}
 	return append(retired[:len(retired):len(retired)], dnsKeys...)
+}
+
+// withoutDNSKeys takes hardn.yml's DNS keys out of n, the mapping SaveConfig
+// writes, while DNSSupport is off: the first-run save writes neither.
+func withoutDNSKeys(n *yaml.Node) {
+	if DNSSupport || n.Kind != yaml.MappingNode {
+		return
+	}
+	for i := 0; i+1 < len(n.Content); {
+		if k := n.Content[i].Value; slices.ContainsFunc(dnsKeys, func(r retiredKey) bool { return r.name == k }) {
+			n.Content = slices.Delete(n.Content, i, i+2)
+			continue
+		}
+		i += 2
+	}
 }
 
 // Example is the example configuration hardn writes: ExampleConfigContent,

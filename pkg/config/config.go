@@ -747,7 +747,12 @@ func SaveConfig(config *Config, filePath string) error {
 		saved.LogFile = ""
 	}
 
-	data, err := yaml.Marshal(&saved)
+	var n yaml.Node
+	if err := n.Encode(&saved); err != nil {
+		return fmt.Errorf("failed to marshal config to YAML: %w", err)
+	}
+	withoutDNSKeys(&n)
+	data, err := yaml.Marshal(&n)
 	if err != nil {
 		return fmt.Errorf("failed to marshal config to YAML: %w", err)
 	}
