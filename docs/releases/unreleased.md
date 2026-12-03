@@ -53,3 +53,7 @@
 - **`-g` is refused**: "DNS support is off.", exit 2. So is the Ansible collection's `dns` control.
 - **Hosts hardn already configured keep their resolver files.** hardn no longer reads or changes them.
 - **Configuration's NTP Settings and Syslog Settings are items 2 and 3.** Edit a setting's items after `enableUfwSshPolicy` are one lower.
+
+## Fixed
+
+- **On Ubuntu 22.04 a change that could lock you out failed at hardn's boot unit.** Fixed.

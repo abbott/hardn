@@ -123,6 +123,9 @@ var lastRunUnits = []string{"apt-daily-upgrade.service", "apt-daily.service", "d
 // listeners (sshd.ReadEffective), or the state and last start of apt's
 // services (updates.showService): queries, which change no unit.
 func systemctl(args []string) bool {
+	if slices.Equal(args, []string{"--version"}) { // detect.ReadSystemdVersion
+		return true
+	}
 	if slices.Equal(args, []string{"show", "-p", "Listen", "ssh.socket"}) {
 		return true
 	}

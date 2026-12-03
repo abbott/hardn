@@ -649,7 +649,7 @@ var stateDirs = []string{revert.DefaultDir, "/run/hardn", backup.DefaultPath}
 // lists as pkg/host/dns asks them (dns and domain with nothing after:
 // given a link and values they set the link's), visudo's and doas -C's checks, the
 // boot unit's checks (systemd-analyze verify, sh -n) on its copy, and
-// detect's questions (sudo --version, dpkg-query), and the package tools'
+// detect's questions (sudo --version, systemctl --version, dpkg-query), and the package tools'
 // simulations and reads (apt-get install -s, apk add --simulate, apk info),
 // sshd's log as sshd.ReadAccepted reads it (journalctl -u), and the time
 // service's state and the clock's (timedatectl, chronyc tracking, busybox
@@ -676,7 +676,7 @@ func reads(argv []string) bool {
 	case "journalctl": // a unit's lines: -u, or systemd's own about it (UNIT=, the Auto Updates' last run)
 		return slices.Contains(argv, "-u") || slices.ContainsFunc(argv, func(a string) bool { return strings.HasPrefix(a, "UNIT=") })
 	case "systemctl":
-		return slices.Contains([]string{"is-active", "is-enabled", "show", "list-timers"}, argv[1])
+		return slices.Contains([]string{"is-active", "is-enabled", "show", "list-timers", "--version"}, argv[1])
 	case "sh":
 		return len(argv) > 1 && argv[1] == "-n"
 	case "ip": // the route back to the session's client (ufw.RouteDev); the host's addresses (reload.ReadAddrs)

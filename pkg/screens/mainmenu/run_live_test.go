@@ -221,7 +221,7 @@ const (
 // updates on, the last run's (apt-config dump Dir and the check's dump
 // again, aptconf.Read's, for the file that turns updates on; systemctl
 // show, then the journal: no start since boot).
-var statusRuns = map[string]int{"debian13": 36, "ubuntu2604": 40, "alpine324": 15, "pve9": 19, "hardened": 40}
+var statusRuns = map[string]int{"debian13": 37, "ubuntu2604": 41, "alpine324": 15, "pve9": 20, "hardened": 41}
 
 // statusDNSRuns are those of statusRuns that are the DNS check's, which
 // does not run with config.DNSSupport off.
@@ -230,7 +230,7 @@ var statusDNSRuns = map[string]int{"debian13": 1, "ubuntu2604": 3, "pve9": 1, "h
 // queries are the commands a status may run, by their first words: each
 // only reads (_internal/docs/engineering/engine/vmcheck.md §2.5 has each one's arguments).
 var queries = []string{"sshd -T", "/usr/sbin/sshd -T", "systemctl is-active", "systemctl is-enabled", "systemctl show",
-	"ss -Htln", "ufw status", "apt-config dump", "dpkg-query --show", "sudo --version", "visudo -c", "doas -C",
+	"ss -Htln", "ufw status", "apt-config dump", "dpkg-query --show", "sudo --version", "systemctl --version", "visudo -c", "doas -C",
 	"ip -4", "apk info", "rc-service crond", "resolvectl --no-pager", "journalctl -o short-iso",
 	// The NTP row's (pkg/host/timesync).
 	"chronyc -N tracking", "timedatectl show", "rc-service ntpd status", "busybox adjtimex"}
@@ -437,6 +437,9 @@ func loadStatusHost(t *testing.T, name string) (*hostfake.System, host.System) {
 		}
 		f.Respond(r, c.Argv[0], c.Argv[1:]...)
 	}
+	// detect.ReadSystemdVersion's question, which the fixtures predate: no
+	// version, as before hardn read one.
+	f.Respond(hostfake.Response{}, "systemctl", "--version")
 	return f, setuidHost{f, x.Setuid}
 }
 

@@ -860,6 +860,8 @@ func (h *fakeHost) systemctl(argv []string) (hostfake.Response, bool) {
 		return hostfake.Response{Stdout: no + "\n", ExitCode: code}
 	}
 	switch cmd := strings.Join(argv, " "); {
+	case cmd == "systemctl --version": // detect.ReadSystemdVersion: no version, so hardn plans as it did before it read one
+		return hostfake.Response{}, true
 	case cmd == "systemctl is-active ssh.service": // running on every systemd host, by itself or socket-activated
 		return hostfake.Response{Stdout: "active\n"}, true
 	case cmd == "systemctl is-enabled ssh.service":

@@ -89,6 +89,9 @@ func Detect(ctx context.Context, sys host.System) (Facts, error) {
 	}
 	f.Platform = Classify(f.OS, f.Proxmox, f.Custom)
 	f.Init = DetectInit(ctx, sys)
+	if f.Init.Kind == Systemd && f.Init.Running == Yes {
+		f.Init.SystemdVersion = ReadSystemdVersion(ctx, sys)
+	}
 	f.SSH = DetectSSH(ctx, sys, f.Init)
 	f.Elevation = DetectElevation(ctx, sys)
 	if err := ctx.Err(); err != nil {

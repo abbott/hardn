@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"strconv"
 	"strings"
 
 	"github.com/abbott/hardn/pkg/host"
@@ -44,7 +45,35 @@ type Init struct {
 	// without it), Unknown when Kind is.
 	Running Tri
 	Source  string // the path that decided Kind
-	Err     error
+	// SystemdVersion is systemd's version as a number, from the first line
+	// of "systemctl --version" ("systemd 249 (249.11-0ubuntu3.23)"): 0 when
+	// unread or unparsable, or not systemd. Detect fills it.
+	SystemdVersion int
+	Err            error
+}
+
+// ReadSystemdVersion asks systemctl for systemd's version: 0 when it cannot
+// be read or parsed.
+func ReadSystemdVersion(ctx context.Context, sys host.System) int {
+	res, err := sys.Run(ctx, "systemctl", "--version")
+	if err != nil || res.ExitCode != 0 {
+		return 0
+	}
+	return ParseSystemdVersion(firstLine(res.Stdout))
+}
+
+// ParseSystemdVersion reads the number after "systemd " in line: 0 when
+// there is none.
+func ParseSystemdVersion(line string) int {
+	f := strings.Fields(line)
+	if len(f) < 2 || f[0] != "systemd" {
+		return 0
+	}
+	n, err := strconv.Atoi(f[1])
+	if err != nil || n < 1 {
+		return 0
+	}
+	return n
 }
 
 // DetectInit tells systemd from OpenRC by their run directories, then by an
