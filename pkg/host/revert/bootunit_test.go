@@ -21,6 +21,33 @@ import (
 // workDir is the run directory a boot unit's copy is checked in.
 const workDir = DefaultRunDir + "/" + testID
 
+// TestPlanBootUnitCheck: systemd 249 and before have no
+// --recursive-errors, so the check is plain verify there; 250 and later,
+// and an unknown version (0), keep the option. Data is the same for each.
+func TestPlanBootUnitCheck(t *testing.T) {
+	want, _ := PlanBootUnit(systemd, testHardn)
+	for _, tt := range []struct {
+		version int
+		check   string
+	}{
+		{0, "systemd-analyze verify --recursive-errors=no"},
+		{1, "systemd-analyze verify"},
+		{249, "systemd-analyze verify"},
+		{250, "systemd-analyze verify --recursive-errors=no"},
+		{257, "systemd-analyze verify --recursive-errors=no"},
+	} {
+		in := systemd
+		in.SystemdVersion = tt.version
+		u, err := PlanBootUnit(in, testHardn)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := strings.Join(u.Check, " "); got != tt.check || !bytes.Equal(u.Data, want.Data) {
+			t.Errorf("systemd %d: check %q, want %q; data same %v", tt.version, got, tt.check, bytes.Equal(u.Data, want.Data))
+		}
+	}
+}
+
 // The boot unit and the boot script are pinned byte for byte
 // (testdata/hardn-boot.service, testdata/hardn-boot.openrc; after an
 // intended change: go test ./pkg/host/revert -run TestPlanBootUnit -update,

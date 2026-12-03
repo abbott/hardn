@@ -47,7 +47,11 @@ type BootUnit struct {
 	// Check validates a copy of Data, whose path is appended:
 	// systemd-analyze verify, failing on a warning about this unit alone
 	// (--recursive-errors=no; without it verify exits 0 whatever it
-	// warns), or sh -n (the script's syntax).
+	// warns), or sh -n (the script's syntax). systemd 249 has no
+	// --recursive-errors (it came in 250) and refuses it, so on 249 and
+	// before Check is plain verify: measured on Ubuntu 22.04 (249.11), it
+	// fails on this unit's own errors (a missing ExecStart) and not on
+	// other units' warnings.
 	Check   []string
 	Enable  []string
 	Disable []string
@@ -144,7 +148,8 @@ func unquoted(p string) bool {
 // rollback --boot` at boot on init system in: hardn-boot.service in
 // /etc/systemd/system, enabled for multi-user.target with `systemctl
 // --no-reload enable` (no daemon-reload now: systemd reads it at the next
-// boot), checked with systemd-analyze verify --recursive-errors=no; or
+// boot), checked with systemd-analyze verify --recursive-errors=no (plain
+// verify on systemd 249 and before, in.SystemdVersion 1 to 249); or
 // /etc/init.d/hardn-boot in
 // the default runlevel (rc-update add), checked with sh -n. hardn is the
 // binary the revert timer runs (Options.Hardn). An init system that is not
@@ -160,8 +165,12 @@ func PlanBootUnit(in detect.Init, hardn string) (BootUnit, error) {
 	switch in.Kind {
 	case detect.Systemd:
 		name := BootUnitName + ".service"
+		check := []string{"systemd-analyze", "verify", "--recursive-errors=no"}
+		if in.SystemdVersion >= 1 && in.SystemdVersion <= 249 {
+			check = check[:2]
+		}
 		return BootUnit{Init: detect.Systemd, Path: SystemdUnitDir + "/" + name, Data: fmt.Appendf(nil, systemdBootUnit, hardn), Mode: 0o644,
-			Link: SystemdWants + "/" + name, Check: []string{"systemd-analyze", "verify", "--recursive-errors=no"},
+			Link: SystemdWants + "/" + name, Check: check,
 			Enable:  []string{"systemctl", "--no-reload", "enable", name},
 			Disable: []string{"systemctl", "--no-reload", "disable", name},
 			Reload:  []string{"systemctl", "daemon-reload"}}, nil

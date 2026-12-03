@@ -107,6 +107,7 @@ var readOnlyRuns = map[string]bool{
 	"systemctl\x00is-enabled\x00sshd.service": true,
 	"systemctl\x00is-active\x00sshd.service":  true,
 	"sudo\x00--version":                       true,
+	"systemctl\x00--version":                  true,
 }
 
 // readOnly fails t when f recorded anything but a read, or a command that is

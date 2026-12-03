@@ -24,6 +24,12 @@ var alpine324 = detect.Facts{
 	Init:     detect.Init{Kind: detect.OpenRC, Running: detect.Yes, Source: detect.OpenRCRunDir},
 }
 
+// ubuntu2204 is a systemd 249 host.
+var ubuntu2204 = detect.Facts{
+	Platform: detect.Platform{Distro: detect.DistroUbuntu, Version: "22.04", Support: detect.Supported},
+	Init:     detect.Init{Kind: detect.Systemd, Running: detect.Yes, Source: detect.SystemdRunDir, SystemdVersion: 249},
+}
+
 // portControl is a lockout-risk control with one firewall change.
 func portControl() Control {
 	return &stub{id: "example.port", title: "Port", changes: []Change{
@@ -52,6 +58,9 @@ func TestBootUnitPlanned(t *testing.T) {
 		armed string // the first command or start of Arm
 	}{
 		{"systemd", debian13, []string{"systemd-analyze verify --recursive-errors=no /run/hardn/<id>/hardn-boot.service",
+			"systemctl --no-reload enable hardn-boot.service"}, "systemd-run"},
+		// systemd 249 (Ubuntu 22.04) has no --recursive-errors: plain verify.
+		{"systemd 249", ubuntu2204, []string{"systemd-analyze verify /run/hardn/<id>/hardn-boot.service",
 			"systemctl --no-reload enable hardn-boot.service"}, "systemd-run"},
 		{"OpenRC", alpine324, []string{"sh -n /run/hardn/<id>/hardn-boot", "rc-update add hardn-boot default"}, "/bin/sh"},
 	} {

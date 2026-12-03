@@ -110,6 +110,9 @@ func loadHost(t *testing.T, name string) (*hostfake.System, host.System) {
 		}
 		f.Respond(r, c.Argv[0], c.Argv[1:]...)
 	}
+	// detect.ReadSystemdVersion's question, which the fixtures predate: no
+	// version, as before hardn read one.
+	f.Respond(hostfake.Response{}, "systemctl", "--version")
 	return f, setuidSys{f, x.Setuid}
 }
 
