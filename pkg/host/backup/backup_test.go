@@ -194,6 +194,9 @@ func TestBackupModes(t *testing.T) {
 	if res.Entry.File.Backup != "0001-hardn.yml" {
 		t.Errorf("copy named %q, want 0001-hardn.yml", res.Entry.File.Backup)
 	}
+	if run.Len() != 1 || res.Entry.Seq != run.Len() {
+		t.Errorf("Len = %d after one backup, seq %d", run.Len(), res.Entry.Seq)
+	}
 	m := run.Manifest()
 	m.Entries[0].File.SHA256 = "changed by the caller"
 	if got := run.Manifest().Entries[0].File.SHA256; got == m.Entries[0].File.SHA256 {

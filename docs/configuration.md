@@ -9,6 +9,7 @@ This document explains how to configure `hardn`, the simple hardening tool for L
 | 1) hardn.yml | which `hardn.yml` hardn read and each key's value | `hardn.yml` alone: Edit a setting saves one key, after showing the lines that change. [More](#editing-from-the-menu) |
 | [2) NTP Settings](ntp-syslog.md#ntp-settings) | the service that keeps the host's time, whether the clock is in sync, the servers it uses and where each is set | makes that service use `hardn.yml`'s servers in place of its own; puts its own back. [More](ntp-syslog.md#ntp-settings) |
 | [3) Syslog Settings](ntp-syslog.md#syslog-settings) | the host's logger, the syslog servers it sends logs to, by whose file, and the servers `hardn.yml` names | sends every log to `hardn.yml`'s servers over UDP, TCP or TLS; stops only what hardn set. [More](ntp-syslog.md#syslog-settings) |
+| [4) Changed Files](#changed-files) | the files hardn created and the existing files it edited, under the menu item that wrote them | nothing |
 
 ## Configuration File Locations
 
@@ -71,6 +72,17 @@ If you decline, hardn goes on with its defaults and writes no hardn.yml. A live 
 - **`-n` is never saved.** In a dry run the lines are shown and nothing is written.
 - **With no hardn.yml there is nothing to edit:** start hardn again to create one.
 - **On Alpine,** where the logger is busybox syslogd, a TCP or TLS syslog server gets a line saying it is UDP only, and to use Change protocol.
+
+## Changed Files
+
+`Configuration`, then `Changed Files` lists the files hardn has written on this host:
+
+- **Created by hardn:** files that weren't there before, such as `/etc/sysctl.d/90-hardn.conf`.
+- **Edited by hardn:** existing files it changed, such as `/etc/chrony/chrony.conf`.
+- **Each file is under the menu item that last wrote it.** A file hardn removed, or put back as it was, isn't listed.
+- **hardn's own files aren't listed:** [files.md](files.md#hardns-own-files). Nor are a package's own files.
+- **The list starts with this release.** Files written by earlier releases aren't on it.
+- **It only reads** `/var/lib/hardn/files.json`. A change that is rolled back takes its files off the list.
 
 ## Environment Variable
 

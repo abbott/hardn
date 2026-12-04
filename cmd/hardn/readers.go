@@ -30,6 +30,7 @@ import (
 	"github.com/abbott/hardn/pkg/host/detect"
 	"github.com/abbott/hardn/pkg/host/revert"
 	"github.com/abbott/hardn/pkg/output"
+	"github.com/abbott/hardn/pkg/screens/changedfiles"
 	configscreen "github.com/abbott/hardn/pkg/screens/config"
 	"github.com/abbott/hardn/pkg/screens/logs"
 	"github.com/abbott/hardn/pkg/screens/mainmenu"
@@ -92,7 +93,8 @@ var configGroupRun = configscreen.RunGroup
 // back (nil) or quits (nav.ErrQuit), or the input ends (prompt.ErrAborted). Its
 // items are the hardn.yml screen (runConfigScreen), DNS Settings (dns.go),
 // NTP Settings (timesync.go) and Syslog Settings (logforward.go), each on c,
-// the configuration the main menu holds, and each returning to the group.
+// the configuration the main menu holds, and Changed Files
+// (runChangedFilesScreen), each returning to the group.
 func runConfigGroup(ctx context.Context, c *config.Config, found config.Found) error {
 	return configGroupRun(ctx, configscreen.GroupOptions{
 		Prompter:      readerPrompter(),
@@ -100,7 +102,17 @@ func runConfigGroup(ctx context.Context, c *config.Config, found config.Found) e
 		DNS:           func() error { return runDNSScreen(ctx, c) },
 		TimeSync:      func() error { return runTimeSyncScreen(ctx, c) },
 		LogForwarding: func() error { return runLogForwardScreen(ctx, c) },
+		ChangedFiles:  func() error { return runChangedFilesScreen(ctx) },
 	})
+}
+
+// changedFilesRun is the Changed Files screen's Run, a seam for the tests.
+var changedFilesRun = changedfiles.Run
+
+// runChangedFilesScreen is the group's Changed Files item: the files list in
+// /var/lib/hardn, read on a host with no run log, as System Details reads.
+func runChangedFilesScreen(ctx context.Context) error {
+	return changedFilesRun(ctx, changedfiles.Options{Prompter: readerPrompter(), System: readerHost()})
 }
 
 // configRun is the hardn.yml screen's Run, a seam for the tests.

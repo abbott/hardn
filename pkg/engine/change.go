@@ -176,6 +176,10 @@ type Change struct {
 	// Apply runs, so the rollback restores it. Two changes of one plan
 	// that back up the same file are ErrConflict.
 	Backups []string
+	// NotListed are those of Backups that a package brings, not hardn
+	// (the package install's files): the files list (files.go) leaves them
+	// out. Each must be in Backups.
+	NotListed []string
 	// Resources name what the change's plan read of the host, and what
 	// its apply changes, that another control's change in the same plan
 	// could change under it: "sshd" (sshd's files and listeners), "ufw"
@@ -326,6 +330,11 @@ func (c Change) check(plans map[string]revert.PlanRollback) error {
 	for i, p := range c.Backups {
 		if !filepath.IsAbs(p) || filepath.Clean(p) != p || slices.Contains(c.Backups[:i], p) {
 			return bad("backup %q: absolute, clean, once", p)
+		}
+	}
+	for i, p := range c.NotListed {
+		if !slices.Contains(c.Backups, p) || slices.Contains(c.NotListed[:i], p) {
+			return bad("notListed %q: one of its backups, once", p)
 		}
 	}
 	for i, r := range c.Resources {

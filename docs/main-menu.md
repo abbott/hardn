@@ -11,7 +11,7 @@
 | [5) Auto Updates](auto-updates.md) | whether the host updates itself | turns on unattended-upgrades (Debian, Ubuntu), apk-cron and crond (Alpine) or dnf-automatic's security updates (Rocky, Alma, RHEL, CentOS Stream, Oracle); turns off only what hardn turned on. Read only on Proxmox |
 | [6) Run All](run-all.md) | what `hardn.yml` would change | one plan for the user, root login, the firewall, kernel settings, automatic updates, log forwarding and time servers. Where the firewall and root login both change, root login waits for the next Run All |
 | [7) Backup](backup.md) | backups on or off, the backup path, past backup runs | automatic backup of modified configuration files, changes the path |
-| [8) Configuration](configuration.md) | a menu of three screens | time servers and log forwarding |
+| [8) Configuration](configuration.md) | a menu of four screens | time servers and log forwarding |
 | [9) System Details](system-details.md) | OS, kernel, the time service and the clock, addresses, listening ports, users, CPU, disk, memory, last logins | nothing |
 | [10) Logs](logs.md) | `/var/log/hardn.log` | nothing |
 

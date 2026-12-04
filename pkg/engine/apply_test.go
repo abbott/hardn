@@ -277,7 +277,7 @@ func TestFailureRollsBack(t *testing.T) {
 			reloadBack + "\n" + delete2020},
 		{"MarkApplied", func(h *testHost, _ *portPlan, _ context.CancelFunc) {
 			h.AddDir("/proc/4100", 0o555, 0, 0) // a process whose stat cannot be read
-		}, "", StepMarkApplied, "undo [systemctl try-reload-or-restart example.service ufw delete allow 2020/tcp] backup [1]",
+		}, "", StepMarkApplied, "undo [systemctl try-reload-or-restart example.service ufw delete allow 2020/tcp] backup [1 2]", // 2: the files list
 			reloadBack + "\n" + delete2020},
 		{"Ctrl-C after the firewall", func(_ *testHost, pp *portPlan, cancel context.CancelFunc) { pp.cancel = cancel },
 			"example.port/write", StepStart, "undo [ufw delete allow 2020/tcp] backup []", delete2020},
@@ -510,7 +510,7 @@ func TestDoneFails(t *testing.T) {
 	if got, _ := h.content(t, confPath); got != oldConf {
 		t.Errorf("%s: %q, want it restored", confPath, got)
 	}
-	if hs.pending == nil || journalWords(*hs.pending) != "undo [] backup [1]" {
+	if hs.pending == nil || journalWords(*hs.pending) != "undo [] backup [1 2]" { // 2: the files list
 		t.Errorf("journal at the rollback %+v", hs.pending)
 	}
 	if len(h.Runs()) != 0 {

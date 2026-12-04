@@ -14,10 +14,11 @@ $
    ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mhardn.yml␛[m            ␛[38;2;129;134;156mView or edit the file hardn reads␛[m$
    ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216mNTP Settings␛[m         ␛[38;2;129;134;156mKeep the clock in sync␛[m$
    ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216mSyslog Settings␛[m      ␛[38;2;129;134;156mSend logs to a syslog server␛[m$
+   ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mChanged Files␛[m        ␛[38;2;129;134;156mFiles hardn created or edited␛[m$
 $
    ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
 $
-    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-3 or q]:␛[m$
+    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-4 or q]:␛[m$
 $
 $
 
@@ -33,10 +34,11 @@ $
    1) hardn.yml            View or edit the file hardn reads$
    2) NTP Settings         Keep the clock in sync$
    3) Syslog Settings      Send logs to a syslog server$
+   4) Changed Files        Files hardn created or edited$
 $
    0) Return$
 $
-    > Option [0-3 or q]:$
+    > Option [0-4 or q]:$
 $
 $
 
@@ -56,10 +58,12 @@ $
       ␛[38;2;129;134;156mKeep the clock in sync␛[m$
    ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216mSyslog Settings␛[m$
       ␛[38;2;129;134;156mSend logs to a syslog server␛[m$
+   ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mChanged Files␛[m$
+      ␛[38;2;129;134;156mFiles hardn created or edited␛[m$
 $
    ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
 $
-    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-3 or q]:␛[m$
+    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-4 or q]:␛[m$
 $
 $
 
@@ -75,9 +79,10 @@ $
    ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mhardn.yml␛[m            ␛[38;2;129;134;156mView or edit the file hardn reads␛[m$
    ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216mNTP Settings␛[m         ␛[38;2;129;134;156mKeep the clock in sync␛[m$
    ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216mSyslog Settings␛[m      ␛[38;2;129;134;156mSend logs to a syslog server␛[m$
+   ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mChanged Files␛[m        ␛[38;2;129;134;156mFiles hardn created or edited␛[m$
 $
    ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
 $
-    ␛[1;38;2;129;134;156m>␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-3 or q]:␛[m$
+    ␛[1;38;2;129;134;156m>␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-4 or q]:␛[m$
 $
 $

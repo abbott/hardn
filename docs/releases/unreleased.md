@@ -19,6 +19,7 @@
 - **Edit a setting edits `permitRootLogin`**, typed.
 - **hardn.yml lists several users.** `users` is a list: each entry has a `name`, its own `sshKeys`, and `adminNoPassword`. Run All and `-c` create every listed user who has no account, in one plan.
 - **Edit a setting edits `users`**: Add user, Remove user, Add key, Remove key.
+- **Configuration has item 4, Changed Files.** It lists the files hardn created and the existing files it edited, each beside the menu item that wrote it. Files written by earlier releases aren't listed.
 
 ## Changed
 

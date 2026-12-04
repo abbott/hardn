@@ -209,6 +209,11 @@ func keptOf(m backup.Manifest) *Kept {
 		if e.File == nil {
 			continue
 		}
+		// hardn's own files list is backed up for the rollback, not for
+		// the operator: the words after a change name their files alone.
+		if e.Path == revert.FilesPath(revert.Options{}) {
+			continue
+		}
 		if !slices.Contains(k.Files, e.Path) {
 			k.Files = append(k.Files, e.Path)
 		}

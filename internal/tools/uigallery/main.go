@@ -13,12 +13,13 @@
 //
 //	go run ./internal/tools/uigallery [flags] [component | component/state | all]...
 //	go run ./internal/tools/uigallery -screens [flags] [layout | layout/screen | ... | all]...
-//	go run ./internal/tools/uigallery play [flags] [screen | workflow/sequence | engine | engine/scenario | status | status/host | dns | dns/host | backup | backup/host | backup-restore | system-details | system-details/host | logs | logs/host | config | config/mock | firewall | firewall/host | users | users/host | ssh | ssh/host | updates | updates/host | runall | runall/host]
+//	go run ./internal/tools/uigallery play [flags] [screen | workflow/sequence | engine | engine/scenario | status | status/host | dns | dns/host | backup | backup/host | backup-restore | system-details | system-details/host | logs | logs/host | config | config/mock | changedfiles | changedfiles/mock | firewall | firewall/host | users | users/host | ssh | ssh/host | updates | updates/host | runall | runall/host]
 //	go run ./internal/tools/uigallery status [flags] [host | all]...
 //	go run ./internal/tools/uigallery glyphs [flags] [set | strip | all]...
 //	go run ./internal/tools/uigallery system-details [flags] [form | all]...
 //	go run ./internal/tools/uigallery logs [flags] [form | all]...
 //	go run ./internal/tools/uigallery config [flags] [mock | all]...
+//	go run ./internal/tools/uigallery changedfiles [flags] [mock | all]...
 //	go run ./internal/tools/uigallery eol [flags] [mock | all]...
 //	go run ./internal/tools/uigallery release-check [flags] [mock | all]...
 //	go run ./internal/tools/uigallery release-notice [flags] [mock | all]...
@@ -188,8 +189,13 @@
 // is the menu of those mocks and "play config/<mock>" hardn's Configuration screen
 // itself on one (pkg/screens/config; _internal/docs/engineering/engine/screen-config.md). The main menu's 8
 // leads to the Configuration group ("play config/menu"), whose 1 leads to that
-// screen on the typical file, 2 to DNS Settings, 3 to NTP Settings and 4 to
-// Syslog Settings.
+// screen on the typical file, 2 to DNS Settings, 3 to NTP Settings, 4 to
+// Syslog Settings and 5 to Changed Files.
+//
+// "changedfiles" lists the mocks of the Changed Files screen, the files hardn
+// created or edited (changedfiles.go, _internal/docs/engineering/engine/files-ledger.md),
+// with the same flags. "play changedfiles" is the menu of those mocks and
+// "play changedfiles/<mock>" hardn's screen itself on one.
 //
 // "eol" lists the mocks of the main menu's end-of-support notice (eol.go,
 // _internal/docs/engineering/engine/gallery-eol.md), with the same flags, each drawn through the
@@ -668,6 +674,9 @@ func run(args []string, stdin func() *prompt.Reader, size sizer, stdout, stderr 
 	if len(args) > 0 && args[0] == configPrefix {
 		return configListing.run(args[1:], size, stdout, stderr)
 	}
+	if len(args) > 0 && args[0] == cfPrefix {
+		return cfListing.run(args[1:], size, stdout, stderr)
+	}
 	if len(args) > 0 && args[0] == eolPrefix {
 		return eolListing.run(args[1:], size, stdout, stderr)
 	}
@@ -718,6 +727,7 @@ func run(args []string, stdin func() *prompt.Reader, size sizer, stdout, stderr 
 		fmt.Fprintln(stderr, "       "+strings.TrimPrefix(sdUsage, "usage: "))
 		fmt.Fprintln(stderr, "       "+strings.TrimPrefix(logsUsage, "usage: "))
 		fmt.Fprintln(stderr, "       "+strings.TrimPrefix(configUsage, "usage: "))
+		fmt.Fprintln(stderr, "       "+strings.TrimPrefix(cfUsage, "usage: "))
 		fmt.Fprintln(stderr, "       "+strings.TrimPrefix(eolUsage, "usage: "))
 		fmt.Fprintln(stderr, "       "+strings.TrimPrefix(releaseUsage, "usage: "))
 		fmt.Fprintln(stderr, "       "+strings.TrimPrefix(accountsUsage, "usage: "))

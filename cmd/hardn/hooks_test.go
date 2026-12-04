@@ -7,6 +7,7 @@ import (
 
 	"github.com/abbott/hardn/pkg/config"
 	"github.com/abbott/hardn/pkg/output"
+	"github.com/abbott/hardn/pkg/screens/changedfiles"
 	configscreen "github.com/abbott/hardn/pkg/screens/config"
 	kernelscreen "github.com/abbott/hardn/pkg/screens/kernelsettings"
 	logforwardscreen "github.com/abbott/hardn/pkg/screens/logforward"
@@ -20,7 +21,7 @@ import (
 // TestMenuOptions: menuOptions, as main fills the main menu's Options, sets
 // every field of them, the User Management, SSH Login, DNS, Firewall,
 // Backup, Auto Updates, Run All, Configuration (its group's Syslog Settings,
-// NTP Settings and Kernel Settings too), System Details and Logs items' (the
+// NTP Settings, Changed Files and Kernel Settings too), System Details and Logs items' (the
 // Firewall item's description's too), the status's and terminal's, the
 // input and stdout, on the configuration given. What each item runs is
 // its own tests' (TestBackupThenDNS, TestFirewallHook, TestUsersHook,
@@ -64,14 +65,26 @@ func TestMenuOptions(t *testing.T) {
 	if err := o.Updates(); err != nil {
 		t.Fatal(err)
 	}
-	// Configuration (item 8) runs the group with its four screens.
+	// Configuration (item 8) runs the group with its five screens.
 	var group configscreen.GroupOptions
 	configGroupRun = func(_ context.Context, g configscreen.GroupOptions) error { group = g; return nil }
 	if err := o.Configuration(); err != nil {
 		t.Fatal(err)
 	}
-	if group.Prompter.In == nil || group.Prompter.Out == nil || group.File == nil || group.DNS == nil || group.LogForwarding == nil || group.TimeSync == nil {
+	if group.Prompter.In == nil || group.Prompter.Out == nil || group.File == nil || group.DNS == nil || group.LogForwarding == nil || group.TimeSync == nil ||
+		group.ChangedFiles == nil {
 		t.Fatalf("the Configuration group's options: %+v", group)
+	}
+	// Changed Files (the group's 5) reads the list on the readers' host.
+	changedWas := changedFilesRun
+	t.Cleanup(func() { changedFilesRun = changedWas })
+	var changed changedfiles.Options
+	changedFilesRun = func(_ context.Context, o changedfiles.Options) error { changed = o; return nil }
+	if err := group.ChangedFiles(); err != nil {
+		t.Fatal(err)
+	}
+	if changed.System == nil || changed.Prompter.In == nil || changed.Prompter.Out == nil || changed.Revert.Dir != "" {
+		t.Errorf("the Changed Files screen's options: %+v", changed)
 	}
 	if err := group.LogForwarding(); err != nil {
 		t.Fatal(err)

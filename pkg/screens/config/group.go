@@ -25,6 +25,9 @@ type GroupOptions struct {
 	TimeSync func() error
 	// LogForwarding is item 4: pkg/screens/logforward.
 	LogForwarding func() error
+	// ChangedFiles is item 5: pkg/screens/changedfiles, the files hardn
+	// created or edited.
+	ChangedFiles func() error
 }
 
 // RunGroup shows the Configuration group (screen.ConfigGroup) until 0 (nil) or
@@ -34,10 +37,11 @@ type GroupOptions struct {
 // nav.ErrBack; its q, an abort or any other error ends the group
 // with it. The group reads nothing, and writes nothing but those clears. RunGroup returns an error
 // wrapping fs.ErrInvalid, writing nothing, without a Prompter's In and Out or
-// one of the four screens.
+// one of the five screens.
 func RunGroup(_ context.Context, o GroupOptions) error {
-	if o.Prompter.In == nil || o.Prompter.Out == nil || o.File == nil || o.DNS == nil || o.TimeSync == nil || o.LogForwarding == nil {
-		return fmt.Errorf("configuration menu: %w: it needs a Prompter with In and Out, and its four screens", fs.ErrInvalid)
+	if o.Prompter.In == nil || o.Prompter.Out == nil || o.File == nil || o.DNS == nil || o.TimeSync == nil || o.LogForwarding == nil ||
+		o.ChangedFiles == nil {
+		return fmt.Errorf("configuration menu: %w: it needs a Prompter with In and Out, and its five screens", fs.ErrInvalid)
 	}
 	group := screen.ConfigGroup{DNS: config.DNSSupport} // off: no DNS Settings item
 	sub := group.SubMenu()
@@ -46,6 +50,7 @@ func RunGroup(_ context.Context, o GroupOptions) error {
 		group.Key(screen.ConfigDNSItem):        o.DNS,
 		group.Key(screen.ConfigTimeSyncItem):   o.TimeSync,
 		group.Key(screen.ConfigLogForwardItem): o.LogForwarding,
+		group.Key(screen.ConfigChangedItem):    o.ChangedFiles,
 	}
 	menu := nav.Menu{Exit: sub.Menu.Exit}
 	for _, it := range sub.Menu.Items {

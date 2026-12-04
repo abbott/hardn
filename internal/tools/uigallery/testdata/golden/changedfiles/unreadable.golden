@@ -1,0 +1,75 @@
+# Golden file of TestChangedFilesGolden, written by pkg/ui/uitest. Do not edit: regenerate with make golden-update.
+# One section per cell: "=== <cell>: <env>", then the output as written through term.Env.Writer.
+# Control characters are Unicode Control Pictures (ESC is ␛) and every line ends with $.
+
+=== truecolor-dark-unicode-80: width 80, height 24, profile truecolor, dark, glyphs unicode
+  ␛[1;38;2;129;134;156mchangedfiles unreadable␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
+$
+␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mNote␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mProposed: no Figma frame. The files list is cut short: the␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mscreen says it can't read it, and hardn leaves the file as it␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mis.␛[m$
+$
+␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mChanged Files␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
+$
+   ␛[38;2;219;184;83m-␛[m  ␛[38;2;219;184;83mCan't read /var/lib/hardn/files.json␛[m$
+$
+   ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
+$
+    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0 or q]:␛[m$
+$
+$
+
+=== plain-80: width 80, height 24, profile notty, dark, glyphs ascii, plain
+  changedfiles unreadable --------------------------------------$
+$
+# Note$
+# Proposed: no Figma frame. The files list is cut short: the$
+# screen says it can't read it, and hardn leaves the file as it$
+# is.$
+$
+# Changed Files ################################################$
+$
+   -  Can't read /var/lib/hardn/files.json$
+$
+   0) Return$
+$
+    > Option [0 or q]:$
+$
+$
+
+=== truecolor-dark-unicode-60: width 60, height 24, profile truecolor, dark, glyphs unicode
+  ␛[1;38;2;129;134;156mchangedfiles unreadable␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
+$
+␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mNote␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mProposed: no Figma frame. The files list is cut short: the␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mscreen says it can't read it, and hardn leaves the file as␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mit is.␛[m$
+$
+␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mChanged Files␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
+$
+   ␛[38;2;219;184;83m-␛[m  ␛[38;2;219;184;83mCan't read /var/lib/hardn/files.json␛[m$
+$
+   ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
+$
+    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0 or q]:␛[m$
+$
+$
+
+=== truecolor-dark-ascii-80: width 80, height 24, profile truecolor, dark, glyphs ascii
+  ␛[1;38;2;129;134;156mchangedfiles unreadable␛[m ␛[38;2;22;24;29m--------------------------------------␛[m$
+$
+␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mNote␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mProposed: no Figma frame. The files list is cut short: the␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mscreen says it can't read it, and hardn leaves the file as it␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mis.␛[m$
+$
+␛[38;2;43;47;59m#␛[m ␛[1;38;2;192;196;216mChanged Files␛[m ␛[38;2;43;47;59m################################################␛[m$
+$
+   ␛[38;2;219;184;83m-␛[m  ␛[38;2;219;184;83mCan't read /var/lib/hardn/files.json␛[m$
+$
+   ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
+$
+    ␛[1;38;2;129;134;156m>␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0 or q]:␛[m$
+$
+$

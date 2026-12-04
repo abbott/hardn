@@ -268,3 +268,11 @@ func TestAppendRotateSwappedDir(t *testing.T) {
 		t.Errorf("the log holds %d bytes", len(e.Data))
 	}
 }
+
+// TestOwnLogsPinned: the engine's copies of the logs' paths, which the files
+// list leaves out (engine.OwnLegacyLog, engine.OwnAuditDir), are the logs'.
+func TestOwnLogsPinned(t *testing.T) {
+	if engine.OwnLegacyLog != output.LegacyLogPath || engine.OwnAuditDir != path.Dir(output.AuditPath) {
+		t.Errorf("engine has %s and %s; the logs are %s and %s", engine.OwnLegacyLog, engine.OwnAuditDir, output.LegacyLogPath, output.AuditPath)
+	}
+}

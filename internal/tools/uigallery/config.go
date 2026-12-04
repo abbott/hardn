@@ -24,7 +24,8 @@ import (
 // "uigallery config" lists them and "play config" runs hardn's screen
 // (pkg/screens/config) on them. The listing's first mock, "menu", is the
 // Configuration group, main menu 8 (configscreen.RunGroup), which leads to the
-// screen on the typical file, to DNS Settings, NTP Settings and Syslog Settings; "play
+// screen on the typical file, to DNS Settings, NTP Settings, Syslog Settings and
+// Changed Files; "play
 // config/menu" runs it. Each mock is a hardn.yml, loaded by the real loader
 // (config.Read) from a simulated host (Ubuntu 24.04, or Alpine 3.23 for the
 // logger's note), which a save writes to, and how hardn found it, which the
@@ -44,7 +45,7 @@ const (
 )
 
 // configGroupNote is the group's note.
-var configGroupNote = "Main menu 8: hardn.yml, " + dnsOn("DNS Settings, ") + "NTP Settings and Syslog Settings. It reads nothing."
+var configGroupNote = "Main menu 8: hardn.yml, " + dnsOn("DNS Settings, ") + "NTP Settings, Syslog Settings and Changed Files. It reads nothing."
 
 // dnsOn is s with config.DNSSupport on and "" with it off: the mocks'
 // words and hardn.yml lines that are DNS's.
@@ -213,7 +214,8 @@ func (m configMock) view(ctx context.Context) (screen.Config, error) {
 // configGroup runs hardn's Configuration group (configscreen.RunGroup) until the
 // user goes back from it: its note above it; its hardn.yml the screen on the
 // typical file, its DNS Settings, NTP Settings and Syslog Settings the screens
-// on dnsMainHost, tsMainHost and lfMainHost.
+// on dnsMainHost, tsMainHost and lfMainHost, its Changed Files the screen on
+// cfMainMock.
 func (s *session) configGroup(ctx context.Context) error {
 	if err := s.writeNote(configGroupMock, configGroupNote); err != nil {
 		return err
@@ -224,6 +226,7 @@ func (s *session) configGroup(ctx context.Context) error {
 		DNS:           s.openDNS(dnsMainHost),
 		TimeSync:      s.openTimeSync(tsMainHost),
 		LogForwarding: s.openLogForward(lfMainHost),
+		ChangedFiles:  s.openChangedFiles(cfMainMock),
 	})
 }
 

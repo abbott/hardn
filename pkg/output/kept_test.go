@@ -12,6 +12,7 @@ import (
 	"github.com/abbott/hardn/pkg/engine"
 	"github.com/abbott/hardn/pkg/engine/steps"
 	"github.com/abbott/hardn/pkg/host/backup"
+	"github.com/abbott/hardn/pkg/host/revert"
 	"github.com/abbott/hardn/pkg/output"
 	"github.com/abbott/hardn/pkg/ui/term"
 	"github.com/abbott/hardn/pkg/ui/uitest"
@@ -88,6 +89,10 @@ func TestKept(t *testing.T) {
 			jsonOut: &output.Kept{Dir: keptRun, Files: []string{fixtureConfig, "/etc/resolv.conf"}, TakenAnyway: true}},
 		{name: "no copy kept", run: saveRun(&backup.Manifest{Dir: keptRun, Entries: keptManifest(false).Entries[3:]}), noKept: true},
 		{name: "no backup run", run: saveRun(nil), noKept: true},
+		// hardn's own files list is backed up for the rollback: it is no
+		// file of the operator's, so the words leave it out.
+		{name: "the files list alone", run: saveRun(&backup.Manifest{Dir: keptRun, Entries: []backup.Entry{
+			{Seq: 1, Path: revert.FilesPath(revert.Options{}), Kind: backup.KindFile, File: &backup.Content{Backup: "0001-files.json"}}}}), noKept: true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			human := words(output.Human(plain, tc.run, fixtureNow))

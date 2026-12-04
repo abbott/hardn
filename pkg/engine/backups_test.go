@@ -175,7 +175,7 @@ func (c *switching) SavedBackups(Input) backup.Settings { return c.settings }
 // TestResultBackup: what an apply backed up, and where, is in its result
 // once every change applied: the run's manifest, its entries taken anyway
 // with backups off; nothing when the run took no backup, or the apply
-// failed.
+// failed. The files list's backup is among them, as any backup is.
 func TestResultBackup(t *testing.T) {
 	ctx := context.Background()
 	for _, tc := range []struct {
@@ -215,8 +215,9 @@ func TestResultBackup(t *testing.T) {
 				return
 			}
 			m := res.Backup
-			if m == nil || m.Dir != newPath+"/"+p.ID || m.RunID != p.ID || m.BackupsEnabled != tc.enabled || len(m.Entries) != 1 ||
-				m.Entries[0].Path != confPath || m.Entries[0].TakenAnyway == tc.enabled {
+			if m == nil || m.Dir != newPath+"/"+p.ID || m.RunID != p.ID || m.BackupsEnabled != tc.enabled || len(m.Entries) != 2 ||
+				m.Entries[0].Path != confPath || m.Entries[0].TakenAnyway == tc.enabled ||
+				m.Entries[1].Path != "/var/lib/hardn/files.json" || m.Entries[1].TakenAnyway == tc.enabled {
 				t.Fatalf("Result.Backup %+v", m)
 			}
 			disk, err := backup.Load(ctx, h, m.Dir)
