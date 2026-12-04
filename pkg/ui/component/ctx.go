@@ -191,6 +191,20 @@ func (c Ctx) truncate(s string, limit int) string {
 	return kept + ellipsis
 }
 
+// truncateHead is truncate cutting s at its head: the ellipsis glyph, then
+// as much of s's end as fits in limit cells.
+func (c Ctx) truncateHead(s string, limit int) string {
+	if c.Whole || lipgloss.Width(s) <= limit {
+		return s
+	}
+	ellipsis := c.Theme.Glyphs.Ellipsis
+	room := limit - lipgloss.Width(ellipsis)
+	if room <= 0 {
+		return ansi.Truncate(ellipsis, max(0, limit), "")
+	}
+	return ellipsis + ansi.TruncateLeft(s, lipgloss.Width(s)-room, "")
+}
+
 // columns lays out a label and its values on the grid, as layout does. It
 // stacks below theme.StackBelow, or when the label reaches the value
 // column.

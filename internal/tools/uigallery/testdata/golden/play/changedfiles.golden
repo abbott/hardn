@@ -1,0 +1,489 @@
+# Golden file of TestPlayChangedFilesGolden, written by pkg/ui/uitest. Do not edit: regenerate with make golden-update.
+# One section per cell: "=== <cell>: <env>", then the output as written through term.Env.Writer.
+# Control characters are Unicode Control Pictures (ESC is ␛) and every line ends with $.
+
+=== truecolor-dark-unicode-80: width 80, height 24, profile truecolor, dark, glyphs unicode
+  ␛[1;38;2;129;134;156mplay main-menu/00-tui-main␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
+$
+␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mNote␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mPlay mode: hardn's own screens and prompts, on the gallery's␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mfixture plans. Nothing on this machine changes: the simulated␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156msystem only records each step it would apply, and the record␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mis shown when play ends.␛[m$
+$
+␛[1;38;2;192;196;216mhardn␛[m ␛[38;2;129;134;156;48;2;22;24;29m v0.4.0 ␛[m             ␛[38;2;86;91;107mhttps://github.com/abbott/hardn␛[m$
+$
+␛[38;2;43;47;59m░␛[m ␛[1;38;2;129;134;156mDebian␛[m ␛[38;2;129;134;156m12␛[m ␛[38;2;86;91;107m(Bookworm)␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
+$
+  ␛[1;38;2;223;223;223;48;2;12;42;192m BOS-SAN-L01 ␛[m            ␛[38;2;129;134;156m192.0.2.10␛[m$
+                           ␛[38;2;86;91;107m182 days, 2 hours, 26 minutes␛[m$
+$
+   ␛[38;2;219;184;83m⛬␛[m  ␛[1;38;2;192;196;216mRisk Level␛[m           ␛[38;2;219;184;83mModerate␛[m ␛[38;2;86;91;107m≈ medium security␛[m$
+$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mUser␛[m                 ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mnon-root, sudo␛[m$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mSSH␛[m                  ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mkey-only, no root, port 2020␛[m$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mFirewall␛[m             ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mdeny policy␛[m$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mKernel␛[m               ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107m6 items applied␛[m$
+   ␛[38;2;231;70;105m⭘␛[m  ␛[38;2;192;196;216mAuto Updates␛[m         ␛[38;2;231;70;105mReview␛[m$
+   ␛[38;2;231;70;105m⭘␛[m  ␛[38;2;192;196;216mAppArmor␛[m             ␛[38;2;231;70;105mReview␛[m$
+$
+␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
+$
+  ␛[4;38;2;129;134;156;4mS␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4ml␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4mc␛[m␛[4;38;2;129;134;156;4mt␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4ma␛[m␛[4;38;2;129;134;156;4mn␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mp␛[m␛[4;38;2;129;134;156;4mt␛[m␛[4;38;2;129;134;156;4mi␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mn␛[m         ␛[38;2;129;134;156mMode␛[m ␛[38;2;219;184;83mLive␛[m$
+$
+   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mUser␛[m                 ␛[38;2;129;134;156mCreate, manage␛[m ␛[38;2;86;91;107m(sudo, SSH keys)␛[m$
+   ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216mSSH␛[m                  ␛[38;2;129;134;156mDisable root and passwords, set port␛[m$
+   ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216mFirewall␛[m             ␛[38;2;129;134;156mManage rules, port listening␛[m$
+   ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mKernel␛[m               ␛[38;2;129;134;156mHarden sysctl␛[m ␛[38;2;86;91;107m(network, kernel)␛[m$
+   ␛[1;38;2;192;196;216m5)␛[m ␛[38;2;192;196;216mAuto Updates␛[m         ␛[38;2;129;134;156mEnable automatic updates␛[m$
+   ␛[1;38;2;192;196;216m6)␛[m ␛[38;2;192;196;216mRun All␛[m              ␛[38;2;129;134;156mQueue hardening actions␛[m$
+   ␛[1;38;2;192;196;216m7)␛[m ␛[38;2;192;196;216mBackup␛[m               ␛[38;2;129;134;156mConfigure hardn backup␛[m$
+   ␛[1;38;2;192;196;216m8)␛[m ␛[38;2;192;196;216mConfiguration␛[m        ␛[38;2;129;134;156mhardn.yml, dns, ntp, syslog␛[m$
+   ␛[1;38;2;192;196;216m9)␛[m ␛[38;2;192;196;216mSystem Details␛[m       ␛[38;2;129;134;156mView system info␛[m$
+  ␛[1;38;2;192;196;216m10)␛[m ␛[38;2;192;196;216mLogs␛[m                 ␛[38;2;129;134;156mView hardn logs␛[m$
+$
+   ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mExit␛[m                 ␛[38;2;129;134;156mq to quit␛[m$
+$
+    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-10 or q]:␛[m 8$
+$
+␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mInfo: config/menu␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mMain menu 8: hardn.yml, NTP Settings, Syslog Settings and␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mChanged Files. It reads nothing.␛[m$
+$
+␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mConfiguration␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
+$
+   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mhardn.yml␛[m            ␛[38;2;129;134;156mView or edit the file hardn reads␛[m$
+   ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216mNTP Settings␛[m         ␛[38;2;129;134;156mKeep the clock in sync␛[m$
+   ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216mSyslog Settings␛[m      ␛[38;2;129;134;156mSend logs to a syslog server␛[m$
+   ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mChanged Files␛[m        ␛[38;2;129;134;156mFiles hardn created or edited␛[m$
+$
+   ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
+$
+    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-4 or q]:␛[m 4$
+␛[H␛[2J$
+$
+␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mInfo: changedfiles/rows␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mCreated by hardn, then Edited by hardn, each file beside the␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156marea that last wrote it, in the main menu's order. A path with␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mno room beside its name goes under it; one too wide even there␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mkeeps its end. A file hardn put back as it was is left out.␛[m$
+$
+␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mChanged Files␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
+$
+  ␛[1;38;2;129;134;156mCreated by hardn␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
+$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mUser␛[m                 ␛[38;2;129;134;156m/etc/sudoers.d/hardn-grant-george␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mUser␛[m$
+      ␛[38;2;129;134;156m…/build-automation-service-account-01/.ssh/authorized_keys␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mUser␛[m                 ␛[38;2;129;134;156m/home/george/.ssh/authorized_keys␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mSSH␛[m                  ␛[38;2;129;134;156m/etc/ssh/sshd_config.d/00-hardn.conf␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mFirewall␛[m             ␛[38;2;129;134;156m/etc/ufw/applications.d/hardn␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mKernel␛[m               ␛[38;2;129;134;156m/etc/sysctl.d/90-hardn.conf␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mAuto Updates␛[m$
+      ␛[38;2;129;134;156m/etc/apt/apt.conf.d/52hardn-auto-upgrades␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mNTP Settings␛[m         ␛[38;2;129;134;156m/etc/chrony/sources.d/hardn.sources␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mSyslog Settings␛[m      ␛[38;2;129;134;156m/etc/rsyslog.d/60-hardn-forward.conf␛[m$
+$
+  ␛[1;38;2;129;134;156mEdited by hardn␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
+$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mNTP Settings␛[m         ␛[38;2;129;134;156m/etc/chrony/chrony.conf␛[m$
+$
+   ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
+$
+    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0 or q]:␛[m 0$
+␛[H␛[2J$
+$
+␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mConfiguration␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
+$
+   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mhardn.yml␛[m            ␛[38;2;129;134;156mView or edit the file hardn reads␛[m$
+   ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216mNTP Settings␛[m         ␛[38;2;129;134;156mKeep the clock in sync␛[m$
+   ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216mSyslog Settings␛[m      ␛[38;2;129;134;156mSend logs to a syslog server␛[m$
+   ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mChanged Files␛[m        ␛[38;2;129;134;156mFiles hardn created or edited␛[m$
+$
+   ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
+$
+    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-4 or q]:␛[m 0$
+$
+␛[1;38;2;192;196;216mhardn␛[m ␛[38;2;129;134;156;48;2;22;24;29m v0.4.0 ␛[m             ␛[38;2;86;91;107mhttps://github.com/abbott/hardn␛[m$
+$
+␛[38;2;43;47;59m░␛[m ␛[1;38;2;129;134;156mDebian␛[m ␛[38;2;129;134;156m12␛[m ␛[38;2;86;91;107m(Bookworm)␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
+$
+  ␛[1;38;2;223;223;223;48;2;12;42;192m BOS-SAN-L01 ␛[m            ␛[38;2;129;134;156m192.0.2.10␛[m$
+                           ␛[38;2;86;91;107m182 days, 2 hours, 26 minutes␛[m$
+$
+   ␛[38;2;219;184;83m⛬␛[m  ␛[1;38;2;192;196;216mRisk Level␛[m           ␛[38;2;219;184;83mModerate␛[m ␛[38;2;86;91;107m≈ medium security␛[m$
+$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mUser␛[m                 ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mnon-root, sudo␛[m$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mSSH␛[m                  ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mkey-only, no root, port 2020␛[m$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mFirewall␛[m             ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mdeny policy␛[m$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mKernel␛[m               ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107m6 items applied␛[m$
+   ␛[38;2;231;70;105m⭘␛[m  ␛[38;2;192;196;216mAuto Updates␛[m         ␛[38;2;231;70;105mReview␛[m$
+   ␛[38;2;231;70;105m⭘␛[m  ␛[38;2;192;196;216mAppArmor␛[m             ␛[38;2;231;70;105mReview␛[m$
+$
+␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
+$
+  ␛[4;38;2;129;134;156;4mS␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4ml␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4mc␛[m␛[4;38;2;129;134;156;4mt␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4ma␛[m␛[4;38;2;129;134;156;4mn␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mp␛[m␛[4;38;2;129;134;156;4mt␛[m␛[4;38;2;129;134;156;4mi␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mn␛[m         ␛[38;2;129;134;156mMode␛[m ␛[38;2;219;184;83mLive␛[m$
+$
+   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mUser␛[m                 ␛[38;2;129;134;156mCreate, manage␛[m ␛[38;2;86;91;107m(sudo, SSH keys)␛[m$
+   ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216mSSH␛[m                  ␛[38;2;129;134;156mDisable root and passwords, set port␛[m$
+   ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216mFirewall␛[m             ␛[38;2;129;134;156mManage rules, port listening␛[m$
+   ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mKernel␛[m               ␛[38;2;129;134;156mHarden sysctl␛[m ␛[38;2;86;91;107m(network, kernel)␛[m$
+   ␛[1;38;2;192;196;216m5)␛[m ␛[38;2;192;196;216mAuto Updates␛[m         ␛[38;2;129;134;156mEnable automatic updates␛[m$
+   ␛[1;38;2;192;196;216m6)␛[m ␛[38;2;192;196;216mRun All␛[m              ␛[38;2;129;134;156mQueue hardening actions␛[m$
+   ␛[1;38;2;192;196;216m7)␛[m ␛[38;2;192;196;216mBackup␛[m               ␛[38;2;129;134;156mConfigure hardn backup␛[m$
+   ␛[1;38;2;192;196;216m8)␛[m ␛[38;2;192;196;216mConfiguration␛[m        ␛[38;2;129;134;156mhardn.yml, dns, ntp, syslog␛[m$
+   ␛[1;38;2;192;196;216m9)␛[m ␛[38;2;192;196;216mSystem Details␛[m       ␛[38;2;129;134;156mView system info␛[m$
+  ␛[1;38;2;192;196;216m10)␛[m ␛[38;2;192;196;216mLogs␛[m                 ␛[38;2;129;134;156mView hardn logs␛[m$
+$
+   ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mExit␛[m                 ␛[38;2;129;134;156mq to quit␛[m$
+$
+    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-10 or q]:␛[m 0$
+$
+  ␛[1;38;2;129;134;156msimulated system␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
+$
+␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mNote␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mNothing was applied.␛[m$
+$
+
+=== plain-80: width 80, height 24, profile notty, dark, glyphs ascii, plain
+  play main-menu/00-tui-main -----------------------------------$
+$
+# Note$
+# Play mode: hardn's own screens and prompts, on the gallery's$
+# fixture plans. Nothing on this machine changes: the simulated$
+# system only records each step it would apply, and the record$
+# is shown when play ends.$
+$
+hardn  v0.4.0              https://github.com/abbott/hardn$
+$
+# Debian 12 (Bookworm) #########################################$
+$
+  [BOS-SAN-L01]            192.0.2.10$
+                           182 days, 2 hours, 26 minutes$
+$
+  [*] Risk Level           Moderate ~ medium security$
+$
+  [+] User                 + non-root, sudo$
+  [+] SSH                  + key-only, no root, port 2020$
+  [+] Firewall             + deny policy$
+  [+] Kernel               + 6 items applied$
+  [ ] Auto Updates         Review$
+  [ ] AppArmor             Review$
+$
+----------------------------------------------------------------$
+$
+  Select an option         Mode Live$
+$
+   1) User                 Create, manage (sudo, SSH keys)$
+   2) SSH                  Disable root and passwords, set port$
+   3) Firewall             Manage rules, port listening$
+   4) Kernel               Harden sysctl (network, kernel)$
+   5) Auto Updates         Enable automatic updates$
+   6) Run All              Queue hardening actions$
+   7) Backup               Configure hardn backup$
+   8) Configuration        hardn.yml, dns, ntp, syslog$
+   9) System Details       View system info$
+  10) Logs                 View hardn logs$
+$
+   0) Exit                 q to quit$
+$
+    > Option [0-10 or q]: 8$
+$
+# Info: config/menu$
+# Main menu 8: hardn.yml, NTP Settings, Syslog Settings and$
+# Changed Files. It reads nothing.$
+$
+# Configuration ################################################$
+$
+   1) hardn.yml            View or edit the file hardn reads$
+   2) NTP Settings         Keep the clock in sync$
+   3) Syslog Settings      Send logs to a syslog server$
+   4) Changed Files        Files hardn created or edited$
+$
+   0) Return$
+$
+    > Option [0-4 or q]: 4$
+$
+# Info: changedfiles/rows$
+# Created by hardn, then Edited by hardn, each file beside the$
+# area that last wrote it, in the main menu's order. A path with$
+# no room beside its name goes under it; one too wide even there$
+# keeps its end. A file hardn put back as it was is left out.$
+$
+# Changed Files ################################################$
+$
+  Created by hardn ---------------------------------------------$
+$
+   -  User                 /etc/sudoers.d/hardn-grant-george$
+   -  User$
+      ...uild-automation-service-account-01/.ssh/authorized_keys$
+   -  User                 /home/george/.ssh/authorized_keys$
+   -  SSH                  /etc/ssh/sshd_config.d/00-hardn.conf$
+   -  Firewall             /etc/ufw/applications.d/hardn$
+   -  Kernel               /etc/sysctl.d/90-hardn.conf$
+   -  Auto Updates$
+      /etc/apt/apt.conf.d/52hardn-auto-upgrades$
+   -  NTP Settings         /etc/chrony/sources.d/hardn.sources$
+   -  Syslog Settings      /etc/rsyslog.d/60-hardn-forward.conf$
+$
+  Edited by hardn ----------------------------------------------$
+$
+   -  NTP Settings         /etc/chrony/chrony.conf$
+$
+   0) Return$
+$
+    > Option [0 or q]: 0$
+$
+# Configuration ################################################$
+$
+   1) hardn.yml            View or edit the file hardn reads$
+   2) NTP Settings         Keep the clock in sync$
+   3) Syslog Settings      Send logs to a syslog server$
+   4) Changed Files        Files hardn created or edited$
+$
+   0) Return$
+$
+    > Option [0-4 or q]: 0$
+$
+hardn  v0.4.0              https://github.com/abbott/hardn$
+$
+# Debian 12 (Bookworm) #########################################$
+$
+  [BOS-SAN-L01]            192.0.2.10$
+                           182 days, 2 hours, 26 minutes$
+$
+  [*] Risk Level           Moderate ~ medium security$
+$
+  [+] User                 + non-root, sudo$
+  [+] SSH                  + key-only, no root, port 2020$
+  [+] Firewall             + deny policy$
+  [+] Kernel               + 6 items applied$
+  [ ] Auto Updates         Review$
+  [ ] AppArmor             Review$
+$
+----------------------------------------------------------------$
+$
+  Select an option         Mode Live$
+$
+   1) User                 Create, manage (sudo, SSH keys)$
+   2) SSH                  Disable root and passwords, set port$
+   3) Firewall             Manage rules, port listening$
+   4) Kernel               Harden sysctl (network, kernel)$
+   5) Auto Updates         Enable automatic updates$
+   6) Run All              Queue hardening actions$
+   7) Backup               Configure hardn backup$
+   8) Configuration        hardn.yml, dns, ntp, syslog$
+   9) System Details       View system info$
+  10) Logs                 View hardn logs$
+$
+   0) Exit                 q to quit$
+$
+    > Option [0-10 or q]: 0$
+$
+  simulated system ---------------------------------------------$
+$
+# Note$
+# Nothing was applied.$
+$
+
+=== truecolor-dark-unicode-60: width 60, height 24, profile truecolor, dark, glyphs unicode
+  ␛[1;38;2;129;134;156mplay main-menu/00-tui-main␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
+$
+␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mNote␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mPlay mode: hardn's own screens and prompts, on the␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mgallery's fixture plans. Nothing on this machine changes:␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mthe simulated system only records each step it would␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mapply, and the record is shown when play ends.␛[m$
+$
+␛[1;38;2;192;196;216mhardn␛[m ␛[38;2;129;134;156;48;2;22;24;29m v0.4.0 ␛[m$
+␛[38;2;86;91;107mhttps://github.com/abbott/hardn␛[m$
+$
+␛[38;2;43;47;59m░␛[m ␛[1;38;2;129;134;156mDebian␛[m ␛[38;2;129;134;156m12␛[m ␛[38;2;86;91;107m(Bookworm)␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
+$
+  ␛[1;38;2;223;223;223;48;2;12;42;192m BOS-SAN-L01 ␛[m$
+      ␛[38;2;129;134;156m192.0.2.10␛[m$
+      ␛[38;2;86;91;107m182 days, 2 hours, 26 minutes␛[m$
+$
+   ␛[38;2;219;184;83m⛬␛[m  ␛[1;38;2;192;196;216mRisk Level␛[m$
+      ␛[38;2;219;184;83mModerate␛[m ␛[38;2;86;91;107m≈ medium security␛[m$
+$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mUser␛[m$
+      ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mnon-root, sudo␛[m$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mSSH␛[m$
+      ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mkey-only, no root, port 2020␛[m$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mFirewall␛[m$
+      ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mdeny policy␛[m$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mKernel␛[m$
+      ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107m6 items applied␛[m$
+   ␛[38;2;231;70;105m⭘␛[m  ␛[38;2;192;196;216mAuto Updates␛[m$
+      ␛[38;2;231;70;105mReview␛[m$
+   ␛[38;2;231;70;105m⭘␛[m  ␛[38;2;192;196;216mAppArmor␛[m$
+      ␛[38;2;231;70;105mReview␛[m$
+$
+␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
+$
+  ␛[4;38;2;129;134;156;4mS␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4ml␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4mc␛[m␛[4;38;2;129;134;156;4mt␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4ma␛[m␛[4;38;2;129;134;156;4mn␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mp␛[m␛[4;38;2;129;134;156;4mt␛[m␛[4;38;2;129;134;156;4mi␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mn␛[m$
+      ␛[38;2;129;134;156mMode␛[m ␛[38;2;219;184;83mLive␛[m$
+$
+   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mUser␛[m$
+      ␛[38;2;129;134;156mCreate, manage␛[m ␛[38;2;86;91;107m(sudo, SSH keys)␛[m$
+   ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216mSSH␛[m$
+      ␛[38;2;129;134;156mDisable root and passwords, set port␛[m$
+   ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216mFirewall␛[m$
+      ␛[38;2;129;134;156mManage rules, port listening␛[m$
+   ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mKernel␛[m$
+      ␛[38;2;129;134;156mHarden sysctl␛[m ␛[38;2;86;91;107m(network, kernel)␛[m$
+   ␛[1;38;2;192;196;216m5)␛[m ␛[38;2;192;196;216mAuto Updates␛[m$
+      ␛[38;2;129;134;156mEnable automatic updates␛[m$
+   ␛[1;38;2;192;196;216m6)␛[m ␛[38;2;192;196;216mRun All␛[m$
+      ␛[38;2;129;134;156mQueue hardening actions␛[m$
+   ␛[1;38;2;192;196;216m7)␛[m ␛[38;2;192;196;216mBackup␛[m$
+      ␛[38;2;129;134;156mConfigure hardn backup␛[m$
+   ␛[1;38;2;192;196;216m8)␛[m ␛[38;2;192;196;216mConfiguration␛[m$
+      ␛[38;2;129;134;156mhardn.yml, dns, ntp, syslog␛[m$
+   ␛[1;38;2;192;196;216m9)␛[m ␛[38;2;192;196;216mSystem Details␛[m$
+      ␛[38;2;129;134;156mView system info␛[m$
+  ␛[1;38;2;192;196;216m10)␛[m ␛[38;2;192;196;216mLogs␛[m$
+      ␛[38;2;129;134;156mView hardn logs␛[m$
+$
+   ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mExit␛[m$
+      ␛[38;2;129;134;156mq to quit␛[m$
+$
+    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-10 or q]:␛[m 8$
+$
+␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mInfo: config/menu␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mMain menu 8: hardn.yml, NTP Settings, Syslog Settings and␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mChanged Files. It reads nothing.␛[m$
+$
+␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mConfiguration␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
+$
+   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mhardn.yml␛[m$
+      ␛[38;2;129;134;156mView or edit the file hardn reads␛[m$
+   ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216mNTP Settings␛[m$
+      ␛[38;2;129;134;156mKeep the clock in sync␛[m$
+   ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216mSyslog Settings␛[m$
+      ␛[38;2;129;134;156mSend logs to a syslog server␛[m$
+   ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mChanged Files␛[m$
+      ␛[38;2;129;134;156mFiles hardn created or edited␛[m$
+$
+   ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
+$
+    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-4 or q]:␛[m 4$
+␛[H␛[2J$
+$
+␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mInfo: changedfiles/rows␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mCreated by hardn, then Edited by hardn, each file beside␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mthe area that last wrote it, in the main menu's order. A␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mpath with no room beside its name goes under it; one too␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mwide even there keeps its end. A file hardn put back as it␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mwas is left out.␛[m$
+$
+␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mChanged Files␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
+$
+  ␛[1;38;2;129;134;156mCreated by hardn␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
+$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mUser␛[m$
+      ␛[38;2;129;134;156m/etc/sudoers.d/hardn-grant-george␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mUser␛[m$
+      ␛[38;2;129;134;156m…ld-automation-service-account-01/.ssh/authorized_keys␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mUser␛[m$
+      ␛[38;2;129;134;156m/home/george/.ssh/authorized_keys␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mSSH␛[m$
+      ␛[38;2;129;134;156m/etc/ssh/sshd_config.d/00-hardn.conf␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mFirewall␛[m$
+      ␛[38;2;129;134;156m/etc/ufw/applications.d/hardn␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mKernel␛[m$
+      ␛[38;2;129;134;156m/etc/sysctl.d/90-hardn.conf␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mAuto Updates␛[m$
+      ␛[38;2;129;134;156m/etc/apt/apt.conf.d/52hardn-auto-upgrades␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mNTP Settings␛[m$
+      ␛[38;2;129;134;156m/etc/chrony/sources.d/hardn.sources␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mSyslog Settings␛[m$
+      ␛[38;2;129;134;156m/etc/rsyslog.d/60-hardn-forward.conf␛[m$
+$
+  ␛[1;38;2;129;134;156mEdited by hardn␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
+$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mNTP Settings␛[m$
+      ␛[38;2;129;134;156m/etc/chrony/chrony.conf␛[m$
+$
+   ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
+$
+    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0 or q]:␛[m 0$
+␛[H␛[2J$
+$
+␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mConfiguration␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
+$
+   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mhardn.yml␛[m$
+      ␛[38;2;129;134;156mView or edit the file hardn reads␛[m$
+   ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216mNTP Settings␛[m$
+      ␛[38;2;129;134;156mKeep the clock in sync␛[m$
+   ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216mSyslog Settings␛[m$
+      ␛[38;2;129;134;156mSend logs to a syslog server␛[m$
+   ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mChanged Files␛[m$
+      ␛[38;2;129;134;156mFiles hardn created or edited␛[m$
+$
+   ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
+$
+    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-4 or q]:␛[m 0$
+$
+␛[1;38;2;192;196;216mhardn␛[m ␛[38;2;129;134;156;48;2;22;24;29m v0.4.0 ␛[m$
+␛[38;2;86;91;107mhttps://github.com/abbott/hardn␛[m$
+$
+␛[38;2;43;47;59m░␛[m ␛[1;38;2;129;134;156mDebian␛[m ␛[38;2;129;134;156m12␛[m ␛[38;2;86;91;107m(Bookworm)␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
+$
+  ␛[1;38;2;223;223;223;48;2;12;42;192m BOS-SAN-L01 ␛[m$
+      ␛[38;2;129;134;156m192.0.2.10␛[m$
+      ␛[38;2;86;91;107m182 days, 2 hours, 26 minutes␛[m$
+$
+   ␛[38;2;219;184;83m⛬␛[m  ␛[1;38;2;192;196;216mRisk Level␛[m$
+      ␛[38;2;219;184;83mModerate␛[m ␛[38;2;86;91;107m≈ medium security␛[m$
+$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mUser␛[m$
+      ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mnon-root, sudo␛[m$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mSSH␛[m$
+      ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mkey-only, no root, port 2020␛[m$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mFirewall␛[m$
+      ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mdeny policy␛[m$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mKernel␛[m$
+      ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107m6 items applied␛[m$
+   ␛[38;2;231;70;105m⭘␛[m  ␛[38;2;192;196;216mAuto Updates␛[m$
+      ␛[38;2;231;70;105mReview␛[m$
+   ␛[38;2;231;70;105m⭘␛[m  ␛[38;2;192;196;216mAppArmor␛[m$
+      ␛[38;2;231;70;105mReview␛[m$
+$
+␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
+$
+  ␛[4;38;2;129;134;156;4mS␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4ml␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4mc␛[m␛[4;38;2;129;134;156;4mt␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4ma␛[m␛[4;38;2;129;134;156;4mn␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mp␛[m␛[4;38;2;129;134;156;4mt␛[m␛[4;38;2;129;134;156;4mi␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mn␛[m$
+      ␛[38;2;129;134;156mMode␛[m ␛[38;2;219;184;83mLive␛[m$
+$
+   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mUser␛[m$
+      ␛[38;2;129;134;156mCreate, manage␛[m ␛[38;2;86;91;107m(sudo, SSH keys)␛[m$
+   ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216mSSH␛[m$
+      ␛[38;2;129;134;156mDisable root and passwords, set port␛[m$
+   ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216mFirewall␛[m$
+      ␛[38;2;129;134;156mManage rules, port listening␛[m$
+   ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mKernel␛[m$
+      ␛[38;2;129;134;156mHarden sysctl␛[m ␛[38;2;86;91;107m(network, kernel)␛[m$
+   ␛[1;38;2;192;196;216m5)␛[m ␛[38;2;192;196;216mAuto Updates␛[m$
+      ␛[38;2;129;134;156mEnable automatic updates␛[m$
+   ␛[1;38;2;192;196;216m6)␛[m ␛[38;2;192;196;216mRun All␛[m$
+      ␛[38;2;129;134;156mQueue hardening actions␛[m$
+   ␛[1;38;2;192;196;216m7)␛[m ␛[38;2;192;196;216mBackup␛[m$
+      ␛[38;2;129;134;156mConfigure hardn backup␛[m$
+   ␛[1;38;2;192;196;216m8)␛[m ␛[38;2;192;196;216mConfiguration␛[m$
+      ␛[38;2;129;134;156mhardn.yml, dns, ntp, syslog␛[m$
+   ␛[1;38;2;192;196;216m9)␛[m ␛[38;2;192;196;216mSystem Details␛[m$
+      ␛[38;2;129;134;156mView system info␛[m$
+  ␛[1;38;2;192;196;216m10)␛[m ␛[38;2;192;196;216mLogs␛[m$
+      ␛[38;2;129;134;156mView hardn logs␛[m$
+$
+   ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mExit␛[m$
+      ␛[38;2;129;134;156mq to quit␛[m$
+$
+    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-10 or q]:␛[m 0$
+$
+  ␛[1;38;2;129;134;156msimulated system␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
+$
+␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mNote␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mNothing was applied.␛[m$
+$

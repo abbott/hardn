@@ -30,7 +30,7 @@ new path: hardn -g's plan and apply; the screen's Configure DNS leaves the same
   mkdir /etc/systemd/resolved.conf.d 0755
   chmod /etc/systemd/resolved.conf.d 0755
   run systemctl try-reload-or-restart systemd-resolved.service
-  backup: /etc/systemd/resolved.conf.d/zz-hardn.conf (absent before: the rollback removes it); journal: journalled first; findings: DNS_PER_LINK
+  backup: /etc/systemd/resolved.conf.d/zz-hardn.conf (absent before: the rollback removes it), /var/lib/hardn/files.json (absent before: the rollback removes it); journal: journalled first; findings: DNS_PER_LINK
 agree  refusal: none
 agree  nameservers: 192.0.2.53, 192.0.2.54
 agree  hardn.yml: not saved
@@ -46,7 +46,7 @@ differ commands: systemctl restart systemd-resolved | systemctl try-reload-or-re
        V19; dns.md §2.7, §3: a restart; now a reload on systemd 256 and later, a restart before (Ubuntu 24.04)
 differ write: in place | atomic
        V18: written in place; now replaced whole by a rename
-differ backup: none | /etc/systemd/resolved.conf.d/zz-hardn.conf (absent before: the rollback removes it)
+differ backup: none | /etc/systemd/resolved.conf.d/zz-hardn.conf (absent before: the rollback removes it), /var/lib/hardn/files.json (absent before: the rollback removes it)
        V18: nothing recorded; now the drop-in is recorded absent, so a rollback removes it
 differ journal: none | journalled first
        V18: no rollback; now journalled first, so a failure rolls it back
@@ -77,7 +77,7 @@ new path: hardn -g's plan and apply; the screen's Configure DNS leaves the same
   mkdir /etc/systemd/resolved.conf.d 0755
   chmod /etc/systemd/resolved.conf.d 0755
   run systemctl try-reload-or-restart systemd-resolved.service
-  backup: /etc/systemd/resolved.conf.d/zz-hardn.conf (absent before: the rollback removes it); journal: journalled first; findings: DNS_PER_LINK
+  backup: /etc/systemd/resolved.conf.d/zz-hardn.conf (absent before: the rollback removes it), /var/lib/hardn/files.json (absent before: the rollback removes it); journal: journalled first; findings: DNS_PER_LINK
 agree  refusal: none
 agree  nameservers: 192.0.2.53, 192.0.2.54
 agree  hardn.yml: not saved
@@ -93,7 +93,7 @@ differ commands: systemctl restart systemd-resolved | systemctl try-reload-or-re
        V19; dns.md §2.7, §3: a restart; now a reload on systemd 256 and later, a restart before (Ubuntu 24.04)
 differ write: in place | atomic
        V18: written in place; now replaced whole by a rename
-differ backup: none | /etc/systemd/resolved.conf.d/zz-hardn.conf (absent before: the rollback removes it)
+differ backup: none | /etc/systemd/resolved.conf.d/zz-hardn.conf (absent before: the rollback removes it), /var/lib/hardn/files.json (absent before: the rollback removes it)
        V18: nothing recorded; now the drop-in is recorded absent, so a rollback removes it
 differ journal: none | journalled first
        V18: no rollback; now journalled first, so a failure rolls it back
@@ -136,7 +136,7 @@ new path: hardn -g's plan and apply; the screen's Configure DNS leaves the same
   mkdir /etc/systemd/resolved.conf.d 0755
   chmod /etc/systemd/resolved.conf.d 0755
   run systemctl try-reload-or-restart systemd-resolved.service
-  backup: /etc/systemd/resolved.conf.d/zz-hardn.conf (absent before: the rollback removes it); journal: journalled first; findings: DNS_PER_LINK
+  backup: /etc/systemd/resolved.conf.d/zz-hardn.conf (absent before: the rollback removes it), /var/lib/hardn/files.json (absent before: the rollback removes it); journal: journalled first; findings: DNS_PER_LINK
 agree  refusal: none
 agree  nameservers: 192.0.2.53, 192.0.2.54
 agree  hardn.yml: not saved
@@ -152,7 +152,7 @@ differ commands: systemctl restart systemd-resolved | systemctl try-reload-or-re
        V19; dns.md §2.7, §3: a restart; now a reload on systemd 256 and later, a restart before (Ubuntu 24.04)
 differ write: in place | atomic
        V18: written in place; now replaced whole by a rename
-differ backup: none | /etc/systemd/resolved.conf.d/zz-hardn.conf (absent before: the rollback removes it)
+differ backup: none | /etc/systemd/resolved.conf.d/zz-hardn.conf (absent before: the rollback removes it), /var/lib/hardn/files.json (absent before: the rollback removes it)
        V18: nothing recorded; now the drop-in is recorded absent, so a rollback removes it
 differ journal: none | journalled first
        V18: no rollback; now journalled first, so a failure rolls it back
@@ -294,7 +294,7 @@ new path: hardn -g's plan and apply; the screen's Configure DNS leaves the same
     | search example.net
     | nameserver 192.0.2.53
     | nameserver 192.0.2.54
-  backup: /etc/resolv.conf; journal: journalled first; findings: DNS_DHCP_CLIENT
+  backup: /etc/resolv.conf, /var/lib/hardn/files.json (absent before: the rollback removes it); journal: journalled first; findings: DNS_DHCP_CLIENT
 agree  refusal: none
 agree  files: /etc/resolv.conf 0644
 agree  nameservers: 192.0.2.53, 192.0.2.54
@@ -308,7 +308,7 @@ differ other lines: none | # Generated by dhcpcd from eth0.dhcp
        V19; dns.md §2.8: the file rewritten whole; now its other lines kept
 differ write: in place | atomic
        V18: written in place; now replaced whole by a rename
-differ backup: none | /etc/resolv.conf
+differ backup: none | /etc/resolv.conf, /var/lib/hardn/files.json (absent before: the rollback removes it)
        V18: nothing backed up; now the file is, first
 differ journal: none | journalled first
        V18: no rollback; now journalled first, so a failure rolls it back
@@ -334,7 +334,7 @@ new path: hardn -g's plan and apply; the screen's Configure DNS leaves the same
     | search example.net
     | nameserver 192.0.2.53
     | nameserver 192.0.2.54
-  backup: /etc/resolv.conf; journal: journalled first; findings: none
+  backup: /etc/resolv.conf, /var/lib/hardn/files.json (absent before: the rollback removes it); journal: journalled first; findings: none
 agree  refusal: none
 agree  files: /etc/resolv.conf 0644
 agree  nameservers: 192.0.2.53, 192.0.2.54
@@ -348,7 +348,7 @@ differ search: domain lan, search lan | search example.net
        V19; decision 2: domain and search lan forced; now the file's search line kept
 differ write: in place | atomic
        V18: written in place; now replaced whole by a rename
-differ backup: none | /etc/resolv.conf
+differ backup: none | /etc/resolv.conf, /var/lib/hardn/files.json (absent before: the rollback removes it)
        V18: nothing backed up; now the file is, first
 differ journal: none | journalled first
        V18: no rollback; now journalled first, so a failure rolls it back
@@ -371,7 +371,7 @@ new path: hardn -g's plan and apply; the screen's Configure DNS leaves the same
     | search example.net
     | nameserver 192.0.2.53
     | nameserver 192.0.2.54
-  backup: /etc/resolv.conf; journal: journalled first; findings: DNS_UDHCPC
+  backup: /etc/resolv.conf, /var/lib/hardn/files.json (absent before: the rollback removes it); journal: journalled first; findings: DNS_UDHCPC
 agree  refusal: none
 agree  files: /etc/resolv.conf 0644
 agree  nameservers: 192.0.2.53, 192.0.2.54
@@ -384,7 +384,7 @@ differ search: domain lan, search lan | search example.net
        V19; decision 2: domain and search lan forced; now the file's search line kept
 differ write: in place | atomic
        V18: written in place; now replaced whole by a rename
-differ backup: none | /etc/resolv.conf
+differ backup: none | /etc/resolv.conf, /var/lib/hardn/files.json (absent before: the rollback removes it)
        V18: nothing backed up; now the file is, first
 differ journal: none | journalled first
        V18: no rollback; now journalled first, so a failure rolls it back
@@ -410,7 +410,7 @@ new path: hardn -g's plan and apply; the screen's Configure DNS leaves the same
     | search example.net
     | nameserver 192.0.2.53
     | nameserver 192.0.2.54
-  backup: /etc/resolv.conf; journal: journalled first; findings: DNS_PROXMOX_NODE
+  backup: /etc/resolv.conf, /var/lib/hardn/files.json (absent before: the rollback removes it); journal: journalled first; findings: DNS_PROXMOX_NODE
 agree  refusal: none
 agree  files: /etc/resolv.conf 0644
 agree  nameservers: 192.0.2.53, 192.0.2.54
@@ -423,7 +423,7 @@ differ search: domain lan, search lan | search example.net
        V19; decision 2: domain and search lan forced; now the file's search line kept
 differ write: in place | atomic
        V18: written in place; now replaced whole by a rename
-differ backup: none | /etc/resolv.conf
+differ backup: none | /etc/resolv.conf, /var/lib/hardn/files.json (absent before: the rollback removes it)
        V18: nothing backed up; now the file is, first
 differ journal: none | journalled first
        V18: no rollback; now journalled first, so a failure rolls it back
@@ -644,7 +644,7 @@ new path: the DNS screen, typed 2, 192.0.2.55, y
     | nameserver 192.0.2.55
   write /etc/hardn/hardn.yml 0644, atomic
     +   - "192.0.2.55"
-  backup: /etc/resolv.conf, /etc/hardn/hardn.yml; journal: journalled first; findings: DNS_DHCP_CLIENT
+  backup: /etc/resolv.conf, /etc/hardn/hardn.yml, /var/lib/hardn/files.json (absent before: the rollback removes it); journal: journalled first; findings: DNS_DHCP_CLIENT
 agree  refusal: none
 agree  directories: none
 agree  commands: none
@@ -654,7 +654,7 @@ differ files: none | /etc/resolv.conf 0644
        decision 1: hardn.yml alone; now the host's nameservers too, then hardn.yml
 differ write: in place | atomic
        V18; plan §3.19: ./hardn.yml written in place; now each file replaced whole by a rename
-differ backup: none | /etc/resolv.conf, /etc/hardn/hardn.yml
+differ backup: none | /etc/resolv.conf, /etc/hardn/hardn.yml, /var/lib/hardn/files.json (absent before: the rollback removes it)
        V18: nothing backed up; now the host's file and hardn.yml are, first
 differ journal: none | journalled first
        V18; decision 1 (iii): no rollback; now journalled, so a failed save rolls the host back too
@@ -685,7 +685,7 @@ new path: the DNS screen, typed 2, 192.0.2.55, y
   mkdir /etc/systemd/resolved.conf.d 0755
   chmod /etc/systemd/resolved.conf.d 0755
   run systemctl try-reload-or-restart systemd-resolved.service
-  backup: /etc/systemd/resolved.conf.d/zz-hardn.conf (absent before: the rollback removes it), /etc/hardn/hardn.yml; journal: journalled first; findings: DNS_PER_LINK
+  backup: /etc/systemd/resolved.conf.d/zz-hardn.conf (absent before: the rollback removes it), /etc/hardn/hardn.yml, /var/lib/hardn/files.json (absent before: the rollback removes it); journal: journalled first; findings: DNS_PER_LINK
 agree  refusal: none
 agree  hardn.yml nameservers: 192.0.2.53, 192.0.2.54, 192.0.2.55
 agree  hardn.yml mode: 0644
@@ -697,7 +697,7 @@ differ commands: none | systemctl try-reload-or-restart systemd-resolved.service
        decision 1; dns.md §3: nothing on the host; now resolved reloaded, or restarted on systemd 255
 differ write: in place | atomic
        V18; plan §3.19: ./hardn.yml written in place; now each file replaced whole by a rename
-differ backup: none | /etc/systemd/resolved.conf.d/zz-hardn.conf (absent before: the rollback removes it), /etc/hardn/hardn.yml
+differ backup: none | /etc/systemd/resolved.conf.d/zz-hardn.conf (absent before: the rollback removes it), /etc/hardn/hardn.yml, /var/lib/hardn/files.json (absent before: the rollback removes it)
        V18: nothing backed up; now hardn.yml is, first, and the drop-in recorded absent
 differ journal: none | journalled first
        V18; decision 1 (iii): no rollback; now journalled, so a failed save rolls the host back too
@@ -723,7 +723,7 @@ new path: the DNS screen, typed 2, 192.0.2.55, n, y
     | nameserver 192.0.2.55
   write /etc/hardn/hardn.yml 0644, atomic
     +   - "192.0.2.55"
-  backup: /etc/resolv.conf, /etc/hardn/hardn.yml; journal: journalled first; findings: DNS_UDHCPC
+  backup: /etc/resolv.conf, /etc/hardn/hardn.yml, /var/lib/hardn/files.json (absent before: the rollback removes it); journal: journalled first; findings: DNS_UDHCPC
 agree  refusal: none
 agree  directories: none
 agree  commands: none
@@ -733,7 +733,7 @@ differ files: none | /etc/resolv.conf 0644
        decision 1: hardn.yml alone; now the host's nameservers too, then hardn.yml
 differ write: in place | atomic
        V18; plan §3.19: ./hardn.yml written in place; now each file replaced whole by a rename
-differ backup: none | /etc/resolv.conf, /etc/hardn/hardn.yml
+differ backup: none | /etc/resolv.conf, /etc/hardn/hardn.yml, /var/lib/hardn/files.json (absent before: the rollback removes it)
        V18: nothing backed up; now the host's file and hardn.yml are, first
 differ journal: none | journalled first
        V18; decision 1 (iii): no rollback; now journalled, so a failed save rolls the host back too
@@ -760,7 +760,7 @@ new path: the DNS screen, typed 2, 192.0.2.55, y
     | nameserver 192.0.2.55
   write /etc/hardn/hardn.yml 0644, atomic
     +   - "192.0.2.55"
-  backup: /etc/resolv.conf, /etc/hardn/hardn.yml; journal: journalled first; findings: DNS_PROXMOX_NODE
+  backup: /etc/resolv.conf, /etc/hardn/hardn.yml, /var/lib/hardn/files.json (absent before: the rollback removes it); journal: journalled first; findings: DNS_PROXMOX_NODE
 agree  refusal: none
 agree  directories: none
 agree  commands: none
@@ -770,7 +770,7 @@ differ files: none | /etc/resolv.conf 0644
        decision 1: hardn.yml alone; now the host's nameservers too, then hardn.yml
 differ write: in place | atomic
        V18; plan §3.19: ./hardn.yml written in place; now each file replaced whole by a rename
-differ backup: none | /etc/resolv.conf, /etc/hardn/hardn.yml
+differ backup: none | /etc/resolv.conf, /etc/hardn/hardn.yml, /var/lib/hardn/files.json (absent before: the rollback removes it)
        V18: nothing backed up; now the host's file and hardn.yml are, first
 differ journal: none | journalled first
        V18; decision 1 (iii): no rollback; now journalled, so a failed save rolls the host back too
@@ -865,7 +865,7 @@ new path: the DNS screen, typed 2, 2001:db8::55, y
     | nameserver 2001:db8::55
   write /etc/hardn/hardn.yml 0644, atomic
     +   - "2001:db8::55"
-  backup: /etc/resolv.conf, /etc/hardn/hardn.yml; journal: journalled first; findings: DNS_DHCP_CLIENT
+  backup: /etc/resolv.conf, /etc/hardn/hardn.yml, /var/lib/hardn/files.json (absent before: the rollback removes it); journal: journalled first; findings: DNS_DHCP_CLIENT
 agree  directories: none
 agree  commands: none
 differ refusal: Invalid IP address format | none
@@ -895,7 +895,7 @@ new path: the DNS screen, typed 2, 2001:db8::55, y
   mkdir /etc/systemd/resolved.conf.d 0755
   chmod /etc/systemd/resolved.conf.d 0755
   run systemctl try-reload-or-restart systemd-resolved.service
-  backup: /etc/systemd/resolved.conf.d/zz-hardn.conf (absent before: the rollback removes it), /etc/hardn/hardn.yml; journal: journalled first; findings: DNS_PER_LINK
+  backup: /etc/systemd/resolved.conf.d/zz-hardn.conf (absent before: the rollback removes it), /etc/hardn/hardn.yml, /var/lib/hardn/files.json (absent before: the rollback removes it); journal: journalled first; findings: DNS_PER_LINK
 differ refusal: Invalid IP address format | none
        decision 9: the four-part check refused IPv6; dns.Validate takes it
 differ files: none | /etc/systemd/resolved.conf.d/zz-hardn.conf 0644
@@ -922,7 +922,7 @@ new path: the DNS screen, typed 2, 2001:db8::55, n, y
     | nameserver 2001:db8::55
   write /etc/hardn/hardn.yml 0644, atomic
     +   - "2001:db8::55"
-  backup: /etc/resolv.conf, /etc/hardn/hardn.yml; journal: journalled first; findings: DNS_UDHCPC
+  backup: /etc/resolv.conf, /etc/hardn/hardn.yml, /var/lib/hardn/files.json (absent before: the rollback removes it); journal: journalled first; findings: DNS_UDHCPC
 agree  directories: none
 agree  commands: none
 differ refusal: Invalid IP address format | none
@@ -948,7 +948,7 @@ new path: the DNS screen, typed 2, 2001:db8::55, y
     | nameserver 2001:db8::55
   write /etc/hardn/hardn.yml 0644, atomic
     +   - "2001:db8::55"
-  backup: /etc/resolv.conf, /etc/hardn/hardn.yml; journal: journalled first; findings: DNS_PROXMOX_NODE
+  backup: /etc/resolv.conf, /etc/hardn/hardn.yml, /var/lib/hardn/files.json (absent before: the rollback removes it); journal: journalled first; findings: DNS_PROXMOX_NODE
 agree  directories: none
 agree  commands: none
 differ refusal: Invalid IP address format | none
@@ -973,7 +973,7 @@ new path: the DNS screen, typed 3, 2, y
     | nameserver 192.0.2.53
   write /etc/hardn/hardn.yml 0644, atomic
     -   - "192.0.2.54"
-  backup: /etc/resolv.conf, /etc/hardn/hardn.yml; journal: journalled first; findings: DNS_DHCP_CLIENT
+  backup: /etc/resolv.conf, /etc/hardn/hardn.yml, /var/lib/hardn/files.json (absent before: the rollback removes it); journal: journalled first; findings: DNS_DHCP_CLIENT
 agree  refusal: none
 agree  directories: none
 agree  commands: none
@@ -983,7 +983,7 @@ differ files: none | /etc/resolv.conf 0644
        decision 1: hardn.yml alone; now the host's nameservers too, then hardn.yml
 differ write: in place | atomic
        V18; plan §3.19: ./hardn.yml written in place; now each file replaced whole by a rename
-differ backup: none | /etc/resolv.conf, /etc/hardn/hardn.yml
+differ backup: none | /etc/resolv.conf, /etc/hardn/hardn.yml, /var/lib/hardn/files.json (absent before: the rollback removes it)
        V18: nothing backed up; now the host's file and hardn.yml are, first
 differ journal: none | journalled first
        V18; decision 1 (iii): no rollback; now journalled, so a failed save rolls the host back too
@@ -1014,7 +1014,7 @@ new path: the DNS screen, typed 3, 2, y
   mkdir /etc/systemd/resolved.conf.d 0755
   chmod /etc/systemd/resolved.conf.d 0755
   run systemctl try-reload-or-restart systemd-resolved.service
-  backup: /etc/systemd/resolved.conf.d/zz-hardn.conf (absent before: the rollback removes it), /etc/hardn/hardn.yml; journal: journalled first; findings: DNS_PER_LINK
+  backup: /etc/systemd/resolved.conf.d/zz-hardn.conf (absent before: the rollback removes it), /etc/hardn/hardn.yml, /var/lib/hardn/files.json (absent before: the rollback removes it); journal: journalled first; findings: DNS_PER_LINK
 agree  refusal: none
 agree  hardn.yml nameservers: 192.0.2.53
 agree  hardn.yml mode: 0644
@@ -1026,7 +1026,7 @@ differ commands: none | systemctl try-reload-or-restart systemd-resolved.service
        decision 1; dns.md §3: nothing on the host; now resolved reloaded, or restarted on systemd 255
 differ write: in place | atomic
        V18; plan §3.19: ./hardn.yml written in place; now each file replaced whole by a rename
-differ backup: none | /etc/systemd/resolved.conf.d/zz-hardn.conf (absent before: the rollback removes it), /etc/hardn/hardn.yml
+differ backup: none | /etc/systemd/resolved.conf.d/zz-hardn.conf (absent before: the rollback removes it), /etc/hardn/hardn.yml, /var/lib/hardn/files.json (absent before: the rollback removes it)
        V18: nothing backed up; now hardn.yml is, first, and the drop-in recorded absent
 differ journal: none | journalled first
        V18; decision 1 (iii): no rollback; now journalled, so a failed save rolls the host back too
@@ -1050,7 +1050,7 @@ new path: the DNS screen, typed 3, 2, n, y
     | nameserver 192.0.2.53
   write /etc/hardn/hardn.yml 0644, atomic
     -   - "192.0.2.54"
-  backup: /etc/resolv.conf, /etc/hardn/hardn.yml; journal: journalled first; findings: DNS_UDHCPC
+  backup: /etc/resolv.conf, /etc/hardn/hardn.yml, /var/lib/hardn/files.json (absent before: the rollback removes it); journal: journalled first; findings: DNS_UDHCPC
 agree  refusal: none
 agree  directories: none
 agree  commands: none
@@ -1060,7 +1060,7 @@ differ files: none | /etc/resolv.conf 0644
        decision 1: hardn.yml alone; now the host's nameservers too, then hardn.yml
 differ write: in place | atomic
        V18; plan §3.19: ./hardn.yml written in place; now each file replaced whole by a rename
-differ backup: none | /etc/resolv.conf, /etc/hardn/hardn.yml
+differ backup: none | /etc/resolv.conf, /etc/hardn/hardn.yml, /var/lib/hardn/files.json (absent before: the rollback removes it)
        V18: nothing backed up; now the host's file and hardn.yml are, first
 differ journal: none | journalled first
        V18; decision 1 (iii): no rollback; now journalled, so a failed save rolls the host back too
@@ -1085,7 +1085,7 @@ new path: the DNS screen, typed 3, 2, y
     | nameserver 192.0.2.53
   write /etc/hardn/hardn.yml 0644, atomic
     -   - "192.0.2.54"
-  backup: /etc/resolv.conf, /etc/hardn/hardn.yml; journal: journalled first; findings: DNS_PROXMOX_NODE
+  backup: /etc/resolv.conf, /etc/hardn/hardn.yml, /var/lib/hardn/files.json (absent before: the rollback removes it); journal: journalled first; findings: DNS_PROXMOX_NODE
 agree  refusal: none
 agree  directories: none
 agree  commands: none
@@ -1095,7 +1095,7 @@ differ files: none | /etc/resolv.conf 0644
        decision 1: hardn.yml alone; now the host's nameservers too, then hardn.yml
 differ write: in place | atomic
        V18; plan §3.19: ./hardn.yml written in place; now each file replaced whole by a rename
-differ backup: none | /etc/resolv.conf, /etc/hardn/hardn.yml
+differ backup: none | /etc/resolv.conf, /etc/hardn/hardn.yml, /var/lib/hardn/files.json (absent before: the rollback removes it)
        V18: nothing backed up; now the host's file and hardn.yml are, first
 differ journal: none | journalled first
        V18; decision 1 (iii): no rollback; now journalled, so a failed save rolls the host back too
@@ -1192,7 +1192,7 @@ new path: the DNS screen, typed 4, y
     -   - "192.0.2.54"
     +   - "1.1.1.1"
     +   - "1.0.0.1"
-  backup: /etc/resolv.conf, /etc/hardn/hardn.yml; journal: journalled first; findings: DNS_DHCP_CLIENT
+  backup: /etc/resolv.conf, /etc/hardn/hardn.yml, /var/lib/hardn/files.json (absent before: the rollback removes it); journal: journalled first; findings: DNS_DHCP_CLIENT
 agree  refusal: none
 agree  directories: none
 agree  commands: none
@@ -1202,7 +1202,7 @@ differ files: none | /etc/resolv.conf 0644
        decision 1: hardn.yml alone; now the host's nameservers too, then hardn.yml
 differ write: in place | atomic
        V18; plan §3.19: ./hardn.yml written in place; now each file replaced whole by a rename
-differ backup: none | /etc/resolv.conf, /etc/hardn/hardn.yml
+differ backup: none | /etc/resolv.conf, /etc/hardn/hardn.yml, /var/lib/hardn/files.json (absent before: the rollback removes it)
        V18: nothing backed up; now the host's file and hardn.yml are, first
 differ journal: none | journalled first
        V18; decision 1 (iii): no rollback; now journalled, so a failed save rolls the host back too
@@ -1236,7 +1236,7 @@ new path: the DNS screen, typed 4, y
   mkdir /etc/systemd/resolved.conf.d 0755
   chmod /etc/systemd/resolved.conf.d 0755
   run systemctl try-reload-or-restart systemd-resolved.service
-  backup: /etc/systemd/resolved.conf.d/zz-hardn.conf (absent before: the rollback removes it), /etc/hardn/hardn.yml; journal: journalled first; findings: DNS_PER_LINK
+  backup: /etc/systemd/resolved.conf.d/zz-hardn.conf (absent before: the rollback removes it), /etc/hardn/hardn.yml, /var/lib/hardn/files.json (absent before: the rollback removes it); journal: journalled first; findings: DNS_PER_LINK
 agree  refusal: none
 agree  hardn.yml nameservers: 1.1.1.1, 1.0.0.1
 agree  hardn.yml mode: 0644
@@ -1248,7 +1248,7 @@ differ commands: none | systemctl try-reload-or-restart systemd-resolved.service
        decision 1; dns.md §3: nothing on the host; now resolved reloaded, or restarted on systemd 255
 differ write: in place | atomic
        V18; plan §3.19: ./hardn.yml written in place; now each file replaced whole by a rename
-differ backup: none | /etc/systemd/resolved.conf.d/zz-hardn.conf (absent before: the rollback removes it), /etc/hardn/hardn.yml
+differ backup: none | /etc/systemd/resolved.conf.d/zz-hardn.conf (absent before: the rollback removes it), /etc/hardn/hardn.yml, /var/lib/hardn/files.json (absent before: the rollback removes it)
        V18: nothing backed up; now hardn.yml is, first, and the drop-in recorded absent
 differ journal: none | journalled first
        V18; decision 1 (iii): no rollback; now journalled, so a failed save rolls the host back too
@@ -1276,7 +1276,7 @@ new path: the DNS screen, typed 4, n, y
     -   - "192.0.2.54"
     +   - "1.1.1.1"
     +   - "1.0.0.1"
-  backup: /etc/resolv.conf, /etc/hardn/hardn.yml; journal: journalled first; findings: DNS_UDHCPC
+  backup: /etc/resolv.conf, /etc/hardn/hardn.yml, /var/lib/hardn/files.json (absent before: the rollback removes it); journal: journalled first; findings: DNS_UDHCPC
 agree  refusal: none
 agree  directories: none
 agree  commands: none
@@ -1286,7 +1286,7 @@ differ files: none | /etc/resolv.conf 0644
        decision 1: hardn.yml alone; now the host's nameservers too, then hardn.yml
 differ write: in place | atomic
        V18; plan §3.19: ./hardn.yml written in place; now each file replaced whole by a rename
-differ backup: none | /etc/resolv.conf, /etc/hardn/hardn.yml
+differ backup: none | /etc/resolv.conf, /etc/hardn/hardn.yml, /var/lib/hardn/files.json (absent before: the rollback removes it)
        V18: nothing backed up; now the host's file and hardn.yml are, first
 differ journal: none | journalled first
        V18; decision 1 (iii): no rollback; now journalled, so a failed save rolls the host back too
@@ -1315,7 +1315,7 @@ new path: the DNS screen, typed 4, y
     -   - "192.0.2.54"
     +   - "1.1.1.1"
     +   - "1.0.0.1"
-  backup: /etc/resolv.conf, /etc/hardn/hardn.yml; journal: journalled first; findings: DNS_PROXMOX_NODE
+  backup: /etc/resolv.conf, /etc/hardn/hardn.yml, /var/lib/hardn/files.json (absent before: the rollback removes it); journal: journalled first; findings: DNS_PROXMOX_NODE
 agree  refusal: none
 agree  directories: none
 agree  commands: none
@@ -1325,7 +1325,7 @@ differ files: none | /etc/resolv.conf 0644
        decision 1: hardn.yml alone; now the host's nameservers too, then hardn.yml
 differ write: in place | atomic
        V18; plan §3.19: ./hardn.yml written in place; now each file replaced whole by a rename
-differ backup: none | /etc/resolv.conf, /etc/hardn/hardn.yml
+differ backup: none | /etc/resolv.conf, /etc/hardn/hardn.yml, /var/lib/hardn/files.json (absent before: the rollback removes it)
        V18: nothing backed up; now the host's file and hardn.yml are, first
 differ journal: none | journalled first
        V18; decision 1 (iii): no rollback; now journalled, so a failed save rolls the host back too
@@ -1355,7 +1355,7 @@ new path: the DNS screen, typed 5, y
     -   - "192.0.2.54"
     +   - "8.8.8.8"
     +   - "8.8.4.4"
-  backup: /etc/resolv.conf, /etc/hardn/hardn.yml; journal: journalled first; findings: DNS_DHCP_CLIENT
+  backup: /etc/resolv.conf, /etc/hardn/hardn.yml, /var/lib/hardn/files.json (absent before: the rollback removes it); journal: journalled first; findings: DNS_DHCP_CLIENT
 agree  refusal: none
 agree  directories: none
 agree  commands: none
@@ -1365,7 +1365,7 @@ differ files: none | /etc/resolv.conf 0644
        decision 1: hardn.yml alone; now the host's nameservers too, then hardn.yml
 differ write: in place | atomic
        V18; plan §3.19: ./hardn.yml written in place; now each file replaced whole by a rename
-differ backup: none | /etc/resolv.conf, /etc/hardn/hardn.yml
+differ backup: none | /etc/resolv.conf, /etc/hardn/hardn.yml, /var/lib/hardn/files.json (absent before: the rollback removes it)
        V18: nothing backed up; now the host's file and hardn.yml are, first
 differ journal: none | journalled first
        V18; decision 1 (iii): no rollback; now journalled, so a failed save rolls the host back too
@@ -1399,7 +1399,7 @@ new path: the DNS screen, typed 5, y
   mkdir /etc/systemd/resolved.conf.d 0755
   chmod /etc/systemd/resolved.conf.d 0755
   run systemctl try-reload-or-restart systemd-resolved.service
-  backup: /etc/systemd/resolved.conf.d/zz-hardn.conf (absent before: the rollback removes it), /etc/hardn/hardn.yml; journal: journalled first; findings: DNS_PER_LINK
+  backup: /etc/systemd/resolved.conf.d/zz-hardn.conf (absent before: the rollback removes it), /etc/hardn/hardn.yml, /var/lib/hardn/files.json (absent before: the rollback removes it); journal: journalled first; findings: DNS_PER_LINK
 agree  refusal: none
 agree  hardn.yml nameservers: 8.8.8.8, 8.8.4.4
 agree  hardn.yml mode: 0644
@@ -1411,7 +1411,7 @@ differ commands: none | systemctl try-reload-or-restart systemd-resolved.service
        decision 1; dns.md §3: nothing on the host; now resolved reloaded, or restarted on systemd 255
 differ write: in place | atomic
        V18; plan §3.19: ./hardn.yml written in place; now each file replaced whole by a rename
-differ backup: none | /etc/systemd/resolved.conf.d/zz-hardn.conf (absent before: the rollback removes it), /etc/hardn/hardn.yml
+differ backup: none | /etc/systemd/resolved.conf.d/zz-hardn.conf (absent before: the rollback removes it), /etc/hardn/hardn.yml, /var/lib/hardn/files.json (absent before: the rollback removes it)
        V18: nothing backed up; now hardn.yml is, first, and the drop-in recorded absent
 differ journal: none | journalled first
        V18; decision 1 (iii): no rollback; now journalled, so a failed save rolls the host back too
@@ -1439,7 +1439,7 @@ new path: the DNS screen, typed 5, n, y
     -   - "192.0.2.54"
     +   - "8.8.8.8"
     +   - "8.8.4.4"
-  backup: /etc/resolv.conf, /etc/hardn/hardn.yml; journal: journalled first; findings: DNS_UDHCPC
+  backup: /etc/resolv.conf, /etc/hardn/hardn.yml, /var/lib/hardn/files.json (absent before: the rollback removes it); journal: journalled first; findings: DNS_UDHCPC
 agree  refusal: none
 agree  directories: none
 agree  commands: none
@@ -1449,7 +1449,7 @@ differ files: none | /etc/resolv.conf 0644
        decision 1: hardn.yml alone; now the host's nameservers too, then hardn.yml
 differ write: in place | atomic
        V18; plan §3.19: ./hardn.yml written in place; now each file replaced whole by a rename
-differ backup: none | /etc/resolv.conf, /etc/hardn/hardn.yml
+differ backup: none | /etc/resolv.conf, /etc/hardn/hardn.yml, /var/lib/hardn/files.json (absent before: the rollback removes it)
        V18: nothing backed up; now the host's file and hardn.yml are, first
 differ journal: none | journalled first
        V18; decision 1 (iii): no rollback; now journalled, so a failed save rolls the host back too
@@ -1478,7 +1478,7 @@ new path: the DNS screen, typed 5, y
     -   - "192.0.2.54"
     +   - "8.8.8.8"
     +   - "8.8.4.4"
-  backup: /etc/resolv.conf, /etc/hardn/hardn.yml; journal: journalled first; findings: DNS_PROXMOX_NODE
+  backup: /etc/resolv.conf, /etc/hardn/hardn.yml, /var/lib/hardn/files.json (absent before: the rollback removes it); journal: journalled first; findings: DNS_PROXMOX_NODE
 agree  refusal: none
 agree  directories: none
 agree  commands: none
@@ -1488,7 +1488,7 @@ differ files: none | /etc/resolv.conf 0644
        decision 1: hardn.yml alone; now the host's nameservers too, then hardn.yml
 differ write: in place | atomic
        V18; plan §3.19: ./hardn.yml written in place; now each file replaced whole by a rename
-differ backup: none | /etc/resolv.conf, /etc/hardn/hardn.yml
+differ backup: none | /etc/resolv.conf, /etc/hardn/hardn.yml, /var/lib/hardn/files.json (absent before: the rollback removes it)
        V18: nothing backed up; now the host's file and hardn.yml are, first
 differ journal: none | journalled first
        V18; decision 1 (iii): no rollback; now journalled, so a failed save rolls the host back too
@@ -1518,7 +1518,7 @@ new path: the DNS screen, typed 6, y
     -   - "192.0.2.54"
     +   - "9.9.9.9"
     +   - "149.112.112.112"
-  backup: /etc/resolv.conf, /etc/hardn/hardn.yml; journal: journalled first; findings: DNS_DHCP_CLIENT
+  backup: /etc/resolv.conf, /etc/hardn/hardn.yml, /var/lib/hardn/files.json (absent before: the rollback removes it); journal: journalled first; findings: DNS_DHCP_CLIENT
 agree  refusal: none
 agree  directories: none
 agree  commands: none
@@ -1528,7 +1528,7 @@ differ files: none | /etc/resolv.conf 0644
        decision 1: hardn.yml alone; now the host's nameservers too, then hardn.yml
 differ write: in place | atomic
        V18; plan §3.19: ./hardn.yml written in place; now each file replaced whole by a rename
-differ backup: none | /etc/resolv.conf, /etc/hardn/hardn.yml
+differ backup: none | /etc/resolv.conf, /etc/hardn/hardn.yml, /var/lib/hardn/files.json (absent before: the rollback removes it)
        V18: nothing backed up; now the host's file and hardn.yml are, first
 differ journal: none | journalled first
        V18; decision 1 (iii): no rollback; now journalled, so a failed save rolls the host back too
@@ -1562,7 +1562,7 @@ new path: the DNS screen, typed 6, y
   mkdir /etc/systemd/resolved.conf.d 0755
   chmod /etc/systemd/resolved.conf.d 0755
   run systemctl try-reload-or-restart systemd-resolved.service
-  backup: /etc/systemd/resolved.conf.d/zz-hardn.conf (absent before: the rollback removes it), /etc/hardn/hardn.yml; journal: journalled first; findings: DNS_PER_LINK
+  backup: /etc/systemd/resolved.conf.d/zz-hardn.conf (absent before: the rollback removes it), /etc/hardn/hardn.yml, /var/lib/hardn/files.json (absent before: the rollback removes it); journal: journalled first; findings: DNS_PER_LINK
 agree  refusal: none
 agree  hardn.yml nameservers: 9.9.9.9, 149.112.112.112
 agree  hardn.yml mode: 0644
@@ -1574,7 +1574,7 @@ differ commands: none | systemctl try-reload-or-restart systemd-resolved.service
        decision 1; dns.md §3: nothing on the host; now resolved reloaded, or restarted on systemd 255
 differ write: in place | atomic
        V18; plan §3.19: ./hardn.yml written in place; now each file replaced whole by a rename
-differ backup: none | /etc/systemd/resolved.conf.d/zz-hardn.conf (absent before: the rollback removes it), /etc/hardn/hardn.yml
+differ backup: none | /etc/systemd/resolved.conf.d/zz-hardn.conf (absent before: the rollback removes it), /etc/hardn/hardn.yml, /var/lib/hardn/files.json (absent before: the rollback removes it)
        V18: nothing backed up; now hardn.yml is, first, and the drop-in recorded absent
 differ journal: none | journalled first
        V18; decision 1 (iii): no rollback; now journalled, so a failed save rolls the host back too
@@ -1602,7 +1602,7 @@ new path: the DNS screen, typed 6, n, y
     -   - "192.0.2.54"
     +   - "9.9.9.9"
     +   - "149.112.112.112"
-  backup: /etc/resolv.conf, /etc/hardn/hardn.yml; journal: journalled first; findings: DNS_UDHCPC
+  backup: /etc/resolv.conf, /etc/hardn/hardn.yml, /var/lib/hardn/files.json (absent before: the rollback removes it); journal: journalled first; findings: DNS_UDHCPC
 agree  refusal: none
 agree  directories: none
 agree  commands: none
@@ -1612,7 +1612,7 @@ differ files: none | /etc/resolv.conf 0644
        decision 1: hardn.yml alone; now the host's nameservers too, then hardn.yml
 differ write: in place | atomic
        V18; plan §3.19: ./hardn.yml written in place; now each file replaced whole by a rename
-differ backup: none | /etc/resolv.conf, /etc/hardn/hardn.yml
+differ backup: none | /etc/resolv.conf, /etc/hardn/hardn.yml, /var/lib/hardn/files.json (absent before: the rollback removes it)
        V18: nothing backed up; now the host's file and hardn.yml are, first
 differ journal: none | journalled first
        V18; decision 1 (iii): no rollback; now journalled, so a failed save rolls the host back too
@@ -1641,7 +1641,7 @@ new path: the DNS screen, typed 6, y
     -   - "192.0.2.54"
     +   - "9.9.9.9"
     +   - "149.112.112.112"
-  backup: /etc/resolv.conf, /etc/hardn/hardn.yml; journal: journalled first; findings: DNS_PROXMOX_NODE
+  backup: /etc/resolv.conf, /etc/hardn/hardn.yml, /var/lib/hardn/files.json (absent before: the rollback removes it); journal: journalled first; findings: DNS_PROXMOX_NODE
 agree  refusal: none
 agree  directories: none
 agree  commands: none
@@ -1651,7 +1651,7 @@ differ files: none | /etc/resolv.conf 0644
        decision 1: hardn.yml alone; now the host's nameservers too, then hardn.yml
 differ write: in place | atomic
        V18; plan §3.19: ./hardn.yml written in place; now each file replaced whole by a rename
-differ backup: none | /etc/resolv.conf, /etc/hardn/hardn.yml
+differ backup: none | /etc/resolv.conf, /etc/hardn/hardn.yml, /var/lib/hardn/files.json (absent before: the rollback removes it)
        V18: nothing backed up; now the host's file and hardn.yml are, first
 differ journal: none | journalled first
        V18; decision 1 (iii): no rollback; now journalled, so a failed save rolls the host back too

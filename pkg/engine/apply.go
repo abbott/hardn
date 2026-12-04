@@ -229,7 +229,9 @@ type Result struct {
 //     undone journalled under a context without the cancellation, with a
 //     bound (each time: it also proves the journal was still this
 //     process's once the step had run);
-//  6. revert.MarkApplied for a lockout-risk plan (the window checked
+//  6. the files list (files.go): the files the changes created or
+//     edited, best effort, so that nothing of it fails the apply;
+//  7. revert.MarkApplied for a lockout-risk plan (the window checked
 //     first), revert.Done for any other: the apply's last write.
 //
 // From step 4 on, the first failure, or ctx done (Ctrl-C, SIGTERM, a
@@ -286,6 +288,9 @@ type applier struct {
 	cutoff time.Time // a lockout-risk plan's: the deadline less the margin
 	seqs   []int     // every backup the engine took, in order
 	undos  []Undo    // every change started, in order
+	// spans are each applied change's entries in the backup run, for the
+	// files list (files.go).
+	spans []span
 	// done are the indexes of the changes done (EventDone), in order;
 	// current is the one running, -1 between changes.
 	done    []int
@@ -326,6 +331,7 @@ func (e *Engine) apply(ctx context.Context, p *Plan) (Result, error) {
 			return a.fail(ctx, c.ID, step, err)
 		}
 	}
+	a.files(ctx)
 	if p.Risk != RiskLockout {
 		if err := revert.Done(ctx, e.sys, p.ID, a.ro); err != nil {
 			return a.fail(ctx, "", StepDone, err)
@@ -417,6 +423,7 @@ func (a *applier) change(ctx context.Context, i int, c Change) (string, error) {
 	a.progress(Event{Index: i, Change: c.ID, State: EventRunning})
 	run := Run{ID: a.p.ID, Dir: filepath.Join(a.e.runRoot(), a.p.ID), Facts: a.p.Facts, Backups: map[string]backup.Entry{}, Store: a.run}
 	var entries []backup.Entry
+	from := a.run.Len()
 	for _, path := range c.Backups {
 		r, err := a.run.Backup(ctx, path, backup.RollbackRequired)
 		if err != nil {
@@ -461,6 +468,7 @@ func (a *applier) change(ctx context.Context, i int, c Change) (string, error) {
 		return StepApply, err
 	}
 	a.res.Applied = append(a.res.Applied, Applied{Change: c.ID, Detail: ran.Detail})
+	a.spans = append(a.spans, span{control: c.Control, from: from, to: a.run.Len(), notListed: c.NotListed})
 	a.e.logf("change %s: %s done%s", a.p.ID, c.ID, detailWords(ran.Detail))
 	a.progress(Event{Index: i, Change: c.ID, State: EventDone, Detail: ran.Detail})
 	a.done, a.current = append(a.done, i), -1

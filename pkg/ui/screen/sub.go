@@ -131,6 +131,9 @@ type Section struct {
 	Rows component.BulletList
 	// Code is lines of captured output; with none the block is left out.
 	Code component.CodeBlock
+	// Bare draws the rows alone, with no header, as a screen's one line
+	// saying it has nothing to list (Changed Files' "No files yet").
+	Bare bool
 }
 
 // Render renders the section for c. A section with no badge, row or code
@@ -140,6 +143,8 @@ type Section struct {
 func (s Section) Render(c component.Ctx) string {
 	body := join(s.Badge.Render(c), s.Rows.Render(c), s.Code.Render(c))
 	switch {
+	case s.Bare:
+		return body
 	case body != "":
 		return join(s.Header.Render(c), body)
 	case len(s.Code.Lines) > 0:

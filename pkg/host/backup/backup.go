@@ -300,6 +300,11 @@ func validRunID(id string) bool {
 // Dir returns the run directory, <backupPath>/<run-id>.
 func (r *Run) Dir() string { return r.m.Dir }
 
+// Len is how many entries the run has taken so far: the next entry's Seq
+// less one, so that the entries taken between two calls are
+// Manifest().Entries[from:to].
+func (r *Run) Len() int { return len(r.m.Entries) }
+
 // Manifest returns a copy of the manifest so far, sharing nothing with r.
 func (r *Run) Manifest() Manifest {
 	m := r.m

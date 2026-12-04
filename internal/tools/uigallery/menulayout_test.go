@@ -222,10 +222,10 @@ func TestMenuLayoutHosts(t *testing.T) {
 	for name, want := range map[string][]string{
 		"el":          {"   3) Firewall             Manage firewalld, port listening\n", "   5) Auto Updates         Enable automatic updates\n", "  [-] AppArmor             uses SELinux\n"},
 		"pve":         {"   3) Firewall             View pve-firewall\n", "   5) Auto Updates         Configure automatic updates\n", "  [+] Kernel               + 4 items applied\n"},
-		"config-menu": {"   1) hardn.yml ", "   2) DNS Settings         Configure nameservers\n", "   3) NTP Settings ", "   4) Syslog Settings ", "[0-4 or q]"},
+		"config-menu": {"   1) hardn.yml ", "   2) DNS Settings         Configure nameservers\n", "   3) NTP Settings ", "   4) Syslog Settings ", "   5) Changed Files ", "[0-5 or q]"},
 	} {
 		if name == "config-menu" && !config.DNSSupport { // no DNS Settings item
-			want = []string{"   1) hardn.yml ", "   2) NTP Settings ", "   3) Syslog Settings ", "[0-3 or q]"}
+			want = []string{"   1) hardn.yml ", "   2) NTP Settings ", "   3) Syslog Settings ", "   4) Changed Files ", "[0-4 or q]"}
 		}
 		draw := mlDraw(t, name)
 		for _, w := range want {

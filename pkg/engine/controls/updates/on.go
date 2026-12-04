@@ -195,7 +195,8 @@ func (c Auto) planAptOn(ctx context.Context, sys host.System, in engine.Input, r
 
 // installChange is the package's install. It backs up the postinst's
 // files, absent before, so a rollback removes them with the package, as
-// apt-get remove would not (gallery-updates.md §6's finding).
+// apt-get remove would not (gallery-updates.md §6's finding). They are
+// the package's, not hardn's: NotListed keeps them off the files list.
 func installChange(p packages.Plan) engine.Change {
 	after := "installed"
 	if also := slices.DeleteFunc(slices.Clone(p.Adds), func(n string) bool { return n == Package }); len(also) > 0 {
@@ -204,8 +205,9 @@ func installChange(p packages.Plan) engine.Change {
 	return engine.Change{ID: ChangeInstall, Summary: "Install unattended-upgrades", Title: "Install unattended-upgrades", Target: Package,
 		StateBefore: "not installed", StateAfter: after, Commands: []string{host.FormatArgv(p.Argv)},
 		Risk: engine.RiskPackageInstall, Stage: engine.StagePackages, Resources: []string{ID},
-		Backups:  []string{AutoUpgrades, UnattendedConfig},
-		Rollback: engine.Undo{Steps: []revert.Step{{Op: revert.OpRun, Argv: slices.Clone(p.Undo), Why: ID}}},
+		Backups:   []string{AutoUpgrades, UnattendedConfig},
+		NotListed: []string{AutoUpgrades, UnattendedConfig},
+		Rollback:  engine.Undo{Steps: []revert.Step{{Op: revert.OpRun, Argv: slices.Clone(p.Undo), Why: ID}}},
 		Apply: func(ctx context.Context, sys host.System, _ engine.Run) (engine.Ran, error) {
 			rep, err := packages.Execute(ctx, sys, p)
 			u := engine.Undo{Steps: []revert.Step{{Op: revert.OpRun, Argv: slices.Clone(rep.Undo), Why: ID}}}

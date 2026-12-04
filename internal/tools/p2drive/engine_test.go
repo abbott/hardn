@@ -208,6 +208,28 @@ func normalJournal(j revert.Journal) string {
 	return strings.ReplaceAll(string(data), id, "<id>")
 }
 
+// withoutFilesList is j without the backup of the engine's files list
+// (revert.FilesName), which the engine takes after its last change and
+// p2drive, which keeps no list, does not.
+func (v *vm) withoutFilesList(j revert.Journal) revert.Journal {
+	if j.Backup == nil {
+		return j
+	}
+	m, err := backup.Load(context.Background(), v.f, j.Backup.Dir)
+	if err != nil {
+		v.t.Fatal(err)
+	}
+	b := *j.Backup
+	b.Seqs = slices.DeleteFunc(slices.Clone(b.Seqs), func(seq int) bool {
+		return slices.ContainsFunc(m.Entries, func(e backup.Entry) bool { return e.Seq == seq && e.Path == revert.FilesPath(revert.Options{}) })
+	})
+	j.Backup = &b
+	if len(b.Seqs) == 0 {
+		j.Backup = nil // the engine journals no backups when it takes none
+	}
+	return j
+}
+
 // directives are 00-hardn.conf's lines but its comments: the driver's file
 // and the engine's differ in their header and label only.
 func (v *vm) directives() string {
@@ -291,7 +313,7 @@ func TestEngineParity(t *testing.T) {
 					t.Errorf("the engine did not run %q: %q", w, ec)
 				}
 			}
-			if a, b := normalJournal(jd), normalJournal(je); a != b {
+			if a, b := normalJournal(jd), normalJournal(eng.withoutFilesList(je)); a != b {
 				t.Errorf("journal:\np2drive %s\nengine  %s", a, b)
 			}
 			if a, b := driver.directives(), eng.directives(); a != b {
@@ -580,7 +602,8 @@ func TestFirewallChangeRisk(t *testing.T) {
 // TestEngineMigrate: the R8 migration through the engine, on Debian and on
 // Ubuntu's ssh.socket. The engine backs up Plan.Sources and journals them
 // before migrate.Apply, which takes those backups (Options.Taken): the run
-// holds one copy of each file, not p2drive's two. On the socket host the
+// holds one copy of each file, not p2drive's two, and the files list's
+// (revert.FilesName), which p2drive keeps none of. On the socket host the
 // journal's reload names listen.conf as restored and holds the socket's
 // listener before the change.
 func TestEngineMigrate(t *testing.T) {
@@ -590,12 +613,12 @@ func TestEngineMigrate(t *testing.T) {
 			t.Fatal(err)
 		}
 		j := v.journal(revert.PendingName)
-		if j.Applied == nil || j.Backup == nil || !slices.Equal(j.Backup.Seqs, []int{1, 2, 3}) || len(j.Reload) != 1 || j.Reload[0].IfUp {
+		if j.Applied == nil || j.Backup == nil || !slices.Equal(j.Backup.Seqs, []int{1, 2, 3, 4}) || len(j.Reload) != 1 || j.Reload[0].IfUp {
 			t.Errorf("journal applied %v, backup %+v, reload %+v", j.Applied != nil, j.Backup, j.Reload)
 		}
 		m, err := backup.Load(context.Background(), v.f, j.Backup.Dir)
-		if err != nil || len(m.Entries) != 3 {
-			t.Errorf("the run holds %d backups (%v), want 3: migrate.Apply took the engine's", len(m.Entries), err)
+		if err != nil || len(m.Entries) != 4 || m.Entries[3].Path != revert.FilesPath(revert.Options{}) {
+			t.Errorf("the run holds %d backups (%v), want 3 and the files list's: migrate.Apply took the engine's", len(m.Entries), err)
 		}
 		if _, ok := v.f.Entry(migrate.ManageConf); ok || !strings.Contains(v.dropIn(), "ListenAddress 0.0.0.0:2020\n") {
 			t.Errorf("not migrated:\n%s", v.dropIn())

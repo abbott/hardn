@@ -19,22 +19,26 @@ import (
 )
 
 // The Configuration group (group.go): main menu 8, which leads to hardn.yml, DNS
-// Settings, NTP Settings and Syslog Settings, each cmd/hardn's screen.
+// Settings, NTP Settings, Syslog Settings and Changed Files, each cmd/hardn's
+// screen.
 
 // groupItems are the group's rows, plain at 80 columns, and groupPrompt its
-// prompt; ntpKey and syslogKey are NTP Settings' and Syslog Settings' keys.
-// With config.DNSSupport off the group has no DNS Settings: three items.
-var groupItems, groupPrompt, ntpKey, syslogKey = "   1) hardn.yml            View or edit the file hardn reads\n" +
+// prompt; ntpKey, syslogKey and changedKey are NTP Settings', Syslog Settings'
+// and Changed Files' keys, and noKey the first key no item has. With
+// config.DNSSupport off the group has no DNS Settings: four items.
+var groupItems, groupPrompt, ntpKey, syslogKey, changedKey, noKey = "   1) hardn.yml            View or edit the file hardn reads\n" +
 	"   2) DNS Settings         Configure nameservers\n" +
 	"   3) NTP Settings         Keep the clock in sync\n" +
-	"   4) Syslog Settings      Send logs to a syslog server\n", "    > Option [0-4 or q]: ", "3", "4"
+	"   4) Syslog Settings      Send logs to a syslog server\n" +
+	"   5) Changed Files        Files hardn created or edited\n", "    > Option [0-5 or q]: ", "3", "4", "5", "6"
 
 func init() {
 	if !config.DNSSupport {
 		groupItems = "   1) hardn.yml            View or edit the file hardn reads\n" +
 			"   2) NTP Settings         Keep the clock in sync\n" +
-			"   3) Syslog Settings      Send logs to a syslog server\n"
-		groupPrompt, ntpKey, syslogKey = "    > Option [0-3 or q]: ", "2", "3"
+			"   3) Syslog Settings      Send logs to a syslog server\n" +
+			"   4) Changed Files        Files hardn created or edited\n"
+		groupPrompt, ntpKey, syslogKey, changedKey, noKey = "    > Option [0-4 or q]: ", "2", "3", "4", "5"
 	}
 }
 
@@ -51,12 +55,13 @@ func playGroup(returns map[string]error, lines ...string) (played, []string) {
 	err := configscreen.RunGroup(context.Background(), configscreen.GroupOptions{
 		Prompter: nav.Prompter{Ctx: component.NewCtx(env), In: prompt.New(ty, false), Out: env.Writer(&out)},
 		File:     screen("file"), DNS: screen("dns"), TimeSync: screen("timeSync"), LogForwarding: screen("logForwarding"),
+		ChangedFiles: screen("changedFiles"),
 	})
 	return played{out.String(), err, ty.Unread()}, opened
 }
 
-// TestGroupKeys: 1 to 4 open hardn.yml, DNS Settings, NTP Settings and Syslog
-// Settings, and the
+// TestGroupKeys: 1 to 5 open hardn.yml, DNS Settings, NTP Settings, Syslog
+// Settings and Changed Files, and the
 // group is drawn again when each returns, by nil or by nav.ErrBack; 0 returns nil and
 // q nav.ErrQuit, opening nothing; a key no item has is refused under the prompt, the
 // group not drawn again; the end of the input aborts.
@@ -73,12 +78,13 @@ func TestGroupKeys(t *testing.T) {
 		{"2 opens DNS Settings", []string{"2", "0"}, nil, []string{"dns"}, 2, nil},
 		{"3 opens NTP Settings", []string{ntpKey, "0"}, nil, []string{"timeSync"}, 2, nil},
 		{"4 opens Syslog Settings", []string{syslogKey, "0"}, nil, []string{"logForwarding"}, 2, nil},
-		{"each in turn", []string{"1", "2", "3", "4", "0"}, nil, []string{"file", "dns", "timeSync", "logForwarding"}, 5, nil},
+		{"5 opens Changed Files", []string{changedKey, "0"}, nil, []string{"changedFiles"}, 2, nil},
+		{"each in turn", []string{"1", "2", "3", "4", "5", "0"}, nil, []string{"file", "dns", "timeSync", "logForwarding", "changedFiles"}, 6, nil},
 		{"a screen left by back", []string{syslogKey, ntpKey, "q"}, map[string]error{"logForwarding": nav.ErrBack}, []string{"logForwarding", "timeSync"}, 3, nav.ErrQuit},
 		{"0 returns", []string{"0"}, nil, nil, 1, nil},
 		{"q quits", []string{"q"}, nil, nil, 1, nav.ErrQuit},
 		{"Q quits", []string{"Q"}, nil, nil, 1, nav.ErrQuit},
-		{"keys no item has", []string{"5", "8", "x", "", "0"}, nil, nil, 1, nil},
+		{"keys no item has", []string{noKey, "8", "x", "", "0"}, nil, nil, 1, nil},
 		{"the end of the input", nil, nil, nil, 1, prompt.ErrAborted},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -108,7 +114,7 @@ func TestGroupKeys(t *testing.T) {
 func TestGroupEnds(t *testing.T) {
 	broken := errors.New("the screen failed")
 	for _, end := range []error{nav.ErrQuit, prompt.ErrAborted, broken} {
-		for key, name := range map[string]string{"1": "file", screen.ConfigGroup{DNS: config.DNSSupport}.Key(screen.ConfigDNSItem): "dns", ntpKey: "timeSync", syslogKey: "logForwarding"} {
+		for key, name := range map[string]string{"1": "file", screen.ConfigGroup{DNS: config.DNSSupport}.Key(screen.ConfigDNSItem): "dns", ntpKey: "timeSync", syslogKey: "logForwarding", changedKey: "changedFiles"} {
 			if key == "" {
 				continue // DNS support is off: no DNS Settings item
 			}
@@ -128,7 +134,7 @@ func TestGroupNeeds(t *testing.T) {
 	run := func() error { return nil }
 	whole := configscreen.GroupOptions{
 		Prompter: nav.Prompter{Ctx: component.NewCtx(env), In: prompt.New(uitest.NewTypist(&out), false), Out: env.Writer(&out)},
-		File:     run, DNS: run, TimeSync: run, LogForwarding: run,
+		File:     run, DNS: run, TimeSync: run, LogForwarding: run, ChangedFiles: run,
 	}
 	for name, strip := range map[string]func(*configscreen.GroupOptions){
 		"no input":           func(o *configscreen.GroupOptions) { o.Prompter.In = nil },
@@ -137,6 +143,7 @@ func TestGroupNeeds(t *testing.T) {
 		"no Syslog Settings": func(o *configscreen.GroupOptions) { o.LogForwarding = nil },
 		"no NTP Settings":    func(o *configscreen.GroupOptions) { o.TimeSync = nil },
 		"no DNS Settings":    func(o *configscreen.GroupOptions) { o.DNS = nil },
+		"no Changed Files":   func(o *configscreen.GroupOptions) { o.ChangedFiles = nil },
 	} {
 		o := whole
 		strip(&o)

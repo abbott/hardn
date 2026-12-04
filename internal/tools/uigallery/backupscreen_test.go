@@ -400,7 +400,7 @@ func TestBackupRestore(t *testing.T) {
 	for _, e := range runs[0].Entries {
 		backedUp = append(backedUp, e.Path)
 	}
-	if want := []string{hardnYML, dns.ResolvConf}; !slices.Equal(backedUp, want) {
+	if want := []string{hardnYML, dns.ResolvConf, revert.FilesPath(revert.Options{})}; !slices.Equal(backedUp, want) { // the files list, resolv.conf being restored
 		t.Errorf("the restore's own run backed up %q, want %q", backedUp, want)
 	}
 	s2, out2, _ := playWith(t, restoreMock, func(s *session) func() error {

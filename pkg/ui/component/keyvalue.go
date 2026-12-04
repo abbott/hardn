@@ -146,6 +146,10 @@ type KeyValue struct {
 	// servers; a value too wide even there is cut at its end, or ahead of
 	// its note with KeepNote.
 	StackLong bool
+	// KeepEnd cuts a value too wide for its line at its head, the ellipsis
+	// first, keeping its end, as a path's file name; unset, it is cut at
+	// its end. Not with a Note.
+	KeepEnd bool
 	// Finding marks a bullet item as a plan's finding (flow.Finding): with
 	// no colour to tell it from a change's or a row's bullet, a warning's
 	// leads with Glyphs.Warn, ⭘ [ ], the design system's warning marker, in
@@ -172,6 +176,13 @@ func (vm KeyValue) lay(c Ctx, r entry, stack bool) string {
 		}
 		if vm.KeepNote {
 			stack, r.value = keepNote(c, r.value, stack)
+		}
+		if vm.KeepEnd && !c.Whole && len(r.value) == 1 {
+			col := theme.ValueCol
+			if stack {
+				col = theme.StackCol
+			}
+			r.value = line{{c.truncateHead(r.value[0].text, c.width()-col), r.value[0].style}}
 		}
 		return c.layout(stack, r.head, r.value)
 	}

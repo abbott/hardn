@@ -403,6 +403,7 @@ var otherSentinels = map[string]error{
 // double's.
 var exempt = map[string]string{
 	"hostfake.ErrUnscripted": "the recording fake's: a test that forgot to script a command, never a run's",
+	"revert.ErrFiles":        "the files list is best effort: the engine logs it and Changed Files says it can't read the list, never a run's",
 }
 
 // scanned are the exported Err* package-level variables of the non-test Go

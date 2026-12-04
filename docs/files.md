@@ -42,6 +42,7 @@ hardn's own files in the host's configuration directories:
 | `/var/lib/hardn/abandoned-<id>.json` | a rollback given up with `hardn rollback --abandon` |
 | `/var/lib/hardn/journal.lock` | the lock on the files above |
 | `/var/lib/hardn/controls/updates.auto.json` | what Enable automatic updates changed, so that Disable undoes only that. Deleted by Disable |
+| `/var/lib/hardn/files.json` | each file hardn created or edited, what Configuration's Changed Files lists. Backed up with each change, so a rollback puts it back |
 | `/var/lib/hardn/baseline.json` | the baseline `hardn check --accept` saves |
 | `/var/lib/hardn/release.json`, `release-ask.json` | the release check's last answer, and your answer to its question |
 | `/run/hardn/` | the run lock (`engine.lock`), each run's working directory, removed when it ends, and under OpenRC the revert timer's `revert-<id>.pid`. Gone at a reboot |

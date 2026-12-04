@@ -882,9 +882,10 @@ func TestConfigScreenHook(t *testing.T) {
 				t.Errorf("the group drawn %d times, want %d:\n%s", n, tc.drawn, s.out.String())
 			}
 			group := []string{"   2) DNS Settings         Configure nameservers\n", "   3) NTP Settings         Keep the clock in sync\n",
-				"   4) Syslog Settings      Send logs to a syslog server\n", "Option [0-4 or q]: "}
+				"   4) Syslog Settings      Send logs to a syslog server\n", "   5) Changed Files        Files hardn created or edited\n", "Option [0-5 or q]: "}
 			if !config.DNSSupport { // no DNS Settings item
-				group = []string{"   2) NTP Settings         Keep the clock in sync\n", "   3) Syslog Settings      Send logs to a syslog server\n", "Option [0-3 or q]: "}
+				group = []string{"   2) NTP Settings         Keep the clock in sync\n", "   3) Syslog Settings      Send logs to a syslog server\n",
+					"   4) Changed Files        Files hardn created or edited\n", "Option [0-4 or q]: "}
 			}
 			for _, w := range append(group, "# Configuration ###", "   -  Path                 "+path+"\n", "   -  From                 Search path\n",
 				"   -  users                alice (no key)\n", "   -  sshPort              2020\n", "   -  dryRun               false (default)", "   0) Return") {

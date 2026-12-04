@@ -342,7 +342,7 @@ new path: the Firewall screen, typed 1, host-01: the hostname typed; then hardn 
   run ufw --force enable
   run ufw allow from any to any app WebServer
   run ufw allow from any to any app Metrics
-  backup: /etc/ufw/applications.d/hardn (absent before: the rollback removes it); journal: journalled first; findings: none
+  backup: /etc/ufw/applications.d/hardn (absent before: the rollback removes it), /var/lib/hardn/files.json (absent before: the rollback removes it); journal: journalled first; findings: none
 agree  refusal: none
 agree  mode: 0644
 agree  directories: /etc/ufw/applications.d 0755
@@ -361,7 +361,7 @@ differ commands: ufw default deny incoming, ufw default allow outgoing, ufw disa
        V9; defect 1; Made here; decision 3 (a): as enable; and the profiles' rules at Apply, after the start, not before it
 differ write: in place | atomic
        decision 3 (a): the profile file in place; now atomic, through the plan
-differ backup: none | /etc/ufw/applications.d/hardn (absent before: the rollback removes it)
+differ backup: none | /etc/ufw/applications.d/hardn (absent before: the rollback removes it), /var/lib/hardn/files.json (absent before: the rollback removes it)
        decision 3 (a): nothing backed up; now the profile file recorded absent, so a rollback removes it
 differ journal: none | journalled first
        defect 3's answer (§5): through the flow, the hostname typed, confirm-or-revert armed: no rollback; now journalled first
@@ -1405,7 +1405,7 @@ new path: the Firewall screen, typed 1, host-01: the hostname typed; then hardn 
   run ufw allow 2020/tcp
   run ufw --force enable
   run ufw allow from any to any app ExampleHTTPS
-  backup: /etc/ufw/applications.d/hardn (absent before: the rollback removes it); journal: journalled first; findings: none
+  backup: /etc/ufw/applications.d/hardn (absent before: the rollback removes it), /var/lib/hardn/files.json (absent before: the rollback removes it); journal: journalled first; findings: none
 agree  refusal: none
 agree  profile file: [ExampleHTTPS] / title=Example web server (HTTPS) / description=Example HTTPS port / ports=8443/tcp
 agree  mode: 0644
@@ -1423,7 +1423,7 @@ differ commands: ufw default deny incoming, ufw default allow outgoing, ufw disa
        V9; defect 1; Made here; decision 3 (a): as profiles, with its one profile
 differ write: in place | atomic
        V18; decision 3 (a): the profile file in place; now atomic, through the plan
-differ backup: none | /etc/ufw/applications.d/hardn (absent before: the rollback removes it)
+differ backup: none | /etc/ufw/applications.d/hardn (absent before: the rollback removes it), /var/lib/hardn/files.json (absent before: the rollback removes it)
        V18; decision 3 (a): nothing backed up; now the profile file recorded absent, so a rollback removes it
 differ journal: none | journalled first
        defect 3's answer (§5): through the flow, the hostname typed, confirm-or-revert armed: no rollback; now journalled first
@@ -1491,7 +1491,7 @@ new path: the Firewall screen, typed 1, host-01: the hostname typed; then hardn 
   run ufw allow 2020/tcp
   run ufw --force enable
   run ufw allow from any to any app ExampleHTTPS
-  backup: /etc/ufw/applications.d/hardn (absent before: the rollback removes it); journal: journalled first; findings: none
+  backup: /etc/ufw/applications.d/hardn (absent before: the rollback removes it), /var/lib/hardn/files.json (absent before: the rollback removes it); journal: journalled first; findings: none
 agree  refusal: none
 agree  profile file: [ExampleHTTPS] / title=Example web server (HTTPS) / description=Example HTTPS port / ports=8443/tcp
 agree  mode: 0644
@@ -1509,7 +1509,7 @@ differ commands: ufw default deny incoming, ufw default allow outgoing, ufw disa
        V9; defect 1; Made here; decision 3 (a): as profiles, with its one profile
 differ write: in place | atomic
        V18; decision 3 (a): the profile file in place; now atomic, through the plan
-differ backup: none | /etc/ufw/applications.d/hardn (absent before: the rollback removes it)
+differ backup: none | /etc/ufw/applications.d/hardn (absent before: the rollback removes it), /var/lib/hardn/files.json (absent before: the rollback removes it)
        V18; decision 3 (a): nothing backed up; now the profile file recorded absent, so a rollback removes it
 differ journal: none | journalled first
        defect 3's answer (§5): through the flow, the hostname typed, confirm-or-revert armed: no rollback; now journalled first
@@ -1577,7 +1577,7 @@ new path: the Firewall screen, typed 1, host-01: the hostname typed; then hardn 
   run ufw allow 2020/tcp
   run ufw --force enable
   run ufw allow from any to any app ExampleHTTPS
-  backup: /etc/ufw/applications.d/hardn (absent before: the rollback removes it); journal: journalled first; findings: none
+  backup: /etc/ufw/applications.d/hardn (absent before: the rollback removes it), /var/lib/hardn/files.json (absent before: the rollback removes it); journal: journalled first; findings: none
 agree  refusal: none
 agree  profile file: [ExampleHTTPS] / title=Example web server (HTTPS) / description=Example HTTPS port / ports=8443/tcp
 agree  mode: 0644
@@ -1594,7 +1594,7 @@ differ commands: ufw default deny incoming, ufw default allow outgoing, ufw disa
        V9; defect 1; Made here; decision 3 (a); Made here (a service that does not start at boot is a step of Enable); control-firewall.md: the boot change goes before ufw's; engineering call, not adopted by the maintainer: as profiles; and rc-update add ufw default first, as ufw enable adds no runlevel
 differ write: in place | atomic
        V18; decision 3 (a): the profile file in place; now atomic, through the plan
-differ backup: none | /etc/ufw/applications.d/hardn (absent before: the rollback removes it)
+differ backup: none | /etc/ufw/applications.d/hardn (absent before: the rollback removes it), /var/lib/hardn/files.json (absent before: the rollback removes it)
        V18; decision 3 (a): nothing backed up; now the profile file recorded absent, so a rollback removes it
 differ journal: none | journalled first
        defect 3's answer (§5): through the flow, the hostname typed, confirm-or-revert armed: no rollback; now journalled first

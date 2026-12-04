@@ -7,7 +7,8 @@
 $
 ␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mNote␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mProposed: no Figma frame. Main menu 8: hardn.yml, DNS␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mSettings, NTP Settings and Syslog Settings. It reads nothing.␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mSettings, NTP Settings, Syslog Settings and Changed Files. It␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mreads nothing.␛[m$
 $
 ␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mConfiguration␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
 $
@@ -15,10 +16,11 @@ $
    ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216mDNS Settings␛[m         ␛[38;2;129;134;156mConfigure nameservers␛[m$
    ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216mNTP Settings␛[m         ␛[38;2;129;134;156mKeep the clock in sync␛[m$
    ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mSyslog Settings␛[m      ␛[38;2;129;134;156mSend logs to a syslog server␛[m$
+   ␛[1;38;2;192;196;216m5)␛[m ␛[38;2;192;196;216mChanged Files␛[m        ␛[38;2;129;134;156mFiles hardn created or edited␛[m$
 $
    ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
 $
-    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-4 or q]:␛[m$
+    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-5 or q]:␛[m$
 $
 $
 
@@ -27,7 +29,8 @@ $
 $
 # Note$
 # Proposed: no Figma frame. Main menu 8: hardn.yml, DNS$
-# Settings, NTP Settings and Syslog Settings. It reads nothing.$
+# Settings, NTP Settings, Syslog Settings and Changed Files. It$
+# reads nothing.$
 $
 # Configuration ################################################$
 $
@@ -35,10 +38,11 @@ $
    2) DNS Settings         Configure nameservers$
    3) NTP Settings         Keep the clock in sync$
    4) Syslog Settings      Send logs to a syslog server$
+   5) Changed Files        Files hardn created or edited$
 $
    0) Return$
 $
-    > Option [0-4 or q]:$
+    > Option [0-5 or q]:$
 $
 $
 
@@ -47,8 +51,8 @@ $
 $
 ␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mNote␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mProposed: no Figma frame. Main menu 8: hardn.yml, DNS␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mSettings, NTP Settings and Syslog Settings. It reads␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mnothing.␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mSettings, NTP Settings, Syslog Settings and Changed Files.␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mIt reads nothing.␛[m$
 $
 ␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mConfiguration␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
 $
@@ -60,10 +64,12 @@ $
       ␛[38;2;129;134;156mKeep the clock in sync␛[m$
    ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mSyslog Settings␛[m$
       ␛[38;2;129;134;156mSend logs to a syslog server␛[m$
+   ␛[1;38;2;192;196;216m5)␛[m ␛[38;2;192;196;216mChanged Files␛[m$
+      ␛[38;2;129;134;156mFiles hardn created or edited␛[m$
 $
    ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
 $
-    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-4 or q]:␛[m$
+    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-5 or q]:␛[m$
 $
 $
 
@@ -72,7 +78,8 @@ $
 $
 ␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mNote␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mProposed: no Figma frame. Main menu 8: hardn.yml, DNS␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mSettings, NTP Settings and Syslog Settings. It reads nothing.␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mSettings, NTP Settings, Syslog Settings and Changed Files. It␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mreads nothing.␛[m$
 $
 ␛[38;2;43;47;59m#␛[m ␛[1;38;2;192;196;216mConfiguration␛[m ␛[38;2;43;47;59m################################################␛[m$
 $
@@ -80,9 +87,10 @@ $
    ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216mDNS Settings␛[m         ␛[38;2;129;134;156mConfigure nameservers␛[m$
    ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216mNTP Settings␛[m         ␛[38;2;129;134;156mKeep the clock in sync␛[m$
    ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mSyslog Settings␛[m      ␛[38;2;129;134;156mSend logs to a syslog server␛[m$
+   ␛[1;38;2;192;196;216m5)␛[m ␛[38;2;192;196;216mChanged Files␛[m        ␛[38;2;129;134;156mFiles hardn created or edited␛[m$
 $
    ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
 $
-    ␛[1;38;2;129;134;156m>␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-4 or q]:␛[m$
+    ␛[1;38;2;129;134;156m>␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-5 or q]:␛[m$
 $
 $

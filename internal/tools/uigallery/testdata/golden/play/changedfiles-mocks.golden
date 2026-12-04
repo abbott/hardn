@@ -1,0 +1,165 @@
+# Golden file of TestPlayChangedFilesGolden, written by pkg/ui/uitest. Do not edit: regenerate with make golden-update.
+# One section per cell: "=== <cell>: <env>", then the output as written through term.Env.Writer.
+# Control characters are Unicode Control Pictures (ESC is ␛) and every line ends with $.
+
+=== truecolor-dark-unicode-80: width 80, height 24, profile truecolor, dark, glyphs unicode
+  ␛[1;38;2;129;134;156mplay changedfiles␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
+$
+␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mNote␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mPlay mode: hardn's Changed Files screen␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156m(pkg/screens/changedfiles), proposed with no Figma frame, on a␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mfiles list read by the real reader (pkg/host/revert) from a␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156msimulated host. It only reads. Nothing on this machine changes␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mor is read.␛[m$
+$
+␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mChanged Files hosts␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
+$
+  ␛[4;38;2;129;134;156;4mS␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4ml␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4mc␛[m␛[4;38;2;129;134;156;4mt␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4ma␛[m␛[4;38;2;129;134;156;4mn␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mp␛[m␛[4;38;2;129;134;156;4mt␛[m␛[4;38;2;129;134;156;4mi␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mn␛[m$
+$
+   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mFiles␛[m                ␛[38;2;129;134;156mA host after a few runs␛[m$
+   ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216mNo files␛[m             ␛[38;2;129;134;156mhardn has changed nothing yet␛[m$
+   ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216mUnreadable␛[m           ␛[38;2;129;134;156mThe list can't be read␛[m$
+$
+   ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
+$
+    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-3 or q]:␛[m 2$
+$
+␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mInfo: changedfiles/empty␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mNo files list yet: hardn has not created or edited a file on␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mthis host.␛[m$
+$
+␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mChanged Files␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
+$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;129;134;156mNo files yet␛[m$
+$
+   ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
+$
+    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0 or q]:␛[m 0$
+$
+␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mChanged Files hosts␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
+$
+  ␛[4;38;2;129;134;156;4mS␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4ml␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4mc␛[m␛[4;38;2;129;134;156;4mt␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4ma␛[m␛[4;38;2;129;134;156;4mn␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mp␛[m␛[4;38;2;129;134;156;4mt␛[m␛[4;38;2;129;134;156;4mi␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mn␛[m$
+$
+   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mFiles␛[m                ␛[38;2;129;134;156mA host after a few runs␛[m$
+   ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216mNo files␛[m             ␛[38;2;129;134;156mhardn has changed nothing yet␛[m$
+   ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216mUnreadable␛[m           ␛[38;2;129;134;156mThe list can't be read␛[m$
+$
+   ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
+$
+    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-3 or q]:␛[m 0$
+$
+  ␛[1;38;2;129;134;156msimulated system␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
+$
+␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mNote␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mNothing was applied.␛[m$
+$
+
+=== plain-80: width 80, height 24, profile notty, dark, glyphs ascii, plain
+  play changedfiles --------------------------------------------$
+$
+# Note$
+# Play mode: hardn's Changed Files screen$
+# (pkg/screens/changedfiles), proposed with no Figma frame, on a$
+# files list read by the real reader (pkg/host/revert) from a$
+# simulated host. It only reads. Nothing on this machine changes$
+# or is read.$
+$
+# Changed Files hosts ##########################################$
+$
+  Select an option$
+$
+   1) Files                A host after a few runs$
+   2) No files             hardn has changed nothing yet$
+   3) Unreadable           The list can't be read$
+$
+   0) Return$
+$
+    > Option [0-3 or q]: 2$
+$
+# Info: changedfiles/empty$
+# No files list yet: hardn has not created or edited a file on$
+# this host.$
+$
+# Changed Files ################################################$
+$
+   -  No files yet$
+$
+   0) Return$
+$
+    > Option [0 or q]: 0$
+$
+# Changed Files hosts ##########################################$
+$
+  Select an option$
+$
+   1) Files                A host after a few runs$
+   2) No files             hardn has changed nothing yet$
+   3) Unreadable           The list can't be read$
+$
+   0) Return$
+$
+    > Option [0-3 or q]: 0$
+$
+  simulated system ---------------------------------------------$
+$
+# Note$
+# Nothing was applied.$
+$
+
+=== truecolor-dark-unicode-60: width 60, height 24, profile truecolor, dark, glyphs unicode
+  ␛[1;38;2;129;134;156mplay changedfiles␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
+$
+␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mNote␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mPlay mode: hardn's Changed Files screen␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156m(pkg/screens/changedfiles), proposed with no Figma frame,␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mon a files list read by the real reader (pkg/host/revert)␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mfrom a simulated host. It only reads. Nothing on this␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mmachine changes or is read.␛[m$
+$
+␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mChanged Files hosts␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
+$
+  ␛[4;38;2;129;134;156;4mS␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4ml␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4mc␛[m␛[4;38;2;129;134;156;4mt␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4ma␛[m␛[4;38;2;129;134;156;4mn␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mp␛[m␛[4;38;2;129;134;156;4mt␛[m␛[4;38;2;129;134;156;4mi␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mn␛[m$
+$
+   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mFiles␛[m$
+      ␛[38;2;129;134;156mA host after a few runs␛[m$
+   ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216mNo files␛[m$
+      ␛[38;2;129;134;156mhardn has changed nothing yet␛[m$
+   ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216mUnreadable␛[m$
+      ␛[38;2;129;134;156mThe list can't be read␛[m$
+$
+   ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
+$
+    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-3 or q]:␛[m 2$
+$
+␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mInfo: changedfiles/empty␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mNo files list yet: hardn has not created or edited a file␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mon this host.␛[m$
+$
+␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mChanged Files␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
+$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;129;134;156mNo files yet␛[m$
+$
+   ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
+$
+    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0 or q]:␛[m 0$
+$
+␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mChanged Files hosts␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
+$
+  ␛[4;38;2;129;134;156;4mS␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4ml␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4mc␛[m␛[4;38;2;129;134;156;4mt␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4ma␛[m␛[4;38;2;129;134;156;4mn␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mp␛[m␛[4;38;2;129;134;156;4mt␛[m␛[4;38;2;129;134;156;4mi␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mn␛[m$
+$
+   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mFiles␛[m$
+      ␛[38;2;129;134;156mA host after a few runs␛[m$
+   ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216mNo files␛[m$
+      ␛[38;2;129;134;156mhardn has changed nothing yet␛[m$
+   ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216mUnreadable␛[m$
+      ␛[38;2;129;134;156mThe list can't be read␛[m$
+$
+   ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
+$
+    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-3 or q]:␛[m 0$
+$
+  ␛[1;38;2;129;134;156msimulated system␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
+$
+␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mNote␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mNothing was applied.␛[m$
+$
