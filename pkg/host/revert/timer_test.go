@@ -28,7 +28,7 @@ func TestTimerFor(t *testing.T) {
 			Timer{Kind: TimerSystemd, Unit: "hardn-revert-" + testID, Argv: systemdRunArgv(testID)}, nil},
 		{"openrc", openrc, testID, testHardn, 240 * time.Second,
 			Timer{Kind: TimerSetsid, PIDFile: "/run/hardn/revert-" + testID + ".pid",
-				Argv: []string{"/bin/sh", "-c", `sleep "$1" && "$0" rollback "$2"`, testHardn, "240", testID}}, nil},
+				Argv: []string{"/bin/sh", "-c", `trap 'kill "$!"' TERM; sleep "$1" & wait "$!" && { trap - TERM; "$0" rollback "$2"; }`, testHardn, "240", testID}}, nil},
 		{"openrc installed, not running (a container)", detect.Init{Kind: detect.OpenRC, Running: detect.No}, testID, testHardn, 180 * time.Second, Timer{}, ErrNoTimer},
 		{"init unknown", detect.Init{Err: detect.ErrConflict}, testID, testHardn, 180 * time.Second, Timer{}, ErrNoTimer},
 		{"a bad id", systemd, "x;reboot", testHardn, 180 * time.Second, Timer{}, ErrID},

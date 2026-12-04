@@ -110,7 +110,8 @@ $
       ␛[38;2;129;134;156m$ rc-update add hardn-boot default␛[m$
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mArmed the revert timer␛[m$
-      ␛[38;2;129;134;156m$ /bin/sh -c "sleep \"$1\" && \"$0\" rollback \"$2\""␛[m$
+      ␛[38;2;129;134;156m$ /bin/sh -c "trap 'kill \"$!\"' TERM; sleep \"$1\" & wait␛[m$
+      ␛[38;2;129;134;156m↪ \"$!\" && { trap - TERM; \"$0\" rollback \"$2\"; }"␛[m$
       ␛[38;2;129;134;156m↪ /usr/local/bin/hardn 180 20261020T120000Z-xxxxxxxx␛[m$
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mApplied: Add SSH port 2020␛[m$
@@ -228,7 +229,8 @@ $
       $ rc-update add hardn-boot default$
 $
    -  Armed the revert timer$
-      $ /bin/sh -c "sleep \"$1\" && \"$0\" rollback \"$2\""$
+      $ /bin/sh -c "trap 'kill \"$!\"' TERM; sleep \"$1\" & wait$
+      | \"$!\" && { trap - TERM; \"$0\" rollback \"$2\"; }"$
       | /usr/local/bin/hardn 180 20261020T120000Z-xxxxxxxx$
 $
    -  Applied: Add SSH port 2020$
@@ -353,8 +355,10 @@ $
       ␛[38;2;129;134;156m$ rc-update add hardn-boot default␛[m$
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mArmed the revert timer␛[m$
-      ␛[38;2;129;134;156m$ /bin/sh -c "sleep \"$1\" && \"$0\" rollback \"$2\""␛[m$
-      ␛[38;2;129;134;156m↪ /usr/local/bin/hardn 180 20261020T120000Z-xxxxxxxx␛[m$
+      ␛[38;2;129;134;156m$ /bin/sh -c "trap 'kill \"$!\"' TERM; sleep \"$1\" &␛[m$
+      ␛[38;2;129;134;156m↪ wait \"$!\" && { trap - TERM; \"$0\" rollback␛[m$
+      ␛[38;2;129;134;156m↪ \"$2\"; }" /usr/local/bin/hardn 180␛[m$
+      ␛[38;2;129;134;156m↪ 20261020T120000Z-xxxxxxxx␛[m$
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mApplied: Add SSH port 2020␛[m$
       ␛[38;2;129;134;156m/etc/ssh/sshd_config.d/00-hardn.conf␛[m$

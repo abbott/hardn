@@ -522,3 +522,25 @@ func TestRunAllFlagWaiting(t *testing.T) {
 		t.Errorf("stderr lacks %q:\n%s", want, r.stderr)
 	}
 }
+
+// TestRunAllFlagLeftAsIs: -r says on stderr each row hardn.yml asks
+// something of that Run All leaves as the host has it, with its words. It
+// said only "Nothing needs changing." (Alpine 3.24, 2026-11-30: a list
+// longer than sshd's addresses).
+func TestRunAllFlagLeftAsIs(t *testing.T) {
+	h, cfg := newRunAllHost(t, "debian13", "")
+	was := runAllRead
+	t.Cleanup(func() { runAllRead = was })
+	runAllRead = func(ctx context.Context, in planner.Input) (planner.Reading, error) {
+		r, err := was(ctx, in)
+		r.Rows = append(r.Rows, planner.Row{ID: "ssh.listen", Title: "Listen Address", Kind: planner.AsAsked, Words: "Left as it is: 192.0.2.20"})
+		return r, err
+	}
+	r, s := runD(t, h, cfg, nil, nil, nil, "-r")
+	if r.ended {
+		t.Fatalf("ended with %d; stdout:\n%s\nstderr:\n%s", r.code, s.out.String(), r.stderr)
+	}
+	if want := "Listen Address: Left as it is: 192.0.2.20\n"; !strings.Contains(r.stderr, want) {
+		t.Errorf("stderr lacks %q:\n%s", want, r.stderr)
+	}
+}

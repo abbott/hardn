@@ -702,7 +702,7 @@ func TestRollbackBySleeper(t *testing.T) {
 	if err != nil || res.Reason != ReasonTimeout || res.CancelErr != nil {
 		t.Fatalf("Rollback = %+v, %v", res, err)
 	}
-	if exists(f, pidfile) || strings.Contains(runs(f), "kill") {
+	if exists(f, pidfile) || strings.Contains(runs(f), "run kill ") {
 		t.Errorf("pidfile left %v; runs:\n%s", exists(f, pidfile), runs(f))
 	}
 }
