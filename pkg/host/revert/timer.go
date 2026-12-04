@@ -40,7 +40,14 @@ const UnitPrefix = "hardn-revert-"
 // once the sleep is over the pidfile's pid may be the rollback itself. What
 // keeps a cancel from killing a rollback that has started is cancelTimer's
 // check that the pid's command line is still this one.
-const SleeperScript = `sleep "$1" && "$0" rollback "$2"`
+//
+// The sleep is the shell's child, and a signal to the shell alone would
+// leave it running to its end (busybox ash, Alpine 3.24: a sleep left
+// after hardn confirm). So the shell waits on it with a trap that stops
+// it: on the cancel's TERM, wait returns, the trap ends the sleep, and no
+// rollback runs. The trap is taken off before the rollback, which a TERM
+// then leaves running, as before.
+const SleeperScript = `trap 'kill "$!"' TERM; sleep "$1" & wait "$!" && { trap - TERM; "$0" rollback "$2"; }`
 
 // Timer is the armed revert timer, in the journal.
 type Timer struct {

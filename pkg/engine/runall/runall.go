@@ -505,6 +505,19 @@ func (r Reading) Refused() []Row { return r.of(Refused) }
 // Words say what they wait for.
 func (r Reading) Waiting() []Row { return r.of(Later) }
 
+// LeftAsIs are the rows hardn.yml asks something of that Run All leaves as
+// the host has it ("Left as it is: ..."), in order: root login, and the
+// listen address where the list would add one.
+func (r Reading) LeftAsIs() []Row {
+	var out []Row
+	for _, rw := range r.Rows {
+		if strings.HasPrefix(rw.Words, wordsLeft) {
+			out = append(out, rw)
+		}
+	}
+	return out
+}
+
 // Pending reports whether a change waits for hardn confirm.
 func (r Reading) Pending() bool { return len(r.of(Pending)) > 0 }
 

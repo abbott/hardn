@@ -128,6 +128,9 @@ func runAllFlag(c *config.Config, version string) int {
 	for _, rw := range r.Waiting() { // said, no error: the next Run All does it
 		fmt.Fprintln(stderr, rw.Title+runAllWaiting+rw.Words)
 	}
+	for _, rw := range r.LeftAsIs() { // said, no error: hardn.yml asks it, Run All leaves it
+		fmt.Fprintln(stderr, rw.Title+runAllWaiting+rw.Words)
+	}
 	if r.Refusal != "" {
 		fmt.Fprintln(stderr, r.Refusal)
 		audit(sys, c, runAllRefused(c, r))
