@@ -13,9 +13,9 @@ LDFLAGS=-ldflags "-X main.Version=$(VERSION) -X main.GitCommit=$(GIT_COMMIT) -X 
 
 # Version
 VERSION_MAJOR=0
-VERSION_MINOR=11
-VERSION_PATCH=1
-VERSION=0.11.1
+VERSION_MINOR=12
+VERSION_PATCH=0
+VERSION=0.12.0
 
 .PHONY: release release-artifacts
 

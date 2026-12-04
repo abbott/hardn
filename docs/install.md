@@ -58,7 +58,7 @@ sudo cp build/hardn /usr/local/bin/hardn
 
 ## Ansible Collection
 
-The `hardn.linux` collection runs hardn on each host from Ansible ([its README](../ansible_collections/hardn/linux/README.md)). hardn must already be installed on each host. Releases ship it from the first release after v0.11.1. Download `hardn-ansible.tar.gz` and `SHA256SUMS` from a release, where `<x.y.z>` is its version, check both the SHA-256 and the attestation ([verify.md](verify.md#the-ansible-collection)), and only then install it:
+The `hardn.linux` collection runs hardn on each host from Ansible ([its README](../ansible_collections/hardn/linux/README.md)). hardn must already be installed on each host. Releases ship it from v0.12.0. Download `hardn-ansible.tar.gz` and `SHA256SUMS` from a release, where `<x.y.z>` is its version, check both the SHA-256 and the attestation ([verify.md](verify.md#the-ansible-collection)), and only then install it:
 
 ```sh
 curl -fLO https://github.com/abbott/hardn/releases/download/v<x.y.z>/hardn-ansible.tar.gz
