@@ -41,4 +41,4 @@ The main menu's Run All (6) and `hardn -r` plan these keys' changes as one plan:
 - **No key, on Alpine:** where sshd lacks the fix for CVE-2026-123158, upgrades openssh, then reloads sshd. Root login off, the firewall and creating a user refused for the CVE then wait for the next run.
 - **`enableBackups` and `backupPath`:** the plan's backups.
 
-A change that is refused, doesn't apply or has nothing to change is skipped, and Run All says why. `hardn -r` also says each change left to the next run, such as "Allowed Users: After the user: run Run All again". You type the hostname to apply, whatever the plan.
+A change that is refused, doesn't apply or has nothing to change is skipped, and Run All says why. `hardn -r` also says each change left to the next run, such as "Allowed Users: After the user: run Run All again", and each row it leaves as the host has it, such as "Listen Address: Left as it is: 192.0.2.20". You type the hostname to apply, whatever the plan.

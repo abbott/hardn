@@ -4,7 +4,7 @@ Ansible runs [hardn](https://github.com/abbott/hardn) on each host, one host and
 
 ## Install
 
-Releases ship it from the first release after v0.11.1. From a release, after downloading `hardn-ansible.tar.gz` from it and [verifying it](https://github.com/abbott/hardn/blob/main/docs/verify.md#the-ansible-collection):
+Releases ship it from v0.12.0. From a release, after downloading `hardn-ansible.tar.gz` from it and [verifying it](https://github.com/abbott/hardn/blob/main/docs/verify.md#the-ansible-collection):
 
 ```sh
 ansible-galaxy collection install hardn-ansible.tar.gz
