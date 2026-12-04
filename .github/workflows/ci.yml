@@ -206,10 +206,10 @@ jobs:
           # Oracle Linux's are known to carry tar and gzip, so they are
           # installed first (family el-bare).
           - name: centos:stream10
-            image: quay.io/centos/centos:stream10@sha256:5eaff839eea6ca355f8122044dcfaefbac5ac991940f223b668dcf80478e3166
+            image: quay.io/centos/centos:stream10@sha256:abf577fce5826c48210096f341287db694188426dcc0f8b68a02d0d96b936d33
             family: el-bare
           - name: centos:stream9
-            image: quay.io/centos/centos:stream9@sha256:280add9b43d478ff06de6ccc6285afa7f1d81d8a0ea0d63e292a2f87f1d5aedf
+            image: quay.io/centos/centos:stream9@sha256:11518b98d8191980149b4dbcfa32a58d220e2aae07837cc8e4186be19cb0c0d2
             family: el-bare
           - name: oraclelinux:10
             image: oraclelinux:10@sha256:c45341d07ee8d2397656d34e3e17306bc60c92ac4243da2ecfe8cdee8f25c01e
