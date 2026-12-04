@@ -3,23 +3,28 @@ package screen
 import (
 	"strings"
 	"testing"
+
+	"github.com/charmbracelet/colorprofile"
+
+	"github.com/abbott/hardn/pkg/ui/component"
+	"github.com/abbott/hardn/pkg/ui/term"
 )
 
-// changedRows is a host's list, as the runner fills it (synthetic values).
+// changedRows is a host's list, as the runner fills it (synthetic values):
+// two paths under one name, and one name in both sections.
 var changedRows = ChangedFiles{
 	Created: []ChangedFile{
-		{"User", "/etc/sudoers.d/hardn-grant-george"},
-		{"User", "/home/george/.ssh/authorized_keys"},
-		{"SSH", "/etc/ssh/sshd_config.d/00-hardn.conf"},
-		{"Kernel", "/etc/sysctl.d/90-hardn.conf"},
-		{"Auto Updates", "/etc/apt/apt.conf.d/52hardn-auto-upgrades"},
+		{"User", []string{"/etc/sudoers.d/hardn-grant-george", "/home/george/.ssh/authorized_keys"}},
+		{"SSH", []string{"/etc/ssh/sshd_config.d/00-hardn.conf"}},
+		{"Kernel", []string{"/etc/sysctl.d/90-hardn.conf"}},
+		{"NTP Settings", []string{"/etc/chrony/sources.d/hardn.sources"}},
 	},
-	Edited: []ChangedFile{{"NTP Settings", "/etc/chrony/chrony.conf"}},
+	Edited: []ChangedFile{{"NTP Settings", []string{"/etc/chrony/chrony.conf"}}},
 }
 
 // TestChangedFiles: the screen's drawings, the same at 24 and 40 rows: the two
-// sections, a path with no room beside its name under it; an empty list's one
-// line; an unreadable list's warning; a section with no rows left out.
+// sections, each name once per section, its paths under it; an empty list's
+// one line; an unreadable list's warning; a section with no rows left out.
 func TestChangedFiles(t *testing.T) {
 	for _, tt := range []struct {
 		name string
@@ -30,16 +35,20 @@ func TestChangedFiles(t *testing.T) {
 
   Created by hardn ---------------------------------------------
 
-   -  User                 /etc/sudoers.d/hardn-grant-george
-   -  User                 /home/george/.ssh/authorized_keys
-   -  SSH                  /etc/ssh/sshd_config.d/00-hardn.conf
-   -  Kernel               /etc/sysctl.d/90-hardn.conf
-   -  Auto Updates
-      /etc/apt/apt.conf.d/52hardn-auto-upgrades
+   -  User
+      /etc/sudoers.d/hardn-grant-george
+      /home/george/.ssh/authorized_keys
+   -  SSH
+      /etc/ssh/sshd_config.d/00-hardn.conf
+   -  Kernel
+      /etc/sysctl.d/90-hardn.conf
+   -  NTP Settings
+      /etc/chrony/sources.d/hardn.sources
 
   Edited by hardn ----------------------------------------------
 
-   -  NTP Settings         /etc/chrony/chrony.conf
+   -  NTP Settings
+      /etc/chrony/chrony.conf
 
    0) Return
 
@@ -48,7 +57,8 @@ func TestChangedFiles(t *testing.T) {
 
   Edited by hardn ----------------------------------------------
 
-   -  NTP Settings         /etc/chrony/chrony.conf
+   -  NTP Settings
+      /etc/chrony/chrony.conf
 
    0) Return
 
@@ -69,23 +79,35 @@ func TestChangedFiles(t *testing.T) {
     > Option [0 or q]:`},
 	} {
 		for _, h := range []int{24, 40} {
-			if out := strings.Join(drawn(tt.v.SubMenu().Render(plainAt(h, false))), "\n"); strings.TrimRight(out, " ") != tt.want {
+			var lines []string
+			for _, l := range drawn(tt.v.SubMenu().Render(plainAt(h, false))) {
+				lines = append(lines, strings.TrimRight(l, " "))
+			}
+			if out := strings.Join(lines, "\n"); out != tt.want {
 				t.Errorf("%s at %d rows:\n%s\nwant:\n%s", tt.name, h, out, tt.want)
 			}
 		}
 	}
 }
 
-// TestChangedFilesLongPath: a path too wide even under its name keeps its
-// end, the ellipsis first: 70 cells at 80 columns.
+// TestChangedFilesLongPath: a path too wide for its line under its name keeps
+// its end, the ellipsis first: 70 cells at 80 columns, where the content is
+// 64 wide, and at 60; a short path under the same name is whole.
 func TestChangedFilesLongPath(t *testing.T) {
 	path := "/etc/" + strings.Repeat("x", 54) + "/hardn.conf"
 	if len(path) != 70 {
 		t.Fatalf("the path is %d cells", len(path))
 	}
-	out := drawn(ChangedFiles{Created: []ChangedFile{{"Kernel", path}}}.SubMenu().Render(plainAt(24, false)))
-	want := "      ..." + path[len(path)-55:]
-	if len(out) < 4 || out[2] != "  Created by hardn ---------------------------------------------" || out[4] != "   -  Kernel" || out[5] != want {
-		t.Errorf("drawn:\n%s\nwant line 6:\n%s", strings.Join(out, "\n"), want)
+	v := ChangedFiles{Created: []ChangedFile{{"Kernel", []string{"/etc/a.conf", path}}}}
+	for _, tt := range []struct{ w, keep int }{{80, 55}, {60, 51}} {
+		w := tt.w
+		env := term.Fixed(w, colorprofile.TrueColor, false, true)
+		env.Height = 24
+		out := drawn(v.SubMenu().Render(component.NewCtx(env)))
+		want := []string{"   -  Kernel", "      /etc/a.conf", "      ..." + path[len(path)-tt.keep:]}
+		if len(out) < 7 || !strings.HasPrefix(out[2], "  Created by hardn ---") ||
+			strings.TrimRight(out[4], " ") != want[0] || strings.TrimRight(out[5], " ") != want[1] || out[6] != want[2] {
+			t.Errorf("at %d columns, drawn:\n%s\nwant lines 5 to 7:\n%s", w, strings.Join(out, "\n"), strings.Join(want, "\n"))
+		}
 	}
 }

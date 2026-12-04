@@ -89,16 +89,16 @@ func Run(ctx context.Context, o Options) error {
 }
 
 // View is the list l as the screen draws it: its rows not Removed, each under
-// Created or Edited, by its area's menu name, in the menu's order and then by
-// path. With err, the list at path could not be read, and the screen says so
-// alone.
+// Created or Edited, grouped by its area's menu name, the names in the menu's
+// order and each name's paths sorted. With err, the list at path could not be
+// read, and the screen says so alone.
 func View(l revert.FileList, err error, path string) screen.ChangedFiles {
 	if err != nil {
 		return screen.ChangedFiles{Err: fmt.Sprintf(cantRead, path)}
 	}
 	type row struct {
-		file  screen.ChangedFile
-		place int
+		name, path string
+		place      int
 	}
 	var created, edited []row
 	for _, f := range l.Files {
@@ -106,7 +106,7 @@ func View(l revert.FileList, err error, path string) screen.ChangedFiles {
 			continue
 		}
 		name, place := Name(f.Control)
-		r := row{screen.ChangedFile{Control: name, Path: f.Path}, place}
+		r := row{name, f.Path, place}
 		if f.How == revert.HowEdited {
 			edited = append(edited, r)
 		} else {
@@ -115,11 +115,15 @@ func View(l revert.FileList, err error, path string) screen.ChangedFiles {
 	}
 	files := func(rows []row) []screen.ChangedFile {
 		slices.SortStableFunc(rows, func(a, b row) int {
-			return cmp.Or(cmp.Compare(a.place, b.place), cmp.Compare(a.file.Control, b.file.Control), cmp.Compare(a.file.Path, b.file.Path))
+			return cmp.Or(cmp.Compare(a.place, b.place), cmp.Compare(a.name, b.name), cmp.Compare(a.path, b.path))
 		})
 		var out []screen.ChangedFile
 		for _, r := range rows {
-			out = append(out, r.file)
+			if n := len(out); n > 0 && out[n-1].Control == r.name {
+				out[n-1].Paths = append(out[n-1].Paths, r.path)
+				continue
+			}
+			out = append(out, screen.ChangedFile{Control: r.name, Paths: []string{r.path}})
 		}
 		return out
 	}

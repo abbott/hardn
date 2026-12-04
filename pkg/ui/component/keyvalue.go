@@ -150,6 +150,11 @@ type KeyValue struct {
 	// first, keeping its end, as a path's file name; unset, it is cut at
 	// its end. Not with a Note.
 	KeepEnd bool
+	// Stack puts the value under the key at theme.StackCol whatever the
+	// room, this row alone of its list. With no Key the row is that line
+	// alone, with no bullet: a further value of the row above, as the files
+	// one area wrote.
+	Stack bool
 	// Finding marks a bullet item as a plan's finding (flow.Finding): with
 	// no colour to tell it from a change's or a row's bullet, a warning's
 	// leads with Glyphs.Warn, ⭘ [ ], the design system's warning marker, in
@@ -171,6 +176,7 @@ func (vm KeyValue) Render(c Ctx) string {
 // bullet item wraps its text under itself.
 func (vm KeyValue) lay(c Ctx, r entry, stack bool) string {
 	if r.value != nil {
+		stack = stack || vm.Stack
 		if vm.StackLong && !c.Whole {
 			stack = stack || theme.ValueCol+r.value.width() > c.width()
 		}
@@ -183,6 +189,9 @@ func (vm KeyValue) lay(c Ctx, r entry, stack bool) string {
 				col = theme.StackCol
 			}
 			r.value = line{{c.truncateHead(r.value[0].text, c.width()-col), r.value[0].style}}
+		}
+		if vm.Stack && c.text(vm.Key) == "" {
+			return c.fit(append(line{gap(theme.StackCol)}, r.value...), c.width())
 		}
 		return c.layout(stack, r.head, r.value)
 	}

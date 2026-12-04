@@ -13,30 +13,36 @@ $
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mor is read.␛[m$
 $
 ␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mInfo: changedfiles/rows␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mCreated by hardn, then Edited by hardn, each file beside the␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156marea that last wrote it, in the main menu's order. A path with␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mno room beside its name goes under it; one too wide even there␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mkeeps its end. A file hardn put back as it was is left out.␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mCreated by hardn, then Edited by hardn: each area that last␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mwrote a file once per section, in the main menu's order, its␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mfiles under it. A path too wide for its line keeps its end. A␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mfile hardn put back as it was is left out.␛[m$
 $
 ␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mChanged Files␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
 $
   ␛[1;38;2;129;134;156mCreated by hardn␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
 $
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mUser␛[m                 ␛[38;2;129;134;156m/etc/sudoers.d/hardn-grant-george␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mUser␛[m$
+      ␛[38;2;129;134;156m/etc/sudoers.d/hardn-grant-george␛[m$
       ␛[38;2;129;134;156m…/build-automation-service-account-01/.ssh/authorized_keys␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mUser␛[m                 ␛[38;2;129;134;156m/home/george/.ssh/authorized_keys␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mSSH␛[m                  ␛[38;2;129;134;156m/etc/ssh/sshd_config.d/00-hardn.conf␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mFirewall␛[m             ␛[38;2;129;134;156m/etc/ufw/applications.d/hardn␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mKernel␛[m               ␛[38;2;129;134;156m/etc/sysctl.d/90-hardn.conf␛[m$
+      ␛[38;2;129;134;156m/home/george/.ssh/authorized_keys␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mSSH␛[m$
+      ␛[38;2;129;134;156m/etc/ssh/sshd_config.d/00-hardn.conf␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mFirewall␛[m$
+      ␛[38;2;129;134;156m/etc/ufw/applications.d/hardn␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mKernel␛[m$
+      ␛[38;2;129;134;156m/etc/sysctl.d/90-hardn.conf␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mAuto Updates␛[m$
       ␛[38;2;129;134;156m/etc/apt/apt.conf.d/52hardn-auto-upgrades␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mNTP Settings␛[m         ␛[38;2;129;134;156m/etc/chrony/sources.d/hardn.sources␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mSyslog Settings␛[m      ␛[38;2;129;134;156m/etc/rsyslog.d/60-hardn-forward.conf␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mNTP Settings␛[m$
+      ␛[38;2;129;134;156m/etc/chrony/sources.d/hardn.sources␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mSyslog Settings␛[m$
+      ␛[38;2;129;134;156m/etc/rsyslog.d/60-hardn-forward.conf␛[m$
 $
   ␛[1;38;2;129;134;156mEdited by hardn␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
 $
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mNTP Settings␛[m         ␛[38;2;129;134;156m/etc/chrony/chrony.conf␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mNTP Settings␛[m$
+      ␛[38;2;129;134;156m/etc/chrony/chrony.conf␛[m$
 $
    ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
 $
@@ -59,30 +65,36 @@ $
 # or is read.$
 $
 # Info: changedfiles/rows$
-# Created by hardn, then Edited by hardn, each file beside the$
-# area that last wrote it, in the main menu's order. A path with$
-# no room beside its name goes under it; one too wide even there$
-# keeps its end. A file hardn put back as it was is left out.$
+# Created by hardn, then Edited by hardn: each area that last$
+# wrote a file once per section, in the main menu's order, its$
+# files under it. A path too wide for its line keeps its end. A$
+# file hardn put back as it was is left out.$
 $
 # Changed Files ################################################$
 $
   Created by hardn ---------------------------------------------$
 $
-   -  User                 /etc/sudoers.d/hardn-grant-george$
    -  User$
+      /etc/sudoers.d/hardn-grant-george$
       ...uild-automation-service-account-01/.ssh/authorized_keys$
-   -  User                 /home/george/.ssh/authorized_keys$
-   -  SSH                  /etc/ssh/sshd_config.d/00-hardn.conf$
-   -  Firewall             /etc/ufw/applications.d/hardn$
-   -  Kernel               /etc/sysctl.d/90-hardn.conf$
+      /home/george/.ssh/authorized_keys$
+   -  SSH$
+      /etc/ssh/sshd_config.d/00-hardn.conf$
+   -  Firewall$
+      /etc/ufw/applications.d/hardn$
+   -  Kernel$
+      /etc/sysctl.d/90-hardn.conf$
    -  Auto Updates$
       /etc/apt/apt.conf.d/52hardn-auto-upgrades$
-   -  NTP Settings         /etc/chrony/sources.d/hardn.sources$
-   -  Syslog Settings      /etc/rsyslog.d/60-hardn-forward.conf$
+   -  NTP Settings$
+      /etc/chrony/sources.d/hardn.sources$
+   -  Syslog Settings$
+      /etc/rsyslog.d/60-hardn-forward.conf$
 $
   Edited by hardn ----------------------------------------------$
 $
-   -  NTP Settings         /etc/chrony/chrony.conf$
+   -  NTP Settings$
+      /etc/chrony/chrony.conf$
 $
    0) Return$
 $
@@ -105,11 +117,11 @@ $
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mmachine changes or is read.␛[m$
 $
 ␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mInfo: changedfiles/rows␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mCreated by hardn, then Edited by hardn, each file beside␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mthe area that last wrote it, in the main menu's order. A␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mpath with no room beside its name goes under it; one too␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mwide even there keeps its end. A file hardn put back as it␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mwas is left out.␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mCreated by hardn, then Edited by hardn: each area that␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mlast wrote a file once per section, in the main menu's␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156morder, its files under it. A path too wide for its line␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mkeeps its end. A file hardn put back as it was is left␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mout.␛[m$
 $
 ␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mChanged Files␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
 $
@@ -117,9 +129,7 @@ $
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mUser␛[m$
       ␛[38;2;129;134;156m/etc/sudoers.d/hardn-grant-george␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mUser␛[m$
       ␛[38;2;129;134;156m…ld-automation-service-account-01/.ssh/authorized_keys␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mUser␛[m$
       ␛[38;2;129;134;156m/home/george/.ssh/authorized_keys␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mSSH␛[m$
       ␛[38;2;129;134;156m/etc/ssh/sshd_config.d/00-hardn.conf␛[m$

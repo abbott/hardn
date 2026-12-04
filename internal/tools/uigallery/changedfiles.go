@@ -40,9 +40,10 @@ type cfMock struct {
 	list []byte
 }
 
-// cfRows is a host's list after a few runs (synthetic values): a row per
-// area, an edited file, a path with no room beside its name, a long one cut
-// at its head, and a file put back, which the screen leaves out.
+// cfRows is a host's list after a few runs (synthetic values): files from
+// most areas, several under one name, one name in both sections, a path too
+// long for its line cut at its head, and a file put back, which the screen
+// leaves out.
 func cfRows() []byte {
 	when := time.Date(2026, 11, 19, 9, 30, 0, 0, time.UTC)
 	const id = "20261119T093000Z-1a2b3c4d"
@@ -80,7 +81,7 @@ func cfRows() []byte {
 func cfMocks() []cfMock {
 	return []cfMock{
 		{name: "rows", label: "Files", about: "A host after a few runs", list: cfRows(),
-			note: "Created by hardn, then Edited by hardn, each file beside the area that last wrote it, in the main menu's order. A path with no room beside its name goes under it; one too wide even there keeps its end. A file hardn put back as it was is left out."},
+			note: "Created by hardn, then Edited by hardn: each area that last wrote a file once per section, in the main menu's order, its files under it. A path too wide for its line keeps its end. A file hardn put back as it was is left out."},
 		{name: "empty", label: "No files", about: "hardn has changed nothing yet",
 			note: "No files list yet: hardn has not created or edited a file on this host."},
 		{name: "unreadable", label: "Unreadable", about: "The list can't be read", list: []byte("{\"schemaVersion\": 1, \"files\": [\n"),

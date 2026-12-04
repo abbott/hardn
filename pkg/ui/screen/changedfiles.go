@@ -5,29 +5,32 @@ import "github.com/abbott/hardn/pkg/ui/component"
 // The Changed Files screen (_internal/docs/engineering/engine/files-ledger.md): the
 // Configuration group's item, read only, the files hardn created and the
 // existing files it edited, from its files list (/var/lib/hardn/files.json),
-// each beside the menu name of the area that last wrote it. Here with no
+// each under the menu name of the area that last wrote it. Here with no
 // colour and ASCII glyphs:
 //
 //	# Changed Files ################################################
 //
 //	  Created by hardn ---------------------------------------------
 //
-//	   -  User                 /etc/sudoers.d/hardn-grant-george
-//	   -  Kernel               /etc/sysctl.d/90-hardn.conf
-//	   -  Auto Updates
-//	      /etc/apt/apt.conf.d/52hardn-auto-upgrades
+//	   -  User
+//	      /etc/sudoers.d/hardn-grant-george
+//	      /home/george/.ssh/authorized_keys
+//	   -  Kernel
+//	      /etc/sysctl.d/90-hardn.conf
 //
 //	  Edited by hardn ----------------------------------------------
 //
-//	   -  NTP Settings         /etc/chrony/chrony.conf
+//	   -  NTP Settings
+//	      /etc/chrony/chrony.conf
 //
 //	   0) Return
 //
 //	    > Option [0 or q]:
 //
-// A path with no room beside its name goes under it; one too wide even
-// there keeps its end. A section with no rows is left out; with none, the
-// screen says "No files yet". The list printed whole, its top scrolling off
+// Each name has one bullet per section, its paths on the lines under it;
+// a path too wide for its line keeps its end. A section with no rows is
+// left out; with none, the screen says "No files yet". The list printed
+// whole, its top scrolling off
 // a short terminal, as System Details is. pkg/screens/changedfiles reads the
 // list and fills the rows. There is no Figma frame.
 
@@ -49,10 +52,11 @@ type ChangedFiles struct {
 	Err string
 }
 
-// ChangedFile is one file: the menu name of the area that last wrote it,
-// and its path.
+// ChangedFile is one area's files in a section: the menu name of the area
+// that last wrote them, and their paths, in the order to show them.
 type ChangedFile struct {
-	Control, Path string
+	Control string
+	Paths   []string
 }
 
 // sections are the screen's sections: Created, Edited, each left out with
@@ -71,7 +75,13 @@ func (v ChangedFiles) sections() []Section {
 		}
 		var rows []component.KeyValue
 		for _, f := range s.files {
-			rows = append(rows, component.KeyValue{Key: f.Control, Value: f.Path, StackLong: true, KeepEnd: true})
+			for i, p := range f.Paths {
+				r := component.KeyValue{Value: p, Stack: true, KeepEnd: true}
+				if i == 0 {
+					r.Key = f.Control
+				}
+				rows = append(rows, r)
+			}
 		}
 		out = append(out, Section{Header: component.SectionHeader{Title: s.title}, Rows: component.BulletList{Items: rows}})
 	}

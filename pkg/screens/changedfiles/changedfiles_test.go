@@ -50,6 +50,7 @@ func row(path, control, how string, removed bool) revert.FileRow {
 var list = revert.FileList{SchemaVersion: revert.FilesVersion, Files: []revert.FileRow{
 	row("/etc/apt/apt.conf.d/52hardn-auto-upgrades", "updates.auto", revert.HowCreated, false),
 	row("/etc/chrony/chrony.conf", "time.sync", revert.HowEdited, false),
+	row("/etc/chrony/sources.d/hardn.sources", "time.sync", revert.HowCreated, false),
 	row("/etc/chrony/sources.d/ubuntu-ntp-pools.sources", "time.sync", revert.HowEdited, true),
 	row("/etc/example.conf", "example.other", revert.HowCreated, false),
 	row("/etc/ssh/sshd_config.d/00-hardn.conf", "ssh.listen", revert.HowCreated, false),
@@ -59,20 +60,21 @@ var list = revert.FileList{SchemaVersion: revert.FilesVersion, Files: []revert.F
 	row("/home/george/.ssh/authorized_keys", "users.admin", revert.HowCreated, false),
 }}
 
-// TestView: the rows not removed, under Created and Edited, by their area's
-// menu name, in the menu's order then by path, an unknown control by its id
-// last; an error is the one line naming the list.
+// TestView: the rows not removed, under Created and Edited, each area's
+// menu name once per section with its paths sorted, the names in the menu's
+// order, an unknown control by its id last; one name in both sections; an
+// error is the one line naming the list.
 func TestView(t *testing.T) {
 	want := screen.ChangedFiles{
 		Created: []screen.ChangedFile{
-			{Control: "User", Path: "/etc/sudoers.d/hardn-grant-george"},
-			{Control: "User", Path: "/home/george/.ssh/authorized_keys"},
-			{Control: "SSH", Path: "/etc/ssh/sshd_config.d/00-hardn.conf"},
-			{Control: "Kernel", Path: "/etc/sysctl.d/90-hardn.conf"},
-			{Control: "Auto Updates", Path: "/etc/apt/apt.conf.d/52hardn-auto-upgrades"},
-			{Control: "example.other", Path: "/etc/example.conf"},
+			{Control: "User", Paths: []string{"/etc/sudoers.d/hardn-grant-george", "/home/george/.ssh/authorized_keys"}},
+			{Control: "SSH", Paths: []string{"/etc/ssh/sshd_config.d/00-hardn.conf"}},
+			{Control: "Kernel", Paths: []string{"/etc/sysctl.d/90-hardn.conf"}},
+			{Control: "Auto Updates", Paths: []string{"/etc/apt/apt.conf.d/52hardn-auto-upgrades"}},
+			{Control: "NTP Settings", Paths: []string{"/etc/chrony/sources.d/hardn.sources"}},
+			{Control: "example.other", Paths: []string{"/etc/example.conf"}},
 		},
-		Edited: []screen.ChangedFile{{Control: "NTP Settings", Path: "/etc/chrony/chrony.conf"}},
+		Edited: []screen.ChangedFile{{Control: "NTP Settings", Paths: []string{"/etc/chrony/chrony.conf"}}},
 	}
 	if got := changedfiles.View(list, nil, "/var/lib/hardn/files.json"); !reflect.DeepEqual(got, want) {
 		t.Errorf("View\n%+v\nwant\n%+v", got, want)
@@ -147,8 +149,8 @@ func TestRun(t *testing.T) {
 		has   []string
 		want  error
 	}{
-		{"rows", listHost(data, 0o600), []string{"0"}, []string{"Created by hardn", "   -  User                 /etc/sudoers.d/hardn-grant-george",
-			"Edited by hardn", "   -  NTP Settings         /etc/chrony/chrony.conf"}, nil},
+		{"rows", listHost(data, 0o600), []string{"0"}, []string{"Created by hardn", "   -  User\n      /etc/sudoers.d/hardn-grant-george\n      /home/george/.ssh/authorized_keys\n   -  SSH\n",
+			"Edited by hardn", "   -  NTP Settings\n      /etc/chrony/chrony.conf\n"}, nil},
 		{"no list", listHost(nil, 0), []string{"q"}, []string{"   -  No files yet"}, nav.ErrQuit},
 		{"no directory", hostfake.New(host.Options{}), []string{"0"}, []string{"   -  No files yet"}, nil},
 		{"unreadable", listHost([]byte("not json\n"), 0o600), []string{"0"}, []string{"   -  Can't read /var/lib/hardn/files.json"}, nil},

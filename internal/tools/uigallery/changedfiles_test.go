@@ -29,9 +29,9 @@ func TestChangedFilesMocks(t *testing.T) {
 		mock      string
 		has, hasn []string
 	}{
-		{"rows", []string{"  Created by hardn ---", "   -  User                 /etc/sudoers.d/hardn-grant-george",
-			"   -  Auto Updates\n      /etc/apt/apt.conf.d/52hardn-auto-upgrades", "      ...uild-automation-service-account-01/.ssh/authorized_keys",
-			"  Edited by hardn ---", "   -  NTP Settings         /etc/chrony/chrony.conf"}, []string{"ubuntu-ntp-pools", "No files yet"}},
+		{"rows", []string{"  Created by hardn ---", "   -  User\n      /etc/sudoers.d/hardn-grant-george\n      ...uild-automation-service-account-01/.ssh/authorized_keys\n      /home/george/.ssh/authorized_keys\n   -  SSH\n",
+			"   -  Auto Updates\n      /etc/apt/apt.conf.d/52hardn-auto-upgrades", "   -  NTP Settings\n      /etc/chrony/sources.d/hardn.sources\n",
+			"  Edited by hardn ---", "   -  NTP Settings\n      /etc/chrony/chrony.conf"}, []string{"ubuntu-ntp-pools", "No files yet", "   -  User   "}},
 		{"empty", []string{"   -  No files yet"}, []string{"Created by hardn", "Edited by hardn"}},
 		{"unreadable", []string{"   -  Can't read /var/lib/hardn/files.json"}, []string{"Created by hardn", "No files yet"}},
 	} {
