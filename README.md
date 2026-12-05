@@ -190,6 +190,7 @@ What differs on Alpine, on Rocky, Alma, RHEL, CentOS Stream and Oracle, on Proxm
 | [files.md](docs/files.md) | the files hardn writes and edits, older ones too |
 | [cve.md](docs/cve.md) | the CVEs hardn checks for |
 | [privacy.md](docs/privacy.md) | what leaves a host, and what the project receives |
+| [terms.md](docs/terms.md) | the licence in plain words, and use of the name |
 | [architecture.md](docs/architecture.md) | the packages, a change's path, what hardn depends on |
 | [output.md](docs/reference/output.md) | the JSON document and its codes |
 | [hardn.linux](ansible_collections/hardn/linux/README.md) | the Ansible collection: roles, report, refusals |
@@ -311,5 +312,7 @@ GNU AGPL v3
 hardn comes with no warranty, and its authors accept no liability for its use: see sections 15 and 16 of the license.
 
 As an end-user, you can use hardn freely. The license’s terms apply when you pass hardn on to others, modified or otherwise, or offer a modified version as a service.
+
+Terms of use, the name "hardn" included: [terms.md](docs/terms.md).
 
 Copyright © 2025-2026 Bruce Abbott

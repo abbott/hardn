@@ -10,7 +10,7 @@ Bruce Abbott ([@abbott](https://github.com/abbott)) owns and maintains hardn.
 
 - **Copyright**: Bruce Abbott holds it. hardn is licensed under the GNU AGPL v3 ([LICENSE](../LICENSE)); a contributor keeps the copyright in what they contribute ([contributing.md](../docs/contributing.md#contributor-agreement)).
 - **Repository and domain**: he holds [abbott/hardn](https://github.com/abbott/hardn) and hardn.sh.
-- **Name**: "hardn" is an unregistered trademark of Bruce Abbott. Use it freely to refer to the project. A modified version passed on to others must say that it is modified, and must not be presented as hardn's own release.
+- **Name**: "hardn" is an unregistered trademark of Bruce Abbott. Use it freely to refer to the project. A modified version passed on to others must say that it is modified, and must not be presented as hardn's own release ([terms.md](../docs/terms.md#the-name)).
 
 The maintainer makes the project's decisions, and is responsible for:
 
