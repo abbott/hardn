@@ -6,6 +6,12 @@ This document sets out `hardn`'s [mission](#mission), and the governance structu
 
 ## Project Maintainer
 
+Bruce Abbott ([@abbott](https://github.com/abbott)) owns and maintains hardn.
+
+- **Copyright**: Bruce Abbott holds it. hardn is licensed under the GNU AGPL v3 ([LICENSE](../LICENSE)); a contributor keeps the copyright in what they contribute ([contributing.md](../docs/contributing.md#contributor-agreement)).
+- **Repository and domain**: he holds [abbott/hardn](https://github.com/abbott/hardn) and hardn.sh.
+- **Name**: "hardn" is an unregistered trademark of Bruce Abbott. Use it freely to refer to the project. A modified version passed on to others must say that it is modified, and must not be presented as hardn's own release.
+
 The maintainer makes the project's decisions, and is responsible for:
 
 - Determining the project roadmap and priorities
@@ -40,6 +46,16 @@ Contributions from the community are welcome. All contributions are subject to r
 hardn lowers the barrier to securing a Linux system: fundamental security hygiene, from one portable command-line program with a menu.
 
 It is for anyone who administers Linux servers without a security team: homelab enthusiasts, students and people starting out in systems administration, and small organisations that provide public services, such as schools, clinics and nonprofits.
+
+### Sustainable Development Goals
+
+hardn is offered as a digital public good. It serves three of the United Nations' [Sustainable Development Goals](https://sdgs.un.org/goals):
+
+| Goal | How hardn serves it |
+|---|---|
+| **9. Industry, innovation and infrastructure** | Small organisations run their own servers. hardn makes them harder to break into, at no cost, on hardware they already have. |
+| **16. Peace, justice and strong institutions** | Schools, clinics and nonprofits hold records about the people they serve. A hardened server helps keep those records, and the service, in their hands. |
+| **4. Quality education** | hardn shows each change, with its diff, before it is made. A student learns what hardening changes, on a host they can roll back. |
 
 ### What hardn commits to
 
@@ -79,4 +95,4 @@ This governance document may change as the project evolves. Significant changes 
 
 ---
 
-Last updated: November 2026
+Last updated: December 2026
