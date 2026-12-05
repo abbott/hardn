@@ -170,6 +170,7 @@ What differs on Alpine, on Rocky, Alma, RHEL, CentOS Stream and Oracle, on Proxm
 ## Security
 
 - **No telemetry.** `hardn` makes no network request but the release check, which it asks about, yes by default, or which `checkReleases` sets. It asks GitHub for the latest release's tag once a day and sends nothing about the host. No account or cloud service required.
+- **Privacy.** What leaves a host, what stays on it, and what the project receives: [privacy.md](docs/privacy.md).
 - **Releases.** Each binary has [SLSA](https://slsa.dev) Build Level 3 provenance and a [Sigstore](https://www.sigstore.dev/) signature, and a rebuild of a tag is byte-identical: [verify.md](docs/verify.md).
 - **CVEs.** hardn checks for the vendor's fix to a CVE that makes one of its changes unsafe, today one on Alpine: [cve.md](docs/cve.md).
 - **Reporting.** Report security problems as [SECURITY.md](.github/SECURITY.md) says, **<ins>not in a public issue</ins>**.
@@ -188,6 +189,9 @@ What differs on Alpine, on Rocky, Alma, RHEL, CentOS Stream and Oracle, on Proxm
 | [platforms.md](docs/platforms.md) | Alpine, Rocky, Alma, RHEL, CentOS Stream, Oracle and Proxmox |
 | [files.md](docs/files.md) | the files hardn writes and edits, older ones too |
 | [cve.md](docs/cve.md) | the CVEs hardn checks for |
+| [privacy.md](docs/privacy.md) | what leaves a host, and what the project receives |
+| [terms.md](docs/terms.md) | the licence in plain words, and use of the name |
+| [architecture.md](docs/architecture.md) | the packages, a change's path, what hardn depends on |
 | [output.md](docs/reference/output.md) | the JSON document and its codes |
 | [hardn.linux](ansible_collections/hardn/linux/README.md) | the Ansible collection: roles, report, refusals |
 | [roadmap.md](docs/roadmap.md) | planned features |
@@ -308,5 +312,7 @@ GNU AGPL v3
 hardn comes with no warranty, and its authors accept no liability for its use: see sections 15 and 16 of the license.
 
 As an end-user, you can use hardn freely. The license’s terms apply when you pass hardn on to others, modified or otherwise, or offer a modified version as a service.
+
+Terms of use, the name "hardn" included: [terms.md](docs/terms.md).
 
 Copyright © 2025-2026 Bruce Abbott

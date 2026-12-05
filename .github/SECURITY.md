@@ -4,10 +4,10 @@
 
 | Version | Supported |
 |---|---|
-| 0.10.x | yes |
-| 0.9.x and older | no |
+| 0.12.x | yes |
+| 0.11.x and older | no |
 
-Only the latest minor version gets security fixes, in a new patch release. When 0.11.0 is out, 0.10.x is no longer supported. Update to the latest release.
+Only the latest minor version gets security fixes, in a new patch release. When 0.13.0 is out, 0.12.x is no longer supported. Update to the latest release.
 
 ## Reporting a vulnerability
 
