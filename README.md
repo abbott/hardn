@@ -170,7 +170,7 @@ What differs on Alpine, on Rocky, Alma, RHEL, CentOS Stream and Oracle, on Proxm
 ## Security
 
 - **No telemetry.** `hardn` makes no network request but the release check, which it asks about, yes by default, or which `checkReleases` sets. It asks GitHub for the latest release's tag once a day and sends nothing about the host. No account or cloud service required.
-- **Privacy.** What leaves a host, what stays on it, and what the project receives: [privacy.md](docs/privacy.md).
+- **Privacy.** The network requests hardn can make, the files it writes on the host, and how your messages are handled: [privacy.md](docs/privacy.md).
 - **Releases.** Each binary has [SLSA](https://slsa.dev) Build Level 3 provenance and a [Sigstore](https://www.sigstore.dev/) signature, and a rebuild of a tag is byte-identical: [verify.md](docs/verify.md).
 - **CVEs.** hardn checks for the vendor's fix to a CVE that makes one of its changes unsafe, today one on Alpine: [cve.md](docs/cve.md).
 - **Reporting.** Report security problems as [SECURITY.md](.github/SECURITY.md) says, **<ins>not in a public issue</ins>**.
@@ -189,7 +189,7 @@ What differs on Alpine, on Rocky, Alma, RHEL, CentOS Stream and Oracle, on Proxm
 | [platforms.md](docs/platforms.md) | Alpine, Rocky, Alma, RHEL, CentOS Stream, Oracle and Proxmox |
 | [files.md](docs/files.md) | the files hardn writes and edits, older ones too |
 | [cve.md](docs/cve.md) | the CVEs hardn checks for |
-| [privacy.md](docs/privacy.md) | what leaves a host, and what the project receives |
+| [privacy.md](docs/privacy.md) | network requests, the files on the host, your messages |
 | [terms.md](docs/terms.md) | the licence in plain words, and use of the name |
 | [architecture.md](docs/architecture.md) | the packages, a change's path, what hardn depends on |
 | [output.md](docs/reference/output.md) | the JSON document and its codes |
