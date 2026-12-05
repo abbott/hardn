@@ -32,7 +32,7 @@ For a use this page doesn't cover, ask first: `help@hardn.sh`.
 
 ## Law
 
-United States law governs these terms.
+The laws of the State of Connecticut and of the United States govern these terms.
 
 ## Changes
 

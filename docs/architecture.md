@@ -11,7 +11,7 @@ hardn is one Go program, built without cgo. It runs on the host it hardens and n
 | `pkg/screens` | one package for each screen of the menu: reads the host, asks, and runs its changes on the engine |
 | `pkg/ui` | the components, layouts, prompts and terminal handling every screen is drawn with |
 | `pkg/engine` | plans and applies changes |
-| `pkg/engine/controls` | one control for each area: SSH, users, firewall, kernel settings, updates, time, log forwarding, DNS, backups |
+| `pkg/engine/controls` | one control for each area: SSH, users, firewall, kernel settings, updates, time, log forwarding, backups |
 | `pkg/host` | the one way to the machine: every command and file goes through it |
 | `pkg/host/*` | a reader and writer for each tool (`sshd`, `ufw`, `firewalld`, `sudoers`, `sysctl` and others), detection of the distribution, backups, the revert timer |
 | `pkg/output` | the JSON document and its codes, the Markdown report, the audit log |
