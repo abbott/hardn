@@ -73,16 +73,19 @@ Offline, add `--bundle hardn-linux-amd64.deb.sigstore.json` and the rest of the 
 | dnf | each `.rpm`, and `repomd.xml` | the same key, `/rpm/hardn.asc` |
 | apk | each `.apk`, and `APKINDEX.tar.gz` | RSA, `/apk/hardn.rsa.pub` |
 
-The OpenPGP key is `hardn package <pkg@hardn.sh>`:
+The OpenPGP key is `hardn package <pkg@hardn.sh>`. The key certifies a signing subkey, which makes every signature:
 
 ```
-FF0A 11A0 3207 FFEA 14FB  CA9A DD1C 6242 EA25 378B
+FF0A 11A0 3207 FFEA 14FB  CA9A DD1C 6242 EA25 378B    the key
+FA7F 06A6 B7B7 C813 7B2D  AFA8 7533 B7F3 03AE 5B63    its signing subkey, to 2028-12-08
 ```
 
-To check the key a host has against it:
+`dnf` on RHEL 9 and its family shows the subkey's fingerprint when it imports the key; RHEL 10 and its family show the key's. A new subkey has a new fingerprint, and this page then lists it; the key's stays.
+
+To check the key a host has against both:
 
 ```sh
-gpg --show-keys --fingerprint /etc/apt/keyrings/hardn.asc
+gpg --show-keys --with-subkey-fingerprint /etc/apt/keyrings/hardn.asc
 ```
 
 A `.deb` from the repository is the release's own file, so its SHA-256 is in that release's `SHA256SUMS`. An `.rpm` and an `.apk` there carry a signature the release's don't, so their SHA-256 differs from `SHA256SUMS`; without the signature they are the same package.

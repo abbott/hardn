@@ -85,10 +85,11 @@ echo https://pkg.hardn.sh/apk | doas tee -a /etc/apk/repositories
 doas apk update && doas apk add hardn
 ```
 
-The apt and dnf repositories are signed by one OpenPGP key, `hardn package <pkg@hardn.sh>`. Its fingerprint, which `dnf` shows before it imports the key:
+The apt and dnf repositories are signed by one OpenPGP key, `hardn package <pkg@hardn.sh>`. `dnf` shows a fingerprint before it imports the key: the key's on RHEL 10 and its family, the signing subkey's on RHEL 9 and its family.
 
 ```
-FF0A 11A0 3207 FFEA 14FB  CA9A DD1C 6242 EA25 378B
+FF0A 11A0 3207 FFEA 14FB  CA9A DD1C 6242 EA25 378B    the key
+FA7F 06A6 B7B7 C813 7B2D  AFA8 7533 B7F3 03AE 5B63    its signing subkey, to 2028-12-08
 ```
 
 More on what is signed, and how to check it: [verify.md](verify.md#the-package-repository).
