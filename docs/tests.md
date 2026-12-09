@@ -38,11 +38,9 @@ hardn has more lines of tests than of source: about 118,000 against 80,000.
 
 ## Line coverage
 
-95.0% of statements, measured on 2026-12-08 at commit `a0f6b4c0`: 39,193 of 41,261, across every package, the developer tools included.
+hardn publishes no line coverage figure, and no release waits for one. A line that runs in a test is not a line that is right; the tests above are what a release waits for. To measure it:
 
 ```bash
 go test -count=1 -coverpkg=./... -coverprofile=cover.out ./...
 go tool cover -func=cover.out | tail -1
 ```
-
-The figure is not a gate, and no release waits for it. A line that runs in a test is not a line that is right; the tests above are what a release waits for.
