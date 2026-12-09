@@ -34,7 +34,7 @@ hardn has more lines of tests than of source: about 118,000 against 80,000.
 - **The Ansible collection.** Its tests run against a fake hardn, and its tarball is built twice: the same bytes, and it installs.
 - **Nothing runs the binary.** No step of `make check` runs hardn on the machine that tests it.
 
-`make check` runs them with the linters, the vulnerability scan and the cross-builds, thirteen steps in all: [contributing.md](contributing.md#make-check).
+`make check` runs them with the linters, the vulnerability scan and the cross-builds, fourteen steps in all: [contributing.md](contributing.md#make-check).
 
 ## Line coverage
 

@@ -15,6 +15,7 @@ How to build hardn, run its checks, update its goldens and cut a release. For a 
   | actionlint | 1.7.12 |
   | shellcheck | 0.11.0 |
   | ansible-core | 2.21.6 |
+  | nfpm | 2.49.0 |
 
   [mise](https://mise.jdx.dev) is one way to install them. `make check` warns when a version differs and stops when a tool is missing.
 - **No `replace` directive and no `vendor/`.** go.mod has no `replace`, and the repository commits no `vendor/`; the checks build with `-mod=readonly`. The makefile's older targets that add one or the other (`restore-dev`, `setup-dev`, `dev`, `dev-build`, `dev-test`, `dev-run`, `run`, `vendor`, `fix-vendor`) are not part of the workflow: don't use them.
@@ -34,7 +35,7 @@ make build          # build/hardn, from ./cmd/hardn
 
 ## make check
 
-`make` with no target is `make check`. It runs thirteen steps in order. `check-tools` comes first and stops everything if a tool is missing; each of the other twelve runs even when one before it failed, and a summary at the end lists each step as `ok` or `FAIL`. Any one step runs alone as `make <step>`.
+`make` with no target is `make check`. It runs fourteen steps in order. `check-tools` comes first and stops everything if a tool is missing; each of the other thirteen runs even when one before it failed, and a summary at the end lists each step as `ok` or `FAIL`. Any one step runs alone as `make <step>`.
 
 | Step | What it does |
 |---|---|
@@ -51,6 +52,7 @@ make build          # build/hardn, from ./cmd/hardn
 | `check-install` | shellcheck and `sh -n` (`dash -n` too where dash is installed) over install.sh, verify.sh, the scripts under `scripts/` it names and the collection's test scripts, then `scripts/install_test.sh`: install.sh against stubs and fake releases in a temporary directory, with no network |
 | `check-collection` | the Ansible collection's tests, with a fake hardn; then the release tarball, built twice from HEAD: the same bytes, and it installs |
 | `check-version` | the collection's `galaxy.yml` version is the makefile's `VERSION` |
+| `check-packages` | builds both Linux binaries and packages them twice with nFPM: six packages, the same bytes both times, and the amd64 `.deb` holds the binary built |
 
 Every check target runs with `GOTOOLCHAIN=local`, `GOWORK=off` and `GOFLAGS=-mod=readonly`.
 
@@ -97,15 +99,16 @@ hardn uses semantic versioning. A release is cut from a tag `v<major>.<minor>.<p
 4. **Pushing the tag** is the maintainer's step, and it starts `.github/workflows/release.yml`:
    - checks the tag's form, `galaxy.yml`'s version and the release notes;
    - runs CI's checks at the tagged commit, `make check` and `go test` on each supported distribution's image, and builds nothing if one fails;
-   - builds the three binaries and the Ansible collection's tarball in `.github/workflows/build.yml`, and attests each one's build provenance (SLSA Build Level 3, a GitHub artifact attestation), keeping the attestation's bundle;
+   - builds the three binaries, the six Linux packages and the Ansible collection's tarball in `.github/workflows/build.yml`, and attests each one's build provenance (SLSA Build Level 3, a GitHub artifact attestation), keeping the attestation's bundle;
    - writes an SPDX SBOM and `SHA256SUMS`;
    - creates the release as a draft, with the notes as its body, and uploads every file;
-   - downloads them back from the draft, checks them against `SHA256SUMS`, and verifies each binary's and the tarball's attestation, from GitHub's API and then from its bundle as [verify.md](verify.md)'s offline check does;
+   - downloads them back from the draft, checks them against `SHA256SUMS`, and verifies each binary's, each package's and the tarball's attestation, from GitHub's API and then from its bundle as [verify.md](verify.md)'s offline check does;
    - only then publishes it, as the latest release unless a newer version is already out.
 
    A failure anywhere leaves at most a draft. A draft left by a failed run is deleted by hand before the run is retried.
+5. **The package repository.** After the release is published, run `.github/workflows/repo.yml` by hand (`gh workflow run repo.yml --ref main`). It rebuilds the apt, dnf and apk repositories at `pkg.hardn.sh` from every release's packages, signs them and uploads them.
 
-The release files are `hardn-linux-amd64`, `hardn-linux-arm64`, `hardn-darwin-amd64`, `hardn-ansible.tar.gz` (the collection), each one's attestation bundle (`hardn-linux-amd64.sigstore.json` and so on), `hardn-sbom.spdx.json` and `SHA256SUMS`. `verify.sh` (or `make verify-release PLATFORM=linux-amd64`) checks a binary against them; [SECURITY.md](../.github/SECURITY.md) says how.
+The release files are `hardn-linux-amd64`, `hardn-linux-arm64`, `hardn-darwin-amd64`, the Linux packages (`hardn-linux-amd64.deb`, `.rpm` and `.apk`, and the same for `arm64`), `hardn-ansible.tar.gz` (the collection), each one's attestation bundle (`hardn-linux-amd64.sigstore.json` and so on), `hardn-sbom.spdx.json` and `SHA256SUMS`. `verify.sh` (or `make verify-release PLATFORM=linux-amd64`) checks a binary against them; [SECURITY.md](../.github/SECURITY.md) says how.
 
 ## Issues
 
