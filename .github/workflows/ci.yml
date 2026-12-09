@@ -56,6 +56,9 @@ jobs:
       ANSIBLE_CORE_VERSION: 2.21.6
       UV_VERSION: 0.13.9
       UV_SHA256: a7fbaff2b9a271d85c1bdb540941090fd1ce011797b4abeb48e4dcd39c2471d5
+      # nfpm_<version>_Linux_x86_64.tar.gz, from its release's checksums.txt.
+      NFPM_VERSION: 2.49.0
+      NFPM_SHA256: 2afaa5ffb5e3493402e31e7c67a5a1fb42133e3f66fc315ca0051934125561c7
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -90,6 +93,7 @@ jobs:
           want CHECK_ACTIONLINT_VERSION "$ACTIONLINT_VERSION"
           want CHECK_SHELLCHECK_VERSION "$SHELLCHECK_VERSION"
           want CHECK_ANSIBLE_CORE_VERSION "$ANSIBLE_CORE_VERSION"
+          want CHECK_NFPM_VERSION "$NFPM_VERSION"
           grep -qx "ansible-core==$ANSIBLE_CORE_VERSION \\\\" .github/ansible-requirements.txt || {
             echo "::error file=.github/ansible-requirements.txt::does not pin ansible-core $ANSIBLE_CORE_VERSION, the version ci.yml installs"
             exit 1
@@ -98,6 +102,13 @@ jobs:
           for line in "UV_VERSION: $UV_VERSION" "UV_SHA256: $UV_SHA256"; do
             grep -qx "      $line" .github/workflows/build.yml || {
               echo "::error file=.github/workflows/build.yml::its collection job's ${line%%:*} is not ci.yml's"
+              exit 1
+            }
+          done
+          # build.yml's packages job installs the same nfpm.
+          for line in "NFPM_VERSION: $NFPM_VERSION" "NFPM_SHA256: $NFPM_SHA256"; do
+            grep -qx "      $line" .github/workflows/build.yml || {
+              echo "::error file=.github/workflows/build.yml::its packages job's ${line%%:*} is not ci.yml's"
               exit 1
             }
           done
@@ -122,6 +133,8 @@ jobs:
           tar -xzf "$f" -C "$bin" actionlint
           fetch "https://github.com/koalaman/shellcheck/releases/download/v${SHELLCHECK_VERSION}/shellcheck-v${SHELLCHECK_VERSION}.linux.x86_64.tar.gz" "$SHELLCHECK_SHA256"
           tar -xzf "$f" -C "$bin" --strip-components=1 "shellcheck-v${SHELLCHECK_VERSION}/shellcheck"
+          fetch "https://github.com/goreleaser/nfpm/releases/download/v${NFPM_VERSION}/nfpm_${NFPM_VERSION}_Linux_x86_64.tar.gz" "$NFPM_SHA256"
+          tar -xzf "$f" -C "$bin" nfpm
           # go install checks the module against go.sum's database (sum.golang.org).
           GOBIN="$bin" go install "golang.org/x/vuln/cmd/govulncheck@${GOVULNCHECK_VERSION}"
           # The venv uses the runner's own python3, 3.12 or later; uv never

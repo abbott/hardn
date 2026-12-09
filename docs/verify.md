@@ -50,6 +50,19 @@ It prints the ID of the repository that signed the bundle, which must be `941701
 > [!NOTE]
 > To check the SHA-256 alone, download `SHA256SUMS` from the same release, then run `grep ' hardn-linux-amd64$' SHA256SUMS | sha256sum -c -`.
 
+## The Linux Packages
+
+Releases after v0.12.0 have six packages, `hardn-linux-amd64.deb`, `.rpm` and `.apk` and the same for `arm64`. Each is in `SHA256SUMS` and has an attestation signed by `build.yml` as the binaries' are, with its bundle beside it, such as `hardn-linux-amd64.deb.sigstore.json`. verify.sh checks binaries only; with a package and `SHA256SUMS` from the same release, where `<x.y.z>` is that release's version:
+
+```sh
+grep ' hardn-linux-amd64.deb$' SHA256SUMS | sha256sum -c -
+gh attestation verify hardn-linux-amd64.deb --repo abbott/hardn \
+  --cert-identity https://github.com/abbott/hardn/.github/workflows/build.yml@refs/tags/v<x.y.z> \
+  --source-ref refs/tags/v<x.y.z> --deny-self-hosted-runners
+```
+
+Offline, add `--bundle hardn-linux-amd64.deb.sigstore.json` and the rest of the offline check above. The packages have no GPG or apk signature: these two checks are the ones there are.
+
 ## The Ansible Collection
 
 From v0.12.0, the collection's tarball, `hardn-ansible.tar.gz`, is in `SHA256SUMS` and has an attestation signed by `build.yml` as the binaries' are, with its bundle in `hardn-ansible.tar.gz.sigstore.json`. verify.sh checks binaries only; with the tarball and `SHA256SUMS` from the same release, where `<x.y.z>` is that release's version:

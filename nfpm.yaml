@@ -1,0 +1,72 @@
+# hardn's Linux packages: one .deb, .rpm and .apk for each Linux release
+# target, built by scripts/packages.sh with nFPM (https://nfpm.goreleaser.com)
+# from the release's own binaries. build.yml runs it for a release; make
+# packages runs it locally.
+#
+# scripts/packages.sh sets GOARCH, VERSION and DESCRIPTION, and
+# SOURCE_DATE_EPOCH to HEAD's commit time, which nFPM uses for every time stamp in a package. It runs nfpm
+# in a directory holding the binary as hardn and the licence as LICENSE: the
+# src paths below are from there (nFPM expands no variable in a src).
+#
+# A package holds the binary, the licence and the empty /etc/hardn, as
+# install.sh leaves a host, with the binary in /usr/bin and not /usr/local/bin.
+# It has no maintainer scripts and no dependencies (the binary is static), and
+# no hardn.yml: hardn writes /etc/hardn/hardn.yml.example the first time it
+# runs. Removing the package leaves what hardn wrote on the host.
+
+name: hardn
+arch: ${GOARCH}
+platform: linux
+version: ${VERSION}
+release: "1"
+section: admin
+priority: optional
+maintainer: Bruce Abbott <641138+abbott@users.noreply.github.com>
+# scripts/packages.sh's text: one line for an .apk, whose .PKGINFO holds one
+# line for each field; that line and a paragraph for a .deb; the paragraph for
+# an .rpm, whose one line is rpm.summary below.
+description: ${DESCRIPTION}
+vendor: hardn
+homepage: https://github.com/abbott/hardn
+license: AGPL-3.0-only
+
+contents:
+  - src: hardn
+    dst: /usr/bin/hardn
+    file_info:
+      mode: 0755
+  - dst: /etc/hardn
+    type: dir
+    file_info:
+      mode: 0755
+  # Debian Policy 12.5: the licence as /usr/share/doc/<package>/copyright.
+  - src: LICENSE
+    dst: /usr/share/doc/hardn/copyright
+    packager: deb
+    file_info:
+      mode: 0644
+  # An .rpm marks it %license, and owns its directory so that removing the
+  # package removes that too.
+  - dst: /usr/share/licenses/hardn
+    type: dir
+    packager: rpm
+    file_info:
+      mode: 0755
+  - src: LICENSE
+    dst: /usr/share/licenses/hardn/LICENSE
+    type: license
+    packager: rpm
+    file_info:
+      mode: 0644
+  - src: LICENSE
+    dst: /usr/share/licenses/hardn/LICENSE
+    packager: apk
+    file_info:
+      mode: 0644
+
+rpm:
+  # scripts/packages.sh's first line: an .rpm holds it apart from the text.
+  summary: Simple, precise hardening for Linux servers
+  # Without it nFPM writes the building machine's name into the package, and
+  # two machines give two packages.
+  buildhost: localhost

@@ -42,6 +42,27 @@ The first time hardn runs **live**, it writes `/etc/hardn/hardn.yml.example`. _O
    hardn -h     # help
    ```
 
+## Packages
+
+Releases after v0.12.0 have a `.deb`, an `.rpm` and an `.apk` for each Linux build: `hardn-linux-amd64.deb`, `hardn-linux-arm64.rpm` and so on. A package installs `/usr/bin/hardn` and creates `/etc/hardn`. It runs no script and needs no other package.
+
+```sh
+curl -fLO https://github.com/abbott/hardn/releases/latest/download/hardn-linux-amd64.deb
+curl -fLO https://github.com/abbott/hardn/releases/latest/download/SHA256SUMS
+grep ' hardn-linux-amd64.deb$' SHA256SUMS | sha256sum -c -
+sudo apt install ./hardn-linux-amd64.deb
+```
+
+| Distribution | File | Install |
+|---|---|---|
+| Debian, Ubuntu, Proxmox | `.deb` | `sudo apt install ./hardn-linux-amd64.deb` |
+| RHEL, Rocky, Alma, CentOS Stream, Oracle | `.rpm` | `sudo dnf install ./hardn-linux-amd64.rpm` |
+| Alpine | `.apk` | `doas apk add --allow-untrusted ./hardn-linux-amd64.apk` |
+
+- The packages carry no distribution signature, which is why Alpine needs `--allow-untrusted`. Check `SHA256SUMS` as above, and [the attestation](verify.md#the-linux-packages), before installing.
+- There is no package repository yet, so `apt upgrade`, `dnf upgrade` and `apk upgrade` don't update hardn. To update, install the next release's package the same way.
+- If the install script was used on the host before, remove `/usr/local/bin/hardn`: it comes first in `PATH`.
+
 ## Build from Source
 
 You need Go 1.26 or later ([install Go](https://go.dev/doc/install)), git and make. If your Go is older than 1.27.4, `go` fetches 1.27.4 by default, because releases are built with it (the `toolchain` line in go.mod).
@@ -84,5 +105,5 @@ ansible-galaxy collection install git+https://github.com/abbott/hardn.git#/ansib
 
 ## Updating
 
-To update, run the  [Install Script](../README.md#install) command again.
+To update, run the  [Install Script](../README.md#install) command again. Where hardn came from a [package](#packages), install the next release's package.
 

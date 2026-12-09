@@ -3,7 +3,8 @@ name: Release
 # p7-release. The one workflow for a release (refactor plan, Phase 7).
 #
 # On a push of a v* tag: run ci.yml's checks at the tagged commit; build the
-# binaries, the Ansible collection's tarball, the SBOM and SHA256SUMS; create
+# binaries, the Linux packages, the Ansible collection's tarball, the SBOM
+# and SHA256SUMS; create
 # the release as a draft, its body docs/releases/<tag>.md at the tagged
 # commit; upload every asset; download
 # them back from the draft and check them against SHA256SUMS; only then
@@ -31,10 +32,12 @@ name: Release
 # and its files sorted (scripts/collection-tarball.sh), so its bytes are the
 # same given the same ansible-core and python3 zlib (build.yml logs both);
 # gzip -dc hardn-ansible.tar.gz | sha256sum compares it without the zlib.
+# The Linux packages are stamped with the commit's date too
+# (scripts/packages.sh), so their bytes are the same given the same nfpm.
 #
 # Provenance (p7-provenance): SLSA Build Level 3. The build job calls the
-# reusable workflow build.yml, which builds the binaries and the collection's
-# tarball and attests each with actions/attest. Before publishing, the
+# reusable workflow build.yml, which builds the binaries, the Linux packages
+# and the collection's tarball and attests each with actions/attest. Before publishing, the
 # release job checks each of them, downloaded back, with gh attestation
 # verify, signer build.yml at this tag.
 
@@ -53,15 +56,22 @@ concurrency:
 env:
   GOWORK: "off"
   GOFLAGS: -mod=readonly
-  # Every asset of a release, SHA256SUMS aside: the binaries, the Ansible
-  # collection's tarball, each one's attestation bundle, and the SBOM.
-  # install.sh's table names the binaries; build.yml's matrix and its
-  # collection job must produce exactly these.
+  # Every asset of a release, SHA256SUMS aside: the binaries, the Linux
+  # packages, the Ansible collection's tarball, each one's attestation
+  # bundle, and the SBOM. install.sh's table names the binaries; build.yml's
+  # matrices and its collection job must produce exactly these.
   ASSETS: >-
     hardn-linux-amd64 hardn-linux-arm64 hardn-darwin-amd64
+    hardn-linux-amd64.deb hardn-linux-arm64.deb
+    hardn-linux-amd64.rpm hardn-linux-arm64.rpm
+    hardn-linux-amd64.apk hardn-linux-arm64.apk
     hardn-ansible.tar.gz
     hardn-linux-amd64.sigstore.json hardn-linux-arm64.sigstore.json
-    hardn-darwin-amd64.sigstore.json hardn-ansible.tar.gz.sigstore.json
+    hardn-darwin-amd64.sigstore.json
+    hardn-linux-amd64.deb.sigstore.json hardn-linux-arm64.deb.sigstore.json
+    hardn-linux-amd64.rpm.sigstore.json hardn-linux-arm64.rpm.sigstore.json
+    hardn-linux-amd64.apk.sigstore.json hardn-linux-arm64.apk.sigstore.json
+    hardn-ansible.tar.gz.sigstore.json
     hardn-sbom.spdx.json
   # abbott/hardn's repository ID, as docs/verify.md gives it for the offline
   # check. A repository keeps its ID when renamed; another that takes the
@@ -221,11 +231,11 @@ jobs:
     runs-on: ubuntu-latest
     permissions: {}
     steps:
-      - name: Download the binaries, the collection and the SBOM
+      - name: Download the binaries, the packages, the collection and the SBOM
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          # Every artifact of the run so far: the bin-*, ansible-collection
-          # and sbom ones.
+          # Every artifact of the run so far: the bin-*, pkg-*,
+          # ansible-collection and sbom ones.
           path: dist
           merge-multiple: true
 
@@ -260,7 +270,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write  # Create, upload to and publish the release
-      attestations: read  # gh attestation verify reads the binaries' and the tarball's attestations
+      attestations: read  # gh attestation verify reads the binaries', the packages' and the tarball's attestations
     env:
       GH_REPO: ${{ github.repository }}
     steps:
@@ -333,8 +343,8 @@ jobs:
             exit 1
           }
 
-      # SLSA Build Level 3: each binary on the draft, and the collection's
-      # hardn-ansible.tar.gz, has build provenance
+      # SLSA Build Level 3: each binary and Linux package on the draft, and
+      # the collection's hardn-ansible.tar.gz, has build provenance
       # signed by build.yml (the reusable workflow, not this file) at this
       # tag and commit, on a GitHub-hosted runner. The signer is the exact
       # certificate identity: --signer-workflow is a prefix match before gh
@@ -350,7 +360,7 @@ jobs:
       # REPO_ID. Offline, --repo is compared only with the names in the
       # certificate, so the ID is what tells a bundle from another repository
       # that had the name.
-      - name: Verify each binary's and the tarball's provenance
+      - name: Verify each binary's, each package's and the tarball's provenance
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -385,8 +395,8 @@ jobs:
             }
             n=$((n + 1))
           done
-          # The three binaries and hardn-ansible.tar.gz.
-          [ "$n" -eq 4 ] || { echo "::error::verified $n files, not 4"; exit 1; }
+          # The three binaries, the six Linux packages and hardn-ansible.tar.gz.
+          [ "$n" -eq 10 ] || { echo "::error::verified $n files, not 10"; exit 1; }
 
       - name: Publish (latest unless an older version)
         env:

@@ -161,51 +161,13 @@ restore-dev:
 		echo "Replace directive already exists in go.mod."; \
 	fi
 
-.PHONY: deb rpm
+.PHONY: packages
 
-# Create a .deb package (requires fpm)
-deb: linux
-	mkdir -p $(BUILD_DIR)/deb/etc/hardn
-	cp hardn.yml.example $(BUILD_DIR)/deb/etc/hardn/
-	# Create a minimal default config file
-	sed -n '/^[^#]/p' hardn.yml.example > $(BUILD_DIR)/deb/etc/hardn/hardn.yml
-	fpm -s dir -t deb -n $(BINARY_NAME) -v $(VERSION) \
-		--description "Secure a Linux distribution in minutes" \
-		--url "https://github.com/abbott/hardn" \
-		--license "AGPL-3.0" \
-		--after-install scripts/bin-postinstall.sh \
-		$(BUILD_DIR)/$(BINARY_NAME)-linux-amd64=/usr/local/bin/$(BINARY_NAME) \
-		$(BUILD_DIR)/deb/etc/hardn/hardn.yml=/etc/hardn/hardn.yml \
-		$(BUILD_DIR)/deb/etc/hardn/hardn.yml.example=/etc/hardn/hardn.yml.example \
-		README.md=/usr/share/doc/hardn/README.md
-
-# Create a .rpm package (requires fpm)
-rpm: linux
-	@echo "Creating RPM package..."
-	@mkdir -p $(BUILD_DIR)/rpm/etc/hardn
-	@cp hardn.yml.example $(BUILD_DIR)/rpm/etc/hardn/
-	@# Create a minimal default config file
-	@sed -n '/^[^#]/p' hardn.yml.example > $(BUILD_DIR)/rpm/etc/hardn/hardn.yml
-	@# Check if rpm is installed
-	@if ! command -v rpm > /dev/null; then \
-		echo "Warning: rpm command not found, installing..."; \
-		apt-get update && apt-get install -y rpm || { echo "Failed to install rpm. RPM packaging may fail."; }; \
-	fi
-	@# Try to create RPM with more verbose output
-	fpm -s dir -t rpm -n $(BINARY_NAME) -v $(VERSION) \
-		--verbose \
-		--description "Secure a Linux distribution in minutes" \
-		--url "https://github.com/abbott/hardn" \
-		--license "AGPL-3.0" \
-		--after-install scripts/bin-postinstall.sh \
-		$(BUILD_DIR)/$(BINARY_NAME)-linux-amd64=/usr/local/bin/$(BINARY_NAME) \
-		$(BUILD_DIR)/rpm/etc/hardn/hardn.yml=/etc/hardn/hardn.yml \
-		$(BUILD_DIR)/rpm/etc/hardn/hardn.yml.example=/etc/hardn/hardn.yml.example \
-		README.md=/usr/share/doc/hardn/README.md || { \
-		echo "RPM build failed. This is often due to missing dependencies."; \
-		echo "To troubleshoot, try: sudo apt-get install rpm libarchive-tools"; \
-		exit 1; \
-	}
+# The Linux packages, as build.yml builds them for a release: a .deb, an .rpm
+# and an .apk for each of linux/amd64 and linux/arm64, from nfpm.yaml
+# (scripts/packages.sh). Needs nfpm $(CHECK_NFPM_VERSION) on PATH.
+packages: linux arm
+	VERSION=$(VERSION) sh scripts/packages.sh $(BUILD_DIR) $(BUILD_DIR)
 
 # Verify a release binary with verify.sh: its SHA-256 against the release's
 # SHA256SUMS, then its SLSA Build Level 3 provenance (gh attestation verify,
@@ -299,7 +261,7 @@ dev-run:
 #                       and stops everything if a tool is missing.
 #   make check-<step>   run one step: check-tools, check-mod-verify, check-tidy,
 #                       check-build, check-vet, check-test, check-lint,
-#                       check-vuln, check-cross, check-actions
+#                       check-vuln, check-cross, check-actions, check-packages
 #   make golden-update  rewrite the golden files after an intended change
 #                       (pkg/ui/uitest's -update), in every package whose
 #                       tests link uitest. Not part of check: check-test
@@ -326,8 +288,10 @@ dev-run:
 # Tools come from PATH: go, golangci-lint, govulncheck, zizmor, actionlint,
 # shellcheck (actionlint runs it on every run: script; check-install runs it
 # on install.sh, verify.sh, scripts/install_test.sh and the collection's test
-# scripts) and ansible-core's ansible-playbook (check-collection; for example
-# mise exec -- uv tool install ansible-core==<version>).
+# scripts), ansible-core's ansible-playbook (check-collection; for example
+# mise exec -- uv tool install ansible-core==<version>) and nfpm
+# (check-packages; for example go install
+# github.com/goreleaser/nfpm/v2/cmd/nfpm@v<version>).
 # check-tools fails if one is missing and warns when a version differs from
 # the CHECK_*_VERSION values below. CI's check job (.github/workflows/ci.yml)
 # installs the same versions and fails if these values differ from its own.
@@ -340,6 +304,7 @@ CHECK_ZIZMOR_VERSION ?= 1.32.0
 CHECK_ACTIONLINT_VERSION ?= 1.7.12
 CHECK_SHELLCHECK_VERSION ?= 0.11.0
 CHECK_ANSIBLE_CORE_VERSION ?= 2.21.6
+CHECK_NFPM_VERSION ?= 2.49.0
 # The release targets: .github/workflows/release.yml's build matrix, built
 # with its env and flags.
 CHECK_CROSS_TARGETS ?= linux/amd64 linux/arm64 darwin/amd64
@@ -357,7 +322,7 @@ CHECK_CROSS_TARGETS ?= linux/amd64 linux/arm64 darwin/amd64
 CHECK_CROSS_VET_TARGETS ?= linux/amd64 linux/arm64
 CHECK_STEPS = check-mod-verify check-tidy check-build check-vet check-test \
 	check-lint check-vuln check-cross check-actions check-install \
-	check-collection check-version
+	check-collection check-version check-packages
 
 check check-%: export GOTOOLCHAIN = local
 check check-%: export GOWORK = off
@@ -365,7 +330,7 @@ check check-%: export GOFLAGS = $(CHECK_GOFLAGS)
 
 # $(call check_need,<tool>,<step>): fail with a clear message if <tool> is not on PATH.
 check_need = command -v $(1) >/dev/null 2>&1 || { \
-	echo "$(2): '$(1)' not found on PATH. Install go, golangci-lint $(CHECK_GOLANGCI_LINT_VERSION), govulncheck $(CHECK_GOVULNCHECK_VERSION), zizmor $(CHECK_ZIZMOR_VERSION), actionlint $(CHECK_ACTIONLINT_VERSION), shellcheck $(CHECK_SHELLCHECK_VERSION) and ansible-core $(CHECK_ANSIBLE_CORE_VERSION) (for example with mise) and retry." >&2; \
+	echo "$(2): '$(1)' not found on PATH. Install go, golangci-lint $(CHECK_GOLANGCI_LINT_VERSION), govulncheck $(CHECK_GOVULNCHECK_VERSION), zizmor $(CHECK_ZIZMOR_VERSION), actionlint $(CHECK_ACTIONLINT_VERSION), shellcheck $(CHECK_SHELLCHECK_VERSION), ansible-core $(CHECK_ANSIBLE_CORE_VERSION) and nfpm $(CHECK_NFPM_VERSION) (for example with mise) and retry." >&2; \
 	exit 1; }
 
 .PHONY: check check-tools $(CHECK_STEPS)
@@ -390,6 +355,7 @@ check-tools:
 	@$(call check_need,actionlint,$@)
 	@$(call check_need,shellcheck,$@)
 	@$(call check_need,ansible-playbook,$@)
+	@$(call check_need,nfpm,$@)
 	@go version
 	@v=$$(golangci-lint version --short 2>/dev/null); echo "golangci-lint $$v"; \
 	[ "$$v" = "$(CHECK_GOLANGCI_LINT_VERSION)" ] || \
@@ -411,6 +377,11 @@ check-tools:
 	echo "ansible-core $$v"; \
 	[ "$$v" = "$(CHECK_ANSIBLE_CORE_VERSION)" ] || \
 		echo "$@: warning: expected ansible-core $(CHECK_ANSIBLE_CORE_VERSION)" >&2
+	@v=$$(nfpm --version 2>/dev/null | awk '$$1 == "GitVersion:" { print $$2 }'); \
+	[ "$$v" != dev ] || v=$$(go version -m "$$(command -v nfpm)" | awk '$$1 == "mod" { print $$3 }'); \
+	v=$${v#v}; echo "nfpm $$v"; \
+	[ "$$v" = "$(CHECK_NFPM_VERSION)" ] || \
+		echo "$@: warning: expected nfpm $(CHECK_NFPM_VERSION)" >&2
 	@echo "GOTOOLCHAIN=$$GOTOOLCHAIN GOWORK=$$GOWORK GOFLAGS=$$GOFLAGS"
 
 check-mod-verify:
@@ -476,7 +447,7 @@ check-actions:
 
 # check-install (p7-install) runs shellcheck and sh -n (dash -n too, where
 # dash is on PATH) over install.sh, verify.sh, scripts/install_test.sh,
-# scripts/collection-tarball.sh and the collection's tests/run.sh and
+# scripts/collection-tarball.sh, scripts/packages.sh and the collection's tests/run.sh and
 # tests/fake-hardn, then scripts/install_test.sh:
 # install.sh against stubs and fake releases in a temporary directory, under
 # sh and dash (and busybox sh where it is on
@@ -485,7 +456,7 @@ check-actions:
 # directory and never runs a hardn binary; it takes about 20 seconds on a Mac.
 COLLECTION_TESTS = ansible_collections/hardn/linux/tests
 INSTALL_SCRIPTS = install.sh verify.sh scripts/install_test.sh \
-	scripts/collection-tarball.sh \
+	scripts/collection-tarball.sh scripts/packages.sh \
 	$(COLLECTION_TESTS)/run.sh $(COLLECTION_TESTS)/fake-hardn
 
 check-install:
@@ -518,6 +489,37 @@ check-version:
 		echo "$@: $(GALAXY_YML)'s version is '$$v', not the makefile's VERSION $(VERSION)" >&2; \
 		exit 1; }; \
 	echo "$(GALAXY_YML): version $$v, the makefile's VERSION"
+
+# check-packages builds the two Linux binaries into a temporary directory,
+# packages them twice (scripts/packages.sh) and compares the bytes, then reads
+# back the amd64 .deb: its control file's Package, Version and Architecture,
+# and that /usr/bin/hardn in it is the binary built. It installs nothing and
+# never runs a hardn binary.
+check-packages:
+	@echo "==> $@"
+	@$(call check_need,nfpm,$@)
+	@out=$$(mktemp -d "$${TMPDIR:-/tmp}/hardn-check-packages.XXXXXX") || exit 1; \
+	trap 'rm -rf "$$out"' EXIT; \
+	for arch in amd64 arm64; do \
+		CGO_ENABLED=0 GOOS=linux GOARCH=$$arch \
+			go build -trimpath -tags=netgo -o "$$out/bin/hardn-linux-$$arch" ./cmd/hardn || exit 1; \
+	done; \
+	for d in a b; do \
+		VERSION=$(VERSION) sh scripts/packages.sh "$$out/bin" "$$out/$$d" >/dev/null || exit 1; \
+	done; \
+	n=0; \
+	for f in "$$out"/a/*; do \
+		cmp "$$f" "$$out/b/$${f##*/}" || exit 1; \
+		echo "$${f##*/}: the same bytes twice"; n=$$((n + 1)); \
+	done; \
+	[ "$$n" -eq 6 ] || { echo "$@: $$n packages, not 6" >&2; exit 1; }; \
+	mkdir "$$out/deb" && cd "$$out/deb" && ar x ../a/hardn-linux-amd64.deb || exit 1; \
+	want=$$(printf 'Package: hardn\nVersion: $(VERSION)-1\nArchitecture: amd64\n'); \
+	got=$$(tar -xzOf control.tar.gz ./control | grep -E '^(Package|Version|Architecture): '); \
+	[ "$$got" = "$$want" ] || { \
+		printf '%s: the .deb control file has\n%s\nnot\n%s\n' "$@" "$$got" "$$want" >&2; exit 1; }; \
+	tar -xzOf data.tar.gz ./usr/bin/hardn | cmp - ../bin/hardn-linux-amd64 || exit 1; \
+	echo "hardn-linux-amd64.deb: hardn $(VERSION)-1, amd64, /usr/bin/hardn the binary built"
 
 # golden-update (refactor plan P1A, next/p1a-golden) rewrites testdata/golden
 # from the current render in every package of the module whose tests use the
