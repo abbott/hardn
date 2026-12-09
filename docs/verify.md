@@ -50,6 +50,43 @@ It prints the ID of the repository that signed the bundle, which must be `941701
 > [!NOTE]
 > To check the SHA-256 alone, download `SHA256SUMS` from the same release, then run `grep ' hardn-linux-amd64$' SHA256SUMS | sha256sum -c -`.
 
+## The Linux Packages
+
+Releases after v0.12.0 have six packages, `hardn-linux-amd64.deb`, `.rpm` and `.apk` and the same for `arm64`. Each is in `SHA256SUMS` and has an attestation signed by `build.yml` as the binaries' are, with its bundle beside it, such as `hardn-linux-amd64.deb.sigstore.json`. verify.sh checks binaries only; with a package and `SHA256SUMS` from the same release, where `<x.y.z>` is that release's version:
+
+```sh
+grep ' hardn-linux-amd64.deb$' SHA256SUMS | sha256sum -c -
+gh attestation verify hardn-linux-amd64.deb --repo abbott/hardn \
+  --cert-identity https://github.com/abbott/hardn/.github/workflows/build.yml@refs/tags/v<x.y.z> \
+  --source-ref refs/tags/v<x.y.z> --deny-self-hosted-runners
+```
+
+Offline, add `--bundle hardn-linux-amd64.deb.sigstore.json` and the rest of the offline check above. A release's packages have no GPG or apk signature: these two checks are the ones there are.
+
+## The Package Repository
+
+`pkg.hardn.sh` ([install.md](install.md#from-the-repository)) is built from the packages above, after their attestations are checked. The package manager checks its signatures on every install and upgrade:
+
+| | Signed | Key |
+|---|---|---|
+| apt | `InRelease`, which lists the SHA-256 of each index, which lists each `.deb`'s | OpenPGP, `/apt/hardn.asc` |
+| dnf | each `.rpm`, and `repomd.xml` | the same key, `/rpm/hardn.asc` |
+| apk | each `.apk`, and `APKINDEX.tar.gz` | RSA, `/apk/hardn.rsa.pub` |
+
+The OpenPGP key is `hardn package <pkg@hardn.sh>`:
+
+```
+FF0A 11A0 3207 FFEA 14FB  CA9A DD1C 6242 EA25 378B
+```
+
+To check the key a host has against it:
+
+```sh
+gpg --show-keys --fingerprint /etc/apt/keyrings/hardn.asc
+```
+
+A `.deb` from the repository is the release's own file, so its SHA-256 is in that release's `SHA256SUMS`. An `.rpm` and an `.apk` there carry a signature the release's don't, so their SHA-256 differs from `SHA256SUMS`; without the signature they are the same package.
+
 ## The Ansible Collection
 
 From v0.12.0, the collection's tarball, `hardn-ansible.tar.gz`, is in `SHA256SUMS` and has an attestation signed by `build.yml` as the binaries' are, with its bundle in `hardn-ansible.tar.gz.sigstore.json`. verify.sh checks binaries only; with the tarball and `SHA256SUMS` from the same release, where `<x.y.z>` is that release's version:

@@ -37,6 +37,10 @@
 !bin-verify-release.sh
 !install_test.sh
 !collection-tarball.sh
+!packages.sh
+!repo.sh
+# The Linux packages' definition (scripts/packages.sh)
+!/nfpm.yaml
 
 !docs/**/*.md
 !.github/**/*.yml
