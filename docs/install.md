@@ -44,7 +44,58 @@ The first time hardn runs **live**, it writes `/etc/hardn/hardn.yml.example`. _O
 
 ## Packages
 
-Releases after v0.12.0 have a `.deb`, an `.rpm` and an `.apk` for each Linux build: `hardn-linux-amd64.deb`, `hardn-linux-arm64.rpm` and so on. A package installs `/usr/bin/hardn` and creates `/etc/hardn`. It runs no script and needs no other package.
+Releases after v0.12.0 have a `.deb`, an `.rpm` and an `.apk` for each Linux build, amd64 and arm64. A package installs `/usr/bin/hardn` and creates `/etc/hardn`. It runs no script and needs no other package.
+
+If the install script was used on the host before, remove `/usr/local/bin/hardn`: it comes first in `PATH`.
+
+### From the Repository
+
+`pkg.hardn.sh` is a signed repository for each package manager, so `apt upgrade`, `dnf upgrade` and `apk upgrade` update hardn with the rest of the host.
+
+**Debian, Ubuntu, Proxmox**
+
+```sh
+sudo install -d -m 0755 /etc/apt/keyrings
+curl -fsSL https://pkg.hardn.sh/apt/hardn.asc | sudo tee /etc/apt/keyrings/hardn.asc >/dev/null
+printf 'Types: deb\nURIs: https://pkg.hardn.sh/apt\nSuites: stable\nComponents: main\nSigned-By: /etc/apt/keyrings/hardn.asc\n' |
+  sudo tee /etc/apt/sources.list.d/hardn.sources >/dev/null
+sudo apt update && sudo apt install hardn
+```
+
+**RHEL, Rocky, Alma, CentOS Stream, Oracle**
+
+```sh
+sudo tee /etc/yum.repos.d/hardn.repo >/dev/null <<'EOF'
+[hardn]
+name=hardn
+baseurl=https://pkg.hardn.sh/rpm
+enabled=1
+gpgcheck=1
+repo_gpgcheck=1
+gpgkey=https://pkg.hardn.sh/rpm/hardn.asc
+EOF
+sudo dnf install hardn
+```
+
+**Alpine**
+
+```sh
+doas wget -O /etc/apk/keys/hardn.rsa.pub https://pkg.hardn.sh/apk/hardn.rsa.pub
+echo https://pkg.hardn.sh/apk | doas tee -a /etc/apk/repositories
+doas apk update && doas apk add hardn
+```
+
+The apt and dnf repositories are signed by one OpenPGP key, `hardn package <pkg@hardn.sh>`. Its fingerprint, which `dnf` shows before it imports the key:
+
+```
+FF0A 11A0 3207 FFEA 14FB  CA9A DD1C 6242 EA25 378B
+```
+
+More on what is signed, and how to check it: [verify.md](verify.md#the-package-repository).
+
+### From a Release
+
+Each package is also a release asset: `hardn-linux-amd64.deb`, `hardn-linux-arm64.rpm` and so on.
 
 ```sh
 curl -fLO https://github.com/abbott/hardn/releases/latest/download/hardn-linux-amd64.deb
@@ -59,9 +110,8 @@ sudo apt install ./hardn-linux-amd64.deb
 | RHEL, Rocky, Alma, CentOS Stream, Oracle | `.rpm` | `sudo dnf install ./hardn-linux-amd64.rpm` |
 | Alpine | `.apk` | `doas apk add --allow-untrusted ./hardn-linux-amd64.apk` |
 
-- The packages carry no distribution signature, which is why Alpine needs `--allow-untrusted`. Check `SHA256SUMS` as above, and [the attestation](verify.md#the-linux-packages), before installing.
-- There is no package repository yet, so `apt upgrade`, `dnf upgrade` and `apk upgrade` don't update hardn. To update, install the next release's package the same way.
-- If the install script was used on the host before, remove `/usr/local/bin/hardn`: it comes first in `PATH`.
+- A release's packages carry no distribution signature, which is why Alpine needs `--allow-untrusted`. Check `SHA256SUMS` as above, and [the attestation](verify.md#the-linux-packages), before installing.
+- A package installed this way is not updated by `apt upgrade`, `dnf upgrade` or `apk upgrade` unless the host also has [the repository](#from-the-repository). Without it, install the next release's package the same way.
 
 ## Build from Source
 
@@ -105,5 +155,5 @@ ansible-galaxy collection install git+https://github.com/abbott/hardn.git#/ansib
 
 ## Updating
 
-To update, run the  [Install Script](../README.md#install) command again. Where hardn came from a [package](#packages), install the next release's package.
+To update, run the  [Install Script](../README.md#install) command again. Where hardn came from [the repository](#from-the-repository), the host's own upgrade updates it; from a release's [package](#from-a-release), install the next release's package.
 

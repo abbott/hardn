@@ -61,7 +61,31 @@ gh attestation verify hardn-linux-amd64.deb --repo abbott/hardn \
   --source-ref refs/tags/v<x.y.z> --deny-self-hosted-runners
 ```
 
-Offline, add `--bundle hardn-linux-amd64.deb.sigstore.json` and the rest of the offline check above. The packages have no GPG or apk signature: these two checks are the ones there are.
+Offline, add `--bundle hardn-linux-amd64.deb.sigstore.json` and the rest of the offline check above. A release's packages have no GPG or apk signature: these two checks are the ones there are.
+
+## The Package Repository
+
+`pkg.hardn.sh` ([install.md](install.md#from-the-repository)) is built from the packages above, after their attestations are checked. The package manager checks its signatures on every install and upgrade:
+
+| | Signed | Key |
+|---|---|---|
+| apt | `InRelease`, which lists the SHA-256 of each index, which lists each `.deb`'s | OpenPGP, `/apt/hardn.asc` |
+| dnf | each `.rpm`, and `repomd.xml` | the same key, `/rpm/hardn.asc` |
+| apk | each `.apk`, and `APKINDEX.tar.gz` | RSA, `/apk/hardn.rsa.pub` |
+
+The OpenPGP key is `hardn package <pkg@hardn.sh>`:
+
+```
+FF0A 11A0 3207 FFEA 14FB  CA9A DD1C 6242 EA25 378B
+```
+
+To check the key a host has against it:
+
+```sh
+gpg --show-keys --fingerprint /etc/apt/keyrings/hardn.asc
+```
+
+A `.deb` from the repository is the release's own file, so its SHA-256 is in that release's `SHA256SUMS`. An `.rpm` and an `.apk` there carry a signature the release's don't, so their SHA-256 differs from `SHA256SUMS`; without the signature they are the same package.
 
 ## The Ansible Collection
 
