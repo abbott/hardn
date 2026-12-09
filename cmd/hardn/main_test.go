@@ -26,6 +26,18 @@ import (
 // Nothing here reads this machine's user, config or OS, runs a command or
 // writes a file.
 
+// prodRevertEUID is the uid seam as hardn ships it (TestRevertSeamsAreReal).
+var prodRevertEUID = revertEUID
+
+// TestMain makes every test a run by a user other than root unless it says
+// otherwise (newRevertSeams, checkSeams): with the real uid, a test run as
+// root would read this machine's /var/lib/hardn for the next-run notice
+// (showRevertNotices), and pass or fail by what is there.
+func TestMain(m *testing.M) {
+	revertEUID = func() int { return 1000 }
+	os.Exit(m.Run())
+}
+
 // exited is what the stubbed exit panics with: the status hardn would
 // have ended with.
 type exited int
