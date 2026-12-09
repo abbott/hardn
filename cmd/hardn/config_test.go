@@ -128,6 +128,8 @@ func runConfigCmd(t *testing.T, s *readerSeams, setup func(), args ...string) re
 // stderr, the load's warnings neither; no root check, no host.
 func TestConfigCommand(t *testing.T) {
 	path := writeYML(t, configYML)
+	// missing's path is printed, and t.TempDir's name ends in random digits: the two cases that name it
+	// look for the port's whole row, not "2020", which those digits can hold.
 	missing := filepath.Join(t.TempDir(), "typo.yml")
 	onSearchPath := func() {
 		findConfig = func(string) config.Found { return config.Found{Path: path, By: config.FoundSearch, Exists: true} }
@@ -147,8 +149,8 @@ func TestConfigCommand(t *testing.T) {
 			findConfig = func(string) config.Found { return config.Found{} }
 			loadExisting = func(string) (*config.Config, error) { return config.DefaultConfig(), nil }
 		}, nil, []string{"   -  Path                 None found\n", "   -  hardn is using its defaults.\n", "   -  sshPort              22 (default)\n"}, "From"},
-		{"-f, not there", nil, []string{"-f", missing}, []string{missing, "not found", "   -  From                 -f\n", "   -  hardn is using its defaults.\n", "   -  sshPort              22 (default)\n"}, "2020"},
-		{"HARDN_CONFIG, not there", func() { t.Setenv("HARDN_CONFIG", missing) }, nil, []string{"not found", "   -  From                 HARDN_CONFIG\n", "   -  hardn is using its defaults.\n"}, "2020"},
+		{"-f, not there", nil, []string{"-f", missing}, []string{missing, "not found", "   -  From                 -f\n", "   -  hardn is using its defaults.\n", "   -  sshPort              22 (default)\n"}, "sshPort              2020"},
+		{"HARDN_CONFIG, not there", func() { t.Setenv("HARDN_CONFIG", missing) }, nil, []string{"not found", "   -  From                 HARDN_CONFIG\n", "   -  hardn is using its defaults.\n"}, "sshPort              2020"},
 		{"-n and -u change nothing", onSearchPath, []string{"-n", "-u", "carol"}, []string{"   -  users                alice (no key)\n", "   -  dryRun               false (default)\n"}, "carol"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
