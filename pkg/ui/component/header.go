@@ -10,9 +10,9 @@ import (
 const wordmark = "hardn"
 
 // Header is the first line of the main menu: the wordmark, the version and
-// the repository link.
+// the website link.
 //
-//	hardn  v0.4.0              https://github.com/abbott/hardn
+//	hardn  v0.4.0              https://hardn.sh
 //
 // The wordmark starts at column 0 and the version box one cell after it,
 // with a cell of padding either side. At 16 colours and below the version
@@ -27,12 +27,12 @@ const wordmark = "hardn"
 // With NoticeBelow (the release check's: screen.Release) the
 // URL stays and the Notice is the line under it, at the URL's column:
 //
-//	hardn  v0.4.0              https://github.com/abbott/hardn
+//	hardn  v0.4.0              https://hardn.sh
 //	                           v0.4.1 available
 type Header struct {
 	// Version is shown as given, such as "v0.4.0"; empty shows none.
 	Version string
-	// URL is the repository link; empty shows none.
+	// URL is the website link; empty shows none.
 	URL string
 	// Notice is one short fact in the URL's place, such as "v0.4.1
 	// available", in the primary text colour; empty shows the URL.

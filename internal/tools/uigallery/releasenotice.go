@@ -76,7 +76,7 @@ func noticeRelease(ctx context.Context, cache string, root bool) version.Release
 }
 
 // noticeMenu is the main-menu fixture with what the check knows from
-// cache: the notice is the line under the repository link.
+// cache: the notice is the line under the website link.
 func noticeMenu(ctx context.Context, cache string) screen.MainMenu {
 	vm := screen.MainMenuFixture()
 	vm.Release = output.ReleaseOf(noticeRelease(ctx, cache, true))
@@ -153,7 +153,7 @@ func noticeMocks() []listMock {
 	}
 	return []listMock{
 		{name: "menu-newer", draw: menu(noticeNewerCache),
-			note: "The main menu with v0.4.1 out: the notice is the line under the repository link. The menu is one row taller while a notice shows."},
+			note: "The main menu with v0.4.1 out: the notice is the line under the website link. The menu is one row taller while a notice shows."},
 		{name: "menu-failed", draw: menu(noticeFailedCache),
 			note: "The same for a check that got no answer: muted, under the link."},
 		{name: "header", draw: noticeHeads,

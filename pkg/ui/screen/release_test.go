@@ -32,13 +32,13 @@ func TestRelease(t *testing.T) {
 		r    Release
 		want string
 	}{
-		{"off", Release{}, "hardn  v0.4.0              https://github.com/abbott/hardn"},
-		{"current", Release{State: ReleaseCurrent}, "hardn  v0.4.0              https://github.com/abbott/hardn"},
-		{"current ignores a tag", Release{State: ReleaseCurrent, Latest: "v0.4.0"}, "hardn  v0.4.0              https://github.com/abbott/hardn"},
-		{"pending", Release{State: ReleasePending}, "hardn  v0.4.0              https://github.com/abbott/hardn"},
-		{"newer with no tag", Release{State: ReleaseNewer}, "hardn  v0.4.0              https://github.com/abbott/hardn"},
-		{"newer", Release{State: ReleaseNewer, Latest: "v0.4.1"}, "hardn  v0.4.0              https://github.com/abbott/hardn\n                           v0.4.1 available"},
-		{"failed", Release{State: ReleaseFailed}, "hardn  v0.4.0              https://github.com/abbott/hardn\n                           Release check failed"},
+		{"off", Release{}, "hardn  v0.4.0              https://hardn.sh"},
+		{"current", Release{State: ReleaseCurrent}, "hardn  v0.4.0              https://hardn.sh"},
+		{"current ignores a tag", Release{State: ReleaseCurrent, Latest: "v0.4.0"}, "hardn  v0.4.0              https://hardn.sh"},
+		{"pending", Release{State: ReleasePending}, "hardn  v0.4.0              https://hardn.sh"},
+		{"newer with no tag", Release{State: ReleaseNewer}, "hardn  v0.4.0              https://hardn.sh"},
+		{"newer", Release{State: ReleaseNewer, Latest: "v0.4.1"}, "hardn  v0.4.0              https://hardn.sh\n                           v0.4.1 available"},
+		{"failed", Release{State: ReleaseFailed}, "hardn  v0.4.0              https://hardn.sh\n                           Release check failed"},
 	} {
 		head, rest := first(tt.r)
 		if ansi.Strip(head) != tt.want || rest != plainRest {

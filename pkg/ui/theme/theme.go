@@ -82,7 +82,7 @@ type TextStyles struct {
 }
 
 // HeaderStyles style the first line of the main menu: "hardn v0.4.0" and
-// the repository link.
+// the website link.
 type HeaderStyles struct {
 	Wordmark lipgloss.Style // "hardn", bold
 	Version  lipgloss.Style // in a bar.bg box above 16 colours (DEV-005)

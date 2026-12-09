@@ -206,7 +206,7 @@
 // each read by hardn's own check from the mock's cache; none makes a request.
 // "release-notice" lists the mocks of that notice where else it is said
 // (releasenotice.go, _internal/docs/engineering/engine/gallery-release-notice.md): under the
-// repository link, on --version, and ending verify.sh and install.sh.
+// website link, on --version, and ending verify.sh and install.sh.
 // "updates-row" lists the mocks of the Auto Updates screen's Updates row on
 // every family (updatesrow.go, _internal/docs/engineering/engine/gallery-updates-row.md), with the
 // same flags, each drawn through the real screen from rows written there.

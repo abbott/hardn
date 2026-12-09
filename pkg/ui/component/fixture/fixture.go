@@ -49,8 +49,8 @@ func (a Animated) Render(c component.Ctx) string {
 	return a.VM.Render(c)
 }
 
-// URL is the repository link the header shows.
-const URL = "https://github.com/abbott/hardn"
+// URL is the website link the header shows.
+const URL = "https://hardn.sh"
 
 // SSHKey is a public key in the OpenSSH format, made up for the tests.
 const SSHKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExampleKeyForTestsOnlyNotARealKey0000000000 alice@web-01.example.net"

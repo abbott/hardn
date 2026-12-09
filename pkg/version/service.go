@@ -8,9 +8,12 @@ import (
 	"io"
 )
 
-// RepoURL is hardn's repository: the main menu's link, --version's Repo
-// line and the release notice's.
+// RepoURL is hardn's repository: --version's Repo line and the release
+// notice's link.
 const RepoURL = "https://github.com/abbott/hardn"
+
+// SiteURL is hardn's website: the main menu's link.
+const SiteURL = "https://hardn.sh"
 
 // Service is hardn's build info.
 type Service struct {
