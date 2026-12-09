@@ -35,7 +35,7 @@ make build          # build/hardn, from ./cmd/hardn
 
 ## make check
 
-`make` with no target is `make check`. It runs fourteen steps in order. `check-tools` comes first and stops everything if a tool is missing; each of the other thirteen runs even when one before it failed, and a summary at the end lists each step as `ok` or `FAIL`. Any one step runs alone as `make <step>`.
+`make` with no target is `make check`. It runs fifteen steps in order. `check-tools` comes first and stops everything if a tool is missing; each of the other fourteen runs even when one before it failed, and a summary at the end lists each step as `ok` or `FAIL`. Any one step runs alone as `make <step>`.
 
 | Step | What it does |
 |---|---|
@@ -53,6 +53,7 @@ make build          # build/hardn, from ./cmd/hardn
 | `check-collection` | the Ansible collection's tests, with a fake hardn; then the release tarball, built twice from HEAD: the same bytes, and it installs |
 | `check-version` | the collection's `galaxy.yml` version is the makefile's `VERSION` |
 | `check-packages` | builds both Linux binaries and packages them twice with nFPM: six packages, the same bytes both times, and the amd64 `.deb` holds the binary built |
+| `check-man` | vets and tests the man page generator, which only a build with `-tags mangen` has: a page for each command, their sections and flags, the same bytes for the same date, and `mandoc -T lint` where mandoc is installed |
 
 Every check target runs with `GOTOOLCHAIN=local`, `GOWORK=off` and `GOFLAGS=-mod=readonly`.
 
