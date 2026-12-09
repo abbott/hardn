@@ -205,11 +205,15 @@ jobs:
           # CentOS Stream's images are on quay.io alone. Neither these nor
           # Oracle Linux's are known to carry tar and gzip, so they are
           # installed first (family el-bare).
+          # Pinned by tag, not digest: quay.io rebuilds each Stream tag every
+          # few days and deletes the untagged digests, so a digest pin stops
+          # resolving (326a02bd's, set 2026-12-04, were gone by 2026-12-09).
+          # Stream is rolling, so its tests run on the current image.
           - name: centos:stream10
-            image: quay.io/centos/centos:stream10@sha256:abf577fce5826c48210096f341287db694188426dcc0f8b68a02d0d96b936d33
+            image: quay.io/centos/centos:stream10
             family: el-bare
           - name: centos:stream9
-            image: quay.io/centos/centos:stream9@sha256:11518b98d8191980149b4dbcfa32a58d220e2aae07837cc8e4186be19cb0c0d2
+            image: quay.io/centos/centos:stream9
             family: el-bare
           - name: oraclelinux:10
             image: oraclelinux:10@sha256:c45341d07ee8d2397656d34e3e17306bc60c92ac4243da2ecfe8cdee8f25c01e

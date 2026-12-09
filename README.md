@@ -301,7 +301,7 @@ I provide `hardn`, and my commitment to it, as a public service. In order of wha
 
 ## Origin
 
-After hardening containers and VMs by hand for years, I wrote a script, `hardn.sh`, to automate the essentials from a config file and command-line arguments. The code needed a rewrite to stay maintainable, so I adopted Go and published `hardn`. Enjoy! :tumbler_glass:
+hardn began as hardn.sh, a script I wrote and used for years to harden containers and VMs. It needed a rewrite to stay maintainable, so I adopted Go and published hardn in March 2025. Enjoy! :tumbler_glass:
 
 Built with the libraries in [acknowledgments.md](docs/acknowledgments.md).
 
