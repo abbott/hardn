@@ -94,7 +94,7 @@ Usage:
 
 Available Commands:
   check            Compare the host with its saved baseline
-  completion       Generate the autocompletion script for the specified shell
+  completion       Print the shell completion script for bash, zsh or fish
   config           Show hardn.yml: the file hardn reads and each key's value
   confirm          Keep the change that is waiting for confirmation
   help             Help about any command

@@ -36,10 +36,15 @@ func init() {
 	rootCmd.PersistentPreRun = rootPreRun
 }
 
-// rootPreRun is every command's first step but confirm's and rollback's
-// (noRevertNotices): --no-color's warning (warnNoColor), then the revert
-// notices (showRevertNotices).
+// rootPreRun is every command's first step but confirm's, rollback's
+// (noRevertNotices) and completion's: --no-color's warning (warnNoColor),
+// then the revert notices (showRevertNotices). A completion script's
+// request at each Tab (isCompletionRequest) gets neither: it reads no
+// journal, and a notice on its stderr would only be thrown away.
 func rootPreRun(cmd *cobra.Command, args []string) {
+	if isCompletionRequest(cmd) {
+		return
+	}
 	warnNoColor()
 	showRevertNotices(cmd, args)
 }

@@ -57,6 +57,7 @@ func start(logPath string) {
 	// with the usage after a bad flag or arguments (usageDue): a usage error, as
 	// refuse's.
 	usageDue = false
+	completionsOnce.Do(registerCompletions)
 	if cmd, err := rootCmd.ExecuteC(); err != nil {
 		if usageDue {
 			_, _ = fmt.Fprintln(rootCmd.ErrOrStderr(), cmd.UsageString())

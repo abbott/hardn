@@ -5,11 +5,13 @@
 #
 # scripts/packages.sh sets GOARCH, VERSION and DESCRIPTION, and
 # SOURCE_DATE_EPOCH to HEAD's commit time, which nFPM uses for every time stamp in a package. It runs nfpm
-# in a directory holding the binary as hardn and the licence as LICENSE: the
-# src paths below are from there (nFPM expands no variable in a src).
+# in a directory holding the binary as hardn, the licence as LICENSE, and
+# scripts/docs.sh's man/ and completions/: the src paths below are from there
+# (nFPM expands no variable in a src).
 #
 # A package holds the binary, the licence and the empty /etc/hardn, as
-# install.sh leaves a host, with the binary in /usr/bin and not /usr/local/bin.
+# install.sh leaves a host, with the binary in /usr/bin and not /usr/local/bin,
+# and the man pages and shell completions, which install.sh doesn't install.
 # It has no maintainer scripts and no dependencies (the binary is static), and
 # no hardn.yml: hardn writes /etc/hardn/hardn.yml.example the first time it
 # runs. Removing the package leaves what hardn wrote on the host.
@@ -61,6 +63,38 @@ contents:
   - src: LICENSE
     dst: /usr/share/licenses/hardn/LICENSE
     packager: apk
+    file_info:
+      mode: 0644
+  # The man pages and the completion scripts (scripts/docs.sh), in the
+  # directories each distribution's man, bash-completion, zsh and fish read.
+  # The package owns its files there, not the directories.
+  - src: man/*.1.gz
+    dst: /usr/share/man/man1/
+    file_info:
+      mode: 0644
+  - src: completions/hardn.bash
+    dst: /usr/share/bash-completion/completions/hardn
+    file_info:
+      mode: 0644
+  # zsh reads vendor-completions on Debian and Ubuntu, site-functions on
+  # Fedora, the RHEL family and Alpine.
+  - src: completions/_hardn
+    dst: /usr/share/zsh/vendor-completions/_hardn
+    packager: deb
+    file_info:
+      mode: 0644
+  - src: completions/_hardn
+    dst: /usr/share/zsh/site-functions/_hardn
+    packager: rpm
+    file_info:
+      mode: 0644
+  - src: completions/_hardn
+    dst: /usr/share/zsh/site-functions/_hardn
+    packager: apk
+    file_info:
+      mode: 0644
+  - src: completions/hardn.fish
+    dst: /usr/share/fish/vendor_completions.d/hardn.fish
     file_info:
       mode: 0644
 

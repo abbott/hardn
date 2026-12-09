@@ -494,6 +494,8 @@ func TestUsageErrors(t *testing.T) {
 		{[]string{"--debug-updates"}, "unknown flag: --debug-updates"},
 		{[]string{"bogus"}, `unknown command "bogus"`},
 		{[]string{"confirm", "extra"}, `unknown command "extra"`},
+		{[]string{"completion"}, "accepts 1 arg(s), received 0"},
+		{[]string{"completion", "powershell"}, `invalid argument "powershell" for "hardn completion"`},
 	} {
 		t.Run(strings.Join(tc.args, " "), func(t *testing.T) {
 			r := runStart(t, logHost(readerLog), tc.args...)

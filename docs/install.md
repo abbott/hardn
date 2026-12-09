@@ -44,7 +44,7 @@ The first time hardn runs **live**, it writes `/etc/hardn/hardn.yml.example`. _O
 
 ## Packages
 
-From v0.12.1, releases have a `.deb`, an `.rpm` and an `.apk` for each Linux build, amd64 and arm64. A package installs `/usr/bin/hardn` and creates `/etc/hardn`. It runs no script and needs no other package.
+From v0.12.1, releases have a `.deb`, an `.rpm` and an `.apk` for each Linux build, amd64 and arm64. A package installs `/usr/bin/hardn`, its man pages (`man hardn`) and its tab completions for bash, zsh and fish, and creates `/etc/hardn`. It runs no script and needs no other package.
 
 If the install script was used on the host before, remove `/usr/local/bin/hardn`: it comes first in `PATH`.
 

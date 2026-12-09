@@ -234,13 +234,34 @@ jobs:
     runs-on: ubuntu-latest
     permissions: {}
     steps:
-      - name: Download the binaries, the packages, the collection and the SBOM
+      # Each asset's artifact by name, not every artifact of the run: build.yml's
+      # docs artifact, the man pages and completions inside the packages, is not
+      # a release asset.
+      - name: Download the binaries
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          # Every artifact of the run so far: the bin-*, pkg-*,
-          # ansible-collection and sbom ones.
+          pattern: bin-*
           path: dist
           merge-multiple: true
+
+      - name: Download the packages
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: pkg-*
+          path: dist
+          merge-multiple: true
+
+      - name: Download the collection
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ansible-collection
+          path: dist
+
+      - name: Download the SBOM
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sbom
+          path: dist
 
       - name: Write SHA256SUMS
         working-directory: dist

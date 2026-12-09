@@ -165,9 +165,12 @@ restore-dev:
 
 # The Linux packages, as build.yml builds them for a release: a .deb, an .rpm
 # and an .apk for each of linux/amd64 and linux/arm64, from nfpm.yaml
-# (scripts/packages.sh). Needs nfpm $(CHECK_NFPM_VERSION) on PATH.
+# (scripts/packages.sh), with the man pages and completion scripts
+# scripts/docs.sh writes into $(BUILD_DIR)/docs. Needs nfpm
+# $(CHECK_NFPM_VERSION) on PATH.
 packages: linux arm
-	VERSION=$(VERSION) sh scripts/packages.sh $(BUILD_DIR) $(BUILD_DIR)
+	VERSION=$(VERSION) sh scripts/docs.sh $(BUILD_DIR)/docs
+	VERSION=$(VERSION) sh scripts/packages.sh $(BUILD_DIR) $(BUILD_DIR)/docs $(BUILD_DIR)
 
 # Verify a release binary with verify.sh: its SHA-256 against the release's
 # SHA256SUMS, then its SLSA Build Level 3 provenance (gh attestation verify,
@@ -261,7 +264,8 @@ dev-run:
 #                       and stops everything if a tool is missing.
 #   make check-<step>   run one step: check-tools, check-mod-verify, check-tidy,
 #                       check-build, check-vet, check-test, check-lint,
-#                       check-vuln, check-cross, check-actions, check-packages
+#                       check-vuln, check-cross, check-actions, check-packages,
+#                       check-man
 #   make golden-update  rewrite the golden files after an intended change
 #                       (pkg/ui/uitest's -update), in every package whose
 #                       tests link uitest. Not part of check: check-test
@@ -322,7 +326,7 @@ CHECK_CROSS_TARGETS ?= linux/amd64 linux/arm64 darwin/amd64
 CHECK_CROSS_VET_TARGETS ?= linux/amd64 linux/arm64
 CHECK_STEPS = check-mod-verify check-tidy check-build check-vet check-test \
 	check-lint check-vuln check-cross check-actions check-install \
-	check-collection check-version check-packages
+	check-collection check-version check-packages check-man
 
 check check-%: export GOTOOLCHAIN = local
 check check-%: export GOWORK = off
@@ -447,7 +451,7 @@ check-actions:
 
 # check-install (p7-install) runs shellcheck and sh -n (dash -n too, where
 # dash is on PATH) over install.sh, verify.sh, scripts/install_test.sh,
-# scripts/collection-tarball.sh, scripts/packages.sh, scripts/repo.sh and the collection's tests/run.sh and
+# scripts/collection-tarball.sh, scripts/docs.sh, scripts/packages.sh, scripts/repo.sh and the collection's tests/run.sh and
 # tests/fake-hardn, then scripts/install_test.sh:
 # install.sh against stubs and fake releases in a temporary directory, under
 # sh and dash (and busybox sh where it is on
@@ -456,7 +460,7 @@ check-actions:
 # directory and never runs a hardn binary; it takes about 20 seconds on a Mac.
 COLLECTION_TESTS = ansible_collections/hardn/linux/tests
 INSTALL_SCRIPTS = install.sh verify.sh scripts/install_test.sh \
-	scripts/collection-tarball.sh scripts/packages.sh scripts/repo.sh \
+	scripts/collection-tarball.sh scripts/docs.sh scripts/packages.sh scripts/repo.sh \
 	$(COLLECTION_TESTS)/run.sh $(COLLECTION_TESTS)/fake-hardn
 
 check-install:
@@ -491,10 +495,13 @@ check-version:
 	echo "$(GALAXY_YML): version $$v, the makefile's VERSION"
 
 # check-packages builds the two Linux binaries into a temporary directory,
-# packages them twice (scripts/packages.sh) and compares the bytes, then reads
-# back the amd64 .deb: its control file's Package, Version and Architecture,
-# and that /usr/bin/hardn in it is the binary built. It installs nothing and
-# never runs a hardn binary.
+# writes the man pages and completion scripts twice (scripts/docs.sh), packages
+# each set (scripts/packages.sh) and compares the bytes, then reads back the
+# amd64 .deb: its control file's Package, Version and Architecture, that
+# /usr/bin/hardn in it is the binary built, and that it holds the man pages and
+# the three completion scripts. It installs nothing. scripts/docs.sh runs a
+# hardn built for this machine, for gen-man and completion alone, which read
+# nothing and write only their output.
 check-packages:
 	@echo "==> $@"
 	@$(call check_need,nfpm,$@)
@@ -505,7 +512,8 @@ check-packages:
 			go build -trimpath -tags=netgo -o "$$out/bin/hardn-linux-$$arch" ./cmd/hardn || exit 1; \
 	done; \
 	for d in a b; do \
-		VERSION=$(VERSION) sh scripts/packages.sh "$$out/bin" "$$out/$$d" >/dev/null || exit 1; \
+		VERSION=$(VERSION) sh scripts/docs.sh "$$out/docs-$$d" || exit 1; \
+		VERSION=$(VERSION) sh scripts/packages.sh "$$out/bin" "$$out/docs-$$d" "$$out/$$d" >/dev/null || exit 1; \
 	done; \
 	n=0; \
 	for f in "$$out"/a/*; do \
@@ -519,7 +527,25 @@ check-packages:
 	[ "$$got" = "$$want" ] || { \
 		printf '%s: the .deb control file has\n%s\nnot\n%s\n' "$@" "$$got" "$$want" >&2; exit 1; }; \
 	tar -xzOf data.tar.gz ./usr/bin/hardn | cmp - ../bin/hardn-linux-amd64 || exit 1; \
-	echo "hardn-linux-amd64.deb: hardn $(VERSION)-1, amd64, /usr/bin/hardn the binary built"
+	echo "hardn-linux-amd64.deb: hardn $(VERSION)-1, amd64, /usr/bin/hardn the binary built"; \
+	list=$$(tar -tzf data.tar.gz); \
+	for f in ./usr/share/man/man1/hardn.1.gz ./usr/share/man/man1/hardn-check.1.gz \
+		./usr/share/bash-completion/completions/hardn ./usr/share/zsh/vendor-completions/_hardn \
+		./usr/share/fish/vendor_completions.d/hardn.fish; do \
+		printf '%s\n' "$$list" | grep -qxF "$$f" || { echo "$@: the .deb has no $$f" >&2; exit 1; }; \
+	done; \
+	echo "hardn-linux-amd64.deb: the man pages and the bash, zsh and fish completions"
+
+# check-man vets and tests the man page generator, cmd/hardn/mangen.go, which
+# only a build with -tags mangen has, so that no other step compiles it: the
+# pages written through the root command, their sections and flags, the same
+# bytes for the same SOURCE_DATE_EPOCH, and mandoc -T lint where mandoc is
+# installed (_internal/docs/engineering/release/man-page-and-completions.md,
+# unit B). It runs no hardn binary.
+check-man:
+	@echo "==> $@"
+	go vet -tags mangen ./cmd/hardn
+	go test -tags mangen -count=1 -run '^(TestManPages|TestGenManDate)$$' ./cmd/hardn
 
 # golden-update (refactor plan P1A, next/p1a-golden) rewrites testdata/golden
 # from the current render in every package of the module whose tests use the
