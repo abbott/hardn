@@ -29,7 +29,7 @@ With no operation flag, `hardn` opens the main menu. Operation flags can be comb
 | Command | What it does |
 |---|---|
 | `hardn check` | Compare the host with its saved baseline: one line for each difference. `--accept` saves the host as the baseline. `--output json` prints the result as JSON. See [hardn check](#hardn-check) |
-| `hardn completion <shell>` | Print the tab-completion script for bash, zsh or fish. It completes the commands, the flags, and the values of `--color`, `--theme` and `--output`. Load it with `source <(hardn completion bash)`; `hardn completion --help` says how to install it. bash needs the bash-completion package |
+| `hardn completion <shell>` | Print the tab-completion script for bash, zsh or fish. It completes the commands, the flags, and the values of `--color`, `--theme` and `--output`. A package installs it for each shell; after the install script, load it with `source <(hardn completion bash)`, and `hardn completion --help` says how to install it. bash needs the bash-completion package |
 | `hardn config` | Print which hardn.yml hardn reads and each key's value. It doesn't need root, but it shows the file for the user who runs it: use `sudo hardn config` to see what `sudo hardn` reads |
 | `hardn confirm` | Keep the change that is waiting for confirmation. Run it from a new SSH connection. At the console, it confirms with a warning. When run from a new SSH connection after a port change, it also closes the old port |
 | `hardn rollback <id>` | Undo that change now, or finish a rollback that stopped partway |

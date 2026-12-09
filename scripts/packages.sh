@@ -3,8 +3,9 @@
 # and an .apk for each of linux/amd64 and linux/arm64, as nfpm.yaml describes
 # them. build.yml runs it for a release; make packages runs it locally.
 #
-# Usage: VERSION=<x.y.z> sh scripts/packages.sh <bin-dir> <out-dir>
-# <bin-dir> holds hardn-linux-amd64 and hardn-linux-arm64. <out-dir> gets
+# Usage: VERSION=<x.y.z> sh scripts/packages.sh <bin-dir> <docs-dir> <out-dir>
+# <bin-dir> holds hardn-linux-amd64 and hardn-linux-arm64. <docs-dir> holds
+# the man pages and completion scripts, as scripts/docs.sh writes them. <out-dir> gets
 # hardn-linux-<arch>.deb, .rpm and .apk: the binary's name and the format, so
 # a release's assets keep one name from version to version.
 # Needs: git and nfpm on PATH.
@@ -15,9 +16,10 @@
 
 set -eu
 
-[ "$#" -eq 2 ] || { echo "usage: VERSION=<x.y.z> $0 <bin-dir> <out-dir>" >&2; exit 2; }
+[ "$#" -eq 3 ] || { echo "usage: VERSION=<x.y.z> $0 <bin-dir> <docs-dir> <out-dir>" >&2; exit 2; }
 bindir=$1
-outdir=$2
+docsdir=$2
+outdir=$3
 
 for t in git nfpm; do
 	command -v "$t" >/dev/null 2>&1 || { echo "packages.sh: $t isn't on PATH" >&2; exit 1; }
@@ -36,6 +38,10 @@ case $epoch in
 esac
 
 bindir=$(CDPATH='' cd -- "$bindir" && pwd)
+docsdir=$(CDPATH='' cd -- "$docsdir" && pwd)
+for f in man/hardn.1.gz completions/hardn.bash completions/_hardn completions/hardn.fish; do
+	[ -f "$docsdir/$f" ] || { echo "packages.sh: $docsdir/$f is missing: run scripts/docs.sh" >&2; exit 1; }
+done
 mkdir -p "$outdir"
 outdir=$(CDPATH='' cd -- "$outdir" && pwd)
 
@@ -52,8 +58,10 @@ tmp=$(mktemp -d "${TMPDIR:-/tmp}/hardn-packages.XXXXXX")
 trap 'rm -rf "$tmp"' EXIT
 trap 'exit 1' HUP INT TERM
 
-# nfpm.yaml names the binary and the licence by their paths from here.
+# nfpm.yaml names the binary, the licence, the man pages and the completion
+# scripts by their paths from here.
 cp "$repo/LICENSE" "$tmp/LICENSE"
+cp -R "$docsdir/man" "$docsdir/completions" "$tmp/"
 cd "$tmp"
 for arch in amd64 arm64; do
 	bin=$bindir/hardn-linux-$arch

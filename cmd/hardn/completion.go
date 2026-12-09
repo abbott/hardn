@@ -45,7 +45,8 @@ Load it for the current shell:
   source <(hardn completion zsh)
   hardn completion fish | source
 
-Or install it for every new shell:
+A Linux package installs it for every new shell. After the install script,
+install it yourself:
   hardn completion bash | sudo tee /usr/share/bash-completion/completions/hardn >/dev/null
   hardn completion zsh | sudo tee /usr/share/zsh/site-functions/_hardn >/dev/null
   hardn completion fish > ~/.config/fish/completions/hardn.fish

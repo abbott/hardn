@@ -52,7 +52,7 @@ make build          # build/hardn, from ./cmd/hardn
 | `check-install` | shellcheck and `sh -n` (`dash -n` too where dash is installed) over install.sh, verify.sh, the scripts under `scripts/` it names and the collection's test scripts, then `scripts/install_test.sh`: install.sh against stubs and fake releases in a temporary directory, with no network |
 | `check-collection` | the Ansible collection's tests, with a fake hardn; then the release tarball, built twice from HEAD: the same bytes, and it installs |
 | `check-version` | the collection's `galaxy.yml` version is the makefile's `VERSION` |
-| `check-packages` | builds both Linux binaries and packages them twice with nFPM: six packages, the same bytes both times, and the amd64 `.deb` holds the binary built |
+| `check-packages` | builds both Linux binaries, writes the man pages and completion scripts twice (`scripts/docs.sh`), and packages each set with nFPM: six packages, the same bytes both times, and the amd64 `.deb` holds the binary built, the man pages and the completions |
 | `check-man` | vets and tests the man page generator, which only a build with `-tags mangen` has: a page for each command, their sections and flags, the same bytes for the same date, and `mandoc -T lint` where mandoc is installed |
 
 Every check target runs with `GOTOOLCHAIN=local`, `GOWORK=off` and `GOFLAGS=-mod=readonly`.

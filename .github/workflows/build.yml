@@ -146,15 +146,61 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  # The man pages and the shell completion scripts the packages ship
+  # (scripts/docs.sh), written once from the tagged commit by a hardn built
+  # here with -tags mangen, the build that has gen-man. They are not release
+  # assets: the packages job puts them in each package, and each package is
+  # attested.
+  docs:
+    name: Man pages and completions
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Go from go.mod
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false  # No cache in a release (cache poisoning)
+
+      # The pages are dated HEAD's commit time: the binaries' build-date.
+      - name: Write them
+        env:
+          VERSION: ${{ inputs.version }}
+          BUILD_DATE: ${{ inputs.build-date }}
+        run: |
+          set -euo pipefail
+          want=$(date -u -d "$BUILD_DATE" +%s)
+          got=$(git log -1 --format=%ct HEAD)
+          [ "$got" = "$want" ] || {
+            echo "::error::HEAD's commit time $got is not build-date $BUILD_DATE ($want)"
+            exit 1
+          }
+          sh scripts/docs.sh docs
+          find docs -type f -exec sha256sum {} +
+
+      - name: Upload them
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: docs
+          path: docs/
+          if-no-files-found: error
+          retention-days: 7
+
   # The Linux packages (nfpm.yaml): hardn-linux-<arch>.deb, .rpm and .apk,
-  # made from the build job's two Linux binaries and attested here like them,
-  # so their signer is build.yml too. scripts/packages.sh makes all six on
-  # each run, byte for byte the same (make check-packages); a run keeps its
-  # matrix entry's one, so each package has its own attestation and bundle,
-  # as each binary has.
+  # made from the build job's two Linux binaries and the docs job's man pages
+  # and completions, and attested here like the binaries, so their signer is
+  # build.yml too. scripts/packages.sh makes all six on each run, byte for
+  # byte the same (make check-packages); a run keeps its matrix entry's one,
+  # so each package has its own attestation and bundle, as each binary has.
   packages:
     name: Package (${{ matrix.arch }}, ${{ matrix.format }})
-    needs: build
+    needs: [build, docs]
     runs-on: ubuntu-latest
     # The build job's three, for the same attestation.
     permissions:
@@ -183,6 +229,12 @@ jobs:
           pattern: bin-linux-*
           path: bin
           merge-multiple: true
+
+      - name: Download the man pages and completions
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: docs
+          path: docs
 
       # As ci.yml's check job: nfpm's release tarball, checked against its hash.
       - name: Install nfpm
@@ -214,7 +266,7 @@ jobs:
             echo "::error::HEAD's commit time $got is not build-date $BUILD_DATE ($want)"
             exit 1
           }
-          sh scripts/packages.sh bin all
+          sh scripts/packages.sh bin docs all
           mkdir -p dist
           cp "all/$PACKAGE" "dist/$PACKAGE"
           sha256sum "dist/$PACKAGE"
