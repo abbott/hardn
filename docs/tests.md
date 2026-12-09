@@ -19,7 +19,7 @@ CI runs `go vet` and `go test` inside the container image of each release in the
 
 - **Proxmox VE 9 has no image.** Its support is tested against synthetic Proxmox VE 9 files.
 - **Best-effort releases are not tested in CI.** Ubuntu 22.04 and Alpine 3.22 have no image there, and every plan on them carries a warning.
-- **Each image is pinned by digest**, so a test runs on the same system each time.
+- **Each image is pinned by digest**, so a test runs on the same system each time. CentOS Stream's are pinned by tag: it is rolling, and quay.io deletes its older digests within days.
 
 ## On real hosts
 
