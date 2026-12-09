@@ -1,0 +1,53 @@
+# Dependabot version updates: a weekly pull request for each ecosystem, grouped.
+#
+# - cooldown: a new release waits 7 days before Dependabot proposes it, so a
+#   compromised release has time to be found and pulled. Security updates
+#   don't wait.
+# - Not covered here: the CI tools the makefile pins (CHECK_*_VERSION), and
+#   the container images in ci.yml's matrix. They are bumped by hand.
+
+version: 2
+updates:
+  - package-ecosystem: gomod
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      go-modules:
+        patterns: ["*"]
+    commit-message:
+      prefix: build
+      include: scope
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: ci
+      include: scope
+
+  # CI's hash-pinned Python dependencies for the Ansible collection's checks.
+  # ansible-core is left out: its version is also in ci.yml and the makefile,
+  # and changes with them by hand.
+  - package-ecosystem: pip
+    directory: /.github
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    ignore:
+      - dependency-name: ansible-core
+    groups:
+      ansible-ci:
+        patterns: ["*"]
+    commit-message:
+      prefix: ci
+      include: scope
