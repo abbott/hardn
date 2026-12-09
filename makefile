@@ -261,7 +261,8 @@ dev-run:
 #                       and stops everything if a tool is missing.
 #   make check-<step>   run one step: check-tools, check-mod-verify, check-tidy,
 #                       check-build, check-vet, check-test, check-lint,
-#                       check-vuln, check-cross, check-actions, check-packages
+#                       check-vuln, check-cross, check-actions, check-packages,
+#                       check-man
 #   make golden-update  rewrite the golden files after an intended change
 #                       (pkg/ui/uitest's -update), in every package whose
 #                       tests link uitest. Not part of check: check-test
@@ -322,7 +323,7 @@ CHECK_CROSS_TARGETS ?= linux/amd64 linux/arm64 darwin/amd64
 CHECK_CROSS_VET_TARGETS ?= linux/amd64 linux/arm64
 CHECK_STEPS = check-mod-verify check-tidy check-build check-vet check-test \
 	check-lint check-vuln check-cross check-actions check-install \
-	check-collection check-version check-packages
+	check-collection check-version check-packages check-man
 
 check check-%: export GOTOOLCHAIN = local
 check check-%: export GOWORK = off
@@ -520,6 +521,17 @@ check-packages:
 		printf '%s: the .deb control file has\n%s\nnot\n%s\n' "$@" "$$got" "$$want" >&2; exit 1; }; \
 	tar -xzOf data.tar.gz ./usr/bin/hardn | cmp - ../bin/hardn-linux-amd64 || exit 1; \
 	echo "hardn-linux-amd64.deb: hardn $(VERSION)-1, amd64, /usr/bin/hardn the binary built"
+
+# check-man vets and tests the man page generator, cmd/hardn/mangen.go, which
+# only a build with -tags mangen has, so that no other step compiles it: the
+# pages written through the root command, their sections and flags, the same
+# bytes for the same SOURCE_DATE_EPOCH, and mandoc -T lint where mandoc is
+# installed (_internal/docs/engineering/release/man-page-and-completions.md,
+# unit B). It runs no hardn binary.
+check-man:
+	@echo "==> $@"
+	go vet -tags mangen ./cmd/hardn
+	go test -tags mangen -count=1 -run '^(TestManPages|TestGenManDate)$$' ./cmd/hardn
 
 # golden-update (refactor plan P1A, next/p1a-golden) rewrites testdata/golden
 # from the current render in every package of the module whose tests use the
