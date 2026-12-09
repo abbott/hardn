@@ -9,7 +9,10 @@ name: Release
 # commit; upload every asset; download
 # them back from the draft and check them against SHA256SUMS; only then
 # publish it. A failure anywhere leaves at most a draft, never a published
-# release without its assets (install.sh takes /releases/latest).
+# release without its assets (install.sh takes /releases/latest). Last, with
+# the release published, repo.yml puts its packages into the repositories at
+# pkg.hardn.sh; a failure there leaves the release as it is, and repo.yml is
+# run again by hand.
 #
 # Tags are v<major>.<minor>.<patch> only: a pre-release tag (v1.2.3-rc1)
 # fails prepare, before anything is built. Which release becomes latest: a tag
@@ -420,3 +423,19 @@ jobs:
             echo "::error::published, but /releases/latest is $latest, not $GITHUB_REF_NAME"
             exit 1
           }
+
+  # The signed apt, dnf and apk repositories at pkg.hardn.sh, rebuilt from
+  # every published release's packages, this one's among them (repo.yml). It
+  # runs after the release is published: a failure here leaves the release
+  # published and the repositories as they were, and repo.yml is then run by
+  # hand (workflow_dispatch) once the cause is fixed. Its signing and upload
+  # jobs take their secrets from the environment pkg, which must allow v*
+  # tags as well as main. No id-token: it attests nothing.
+  repository:
+    name: Package repository
+    needs: release
+    permissions:
+      contents: read
+      attestations: read  # gh attestation verify, in repo.yml's packages job
+    # As build's call above: ./, not $/, for actionlint.
+    uses: ./.github/workflows/repo.yml  # zizmor: ignore[self-repository]

@@ -106,7 +106,7 @@ hardn uses semantic versioning. A release is cut from a tag `v<major>.<minor>.<p
    - only then publishes it, as the latest release unless a newer version is already out.
 
    A failure anywhere leaves at most a draft. A draft left by a failed run is deleted by hand before the run is retried.
-5. **The package repository.** After the release is published, run `.github/workflows/repo.yml` by hand (`gh workflow run repo.yml --ref main`). It rebuilds the apt, dnf and apk repositories at `pkg.hardn.sh` from every release's packages, signs them and uploads them.
+5. **The package repository.** As its last job, with the release published, the release runs `.github/workflows/repo.yml`: it rebuilds the apt, dnf and apk repositories at `pkg.hardn.sh` from every release's packages, signs them and uploads them. If that job fails, the release stays published; run it again by hand once the cause is fixed (`gh workflow run repo.yml --ref main`).
 
 The release files are `hardn-linux-amd64`, `hardn-linux-arm64`, `hardn-darwin-amd64`, the Linux packages (`hardn-linux-amd64.deb`, `.rpm` and `.apk`, and the same for `arm64`), `hardn-ansible.tar.gz` (the collection), each one's attestation bundle (`hardn-linux-amd64.sigstore.json` and so on), `hardn-sbom.spdx.json` and `SHA256SUMS`. `verify.sh` (or `make verify-release PLATFORM=linux-amd64`) checks a binary against them; [SECURITY.md](../.github/SECURITY.md) says how.
 

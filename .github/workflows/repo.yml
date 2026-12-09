@@ -4,10 +4,10 @@ name: Package repository
 # of every published release, and uploads them to the R2 bucket behind
 # https://pkg.hardn.sh (docs/install.md gives a host its lines).
 #
-# It is run by hand (workflow_dispatch) after a release is published; a
-# workflow_call trigger is here for release.yml to call it once a run by hand
-# has worked. A run rebuilds all three repositories from the releases, so it
-# holds no state of its own and a failed run is simply run again.
+# release.yml calls it as its last job, once the release is published
+# (workflow_call), and it can be run by hand from main (workflow_dispatch). A
+# run rebuilds all three repositories from the releases, so it holds no state
+# of its own and a failed run is simply run again.
 #
 # packages: downloads each release's six packages and checks each one's
 #   build provenance (build.yml at that release's tag), as release.yml did
@@ -19,7 +19,8 @@ name: Package repository
 #   removes what the new indexes no longer name, and reads the three signed
 #   indexes back from pkg.hardn.sh.
 #
-# The environment pkg holds what the last two jobs need:
+# The environment pkg holds what the last two jobs need, and lets them run
+# from main and from a v* tag only:
 #   secrets  PKG_GPG_PRIVATE_KEY   the OpenPGP signing subkey, armored, no
 #                                  passphrase (apt and rpm)
 #            PKG_APK_PRIVATE_KEY   the RSA private key, PEM (apk)
