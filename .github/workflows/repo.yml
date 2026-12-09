@@ -1,0 +1,238 @@
+name: Package repository
+
+# Builds hardn's signed apt, dnf and apk repositories from the Linux packages
+# of every published release, and uploads them to the R2 bucket behind
+# https://pkg.hardn.sh (docs/install.md gives a host its lines).
+#
+# It is run by hand (workflow_dispatch) after a release is published; a
+# workflow_call trigger is here for release.yml to call it once a run by hand
+# has worked. A run rebuilds all three repositories from the releases, so it
+# holds no state of its own and a failed run is simply run again.
+#
+# packages: downloads each release's six packages and checks each one's
+#   build provenance (build.yml at that release's tag), as release.yml did
+#   before it published them. No secret.
+# index: scripts/repo.sh, once for each kind, in that family's own image with
+#   its own tools. The .deb files are as released; an .rpm and an .apk get a
+#   signature, whose bytes are the same on every run (scripts/repo.sh).
+# publish: uploads the packages first, then the indexes that name them, then
+#   removes what the new indexes no longer name, and reads the three signed
+#   indexes back from pkg.hardn.sh.
+#
+# The environment pkg holds what the last two jobs need:
+#   secrets  PKG_GPG_PRIVATE_KEY   the OpenPGP signing subkey, armored, no
+#                                  passphrase (apt and rpm)
+#            PKG_APK_PRIVATE_KEY   the RSA private key, PEM (apk)
+#            R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY
+#                                  an R2 token: object read and write, this
+#                                  bucket only
+#   variables PKG_GPG_FINGERPRINT  the OpenPGP key's fingerprint
+#            R2_ACCOUNT_ID, R2_BUCKET
+
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions: {}
+
+concurrency:
+  group: package-repository
+  # Never cancel a run half-way through an upload.
+  cancel-in-progress: false
+
+env:
+  PKG_URL: https://pkg.hardn.sh
+
+jobs:
+  packages:
+    name: Released packages
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      attestations: read  # gh attestation verify
+    env:
+      GH_REPO: ${{ github.repository }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Download every release's packages and check their provenance
+        run: |
+          set -euo pipefail
+          names=()
+          for arch in amd64 arm64; do
+            for fmt in deb rpm apk; do names+=("hardn-linux-$arch.$fmt"); done
+          done
+          tags=$(gh api --paginate "repos/$GH_REPO/releases" \
+            --jq '.[] | select(.draft == false and .prerelease == false) | .tag_name' |
+            grep -Ex 'v[0-9]+\.[0-9]+\.[0-9]+' | sort -V || true)
+          n=0
+          for tag in $tags; do
+            assets=$(gh release view "$tag" --json assets --jq '.assets[].name')
+            # A release from before the packages has none of them.
+            printf '%s\n' "$assets" | grep -qx 'hardn-linux-amd64.deb' || continue
+            mkdir -p "pkgs/$tag"
+            for f in "${names[@]}"; do
+              gh release download "$tag" --dir "pkgs/$tag" --pattern "$f"
+              gh attestation verify "pkgs/$tag/$f" --repo "$GH_REPO" \
+                --cert-identity "https://github.com/$GH_REPO/.github/workflows/build.yml@refs/tags/$tag" \
+                --source-ref "refs/tags/$tag" \
+                --deny-self-hosted-runners
+            done
+            n=$((n + 1))
+          done
+          [ "$n" -gt 0 ] || { echo "::error::no published release has Linux packages"; exit 1; }
+          echo "$n release(s) with packages"
+
+      - name: Upload the packages
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pkgs
+          path: pkgs/
+          if-no-files-found: error
+          retention-days: 7
+
+  index:
+    name: Index (${{ matrix.kind }})
+    needs: packages
+    runs-on: ubuntu-latest
+    environment: pkg
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          # The images are ci.yml's, by the same digests.
+          - kind: apt
+            image: debian:13@sha256:2dc419c6d7fe3dad0a2f9fd469c34cc90b0f9ba642d8fde837fe3d7d34a0e7f1
+          - kind: rpm
+            image: rockylinux/rockylinux:9@sha256:8101994123cf3d0a8fee517bee7f39e555c7d92bd2d9eb3303cc988a0eeed00f
+          - kind: apk
+            image: alpine:3.23@sha256:ff7f0c727dd796aa36787bfcd9a64bf35a6ce72a73451b3359fde849b6703d63
+    container:
+      image: ${{ matrix.image }}
+    steps:
+      - name: Install the tools (apt)
+        if: matrix.kind == 'apt'
+        run: |
+          set -eu
+          apt-get update
+          apt-get install -y --no-install-recommends apt-utils ca-certificates gnupg
+
+      - name: Install the tools (rpm)
+        if: matrix.kind == 'rpm'
+        run: |
+          set -eu
+          dnf install -y createrepo_c findutils gnupg2 rpm-sign
+
+      - name: Install the tools (apk)
+        if: matrix.kind == 'apk'
+        run: |
+          set -eu
+          apk add --no-cache abuild openssl python3 tar
+
+      - name: Check out (for scripts/repo.sh)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download the packages
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: pkgs
+          path: pkgs
+
+      - name: Build the signed repository (OpenPGP)
+        if: matrix.kind != 'apk'
+        env:
+          KIND: ${{ matrix.kind }}
+          HARDN_GPG_KEY: ${{ vars.PKG_GPG_FINGERPRINT }}
+          GPG_PRIVATE_KEY: ${{ secrets.PKG_GPG_PRIVATE_KEY }}
+        run: |
+          set -eu
+          umask 077
+          GNUPGHOME=$(mktemp -d)
+          export GNUPGHOME
+          printf '%s\n' "$GPG_PRIVATE_KEY" | gpg --batch --quiet --import
+          umask 022
+          sh scripts/repo.sh "$KIND" pkgs repo
+          rm -rf "$GNUPGHOME"
+
+      - name: Build the signed repository (apk)
+        if: matrix.kind == 'apk'
+        env:
+          APK_PRIVATE_KEY: ${{ secrets.PKG_APK_PRIVATE_KEY }}
+        run: |
+          set -eu
+          umask 077
+          d=$(mktemp -d)
+          printf '%s\n' "$APK_PRIVATE_KEY" > "$d/hardn.rsa"
+          umask 022
+          HARDN_APK_KEY=$d/hardn.rsa sh scripts/repo.sh apk pkgs repo
+          rm -rf "$d"
+
+      - name: Upload the repository
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: repo-${{ matrix.kind }}
+          path: repo/
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Publish to pkg.hardn.sh
+    needs: index
+    runs-on: ubuntu-latest
+    environment: pkg
+    permissions: {}
+    steps:
+      - name: Download the three repositories
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: repo-*
+          path: repo
+          merge-multiple: true
+
+      - name: Each repository is there
+        run: |
+          set -euo pipefail
+          for f in apt/hardn.asc apt/dists/stable/InRelease \
+            rpm/hardn.asc rpm/repodata/repomd.xml.asc \
+            apk/hardn.rsa.pub apk/x86_64/APKINDEX.tar.gz apk/aarch64/APKINDEX.tar.gz; do
+            [ -s "repo/$f" ] || { echo "::error::repo/$f is missing or empty"; exit 1; }
+          done
+          # The same OpenPGP key signs apt and rpm.
+          cmp repo/apt/hardn.asc repo/rpm/hardn.asc
+          find repo -type f | sort
+
+      - name: Upload to R2
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          # R2 takes no checksum trailer the newer aws CLI sends by default.
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+          R2_ENDPOINT: https://${{ vars.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+        run: |
+          set -euo pipefail
+          aws --version
+          sync() { aws s3 sync repo "s3://$R2_BUCKET" --endpoint-url "$R2_ENDPOINT" --no-progress "$@"; }
+          # The packages first: an index never names a file that is not there.
+          sync --exclude '*' --include '*.deb' --include '*.rpm' --include '*.apk' \
+            --cache-control 'public, max-age=3600'
+          # Then the indexes and the keys, which a client must always get new.
+          sync --exclude '*.deb' --exclude '*.rpm' --exclude '*.apk' \
+            --cache-control 'no-cache'
+          # Then what the new indexes no longer name: the step above uploaded
+          # everything else, so this only deletes.
+          sync --delete
+
+      - name: Read the signed indexes back from pkg.hardn.sh
+        run: |
+          set -euo pipefail
+          for f in apt/dists/stable/InRelease rpm/repodata/repomd.xml.asc \
+            apk/x86_64/APKINDEX.tar.gz apk/aarch64/APKINDEX.tar.gz; do
+            curl -fsSL --retry 3 -o back "$PKG_URL/$f"
+            cmp back "repo/$f" || { echo "::error::$PKG_URL/$f is not what this run uploaded"; exit 1; }
+          done

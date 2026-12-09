@@ -447,7 +447,7 @@ check-actions:
 
 # check-install (p7-install) runs shellcheck and sh -n (dash -n too, where
 # dash is on PATH) over install.sh, verify.sh, scripts/install_test.sh,
-# scripts/collection-tarball.sh, scripts/packages.sh and the collection's tests/run.sh and
+# scripts/collection-tarball.sh, scripts/packages.sh, scripts/repo.sh and the collection's tests/run.sh and
 # tests/fake-hardn, then scripts/install_test.sh:
 # install.sh against stubs and fake releases in a temporary directory, under
 # sh and dash (and busybox sh where it is on
@@ -456,7 +456,7 @@ check-actions:
 # directory and never runs a hardn binary; it takes about 20 seconds on a Mac.
 COLLECTION_TESTS = ansible_collections/hardn/linux/tests
 INSTALL_SCRIPTS = install.sh verify.sh scripts/install_test.sh \
-	scripts/collection-tarball.sh scripts/packages.sh \
+	scripts/collection-tarball.sh scripts/packages.sh scripts/repo.sh \
 	$(COLLECTION_TESTS)/run.sh $(COLLECTION_TESTS)/fake-hardn
 
 check-install:
