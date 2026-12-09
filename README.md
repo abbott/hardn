@@ -2,7 +2,7 @@
 
 # Hardn
 
-[![SLSA 3](https://slsa.dev/images/gh-badge-level3.svg)](docs/verify.md#verify-a-release) [![Signed with Sigstore](https://img.shields.io/badge/Signed%20with-Sigstore-blue)](docs/verify.md#verify-a-release) [![zizmor](https://img.shields.io/badge/%F0%9F%8C%88-zizmor-white?labelColor=white)](https://zizmor.sh/) [![Release](https://img.shields.io/github/v/release/abbott/hardn)](https://github.com/abbott/hardn/releases/latest) ![GitHub Actions Workflow Status](https://img.shields.io/github/actions/workflow/status/abbott/hardn/ci.yml) [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_3-blue.svg)](LICENSE)
+[![SLSA 3](https://slsa.dev/images/gh-badge-level3.svg)](docs/verify.md#verify-a-release) [![Signed with Sigstore](https://img.shields.io/badge/Signed%20with-Sigstore-blue)](docs/verify.md#verify-a-release) [![zizmor](https://img.shields.io/badge/%F0%9F%8C%88-zizmor-white?labelColor=white)](https://zizmor.sh/) [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/16458/badge)](https://www.bestpractices.dev/projects/16458) [![Release](https://img.shields.io/github/v/release/abbott/hardn)](https://github.com/abbott/hardn/releases/latest) ![GitHub Actions Workflow Status](https://img.shields.io/github/actions/workflow/status/abbott/hardn/ci.yml) [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_3-blue.svg)](LICENSE)
 
 Simple, precise hardening for Linux servers.
 > For Debian, Ubuntu, Alpine, RHEL, Rocky, Alma, CentOS Stream, Oracle Linux, and Proxmox.
@@ -190,7 +190,7 @@ What differs on Alpine, on Rocky, Alma, RHEL, CentOS Stream and Oracle, on Proxm
 | [files.md](docs/files.md) | the files hardn writes and edits, older ones too |
 | [cve.md](docs/cve.md) | the CVEs hardn checks for |
 | [privacy.md](docs/privacy.md) | network requests, the files on the host, your messages |
-| [terms.md](docs/terms.md) | the licence in plain words, and use of the name |
+| [terms.md](docs/terms.md) | the license in plain words, and use of the name |
 | [architecture.md](docs/architecture.md) | the packages, a change's path, what hardn depends on |
 | [output.md](docs/reference/output.md) | the JSON document and its codes |
 | [hardn.linux](ansible_collections/hardn/linux/README.md) | the Ansible collection: roles, report, refusals |
@@ -291,7 +291,7 @@ hardn is free software under the GNU AGPL v3 [LICENSE](LICENSE), with no warrant
 
 ## How to Help
 
-I provide `hardn`, and my commitment to it, as a public service. Code isn't expected from anyone. In order of what helps most:
+I provide `hardn`, and my commitment to it, as a public service. In order of what helps most:
 
 1. **Star** [the repository](https://github.com/abbott/hardn), so others find it.
 2. **Share** it with anyone who runs a Linux server.
