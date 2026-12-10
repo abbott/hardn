@@ -192,6 +192,7 @@ What differs on Alpine, on Rocky, Alma, RHEL, CentOS Stream and Oracle, on Proxm
 | [privacy.md](docs/privacy.md) | network requests, the files on the host, your messages |
 | [terms.md](docs/terms.md) | the license in plain words, and use of the name |
 | [architecture.md](docs/architecture.md) | the packages, a change's path, what hardn depends on |
+| [security.md](docs/security.md) | what hardn protects against, and why its design holds |
 | [output.md](docs/reference/output.md) | the JSON document and its codes |
 | [hardn.linux](ansible_collections/hardn/linux/README.md) | the Ansible collection: roles, report, refusals |
 | [roadmap.md](docs/roadmap.md) | planned features |

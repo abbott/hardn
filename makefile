@@ -133,8 +133,14 @@ update-deps:
 	@echo "Checking for outdated direct dependencies..."
 	go list -u -m -json all | go-mod-outdated -update -direct
 
+# The GNU variables: `make install PREFIX=/usr` installs to /usr/bin, and
+# DESTDIR stages the install under another root, as a package build does.
+PREFIX ?= /usr/local
+BINDIR ?= $(PREFIX)/bin
+
 install: build
-	cp $(BUILD_DIR)/$(BINARY_NAME) /usr/local/bin/
+	install -d $(DESTDIR)$(BINDIR)
+	install -m 0755 $(BUILD_DIR)/$(BINARY_NAME) $(DESTDIR)$(BINDIR)/$(BINARY_NAME)
 
 # For preparing a release by removing the replace directive
 prepare-release:
