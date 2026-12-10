@@ -2,7 +2,9 @@
 
 # Hardn
 
-[![SLSA 3](https://slsa.dev/images/gh-badge-level3.svg)](docs/verify.md#verify-a-release) [![Signed with Sigstore](https://img.shields.io/badge/Signed%20with-Sigstore-blue)](docs/verify.md#verify-a-release) [![zizmor](https://img.shields.io/badge/%F0%9F%8C%88-zizmor-white?labelColor=white)](https://zizmor.sh/) [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/16458/badge)](https://www.bestpractices.dev/projects/16458) [![Release](https://img.shields.io/github/v/release/abbott/hardn)](https://github.com/abbott/hardn/releases/latest) ![GitHub Actions Workflow Status](https://img.shields.io/github/actions/workflow/status/abbott/hardn/ci.yml) [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_3-blue.svg)](LICENSE)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/abbott/hardn/badge)](https://scorecard.dev/viewer/?uri=github.com/abbott/hardn) [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/16458/badge)](https://www.bestpractices.dev/projects/16458) [![SLSA 3](https://slsa.dev/images/gh-badge-level3.svg)](docs/verify.md#verify-a-release) [![Signed with Sigstore](https://img.shields.io/badge/Signed%20with-Sigstore-blue)](docs/verify.md#verify-a-release) [![zizmor](https://img.shields.io/badge/%F0%9F%8C%88-zizmor-white?labelColor=white)](https://zizmor.sh/) ![GitHub Actions Workflow Status](https://img.shields.io/github/actions/workflow/status/abbott/hardn/ci.yml) [![Release](https://img.shields.io/github/v/release/abbott/hardn)](https://github.com/abbott/hardn/releases/latest) 
+
+<!-- [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_3-blue.svg)](LICENSE) -->
 
 Simple, precise hardening for Linux servers.
 > For Debian, Ubuntu, Alpine, RHEL, Rocky, Alma, CentOS Stream, Oracle Linux, and Proxmox.
@@ -192,6 +194,7 @@ What differs on Alpine, on Rocky, Alma, RHEL, CentOS Stream and Oracle, on Proxm
 | [privacy.md](docs/privacy.md) | network requests, the files on the host, your messages |
 | [terms.md](docs/terms.md) | the license in plain words, and use of the name |
 | [architecture.md](docs/architecture.md) | the packages, a change's path, what hardn depends on |
+| [security.md](docs/security.md) | what hardn protects against, and why its design holds |
 | [output.md](docs/reference/output.md) | the JSON document and its codes |
 | [hardn.linux](ansible_collections/hardn/linux/README.md) | the Ansible collection: roles, report, refusals |
 | [roadmap.md](docs/roadmap.md) | planned features |

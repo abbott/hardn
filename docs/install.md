@@ -128,6 +128,8 @@ sudo cp build/hardn /usr/local/bin/hardn
 
 `make build` runs `go build ./cmd/hardn` with the release's flags. A bare `make` runs the project's checks, not a build ([contributing.md](contributing.md)).
 
+`make install` builds, then installs `build/hardn` as `$(DESTDIR)$(PREFIX)/bin/hardn`: `/usr/local/bin/hardn` by default. `PREFIX=/usr` installs to `/usr/bin`, and `DESTDIR` stages the install under another directory, as a package build does. On an SELinux host keep it in a `bin` directory: the revert timer runs only a binary labelled `bin_t`.
+
 ## Ansible Collection
 
 The `hardn.linux` collection runs hardn on each host from Ansible ([its README](../ansible_collections/hardn/linux/README.md)). hardn must already be installed on each host. Releases ship it from v0.12.0. Download `hardn-ansible.tar.gz` and `SHA256SUMS` from a release, where `<x.y.z>` is its version, check both the SHA-256 and the attestation ([verify.md](verify.md#the-ansible-collection)), and only then install it:
@@ -158,3 +160,26 @@ ansible-galaxy collection install git+https://github.com/abbott/hardn.git#/ansib
 
 To update, run the  [Install Script](../README.md#install) command again. Where hardn came from [the repository](#from-the-repository), the host's own upgrade updates it; from a release's [package](#from-a-release), install the next release's package.
 
+## Uninstall
+
+Removing hardn doesn't undo its changes to the host: users, SSH settings, firewall rules and the rest stay. To undo one, use its screen first, such as Kernel's Remove settings ([files.md](files.md) lists each file and what removes it).
+
+1. **Nothing waiting.** If `/var/lib/hardn/pending.json` exists, a change waits for `hardn confirm`: confirm it, or undo it with `sudo hardn rollback <id>`. If `rollback.json` does, a rollback stopped partway, and the same command finishes it. The revert timer and the boot unit run hardn, so they need it installed until then.
+2. **The boot unit,** if it is there:
+
+   ```sh
+   # systemd
+   sudo systemctl disable hardn-boot.service
+   sudo rm /etc/systemd/system/hardn-boot.service
+   sudo systemctl daemon-reload
+   # OpenRC (Alpine)
+   doas rc-update del hardn-boot default
+   doas rm /etc/init.d/hardn-boot
+   ```
+
+3. **The program.** Installed by the script, by hand or by `make install`: `sudo rm /usr/local/bin/hardn`. From a package: `sudo apt remove hardn`, `sudo dnf remove hardn` or `doas apk del hardn`. The repository, if added, is `/etc/apt/sources.list.d/hardn.sources` and `/etc/apt/keyrings/hardn.asc`, `/etc/yum.repos.d/hardn.repo`, or the `pkg.hardn.sh` line in `/etc/apk/repositories` and `/etc/apk/keys/hardn.rsa.pub`.
+4. **hardn's own files,** optionally: the configuration in `/etc/hardn`, the logs (`/var/log/hardn.log*`, `/var/log/hardn/`), the backups (`/var/backups/hardn`, or `backupPath`) and its state (`/var/lib/hardn`). A backup is the only copy of a file as it was before hardn changed it, so keep the backups if you may want one back.
+
+   ```sh
+   sudo rm -rf /etc/hardn /var/log/hardn /var/log/hardn.log* /var/lib/hardn /var/backups/hardn
+   ```

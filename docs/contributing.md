@@ -72,9 +72,16 @@ Say why the goldens changed in the pull request. `make check` compares; it never
 
 Use synthetic values only, in tests, goldens and docs: user names such as `george`, `alice` and `carol`; host names such as `web-01`; addresses from `192.0.2.0/24`; domains under `example.net`. Never a real host, address, user or key.
 
+## Coding standards
+
+- **Go** follows [Effective Go](https://go.dev/doc/effective_go) and [Go Code Review Comments](https://go.dev/wiki/CodeReviewComments), formatted by gofmt and goimports. `check-lint` fails on any finding from the linters in `.golangci.yml`, the design system's import rules among them.
+- **Shell** in install.sh, verify.sh and the scripts `check-install` names is POSIX `sh`, clean under shellcheck and `sh -n`.
+- **Workflows** pass zizmor and actionlint (`check-actions`).
+
 ## Pull requests
 
 - Branch from `main`, and keep a pull request to one change.
+- **Tests:** new behaviour comes with tests, and a bug fix with a test that fails without it. A change to what a screen shows updates its [goldens](#goldens).
 - `make check` passes before you open it.
 - Commit messages start with the package or area changed, or a type: `cmd/hardn: ...`, `pkg/config: ...`, `docs: ...`, `fix(cmd): ...`.
 - A change users will notice gets a line in `docs/releases/unreleased.md`.

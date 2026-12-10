@@ -1,6 +1,6 @@
 # Roadmap
 
-Features hardn doesn't have yet. None has a release or a date.
+Features hardn plans for the next year, to the end of 2027. None has a release or a date. What hardn won't become, whatever the year: [GOVERNANCE.md](../.github/GOVERNANCE.md#what-hardn-is-not).
 
 ## Platforms
 

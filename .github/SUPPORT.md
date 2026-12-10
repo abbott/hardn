@@ -10,9 +10,9 @@ Support resources are focused on helping users effectively use `hardn` for Linux
 
 The primary source of support is the project documentation:
 
-1. **README.md**: Contains installation instructions, basic usage, and feature overview
-2. **Configuration Guide**: Detailed information on configuration options
-3. **Example Configuration**: Located at `/etc/hardn/hardn.yml.example` after installation
+1. **[hardn.sh/docs](https://hardn.sh/docs)**: installing, each screen, every flag and command, and what hardn refuses. The same pages are in [docs/](../docs).
+2. **[configuration.md](../docs/configuration.md)**: every `hardn.yml` key
+3. **Example configuration**: `/etc/hardn/hardn.yml.example`, written by hardn's first live run
 
 ### Issue Tracker
 
@@ -28,7 +28,7 @@ For questions, ask in [GitHub Discussions](https://github.com/abbott/hardn/discu
 What to expect:
 
 - Response times may vary based on the maintainer's availability
-- Critical security issues receive highest priority (see SECURITY.md)
+- Critical security issues receive highest priority (see [SECURITY.md](SECURITY.md))
 - Bug reports are addressed before feature requests
 - Feature requests are evaluated against the project roadmap and maintainer bandwidth
 
@@ -93,7 +93,3 @@ If you find `hardn` valuable in your work, consider:
 - Sponsoring or donating to help support the project
 
 Thank you for using `hardn`!
-
----
-
-Last updated: March 2025
