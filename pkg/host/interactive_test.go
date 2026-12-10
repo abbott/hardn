@@ -97,14 +97,21 @@ func TestRunInteractiveExit(t *testing.T) {
 // TestRunInteractiveContext: ctx done while the child runs gives it SIGTERM,
 // which it can act on, as less puts the terminal back; one that takes no heed
 // is killed after the wait.
+//
+// The child that heeds it gets a wait no busy machine runs out: its trap runs
+// once the sleep in hand ends and then starts touch, about 60 ms idle, and
+// with 200 ms the kill came first under a cold-cache build (1 run in 480,
+// 2026-12-09). The short wait is for the child that ignores it, which is
+// killed whatever the delay.
 func TestRunInteractiveContext(t *testing.T) {
 	const loop = `touch "$0"/ready; while :; do sleep 0.05; done`
 	for _, tt := range []struct {
 		name, script string
+		wait         time.Duration
 		termed       bool
 	}{
-		{"heeds SIGTERM", `trap 'touch "$0"/termed; exit 9' TERM; ` + loop, true},
-		{"ignores SIGTERM", `trap '' TERM; ` + loop, false},
+		{"heeds SIGTERM", `trap 'touch "$0"/termed; exit 9' TERM; ` + loop, 10 * time.Second, true},
+		{"ignores SIGTERM", `trap '' TERM; ` + loop, 200 * time.Millisecond, false},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			dir, err := filepath.EvalSymlinks(t.TempDir())
@@ -113,7 +120,7 @@ func TestRunInteractiveContext(t *testing.T) {
 			}
 			r := NewReal(Options{})
 			r.hasTerminal = func() bool { return true }
-			r.interactiveWait = 200 * time.Millisecond
+			r.interactiveWait = tt.wait
 			ctx, cancel := context.WithCancel(context.Background())
 			defer cancel()
 			done := make(chan error, 1)
@@ -134,7 +141,7 @@ func TestRunInteractiveContext(t *testing.T) {
 				if !errors.Is(err, context.Canceled) {
 					t.Errorf("err = %v, want context.Canceled", err)
 				}
-			case <-time.After(10 * time.Second):
+			case <-time.After(tt.wait + 10*time.Second):
 				t.Fatal("RunInteractive did not return")
 			}
 			if _, err := os.Stat(filepath.Join(dir, "termed")); (err == nil) != tt.termed {
