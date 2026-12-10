@@ -10,3 +10,8 @@
 
 - **`sshConfigFile` is no longer used.** It never chose where hardn writes SSH settings. Configuration no longer shows it, and a new hardn.yml leaves it out. Where hardn.yml names a file other than `/etc/ssh/sshd_config.d/hardn.conf`, hardn says so at start; delete the line.
 - **Move old settings no longer moves a v0.3.x drop-in at the path `sshConfigFile` named.** It still moves `manage.conf` and `hardn.conf`.
+
+## Fixed
+
+- **A port Docker publishes said Unknown, or Blocked for a swarm service, though anyone could reach it.** It now says Not filtered, as a warning, with `docker-proxy` or `dockerd`. Where Docker's `DOCKER-USER` chain has rules, it says Unknown, now with the program.
+- **Turning ufw on no longer lists Docker's published ports as ones it would block.** Docker sends them to the container before ufw's rules.

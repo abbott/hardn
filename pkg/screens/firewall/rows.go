@@ -101,7 +101,7 @@ func PortRows(p firewallctl.Ports) []component.KeyValue {
 	reach := map[firewallctl.Reach]screen.PortReach{
 		firewallctl.ReachUnknown: screen.PortUnknown, firewallctl.ReachOpen: screen.PortOpen, firewallctl.ReachSome: screen.PortSome,
 		firewallctl.ReachBlocked: screen.PortBlocked, firewallctl.ReachLocal: screen.PortLocal, firewallctl.ReachUnused: screen.PortUnused,
-		firewallctl.ReachUnfiltered: screen.PortUnfiltered,
+		firewallctl.ReachUnfiltered: screen.PortUnfiltered, firewallctl.ReachForwarded: screen.PortForwarded,
 	}
 	v := screen.FirewallPorts{NoSS: p.NoSS, Failed: p.Failed, Partial: p.Partial}
 	for _, port := range p.List {

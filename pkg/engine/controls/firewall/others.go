@@ -33,13 +33,6 @@ var othersSource = host.FormatArgv(reload.ListenTCPArgv) + ", " + host.FormatArg
 // Debian 13's and Ubuntu 26.04's, read 2026-11-11.
 var ufwBeforeUDP = map[ufw.Family][]uint16{ufw.IPv4: {68, 5353, 1900}, ufw.IPv6: {546, 5353, 1900}}
 
-// dockerProxy is the program Docker's userland proxy runs as on a published
-// port. Docker sends outside traffic to a published port through its own
-// NAT and FORWARD rules, before ufw's input rules see it, so ufw doesn't
-// block it and ufw allow wouldn't change that (Docker's documentation,
-// "Packet filtering and firewalls"; not run on a VM).
-const dockerProxy = "docker-proxy"
-
 // dhcpClient is the DHCPv4 client's port. Its server's answers come in as
 // replies to its own requests, or on a packet socket before it has an
 // address, so firewalld's zones need no rule for it (not run on a VM).
@@ -130,7 +123,9 @@ func others(ctx context.Context, sys host.System, ssh func(port uint16) bool) (s
 // Excepted), or one family still reaches (IPv6 off in ufw, IPv4 allowed),
 // is not, as SSH's IPv4-only case is not refused (ipv4Only). A port changes
 // let through, sshd's ports (Sockets.Ports) and the UDP ports before.rules
-// accepts are not listed either.
+// accepts are not listed either, nor is a port Docker forwards ahead of ufw
+// (dockerReach), which ufw leaves reachable, nor one whose standing Docker's
+// rules leave not established.
 func ufwOthers(ctx context.Context, sys host.System, st ufw.State, sk Sockets, changes []engine.Change) []engine.Finding {
 	socks, unread := others(ctx, sys, func(p uint16) bool { return slices.Contains(sk.Ports(), p) || letThrough(changes, p) })
 	now := ufw.Firewall{Active: st.Status.Active, IPv6: st.IPv6, NoKernelIPv6: st.NoKernelIPv6, Incoming: st.Status.Incoming}
@@ -142,12 +137,14 @@ func ufwOthers(ctx context.Context, sys host.System, st ufw.State, sk Sockets, c
 	if does(changes).SetsDeny {
 		after.Incoming = ufw.PolicyDeny
 	}
+	pub := readDocker(ctx, sys, socks)
 	var bs, reached []blockedPort // blocked after, of a socket let through now; let through after
 	for _, s := range socks {
-		if s.Process == dockerProxy {
-			continue
-		}
 		for _, n := range socketNeeds(s) {
+			if _, ok, _ := dockerReach(pub, s, n); ok { // Docker decides, or may: not one ufw would block
+				reached = addPort(reached, s)
+				continue
+			}
 			if n.Proto == "udp" && slices.Contains(ufwBeforeUDP[n.Family], n.Port) {
 				continue
 			}
