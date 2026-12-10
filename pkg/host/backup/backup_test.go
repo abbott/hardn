@@ -708,7 +708,11 @@ func TestRestoreOwner(t *testing.T) {
 	w := realWorld(t)
 	w.file("home/alice/.ssh/authorized_keys", "alice-key\n", 0o600)
 	keys := w.path("home/alice/.ssh/authorized_keys")
-	must(t, os.Chown(keys, 1234, 5678))
+	// In a user namespace that maps only root (a package builder's
+	// sandbox), chown to any other id fails.
+	if err := os.Chown(keys, 1234, 5678); err != nil {
+		t.Skipf("root here cannot set another owner: %v", err)
+	}
 	run, _ := Open(w.sys, Settings{Path: w.path("var/backups/hardn"), Enabled: true}, runID)
 	if _, err := run.Backup(ctx, keys, RollbackRequired); err != nil {
 		t.Fatal(err)

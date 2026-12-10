@@ -591,7 +591,7 @@ func TestRevertNotices(t *testing.T) {
 }
 
 func TestRevertSeamsAreReal(t *testing.T) {
-	if revertEUID() != os.Geteuid() || revertPID() != os.Getpid() {
+	if prodRevertEUID() != os.Geteuid() || revertPID() != os.Getpid() {
 		t.Error("the production seams are not the os package's")
 	}
 	if _, ok := revertHost().(*host.Real); !ok {

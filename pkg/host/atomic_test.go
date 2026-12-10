@@ -328,6 +328,7 @@ func TestRealWriteFileAtomicOwner(t *testing.T) {
 	if os.Geteuid() != 0 {
 		t.Skip("setting another user's ownership needs root")
 	}
+	needsChown(t, 1234, 5678)
 	ctx := context.Background()
 	r := NewReal(Options{})
 	name := filepath.Join(t.TempDir(), "authorized_keys")
@@ -340,6 +341,20 @@ func TestRealWriteFileAtomicOwner(t *testing.T) {
 	}
 	wantOwner(t, name, 1234, 5678)
 	wantContent(t, name, "k2\n", 0o600)
+}
+
+// needsChown skips a test where root cannot give a file to uid:gid: in a
+// user namespace that maps only root (a package builder's sandbox), chown
+// to any other id fails.
+func needsChown(t *testing.T, uid, gid int) {
+	t.Helper()
+	probe := filepath.Join(t.TempDir(), "probe")
+	if err := os.WriteFile(probe, nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chown(probe, uid, gid); err != nil {
+		t.Skipf("root here cannot set another owner: %v", err)
+	}
 }
 
 func wantOwner(t *testing.T, name string, uid, gid int) {
