@@ -72,7 +72,7 @@ func ufwEnableControl() stepsControl {
 
 func migration() stepsControl {
 	return stepsControl{"ssh.migrate", func(ctx context.Context, sys host.System, in engine.Input) ([]engine.Change, error) {
-		return steps.PlanMigration(ctx, sys, in, "ssh.migrate", "")
+		return steps.PlanMigration(ctx, sys, in, "ssh.migrate")
 	}}
 }
 

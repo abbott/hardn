@@ -40,12 +40,11 @@ sshAllowedUsers:                    # who can log in over SSH; left out: anyone
   - "george"
 sshListenAddress: "192.0.2.10"      # the address sshd listens on, or a list; left out: sshd's stay as they are
 sshKeyPath: ".ssh_%u"               # not used
-sshConfigFile: "/etc/ssh/sshd_config.d/hardn.conf"  # the old file Move old settings moves
 ```
 
 - **Run All sets the list** where `sshAllowedUsers` names users: its names plus the users in `users` it creates or finds as asked. It adds names and never removes one. See [What Run All reads](run-all.md#yml).
 - **`sshAllowedUsers` is used again.** Earlier releases didn't use it, and a file may still hold an old list. Where hardn.yml sets it, hardn says so at start: "hardn.yml's sshAllowedUsers is used again". Check the list is the one you want before using it. A value that is no list of plain names isn't used, and hardn says why.
-- **`sshPort` is Change SSH port's default.** **`sshConfigFile` is read by Move old settings alone**, to find hardn's old file.
+- **`sshPort` is Change SSH port's default.**
 - **`permitRootLogin` is what Run All sets root login to**, by sshd's own values. See [What Run All reads](run-all.md#yml).
 - **`permitRootLogin` is used again.** Earlier releases didn't use it, and every hardn.yml hardn created says `permitRootLogin: false`. Run All's plan shows the change before you type the hostname. To keep root login as it is, write `permitRootLogin: "yes"`.
 - **`sshListenAddress` is the addresses sshd listens on**, which Run All narrows to. One address or a list:
@@ -62,6 +61,7 @@ sshConfigFile: "/etc/ssh/sshd_config.d/hardn.conf"  # the old file Move old sett
   - **`"0.0.0.0"` is IPv4 only**, as sshd reads it. For every address write `"0.0.0.0"` and `"::"`, or leave the key out.
   - **`sshListenAddress` is used again.** hardn v0.3.x wrote `sshListenAddress: 0.0.0.0` into every hardn.yml. On such a host Run All plans "Listen on 0.0.0.0 alone", which stops SSH over IPv6. Delete the line to leave sshd alone. See [What Run All reads](run-all.md#yml).
 - **`sshKeyPath` isn't used.** Where hardn.yml sets it to other than its default, hardn warns: "hardn.yml's sshKeyPath isn't used".
+- **`sshConfigFile` isn't used.** It never chose where hardn writes. Where hardn.yml names a file other than `/etc/ssh/sshd_config.d/hardn.conf`, hardn warns: "hardn.yml's sshConfigFile isn't used". Delete the line.
 
 ## From the command line
 

@@ -192,7 +192,7 @@ func PlanUFWEnable(ctx context.Context, sys host.System, in engine.Input, prefix
 	if in.Facts.Platform.Distro.EL() {
 		return nil, ELFirewall(in.Facts.Platform.Distro)
 	}
-	st, err := readSSH(ctx, sys, in, "")
+	st, err := readSSH(ctx, sys, in)
 	if err != nil {
 		if !sshd.NoSSHD(err) {
 			return nil, err

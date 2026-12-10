@@ -36,7 +36,7 @@ func applyHost(t *testing.T, sc scenario) (*testHost, Plan, Options) {
 // snapshot is every file a migration may touch, by path ("" when absent).
 func snapshot(h *testHost) map[string]string {
 	s := map[string]string{}
-	for _, p := range []string{sshd.MainConfig, sshd.HardnDropIn, ManageConf, HardnConf, customConf, ListenConf, sshd.DropInDir + "/50-cloud-init.conf"} {
+	for _, p := range []string{sshd.MainConfig, sshd.HardnDropIn, ManageConf, HardnConf, ListenConf, sshd.DropInDir + "/50-cloud-init.conf"} {
 		if e, ok := h.Entry(p); ok {
 			s[p] = string(e.Data)
 		} else {

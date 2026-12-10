@@ -29,7 +29,7 @@ func configCases() []configCase {
 			},
 			notes: []string{
 				"The unknown key notAConfigKey is ignored without a warning.",
-				"sshConfigFile is loaded but not read by FileSSHRepository (Run All's ConfigureSSH; the path hard-coded); main menu 2's Move old settings reads it.",
+				"sshConfigFile is retired (next/ssh-config-file): Config has no field for it, and it warns where it names a path other than its old default.",
 			},
 		},
 		{name: "full-hardn-config-env", fixture: "full.yml", viaEnv: true},

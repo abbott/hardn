@@ -18,7 +18,6 @@
   ],
   "SshPort": 2020,
   "PermitRootLogin": false,
-  "SshConfigFile": "/etc/ssh/sshd_config.d/hardn.conf",
   "SshAllowedUsers": [
     "alice"
   ],

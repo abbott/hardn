@@ -34,8 +34,6 @@ $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216msshListenAddress␛[m     ␛[38;2;129;134;156mNone␛[m ␛[38;2;129;134;156m(default)␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mpermitRootLogin␛[m      ␛[38;2;129;134;156mno␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216msshAllowedUsers␛[m      ␛[38;2;129;134;156mNone␛[m ␛[38;2;129;134;156m(default)␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216msshConfigFile␛[m$
-      ␛[38;2;129;134;156m/etc/ssh/sshd_config.d/hardn.conf␛[m ␛[38;2;129;134;156m(default)␛[m$
 $
   ␛[1;38;2;129;134;156mFirewall␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
 $
@@ -202,8 +200,6 @@ $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216msshListenAddress␛[m     ␛[38;2;129;134;156mNone␛[m ␛[38;2;129;134;156m(default)␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mpermitRootLogin␛[m      ␛[38;2;129;134;156mno␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216msshAllowedUsers␛[m      ␛[38;2;129;134;156mNone␛[m ␛[38;2;129;134;156m(default)␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216msshConfigFile␛[m$
-      ␛[38;2;129;134;156m/etc/ssh/sshd_config.d/hardn.conf␛[m ␛[38;2;129;134;156m(default)␛[m$
 $
   ␛[1;38;2;129;134;156mFirewall␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
 $
@@ -291,8 +287,6 @@ $
    -  sshListenAddress     None (default)$
    -  permitRootLogin      no$
    -  sshAllowedUsers      None (default)$
-   -  sshConfigFile$
-      /etc/ssh/sshd_config.d/hardn.conf (default)$
 $
   Firewall -----------------------------------------------------$
 $
@@ -455,8 +449,6 @@ $
    -  sshListenAddress     None (default)$
    -  permitRootLogin      no$
    -  sshAllowedUsers      None (default)$
-   -  sshConfigFile$
-      /etc/ssh/sshd_config.d/hardn.conf (default)$
 $
   Firewall -----------------------------------------------------$
 $
@@ -552,8 +544,6 @@ $
       ␛[38;2;129;134;156mno␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216msshAllowedUsers␛[m$
       ␛[38;2;129;134;156mNone␛[m ␛[38;2;129;134;156m(default)␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216msshConfigFile␛[m$
-      ␛[38;2;129;134;156m/etc/ssh/sshd_config.d/hardn.conf␛[m ␛[38;2;129;134;156m(default)␛[m$
 $
   ␛[1;38;2;129;134;156mFirewall␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
 $
@@ -766,8 +756,6 @@ $
       ␛[38;2;129;134;156mno␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216msshAllowedUsers␛[m$
       ␛[38;2;129;134;156mNone␛[m ␛[38;2;129;134;156m(default)␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216msshConfigFile␛[m$
-      ␛[38;2;129;134;156m/etc/ssh/sshd_config.d/hardn.conf␛[m ␛[38;2;129;134;156m(default)␛[m$
 $
   ␛[1;38;2;129;134;156mFirewall␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
 $

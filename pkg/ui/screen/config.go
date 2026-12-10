@@ -50,7 +50,7 @@ var configGroups = []struct {
 	keys  []string
 }{
 	{"Users", []string{"users"}},
-	{"SSH", []string{"sshPort", "sshListenAddress", "permitRootLogin", "sshAllowedUsers", "sshConfigFile"}},
+	{"SSH", []string{"sshPort", "sshListenAddress", "permitRootLogin", "sshAllowedUsers"}},
 	{"Firewall", []string{"enableUfwSshPolicy", "ufwAppProfiles", "ufwTrustedInterfaces"}},
 	{"DNS", []string{"configureDns", "nameservers"}},
 	{"Auto Updates", []string{"enableAutoUpdates"}},

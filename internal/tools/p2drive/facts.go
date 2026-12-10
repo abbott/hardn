@@ -38,7 +38,7 @@ func setupFacts(*flag.FlagSet) func(context.Context, *driver) error {
 		} else {
 			d.say("include: %v, line %d %q", inc.Mode, inc.Line, inc.Text)
 		}
-		found, err := migrate.Find(ctx, d.sys, migrate.FindRequest{})
+		found, err := migrate.Find(ctx, d.sys)
 		if err != nil {
 			d.say("legacy SSH files: %v", err)
 		}

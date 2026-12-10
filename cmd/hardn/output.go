@@ -286,8 +286,9 @@ const keyNotUsed = "hardn.yml's %s isn't used"
 // (_internal/docs/engineering/engine/design-root-login-key.md, decision 1), so it warns no more.
 // sshListenAddress is read again too
 // (_internal/docs/engineering/engine/design-ssh-listen-address.md), with no line at start.
-// sshPort and sshConfigFile, SSH Login's port form's default and Move old
-// settings' old file, and sshPort Run All's too, never warn.
+// sshPort, SSH Login's port form's default and Run All's, never warns.
+// sshConfigFile is retired (Retired): a path other than its old default
+// warns.
 func notUsed(c *config.Config) []string { return c.Retired() }
 
 // deprecationWarnings renders deps as one Warning callout, a line for each

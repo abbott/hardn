@@ -198,7 +198,7 @@ func texts(cfg *config.Config) map[string]string {
 	}
 	values := map[string]string{
 		config.UsersKey: users(cfg),
-		"sshPort":       strconv.Itoa(cfg.SshPort), config.RootLoginKey: rootLogin(cfg), "sshConfigFile": cfg.SshConfigFile,
+		"sshPort":       strconv.Itoa(cfg.SshPort), config.RootLoginKey: rootLogin(cfg),
 		"sshAllowedUsers":       allowedUsers(cfg),
 		config.ListenAddressKey: listenAddress(cfg),
 		"enableUfwSshPolicy":    strconv.FormatBool(cfg.EnableUfwSshPolicy), "ufwAppProfiles": profiles, "ufwTrustedInterfaces": list(cfg.UfwTrustedInterfaces),

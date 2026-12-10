@@ -388,10 +388,11 @@ func TestAllowedUsersNote(t *testing.T) {
 // ufwAllowedPorts, enableAppArmor, enableLynis and logsconfig; set to the default, as
 // origin/main's SaveConfig writes it, none warns. permitRootLogin, which
 // Run All reads (_internal/docs/engineering/engine/design-root-login-key.md), never warns that
-// it isn't used, whatever its value; nor do sshPort and sshConfigFile, nor
+// it isn't used, whatever its value; nor does sshPort, nor
 // sshListenAddress, which Run All reads again and has no line at start
 // (_internal/docs/engineering/engine/design-ssh-listen-address.md §4).
-// disableRootSSH true is a deprecation. Through hardn,
+// sshConfigFile, retired, warns where it names a path other than its old
+// default. disableRootSSH true is a deprecation. Through hardn,
 // the warning is on stderr, once.
 func TestUnusedKeysWarning(t *testing.T) {
 	const deprecated = "is deprecated"
@@ -423,7 +424,8 @@ func TestUnusedKeysWarning(t *testing.T) {
 		{"enableLynis", "users: [{name: alice}]\nenableLynis: true\n", []string{"enableLynis"}, false},
 		{"disableRootSSH true, deprecated", "users: [{name: alice}]\ndisableRootSSH: true\n", nil, true},
 		{"disableRootSSH false", "users: [{name: alice}]\ndisableRootSSH: false\n", nil, false},
-		{"sshPort and sshConfigFile", "users: [{name: alice}]\nsshPort: 2020\nsshConfigFile: /etc/ssh/sshd_config.d/old.conf\n", nil, false},
+		{"sshPort", "users: [{name: alice}]\nsshPort: 2020\n", nil, false},
+		{"sshConfigFile, retired", "users: [{name: alice}]\nsshConfigFile: /etc/ssh/sshd_config.d/old.conf\n", []string{"sshConfigFile"}, false},
 		{"all four", "users: [{name: alice}]\npermitRootLogin: \"yes\"\nsshAllowedUsers: [george]\nsshListenAddress: 192.0.2.10\n" +
 			"sshKeyPath: .ssh/authorized_keys\nufwAllowedPorts: [22]\nenableAppArmor: true\nenableLynis: true\n", keys[2:6], false},
 	} {

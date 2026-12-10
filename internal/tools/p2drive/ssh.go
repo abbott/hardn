@@ -103,7 +103,7 @@ func (d *driver) planSSH(ctx context.Context, b base, summary string, set []migr
 	case inc.Mode != sshd.IncludeFirst:
 		return lc, fmt.Errorf("%s has no Include (%v): hardn's block at its top is not written by p2drive: %w", sshd.MainConfig, inc.Mode, errNoWriteStrategy)
 	}
-	found, err := migrate.Find(ctx, d.sys, migrate.FindRequest{})
+	found, err := migrate.Find(ctx, d.sys)
 	if err != nil {
 		return lc, err
 	}
@@ -295,7 +295,7 @@ func hasPort(a string) bool {
 // Port22 is a lockout for the cluster (pve.md §6), and an Unknown is not a
 // pass.
 func (d *driver) checkPVE(ctx context.Context, b base, after sshd.Effective, groups pve.Groups) error {
-	found, err := migrate.Find(ctx, d.sys, migrate.FindRequest{})
+	found, err := migrate.Find(ctx, d.sys)
 	if err != nil {
 		return err
 	}

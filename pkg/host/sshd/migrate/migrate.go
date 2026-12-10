@@ -4,9 +4,9 @@
 // 2026-10-17: migrate the legacy artifacts automatically, with a backup and
 // a printed note).
 //
-// Find reads the host and names the artifacts: v0.3.x's manage.conf (or the
-// custom sshConfigFile path its hardn.yml named) and ssh.socket.d's
-// listen.conf, the unreleased builds' hardn.conf, and an sshd_config hardn
+// Find reads the host and names the artifacts: v0.3.x's manage.conf and
+// ssh.socket.d's listen.conf (a custom sshConfigFile path is not looked
+// for: the key is retired), the unreleased builds' hardn.conf, and an sshd_config hardn
 // wrote whole on Alpine. PlanFor turns them, and the settings hardn wants,
 // into steps without any I/O: legacy lines that take effect today move into
 // 00-hardn.conf, every key file they name stays read (R8), and the legacy
@@ -66,7 +66,6 @@ type Kind uint8
 
 const (
 	KindManageConf    Kind = iota + 1 // ManageConf (v0.3.x)
-	KindCustom                        // the sshConfigFile path of a v0.3.x hardn.yml
 	KindHardnConf                     // HardnConf (unreleased builds)
 	KindListenConf                    // ListenConf (v0.3.x)
 	KindGeneratedMain                 // sshd_config written whole by hardn (Alpine)
@@ -77,8 +76,6 @@ func (k Kind) String() string {
 	switch k {
 	case KindManageConf:
 		return "manage.conf"
-	case KindCustom:
-		return "sshConfigFile"
 	case KindHardnConf:
 		return "hardn.conf"
 	case KindListenConf:
@@ -134,21 +131,12 @@ type Found struct {
 	Left      []Left
 }
 
-// FindRequest says where to look besides the fixed paths.
-type FindRequest struct {
-	// ConfigFile is the sshConfigFile value of the loaded hardn.yml, "" for
-	// none: v0.3.x wrote its drop-in there (the unreleased builds ignore
-	// the key).
-	ConfigFile string
-}
-
-// Find reads sshd_config, sshd_config.d, the legacy paths and ConfigFile,
-// and recognises hardn's files by the lines hardn wrote first. It changes
+// Find reads sshd_config, sshd_config.d and the legacy paths, and recognises hardn's files by the lines hardn wrote first. It changes
 // nothing. A file at a legacy path that hardn did not write, or that sshd
 // does not read, is in Left. Errors: the host's (a missing sshd_config),
 // sshd.ErrNotRegular for a configuration file that is not a regular file,
 // and ctx's.
-func Find(ctx context.Context, sys host.System, req FindRequest) (Found, error) {
+func Find(ctx context.Context, sys host.System) (Found, error) {
 	var f Found
 	if err := ctx.Err(); err != nil {
 		return f, fmt.Errorf("migrate: %w", err)
@@ -164,7 +152,7 @@ func Find(ctx context.Context, sys host.System, req FindRequest) (Found, error) 
 	if g := mainGen(main); g != 0 {
 		f.Artifacts = append(f.Artifacts, Artifact{Kind: KindGeneratedMain, Path: sshd.MainConfig, Gen: g, Data: main})
 	}
-	for _, c := range candidates(req.ConfigFile, main, &f) {
+	for _, c := range candidates {
 		data, ok, err := readLegacy(ctx, sys, c.path, &f)
 		if err != nil {
 			return f, err
@@ -204,24 +192,9 @@ type candidate struct {
 	path string
 }
 
-// candidates are the legacy drop-in paths: the two fixed ones, and
-// sshConfigFile when it names another file. An sshConfigFile hardn cannot
-// act on goes to f.Left.
-func candidates(configFile string, main []byte, f *Found) []candidate {
-	cs := []candidate{{KindManageConf, ManageConf}, {KindHardnConf, HardnConf}}
-	switch p := configFile; {
-	case p == "" || p == ManageConf || p == HardnConf || p == sshd.HardnDropIn:
-	case !path.IsAbs(p) || path.Clean(p) != p:
-		f.Left = append(f.Left, Left{p, "sshConfigFile is not a clean absolute path, so where v0.3.x wrote it is not known"})
-	case p == sshd.MainConfig:
-		if dropInGen(main) != 0 {
-			f.Left = append(f.Left, Left{p, "v0.3.x wrote its drop-in over sshd_config (sshConfigFile); restoring the distribution's file there is not automated"})
-		}
-	default:
-		cs = append(cs, candidate{KindCustom, p})
-	}
-	return cs
-}
+// candidates are the legacy drop-in paths, both fixed. hardn.yml's
+// sshConfigFile, which could name a third for v0.3.x, is retired.
+var candidates = []candidate{{KindManageConf, ManageConf}, {KindHardnConf, HardnConf}}
 
 // readLegacy reads a legacy path: ok is false when there is nothing to
 // migrate there (absent, or not a regular file, which goes to f.Left).

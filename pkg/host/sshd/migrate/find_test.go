@@ -19,33 +19,24 @@ func TestFind(t *testing.T) {
 	manage, listen := fixture(t, "v032-manage.conf"), fixture(t, "v032-listen.conf")
 	hardnR, hardnC := fixture(t, "main-hardn-r.conf"), fixture(t, "main-hardn-c.conf")
 	tests := []struct {
-		name       string
-		files      map[string]string
-		links      map[string]string
-		configFile string
-		want       []string // kind:path:generation[:ports]
-		left       []string // path: a word of why
+		name  string
+		files map[string]string
+		links map[string]string
+		want  []string // kind:path:generation[:ports]
+		left  []string // path: a word of why
 	}{
 		{name: "stock host", files: map[string]string{sshd.MainConfig: stockMain}},
-		{name: "v0.3.2 host", configFile: ManageConf,
+		{name: "v0.3.2 host",
 			files: map[string]string{sshd.MainConfig: stockMain, ManageConf: manage, ListenConf: listen},
 			want:  []string{"manage.conf:" + ManageConf + ":hardn v0.3.x", "listen.conf:" + ListenConf + ":hardn v0.3.x:[2020]"}},
-		{name: "v0.3.2 upgraded to an unreleased build", configFile: HardnConf,
+		{name: "v0.3.2 upgraded to an unreleased build",
 			files: map[string]string{sshd.MainConfig: stockMain, ManageConf: manage, HardnConf: hardnR, ListenConf: listen},
 			want: []string{"manage.conf:" + ManageConf + ":hardn v0.3.x", "hardn.conf:" + HardnConf + ":an unreleased hardn build",
 				"listen.conf:" + ListenConf + ":hardn v0.3.x:[2020]"}},
 		{name: "unreleased build, -c", files: map[string]string{sshd.MainConfig: stockMain, HardnConf: hardnC},
 			want: []string{"hardn.conf:" + HardnConf + ":an unreleased hardn build"}},
-		{name: "custom sshConfigFile drop-in", configFile: sshd.DropInDir + "/10-site-hardn.conf",
-			files: map[string]string{sshd.MainConfig: stockMain, sshd.DropInDir + "/10-site-hardn.conf": manage},
-			want:  []string{"sshConfigFile:" + sshd.DropInDir + "/10-site-hardn.conf:hardn v0.3.x"}},
-		{name: "custom sshConfigFile sshd does not read", configFile: "/etc/ssh/hardn_sshd.conf",
-			files: map[string]string{sshd.MainConfig: stockMain, "/etc/ssh/hardn_sshd.conf": manage},
-			left:  []string{"/etc/ssh/hardn_sshd.conf: does not read"}},
-		{name: "custom sshConfigFile not absolute", configFile: "sshd_config.d/x.conf",
-			files: map[string]string{sshd.MainConfig: stockMain}, left: []string{"sshd_config.d/x.conf: absolute"}},
-		{name: "custom sshConfigFile is sshd_config", configFile: sshd.MainConfig,
-			files: map[string]string{sshd.MainConfig: manage}, left: []string{sshd.MainConfig + ": over sshd_config"}},
+		{name: "a v0.3.x drop-in at a path of its own, not looked for (sshConfigFile retired)",
+			files: map[string]string{sshd.MainConfig: stockMain, sshd.DropInDir + "/10-site-hardn.conf": manage}},
 		{name: "files at the legacy paths that hardn did not write",
 			files: map[string]string{sshd.MainConfig: stockMain, ManageConf: "PermitRootLogin no\n", ListenConf: "[Socket]\nListenStream=\nListenStream=0.0.0.0:2020\n"},
 			left:  []string{ManageConf + ": not hardn's", ListenConf + ": not the form"}},
@@ -66,7 +57,7 @@ func TestFind(t *testing.T) {
 			for p, target := range tt.links {
 				h.AddSymlink(p, target)
 			}
-			f, err := Find(context.Background(), h, FindRequest{ConfigFile: tt.configFile})
+			f, err := Find(context.Background(), h)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -104,7 +95,7 @@ func TestFind(t *testing.T) {
 
 func TestFindErrors(t *testing.T) {
 	h := newHost(t, nil)
-	if _, err := Find(context.Background(), h, FindRequest{}); !errors.Is(err, fs.ErrNotExist) {
+	if _, err := Find(context.Background(), h); !errors.Is(err, fs.ErrNotExist) {
 		t.Errorf("Find with no sshd_config = %v, want fs.ErrNotExist", err)
 	}
 	errIO := errors.New("injected: input/output error")
@@ -116,18 +107,18 @@ func TestFindErrors(t *testing.T) {
 	} {
 		h := newHost(t, map[string]string{sshd.MainConfig: stockMain, ManageConf: fixture(t, "v032-manage.conf"), ListenConf: fixture(t, "v032-listen.conf")})
 		h.fail = f
-		if _, err := Find(context.Background(), h, FindRequest{}); !errors.Is(err, errIO) {
+		if _, err := Find(context.Background(), h); !errors.Is(err, errIO) {
 			t.Errorf("Find with a failing host call = %v, want the injected error", err)
 		}
 	}
 	h = newHost(t, map[string]string{sshd.MainConfig: stockMain})
 	h.AddDir(sshd.DropInDir+"/50-dir.conf", 0o755, 0, 0)
-	if _, err := Find(context.Background(), h, FindRequest{}); !errors.Is(err, sshd.ErrNotRegular) {
+	if _, err := Find(context.Background(), h); !errors.Is(err, sshd.ErrNotRegular) {
 		t.Errorf("Find with a directory named *.conf = %v, want sshd.ErrNotRegular", err)
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
-	if _, err := Find(ctx, h, FindRequest{}); !errors.Is(err, context.Canceled) {
+	if _, err := Find(ctx, h); !errors.Is(err, context.Canceled) {
 		t.Errorf("Find with a done context = %v", err)
 	}
 }

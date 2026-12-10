@@ -31,7 +31,6 @@ import (
 	"path"
 	"strings"
 
-	"github.com/abbott/hardn/pkg/config"
 	"github.com/abbott/hardn/pkg/engine/controls/ssh"
 	"github.com/abbott/hardn/pkg/engine/controls/users"
 	"github.com/abbott/hardn/pkg/engine/steps"
@@ -62,8 +61,8 @@ type Reading struct {
 	// /etc/apk/world's entries that keep sshd installed
 	// (steps.ServerWorld), which the host-key refusal names; nil elsewhere.
 	ServerWorld []string
-	// Found are sshd's files and hardn's old ones (migrate.Find, with
-	// hardn.yml's sshConfigFile); FoundErr why they are not read.
+	// Found are sshd's files and hardn's old ones (migrate.Find); FoundErr
+	// why they are not read.
 	Found    migrate.Found
 	FoundErr error
 	// Users and UsersErr are the User Management screen's reading
@@ -120,19 +119,18 @@ type Reading struct {
 }
 
 // Read reads the host as the screen draws it, writing nothing: sshd -T
-// (OpenRC's binary on OpenRC), the files (migrate.Find with cfg's
-// sshConfigFile; cfg nil is none), users.Read with getenv (os.Getenv in
+// (OpenRC's binary on OpenRC), the files (migrate.Find), users.Read with getenv (os.Getenv in
 // hardn), the session's line in sshd's log where sess is remote, root's
 // account, on Alpine apk's installed database (Fix) and, where sshd is off
 // without its host keys, its world file (ServerWorld), listen.conf and ufw.
 // A read that fails is kept beside what it would have given; Read itself
 // returns no error but ctx's.
-func Read(ctx context.Context, sys host.System, f detect.Facts, cfg *config.Config, sess revert.Session, getenv func(string) string) (Reading, error) {
+func Read(ctx context.Context, sys host.System, f detect.Facts, sess revert.Session, getenv func(string) string) (Reading, error) {
 	r := Reading{Facts: f, Session: sess}
 	if err := ctx.Err(); err != nil {
 		return r, err
 	}
-	r.readSettings(ctx, sys, cfg)
+	r.readSettings(ctx, sys)
 	r.Users, r.UsersErr = users.Read(ctx, sys, f, getenv)
 	if sess.Remote {
 		r.Login, r.LoginErr = sshd.ReadAccepted(ctx, sys, f.Init.Kind == detect.OpenRC, sess.Conn, sess.LogPIDs(ctx, sys))
@@ -171,11 +169,11 @@ func Read(ctx context.Context, sys host.System, f detect.Facts, cfg *config.Conf
 }
 
 // readSettings reads sshd's settings and files into r, whose Facts are
-// set: sshd -T (OpenRC's binary on OpenRC), the files (migrate.Find with
-// cfg's sshConfigFile), Proxmox VE's rules and root's account. It is the
+// set: sshd -T (OpenRC's binary on OpenRC), the files (migrate.Find),
+// Proxmox VE's rules and root's account. It is the
 // part of Read a change that closes no way in needs (Create's added name):
 // no session, no admins, no firewall.
-func (r *Reading) readSettings(ctx context.Context, sys host.System, cfg *config.Config) {
+func (r *Reading) readSettings(ctx context.Context, sys host.System) {
 	f := r.Facts
 	if f.Init.Kind == detect.OpenRC {
 		r.Binary, _ = reload.OpenRCFlavour(ctx, sys) // its error is sshd -T's below, run with the default binary
@@ -185,11 +183,7 @@ func (r *Reading) readSettings(ctx context.Context, sys host.System, cfg *config
 		r.EffErr = reload.CheckSysconfig(ctx, sys) // sshd's command line, which sshd -T does not see
 	}
 	r.ServerWorld = steps.ServerWorld(ctx, sys, f, r.EffErr)
-	var file string
-	if cfg != nil {
-		file = cfg.SshConfigFile
-	}
-	r.Found, r.FoundErr = migrate.Find(ctx, sys, migrate.FindRequest{ConfigFile: file})
+	r.Found, r.FoundErr = migrate.Find(ctx, sys)
 	r.PVE, _ = pve.Applies(f.Proxmox)
 	r.readRoot(ctx, sys)
 }

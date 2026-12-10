@@ -16,7 +16,6 @@
   "Nameservers": null,
   "SshPort": 22,
   "PermitRootLogin": true,
-  "SshConfigFile": "/etc/ssh/sshd_config.d/hardn.conf",
   "SshAllowedUsers": null,
   "SshListenAddress": null,
   "Users": [],

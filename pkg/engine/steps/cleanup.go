@@ -89,7 +89,7 @@ func CleanupOf(j revert.Journal) Cleanup {
 // connection, right after the claim (P-40, decided 2026-10-19:
 // pkg/engine/confirm).
 func PlanCleanup(ctx context.Context, sys host.System, in engine.Input, prefix string, c Cleanup) ([]engine.Change, error) {
-	st, err := readSSH(ctx, sys, in, "")
+	st, err := readSSH(ctx, sys, in)
 	if err != nil {
 		return nil, err
 	}

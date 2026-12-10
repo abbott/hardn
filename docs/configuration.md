@@ -68,7 +68,7 @@ If you decline, hardn goes on with its defaults and writes no hardn.yml. A live 
   - **In a file that still has `username`, `sshKeys` or `adminNoPassword`**, the first save writes that user to `users` and empties the three old keys. The lines are shown before the save.
 - **Change protocol** changes one syslog server's protocol. A port left at the default follows the new protocol's; another port is kept.
 - **It only saves.** A line after the save says where the key acts: Run All, NTP Settings or Syslog Settings. Saving `sshPort` never changes sshd: change the port under `2) SSH`.
-- **Other keys keep their own screen:** the firewall's lists (Firewall), `enableBackups` and `backupPath` (Backup). `dryRun` and `sshConfigFile` are edited by hand.
+- **Other keys keep their own screen:** the firewall's lists (Firewall), `enableBackups` and `backupPath` (Backup). `dryRun` is edited by hand.
 - **`-n` is never saved.** In a dry run the lines are shown and nothing is written.
 - **With no hardn.yml there is nothing to edit:** start hardn again to create one.
 - **On Alpine,** where the logger is busybox syslogd, a TCP or TLS syslog server gets a line saying it is UDP only, and to use Change protocol.
@@ -163,7 +163,7 @@ For a complete list of configuration options, see the example configuration file
 | Key | Page |
 |---|---|
 | `users` | [Users](users.md#yml) |
-| `sshPort`, `permitRootLogin`, `sshAllowedUsers`, `sshListenAddress`, `sshConfigFile` | [SSH](ssh.md#yml) |
+| `sshPort`, `permitRootLogin`, `sshAllowedUsers`, `sshListenAddress` | [SSH](ssh.md#yml) |
 | `ufwAppProfiles`, `ufwTrustedInterfaces` | [Firewall](firewall.md#yml) |
 | `kernel` | [Kernel](kernel.md#yml) |
 | `enableAutoUpdates`, `enableUfwSshPolicy` | [Run All](run-all.md#yml) |

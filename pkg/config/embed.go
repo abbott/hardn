@@ -28,7 +28,6 @@ sshPort: 22                       # SSH port (this is the authoritative SSH port
 
 permitRootLogin: "no"             # Root's SSH login, which Run All sets: "no", "prohibit-password" (key only),
                                   # "forced-commands-only", or "yes" to leave it alone
-sshConfigFile: "/etc/ssh/sshd_config.d/hardn.conf"  # SSH config file location
 # The address sshd listens on, or a list of them. Left out: sshd's stay as they are.
 # "0.0.0.0" alone is IPv4 only.
 # sshListenAddress: "192.0.2.10"

@@ -61,7 +61,6 @@ type Options struct {
 	Getenv func(string) string
 	// Config is hardn.yml as loaded: its sshPort the port form's default,
 	// where sshd does not listen on it already (decision 9 (a)), and its
-	// sshConfigFile the old file Move old settings moves; its
 	// sshAllowedUsers and sshListenAddress, which Allowed users and Listen
 	// address offer and save. Nil has none.
 	Config *config.Config
@@ -154,7 +153,7 @@ type reading struct {
 // account's keys (sshkeys.Read) in the files the sshd -T just read names, for
 // the SSH keys item: Can't read where sshd's settings are not read.
 func (r *runner) read(ctx context.Context) reading {
-	rd, err := sshchange.Read(ctx, r.o.System, r.o.Facts, r.o.Config, r.o.Session, r.o.Getenv)
+	rd, err := sshchange.Read(ctx, r.o.System, r.o.Facts, r.o.Session, r.o.Getenv)
 	h := reading{Reading: rd, err: err}
 	h.status, h.checked = statusRows(ctx, r.o.System, r.o.Facts)
 	h.keys = sshkeys.View(sshkeys.Read(ctx, r.o.System, func(context.Context) (sshctl.KeySettings, error) {

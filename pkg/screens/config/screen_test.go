@@ -161,7 +161,7 @@ func TestNoFile(t *testing.T) {
 		}
 		for _, l := range strings.Split(p.out, "\n") {
 			if rest, ok := strings.CutPrefix(l, "   -  "); ok && !strings.HasSuffix(l, "(default)") &&
-				!slices.ContainsFunc([]string{"Path", "From", "hardn is using", "Start hardn again", "sshConfigFile"}, func(k string) bool { return strings.HasPrefix(rest, k) }) {
+				!slices.ContainsFunc([]string{"Path", "From", "hardn is using", "Start hardn again"}, func(k string) bool { return strings.HasPrefix(rest, k) }) {
 				t.Errorf("%s: a row that is no default: %q", tt.name, l)
 			}
 		}
@@ -214,15 +214,12 @@ func TestDefaultsMarked(t *testing.T) {
 }
 
 // TestLongValueKeepsItsNote: a value too wide to sit beside its key with its note
-// goes under the key, that row alone, the note whole: sshConfigFile's default, and
-// a missing file's long path; one too wide even there is cut ahead of the note.
+// goes under the key, that row alone, the note whole: a missing file's long
+// path; one too wide even there is cut ahead of the note. (A long default
+// is pkg/ui/screen's TestConfigRows.)
 func TestLongValueKeepsItsNote(t *testing.T) {
-	p := play(read(t, etc, typical), found(etc, config.FoundSearch), "0")
-	has(t, "sshConfigFile", p.out, "   -  sshAllowedUsers      None (default)\n   -  sshConfigFile\n      /etc/ssh/sshd_config.d/hardn.conf (default)\n")
-	set := play(read(t, etc, "sshConfigFile: /etc/ssh/sshd_config.d/hardn.conf\n"), found(etc, config.FoundSearch), "0")
-	has(t, "sshConfigFile set", set.out, "   -  sshConfigFile        /etc/ssh/sshd_config.d/hardn.conf\n")
 	long := "/home/george/" + strings.Repeat("deep/", 12) + "hardn.yml"
-	p = play(config.DefaultConfig(), config.Found{Path: long, By: config.FoundEnv}, "0")
+	p := play(config.DefaultConfig(), config.Found{Path: long, By: config.FoundEnv}, "0")
 	has(t, "a long missing path", p.out, "  [ ] Path\n      /home/george/deep/deep/deep/deep/deep/deep/de... not found\n")
 	uitest.AssertFits(t, p.out, 80)
 }

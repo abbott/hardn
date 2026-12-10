@@ -28,7 +28,7 @@ import (
 // read is Read on v, as the screen reads it.
 func read(t *testing.T, v *vm, getenv func(string) string) sshchange.Reading {
 	t.Helper()
-	r, err := sshchange.Read(context.Background(), v.sys(), v.facts, &config.Config{}, v.session, getenv)
+	r, err := sshchange.Read(context.Background(), v.sys(), v.facts, v.session, getenv)
 	if err != nil {
 		t.Fatal(err)
 	}

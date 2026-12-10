@@ -24,10 +24,9 @@ import (
 func setupMigrate(fs *flag.FlagSet) func(context.Context, *driver) error {
 	o := lockoutFlags(fs)
 	apply := fs.Bool("apply", false, "carry the migration out under confirm-or-revert (without it: plan and check only)")
-	configFile := fs.String("config-file", "", "the sshConfigFile a v0.3.x hardn.yml named, if any")
 	return func(ctx context.Context, d *driver) error {
 		o.planOnly = o.planOnly || !*apply
-		return d.lockoutCommand(ctx, o, func(b base) (lockout, error) { return d.planMigrate(ctx, b, *configFile) })
+		return d.lockoutCommand(ctx, o, func(b base) (lockout, error) { return d.planMigrate(ctx, b) })
 	}
 }
 
@@ -44,9 +43,9 @@ func setupMigrate(fs *flag.FlagSet) func(context.Context, *driver) error {
 // never in effect, D9) is refused before anything changes; and a listener
 // change is refused where what is configured is not what is bound
 // (inEffect).
-func (d *driver) planMigrate(ctx context.Context, b base, configFile string) (lockout, error) {
+func (d *driver) planMigrate(ctx context.Context, b base) (lockout, error) {
 	lc := lockout{base: b, summary: "legacy hardn SSH files migrated into 00-hardn.conf"}
-	found, err := migrate.Find(ctx, d.sys, migrate.FindRequest{ConfigFile: configFile})
+	found, err := migrate.Find(ctx, d.sys)
 	if err != nil {
 		return lc, err
 	}

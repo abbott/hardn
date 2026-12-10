@@ -298,7 +298,7 @@ var configEdits = []struct {
 	name, mock, note string
 	lines            []string
 }{
-	{"edit", "etc", "Edit a setting: the keys Configuration edits, numbered, each with its value. The keys another screen saves, and dryRun and sshConfigFile, are not here.", []string{"1"}},
+	{"edit", "etc", "Edit a setting: the keys Configuration edits, numbered, each with its value. The keys another screen saves, and dryRun, are not here.", []string{"1"}},
 	{"edit-port", "etc", "sshPort: 99999 refused under the field and asked again; then the save's plan, the line that changes, and the question.", []string{"1", "2", "99999", "2022"}},
 	{"edit-rootlogin", "etc", "permitRootLogin: typed, one of sshd's four values. Another is refused under the field and asked again; then the plan.", []string{"1", "3", "without-password", "prohibit-password"}},
 	{"edit-yesno", "etc", "A yes/no key: nothing typed. The plan with the key turned over, and the question naming the value.", []string{"1", editItem("kernel")}},

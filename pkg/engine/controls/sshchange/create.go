@@ -80,7 +80,7 @@ func (c Create) Plan(ctx context.Context, sys host.System, in engine.Input) ([]e
 	// sshd's settings alone (readSettings): an added name closes no way
 	// in, so the session, the admins and the firewall are not read.
 	r := Reading{Facts: in.Facts, Session: in.Session}
-	r.readSettings(ctx, sys, in.Config)
+	r.readSettings(ctx, sys)
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
@@ -235,7 +235,7 @@ type LoginUsers struct {
 // sets AllowUsers and PermitRootLogin (prohibit-password on Proxmox VE),
 // with one reload and one check of sshd -T.
 func (c LoginUsers) Plan(ctx context.Context, sys host.System, in engine.Input) ([]engine.Change, error) {
-	r, err := Read(ctx, sys, in.Facts, in.Config, in.Session, c.Getenv)
+	r, err := Read(ctx, sys, in.Facts, in.Session, c.Getenv)
 	if err != nil {
 		return nil, err
 	}

@@ -64,9 +64,8 @@ type Config struct {
 	Nameservers []string `yaml:"nameservers"`
 
 	// SSH Configuration
-	SshPort         int    `yaml:"sshPort"`
-	PermitRootLogin bool   `yaml:"permitRootLogin"`
-	SshConfigFile   string `yaml:"sshConfigFile"`
+	SshPort         int  `yaml:"sshPort"`
+	PermitRootLogin bool `yaml:"permitRootLogin"`
 	// SshAllowedUsers are the accounts sshd lets log in: hardn's one
 	// AllowUsers line (allowedusers.go). None, the default: no line,
 	// anyone. The SSH screen's Allowed users saves it. Not written when
@@ -150,7 +149,6 @@ func DefaultConfig() *Config {
 		// SSH Configuration
 		SshPort:         22,
 		PermitRootLogin: false,
-		SshConfigFile:   "/etc/ssh/sshd_config.d/hardn.conf",
 
 		// User Configuration
 		Users:   Users{},

@@ -7,14 +7,14 @@ import (
 	sshscreen "github.com/abbott/hardn/pkg/screens/ssh"
 )
 
-// TestMigrateConfigFile: Move old settings plans hardn.yml's sshConfigFile
-// too, a v0.3.x drop-in at a path of its own: its lines go into
-// 00-hardn.conf.
+// TestMigrateConfigFile: sshConfigFile is retired, so a v0.3.x drop-in at
+// the path it names is not an old file of hardn's: hardn.yml still loads,
+// and Move old settings is not offered for it.
 func TestMigrateConfigFile(t *testing.T) {
 	h := ready(t, "debian13").sshFile(sshd.DropInDir+"/site-hardn.conf", "# SSH configuration managed by Hardn\nPasswordAuthentication no\n", 0o644)
 	cfg := loadYML(t, h, "sshConfigFile: /etc/ssh/sshd_config.d/site-hardn.conf\n")
-	p := playWith(h, true, func(o *sshscreen.Options) { o.Config = cfg }, "4", "0")
-	if p.err != nil || p.unread != 0 || !shows(p.out, "From /etc/ssh/sshd_config.d/site-hardn.conf:") || !shows(p.out, planned) {
+	p := playWith(h, true, func(o *sshscreen.Options) { o.Config = cfg }, "0")
+	if p.err != nil || p.unread != 0 || !shows(p.out, "SSH Configuration") || shows(p.out, "Move old settings") {
 		t.Errorf("Move old settings with sshConfigFile: Run = %v:\n%s", p.err, p.out)
 	}
 }

@@ -437,7 +437,7 @@ func (c Listen) Plan(ctx context.Context, sys host.System, in engine.Input) ([]e
 	if len(c.To) == 0 {
 		return nil, engine.ErrNotMigrated
 	}
-	r, err := Read(ctx, sys, in.Facts, in.Config, in.Session, nil)
+	r, err := Read(ctx, sys, in.Facts, in.Session, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -556,7 +556,7 @@ func (c OneWrite) Plan(ctx context.Context, sys host.System, in engine.Input) ([
 	case c.Users != nil:
 		getenv = c.Users.Getenv
 	}
-	r, err := Read(ctx, sys, in.Facts, in.Config, in.Session, getenv)
+	r, err := Read(ctx, sys, in.Facts, in.Session, getenv)
 	if err != nil {
 		return nil, err
 	}
