@@ -491,7 +491,7 @@ $dl/v0.4.0/$asset"
 	expect_err_starts_blank no
 	expect_blank_end "$cdir/err"
 	expect_err "run it as root"
-	expect_err "curl -fsSL https://raw.githubusercontent.com/abbott/hardn/main/install.sh | sudo sh"
+	expect_err "curl -fsSL https://hardn.sh/install.sh | sudo sh"
 	! grep -qF doas "$cdir/err" || fail "stderr names doas with sudo on PATH"
 	expect_no_download
 	new_case "not root, doas alone"

@@ -2,8 +2,8 @@
 # Install hardn: download this machine's binary from a hardn release, check it,
 # and install it as /usr/local/bin/hardn.
 #
-#   curl -fsSL https://raw.githubusercontent.com/abbott/hardn/main/install.sh | sudo sh
-#   curl -fsSL https://raw.githubusercontent.com/abbott/hardn/main/install.sh | sudo env HARDN_VERSION=0.4.0 sh
+#   curl -fsSL https://hardn.sh/install.sh | sudo sh
+#   curl -fsSL https://hardn.sh/install.sh | sudo env HARDN_VERSION=0.4.0 sh
 #
 # Fails closed: any step that fails stops the script and installs nothing.
 #   1. The platform: Linux x86_64, Linux aarch64 or arm64, Darwin x86_64 or
@@ -46,7 +46,7 @@ set -eu
 
 REPO=abbott/hardn
 SIGNER_WORKFLOW=https://github.com/abbott/hardn/.github/workflows/build.yml
-SCRIPT_URL=https://raw.githubusercontent.com/abbott/hardn/main/install.sh
+SCRIPT_URL=https://hardn.sh/install.sh
 
 tmp=
 staged=
