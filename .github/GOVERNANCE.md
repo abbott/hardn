@@ -30,6 +30,15 @@ Decisions are made in this order:
 2. The maintainer implements accepted changes according to priority and available time
 3. For significant changes that affect the user experience, the maintainer may seek community feedback through GitHub issues
 
+## AI Agent
+
+The maintainer works on hardn with an AI agent, Claude Fable 5.2 from Anthropic.
+
+- **Writes**: the agent writes code and documentation with the maintainer, who reads every change.
+- **Reviews**: the agent reviews every contribution. The maintainer reviews it too, and approves it.
+- **Tests**: before a release, the agent and the maintainer each run host tests on virtual machines. The release notes name them.
+- **Decides nothing**: the roadmap, what is accepted and when to release are the maintainer's. Only the maintainer pushes a release's tag.
+
 ## Contributing
 
 Contributions from the community are welcome. All contributions are subject to review and approval by the maintainer. Contributors should note:
