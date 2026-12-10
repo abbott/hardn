@@ -100,6 +100,13 @@ type Options struct {
 	// then draws below the warning, where it would clear the screen and
 	// lose it.
 	Warned bool
+	// Journal are the change journal's notices, drawn on every pass
+	// (screen.MainMenu.Journal). JournalShown, where set, is called once the
+	// main menu with them is written and before its prompt, on each pass
+	// (nav.Screen.Drawn), for the caller to clear a notice a person has now
+	// seen.
+	Journal      []screen.Alert
+	JournalShown func()
 
 	// Input returns the line reader the main menu asks through: the one
 	// every prompt shares (prompt.Stdin).
@@ -184,6 +191,7 @@ func (o Options) pass(ctx context.Context) error {
 		return err
 	}
 	vm.Heading, vm.Mode, vm.Prompt = mainHeading, o.mode(), mainPrompt
+	vm.Journal = o.Journal
 	if o.Release != nil {
 		vm.Release = o.Release(ctx)
 	}
@@ -192,6 +200,9 @@ func (o Options) pass(ctx context.Context) error {
 	}
 	p := nav.Prompter{Ctx: component.NewCtx(env), In: o.Input(), Out: env.Writer(o.out())}
 	drawn := vm.Screen(p.Ctx, o.items())
+	if len(o.Journal) > 0 {
+		drawn.Drawn = o.JournalShown
+	}
 	return p.Run(func() nav.Screen { return drawn })
 }
 

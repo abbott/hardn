@@ -141,6 +141,12 @@ type MainMenu struct {
 	// (component.StatusRow.Info; the maintainer, 2026-11-14). With no row
 	// it is left out with its gap.
 	Info component.StatusList
+	// Journal are the change journal's notices, such as a change the revert
+	// timer rolled back, each drawn as Alert is, before it; none for none.
+	// hardn also writes them on stderr at start, where the main menu's
+	// clear takes them; here they stay on screen above the prompt, on every
+	// pass, whatever the terminal's height.
+	Journal []Alert
 	// Alert is a fact the main menu raises between the status rows and the
 	// Divider, nil for none (Alert).
 	Alert *Alert
@@ -217,17 +223,21 @@ func (vm MainMenu) above(c component.Ctx, short bool) string {
 
 // blocks renders the blocks above the menu heading, which the status
 // model fills: the full form's Header, ContextBar, HostBlock,
-// RiskSummary, StatusList, Info, Alert, Notice and Divider, or, when short
-// is set, the compact form's ContextBar, HostBlock, the RiskSummary and
-// StatusList as one group, Info, the Alert and the Notice. The Alert's route is
-// vm.Menu's item.
+// RiskSummary, StatusList, Info, the Journal's notices, Alert, Notice and
+// Divider, or, when short is set, the compact form's ContextBar, HostBlock,
+// the RiskSummary and StatusList as one group, Info, the Journal's notices,
+// the Alert and the Notice. The Alert's route is vm.Menu's item.
 func (vm MainMenu) blocks(c component.Ctx, short bool) []string {
-	alert, notice := vm.Alert.render(c, vm.Menu), vm.Notice.render(c, vm.Menu)
-	if short {
-		return []string{vm.Context.Render(c), vm.Host.Render(c), stack(vm.Risk.Render(c), vm.Status.Render(c)), vm.Info.Render(c), alert, notice}
+	var facts []string
+	for _, j := range vm.Journal {
+		facts = append(facts, j.render(c, vm.Menu))
 	}
-	return []string{vm.Release.header(vm.Header).Render(c), vm.Context.Render(c), vm.Host.Render(c), vm.Risk.Render(c), vm.Status.Render(c), vm.Info.Render(c),
-		alert, notice, component.Divider{}.Render(c)}
+	facts = append(facts, vm.Alert.render(c, vm.Menu), vm.Notice.render(c, vm.Menu))
+	if short {
+		return append([]string{vm.Context.Render(c), vm.Host.Render(c), stack(vm.Risk.Render(c), vm.Status.Render(c)), vm.Info.Render(c)}, facts...)
+	}
+	out := []string{vm.Release.header(vm.Header).Render(c), vm.Context.Render(c), vm.Host.Render(c), vm.Risk.Render(c), vm.Status.Render(c), vm.Info.Render(c)}
+	return append(append(out, facts...), component.Divider{}.Render(c))
 }
 
 // The main menu's items' words that differ by host (the maintainer,

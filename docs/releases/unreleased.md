@@ -15,3 +15,4 @@
 
 - **A port Docker publishes said Unknown, or Blocked for a swarm service, though anyone could reach it.** It now says Not filtered, as a warning, with `docker-proxy` or `dockerd`. Where Docker's `DOCKER-USER` chain has rules, it says Unknown, now with the program.
 - **Turning ufw on no longer lists Docker's published ports as ones it would block.** Docker sends them to the container before ufw's rules.
+- **The warning that a change was rolled back came back on every start of `sudo hardn`.** It now shows in the main menu, above the options, and is cleared once the main menu has drawn it on a terminal. The other change notices, such as a change waiting for confirmation, show there too, for as long as they apply.
