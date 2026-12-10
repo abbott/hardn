@@ -49,7 +49,7 @@ func (r *runner) usersScreen(ctx context.Context) error {
 // drawUsers reads the host and returns the Allowed Users screen, its items
 // bound.
 func (r *runner) drawUsers(ctx context.Context) nav.Screen {
-	rd, err := sshchange.Read(ctx, r.o.System, r.o.Facts, r.o.Config, r.o.Session, r.o.Getenv)
+	rd, err := sshchange.Read(ctx, r.o.System, r.o.Facts, r.o.Session, r.o.Getenv)
 	h := reading{Reading: rd, err: err}
 	view := usersView(ctx, r.o.System, h, r.cfg)
 	sub := view.SubMenu()
@@ -165,7 +165,7 @@ func (r *runner) users(c sshchange.Users, cfg *config.Config) engine.Control {
 // (sshchange.Reading.UsersNext). A reading or a refusal that fails here
 // gives the words of the change as asked; the plan, made next, says why.
 func (r *runner) usersWords(ctx context.Context, c sshchange.Users) screen.SSHChange {
-	rd, _ := sshchange.Read(ctx, r.o.System, r.o.Facts, r.o.Config, r.o.Session, r.o.Getenv)
+	rd, _ := sshchange.Read(ctx, r.o.System, r.o.Facts, r.o.Session, r.o.Getenv)
 	c.Getenv = r.o.Getenv
 	u, _ := rd.UsersNext(ctx, r.o.System, c)
 	kind := screen.SSHUsersFromFile

@@ -716,7 +716,7 @@ func (r Reading) rootLogin(ctx context.Context, in Input, a Ask, rw *Row) {
 	if rw.Kind != AsAsked || !ok {
 		return
 	}
-	sr, err := sshchange.Read(ctx, in.System, in.Facts, in.Config, in.Session, in.Getenv)
+	sr, err := sshchange.Read(ctx, in.System, in.Facts, in.Session, in.Getenv)
 	if err != nil || sr.EffErr != nil {
 		return
 	}
@@ -748,7 +748,7 @@ func (r Reading) listen(ctx context.Context, in Input, a Ask, rw *Row) {
 	if rw.Kind != AsAsked || !ok {
 		return
 	}
-	sr, err := sshchange.Read(ctx, in.System, in.Facts, in.Config, in.Session, in.Getenv)
+	sr, err := sshchange.Read(ctx, in.System, in.Facts, in.Session, in.Getenv)
 	if err != nil {
 		return
 	}
@@ -842,7 +842,7 @@ func (r Reading) allowed(ctx context.Context, in Input, a Ask, rw *Row) {
 	if rw.Kind != Planned && rw.Kind != AsAsked {
 		return
 	}
-	sr, err := sshchange.Read(ctx, in.System, in.Facts, in.Config, in.Session, in.Getenv)
+	sr, err := sshchange.Read(ctx, in.System, in.Facts, in.Session, in.Getenv)
 	if err != nil {
 		return
 	}
@@ -889,7 +889,7 @@ func refused(rw *Row, err error) {
 // (sshd -T's error, the reading's EffErr; no host keys in the words of
 // SSH Login's refusal, steps.NoHostKeys).
 func (r Reading) port(ctx context.Context, in Input, want uint16, rw *Row) {
-	sr, err := sshchange.Read(ctx, in.System, in.Facts, in.Config, in.Session, in.Getenv)
+	sr, err := sshchange.Read(ctx, in.System, in.Facts, in.Session, in.Getenv)
 	if err == nil {
 		err = steps.NoHostKeys(in.Facts, sr.ServerWorld, sr.EffErr)
 	}

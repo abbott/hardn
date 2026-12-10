@@ -18,7 +18,7 @@ import (
 func plan(t *testing.T, sc scenario) (*testHost, Plan, error) {
 	t.Helper()
 	h := newHost(t, sc.files)
-	f, err := Find(context.Background(), h, FindRequest{ConfigFile: sc.configFile})
+	f, err := Find(context.Background(), h)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -36,18 +36,14 @@ func opKinds(p Plan) []string {
 
 // scenario is a host shape the migration meets, with the files it gives.
 type scenario struct {
-	name       string
-	files      map[string]string
-	configFile string
-	desired    []Directive
-	ssh        detect.SSH
-	platform   detect.Platform
-	socket     string // systemctl show -p Listen ssh.socket's output
-	ops        []string
+	name     string
+	files    map[string]string
+	desired  []Directive
+	ssh      detect.SSH
+	platform detect.Platform
+	socket   string // systemctl show -p Listen ssh.socket's output
+	ops      []string
 }
-
-// customConf is a v0.3.x sshConfigFile other than its default.
-const customConf = sshd.DropInDir + "/10-site-hardn.conf"
 
 // The ssh.socket a v0.3.x listen.conf gives once a daemon-reload or a
 // reboot has read it, and the stock one it had before.
@@ -59,35 +55,32 @@ const (
 func scenarios(t *testing.T) []scenario {
 	manage, listen := fixture(t, "v032-manage.conf"), fixture(t, "v032-listen.conf")
 	return []scenario{
-		{name: "v032-ubuntu", ssh: socketGen, platform: ubuntu2604, configFile: ManageConf, socket: socket2020,
+		{name: "v032-ubuntu", ssh: socketGen, platform: ubuntu2604, socket: socket2020,
 			files: map[string]string{sshd.MainConfig: stockMain, sshd.DropInDir + "/50-cloud-init.conf": cloudInit, ManageConf: manage, ListenConf: listen},
 			ops:   []string{"write " + sshd.HardnDropIn, "remove " + ManageConf, "remove-socket-drop-in " + ListenConf}},
 		// v0.3.x never ran daemon-reload after writing listen.conf
 		// (side-effects.md D9): until a reboot the socket keeps port 22.
-		{name: "v032-ubuntu-unreloaded", ssh: socketGen, platform: ubuntu2604, configFile: ManageConf, socket: socket22,
+		{name: "v032-ubuntu-unreloaded", ssh: socketGen, platform: ubuntu2604, socket: socket22,
 			files: map[string]string{sshd.MainConfig: stockMain, sshd.DropInDir + "/50-cloud-init.conf": cloudInit, ManageConf: manage, ListenConf: listen},
 			ops:   []string{"write " + sshd.HardnDropIn, "remove " + ManageConf, "remove-socket-drop-in " + ListenConf}},
-		{name: "upgraded-ubuntu", ssh: socketGen, platform: ubuntu2604, configFile: HardnConf, socket: socket2020,
+		{name: "upgraded-ubuntu", ssh: socketGen, platform: ubuntu2604, socket: socket2020,
 			files: map[string]string{sshd.MainConfig: stockMain, sshd.DropInDir + "/50-cloud-init.conf": cloudInit, ManageConf: manage,
 				HardnConf: fixture(t, "main-hardn-r.conf"), ListenConf: listen},
 			ops: []string{"write " + sshd.HardnDropIn, "remove " + ManageConf, "remove " + HardnConf, "remove-socket-drop-in " + ListenConf}},
 		{name: "main-c-debian", ssh: service, platform: debian13,
 			files: map[string]string{sshd.MainConfig: stockMain, HardnConf: fixture(t, "main-hardn-c.conf")},
 			ops:   []string{"write " + sshd.HardnDropIn, "remove " + HardnConf}},
-		{name: "v032-debian", ssh: service, platform: debian13, configFile: ManageConf,
+		{name: "v032-debian", ssh: service, platform: debian13,
 			files: map[string]string{sshd.MainConfig: stockMain, ManageConf: manage, ListenConf: listen},
 			ops:   []string{"write " + sshd.HardnDropIn, "remove " + ManageConf, "remove-socket-drop-in " + ListenConf}},
-		{name: "custom-debian", ssh: service, platform: debian13, configFile: customConf,
-			files: map[string]string{sshd.MainConfig: stockMain, customConf: manage, ListenConf: listen},
-			ops:   []string{"write " + sshd.HardnDropIn, "remove " + customConf, "remove-socket-drop-in " + ListenConf}},
 		{name: "listen-only-ubuntu", ssh: socketGen, platform: ubuntu2604, socket: socket2020,
 			files: map[string]string{sshd.MainConfig: stockMain, ListenConf: listen},
 			ops:   []string{"write " + sshd.HardnDropIn, "remove-socket-drop-in " + ListenConf}},
-		{name: "desired-ubuntu", ssh: socketGen, platform: ubuntu2604, configFile: ManageConf, socket: socket2020,
+		{name: "desired-ubuntu", ssh: socketGen, platform: ubuntu2604, socket: socket2020,
 			desired: []Directive{{"PermitRootLogin", []string{"prohibit-password"}}, {"AuthorizedKeysFile", []string{".ssh/authorized_keys"}}, {"Banner", []string{"/etc/issue net"}}},
 			files:   map[string]string{sshd.MainConfig: stockMain, sshd.DropInDir + "/50-cloud-init.conf": cloudInit, ManageConf: manage, ListenConf: listen},
 			ops:     []string{"write " + sshd.HardnDropIn, "remove " + ManageConf, "remove-socket-drop-in " + ListenConf}},
-		{name: "kept-00-hardn", ssh: service, platform: debian13, configFile: ManageConf,
+		{name: "kept-00-hardn", ssh: service, platform: debian13,
 			files: map[string]string{sshd.MainConfig: stockMain, ManageConf: manage, sshd.HardnDropIn: "# Managed by hardn.\nPort 2020\nPermitRootLogin prohibit-password\n"},
 			ops:   []string{"write " + sshd.HardnDropIn, "remove " + ManageConf}},
 		{name: "v032-alpine", ssh: openrc, platform: alpine324,
@@ -235,7 +228,7 @@ func TestPlanForNeedsSocket(t *testing.T) {
 			if tt.site != "" {
 				h.AddFile(sshd.DropInDir+"/20-site.conf", []byte(tt.site), 0o644, 0, 0)
 			}
-			f, err := Find(context.Background(), h, FindRequest{ConfigFile: sc.configFile})
+			f, err := Find(context.Background(), h)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -366,7 +359,7 @@ func TestPlanForAlpineRestore(t *testing.T) {
 	}
 
 	h = newHost(t, named(t, "v032-alpine").files)
-	f, err := Find(context.Background(), h, FindRequest{})
+	f, err := Find(context.Background(), h)
 	if err != nil {
 		t.Fatal(err)
 	}

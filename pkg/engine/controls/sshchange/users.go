@@ -486,7 +486,7 @@ func (c Users) Plan(ctx context.Context, sys host.System, in engine.Input) ([]en
 	if c.Action == UsersNone {
 		return nil, engine.ErrNotMigrated
 	}
-	r, err := Read(ctx, sys, in.Facts, in.Config, in.Session, c.Getenv)
+	r, err := Read(ctx, sys, in.Facts, in.Session, c.Getenv)
 	if err != nil {
 		return nil, err
 	}

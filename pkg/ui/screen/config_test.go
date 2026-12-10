@@ -15,7 +15,7 @@ func configValues() map[string]ConfigValue {
 		v[k] = ConfigValue{Text: "false"}
 	}
 	v["users"] = ConfigValue{Text: "george (1 key)", Set: true}
-	v["sshConfigFile"] = ConfigValue{}
+	v["backupPath"] = ConfigValue{}
 	return v
 }
 
@@ -83,8 +83,8 @@ func TestConfigRows(t *testing.T) {
 	// A default too wide to sit beside its key keeps its note, under the key.
 	long := c
 	long.Values = configValues()
-	long.Values["sshConfigFile"] = ConfigValue{Text: "/etc/ssh/sshd_config.d/hardn.conf"}
-	if out := strings.Join(drawn(long.SubMenu().Render(plainAt(24, false))), "\n"); !strings.Contains(out, "   -  sshConfigFile\n      /etc/ssh/sshd_config.d/hardn.conf (default)\n") {
+	long.Values["backupPath"] = ConfigValue{Text: "/srv/backups/hardn/george/daily/snapshots/kept"}
+	if out := strings.Join(drawn(long.SubMenu().Render(plainAt(24, false))), "\n"); !strings.Contains(out, "   -  backupPath\n      /srv/backups/hardn/george/daily/snapshots/kept (default)\n") {
 		t.Errorf("a long default lost its note:\n%s", out)
 	}
 	c.Unused = []ConfigUnused{{Key: "enableLynis", Value: "true"}, {Key: "ufwAllowedPorts"}}

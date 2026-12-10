@@ -93,7 +93,7 @@ func withSSHScreen(m mainmenu.Options, c *config.Config) mainmenu.Options {
 // options hold, as runFirewallScreen gives it, so that the screen and the
 // engine never disagree on how hardn's user logged in; c, the
 // configuration the main menu holds, whose sshPort is the port form's
-// default and sshConfigFile Move old settings' file alone, and which no
+// default, and which no
 // change saves (gallery-ssh.md §5, decision 9 (a)); a dry run when c says
 // so as the item is chosen, every change then stopping at its plan. Each
 // change's run is a record of the audit log (Options.Ran, auditRan). Each

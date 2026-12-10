@@ -39,7 +39,9 @@ type retiredKey struct {
 // origin/main's LogsConfig as its save wrote it; and since
 // next/sudo-password-opt-in, sudoNoPassword, which adminNoPassword
 // replaces: its old default, true, is in every file a save wrote, so it is
-// never taken for the opt-in. Config has no field for
+// never taken for the opt-in; and since next/ssh-config-file,
+// sshConfigFile, which never set where hardn writes (00-hardn.conf, fixed)
+// and only named a v0.3.x drop-in for Move old settings. Config has no field for
 // them (_internal/docs/engineering/engine/legacy-left.md §2, step 8). A file that sets one
 // still loads, and is told so (Retired); a save edits only the keys it
 // changes (Save, Edit), so the file keeps it.
@@ -58,6 +60,7 @@ var retired = []retiredKey{
 	{name: "tz", kind: retiredText}, {name: "pythonUnbuffered", kind: retiredText, text: "1"},
 	{name: "logsconfig", kind: retiredLogs, text: defaultLogFile},
 	{name: "sudoNoPassword", kind: retiredOn},
+	{name: "sshConfigFile", kind: retiredText, text: "/etc/ssh/sshd_config.d/hardn.conf"},
 }
 
 // Retired returns the keys of retired that the file c was read from sets

@@ -72,7 +72,6 @@ Files an earlier hardn wrote, and what hardn does with each now.
 | File | Written by | What hardn does now |
 |---|---|---|
 | `/etc/ssh/sshd_config.d/manage.conf` | v0.3.x | `2) SSH`, Move old settings moves the lines sshd uses into `00-hardn.conf`, then removes the file |
-| a `.conf` file in `/etc/ssh/sshd_config.d` that `sshConfigFile` names | v0.3.x | the same |
 | `/etc/ssh/sshd_config.d/hardn.conf` | unreleased builds after v0.3.2 | the same |
 | `/etc/systemd/system/ssh.socket.d/listen.conf` | v0.3.x | Move old settings removes it, and where `ssh.socket` listens moves its port into `00-hardn.conf` first. It stays where `ssh.socket` takes its port from it |
 | `/etc/ssh/sshd_config`, written whole | v0.3.x and the unreleased builds, on Alpine | Move old settings restores Alpine's stock layout, with hardn's lines in `00-hardn.conf`. Left where it has an `Include` now |

@@ -17,8 +17,7 @@ import (
 )
 
 // PlanMigration plans the migration of hardn's legacy SSH files into
-// 00-hardn.conf (sshd-migrate.md §6, decision §3.17): migrate.Find with
-// configFile (the loaded hardn.yml's sshConfigFile, "" for none),
+// 00-hardn.conf (sshd-migrate.md §6, decision §3.17): migrate.Find,
 // migrate.PlanFor, migrate.Check (validation and the login-path comparison
 // over a copy in in.RunDir), the reload's plan, the rollback's reload
 // planned too (migrate.Plan.CheckRollback; the D9 host is a Refusal,
@@ -32,8 +31,8 @@ import (
 // (migrate.Options.Taken); the reload; and sshd -T after it, which must
 // show what Check showed of the copy. None when there is nothing to
 // migrate.
-func PlanMigration(ctx context.Context, sys host.System, in engine.Input, prefix, configFile string) ([]engine.Change, error) {
-	st, err := readSSH(ctx, sys, in, configFile)
+func PlanMigration(ctx context.Context, sys host.System, in engine.Input, prefix string) ([]engine.Change, error) {
+	st, err := readSSH(ctx, sys, in)
 	if err != nil {
 		return nil, err
 	}

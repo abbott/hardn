@@ -205,7 +205,7 @@ func (r *runner) upgrade(ctx context.Context, h reading) error {
 // then its plan from a fresh reading, the ports sshd has held until
 // confirmed, of lockout risk.
 func (r *runner) port(ctx context.Context, _ reading) error {
-	rd, err := sshchange.Read(ctx, r.o.System, r.o.Facts, r.o.Config, r.o.Session, r.o.Getenv)
+	rd, err := sshchange.Read(ctx, r.o.System, r.o.Facts, r.o.Session, r.o.Getenv)
 	if err != nil {
 		return err
 	}
@@ -252,6 +252,6 @@ func (r *runner) port(ctx context.Context, _ reading) error {
 // (sshchange.Migrate).
 func (r *runner) migrate(ctx context.Context, h reading) error {
 	return r.change(ctx, true, screen.SSHMigrateChange(oldNames(h)), nil, func() engine.Control {
-		return sshchange.Migrate{ConfigFile: r.cfg.SshConfigFile}
+		return sshchange.Migrate{}
 	})
 }

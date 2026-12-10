@@ -10,7 +10,6 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/abbott/hardn/pkg/config"
 	"github.com/abbott/hardn/pkg/engine"
 	"github.com/abbott/hardn/pkg/engine/controls/ssh"
 	"github.com/abbott/hardn/pkg/engine/controls/users"
@@ -444,7 +443,7 @@ func (c Root) Plan(ctx context.Context, sys host.System, in engine.Input) ([]eng
 	if err := c.valid(); err != nil {
 		return nil, err
 	}
-	r, err := Read(ctx, sys, in.Facts, in.Config, in.Session, c.Getenv)
+	r, err := Read(ctx, sys, in.Facts, in.Session, c.Getenv)
 	if err != nil {
 		return nil, err
 	}
@@ -485,7 +484,7 @@ func (c Disallow) Plan(ctx context.Context, sys host.System, in engine.Input) ([
 	if err := c.valid(); err != nil {
 		return nil, err
 	}
-	r, err := Read(ctx, sys, in.Facts, in.Config, in.Session, c.Getenv)
+	r, err := Read(ctx, sys, in.Facts, in.Session, c.Getenv)
 	if err != nil {
 		return nil, err
 	}
@@ -543,7 +542,7 @@ func (c Auth) Plan(ctx context.Context, sys host.System, in engine.Input) ([]eng
 	default:
 		return nil, fmt.Errorf("sshchange: auth action %d: %w", c.Action, fs.ErrInvalid)
 	}
-	r, err := Read(ctx, sys, in.Facts, in.Config, in.Session, c.Getenv)
+	r, err := Read(ctx, sys, in.Facts, in.Session, c.Getenv)
 	if err != nil {
 		return nil, err
 	}
@@ -580,7 +579,7 @@ func (c Port) Plan(ctx context.Context, sys host.System, in engine.Input) ([]eng
 	if c.To == 0 {
 		return nil, engine.ErrNotMigrated
 	}
-	r, err := Read(ctx, sys, in.Facts, in.Config, in.Session, nil)
+	r, err := Read(ctx, sys, in.Facts, in.Session, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -591,11 +590,9 @@ func (c Port) Plan(ctx context.Context, sys host.System, in engine.Input) ([]eng
 }
 
 // Migrate moves hardn's old SSH files into 00-hardn.conf
-// (steps.PlanMigration), ConfigFile hardn.yml's sshConfigFile ("" for
-// none; in.Config's is not read). Its check is SSH Login's.
+// (steps.PlanMigration). Its check is SSH Login's.
 type Migrate struct {
 	ssh.Login
-	ConfigFile string
 }
 
 // ID is MigrateID.
@@ -608,12 +605,12 @@ func (Migrate) Title() string { return "Move old settings" }
 // or an Include not first, and plans the migration; nothing where there is
 // no old file. The D9 listen.conf is refused in the screen's words.
 func (c Migrate) Plan(ctx context.Context, sys host.System, in engine.Input) ([]engine.Change, error) {
-	r, err := Read(ctx, sys, in.Facts, &config.Config{SshConfigFile: c.ConfigFile}, in.Session, nil)
+	r, err := Read(ctx, sys, in.Facts, in.Session, nil)
 	if err != nil {
 		return nil, err
 	}
 	if err := r.common(true); err != nil {
 		return nil, err
 	}
-	return r.planned(steps.PlanMigration(ctx, sys, in, MigrateID, c.ConfigFile))
+	return r.planned(steps.PlanMigration(ctx, sys, in, MigrateID))
 }

@@ -8,8 +8,7 @@ $
 ␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mNote␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mProposed: no Figma frame. Edit a setting: the keys␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mConfiguration edits, numbered, each with its value. The keys␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156manother screen saves, and dryRun and sshConfigFile, are not␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mhere.␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156manother screen saves, and dryRun, are not here.␛[m$
 $
 ␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mEdit a setting␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
 $
@@ -38,8 +37,7 @@ $
 # Note$
 # Proposed: no Figma frame. Edit a setting: the keys$
 # Configuration edits, numbered, each with its value. The keys$
-# another screen saves, and dryRun and sshConfigFile, are not$
-# here.$
+# another screen saves, and dryRun, are not here.$
 $
 # Edit a setting ###############################################$
 $
@@ -68,8 +66,7 @@ $
 ␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mNote␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mProposed: no Figma frame. Edit a setting: the keys␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mConfiguration edits, numbered, each with its value. The␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mkeys another screen saves, and dryRun and sshConfigFile,␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mare not here.␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mkeys another screen saves, and dryRun, are not here.␛[m$
 $
 ␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mEdit a setting␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
 $
@@ -110,8 +107,7 @@ $
 ␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mNote␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mProposed: no Figma frame. Edit a setting: the keys␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mConfiguration edits, numbered, each with its value. The keys␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156manother screen saves, and dryRun and sshConfigFile, are not␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mhere.␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156manother screen saves, and dryRun, are not here.␛[m$
 $
 ␛[38;2;43;47;59m#␛[m ␛[1;38;2;192;196;216mEdit a setting␛[m ␛[38;2;43;47;59m###############################################␛[m$
 $

@@ -73,7 +73,7 @@ func read(ctx context.Context, sys host.System, f detect.Facts) (reading, error)
 	if err != nil {
 		return r, err
 	}
-	if r.files, err = migrate.Find(ctx, sys, migrate.FindRequest{}); err != nil {
+	if r.files, err = migrate.Find(ctx, sys); err != nil {
 		return r, fmt.Errorf("sshd's files: %w", err)
 	}
 	return r, nil

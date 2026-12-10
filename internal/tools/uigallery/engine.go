@@ -185,7 +185,7 @@ func ufwEnable() engine.Control {
 // (steps.PlanMigration).
 func migration() engine.Control {
 	return galleryControl{"ssh.migrate", "SSH files of hardn v0.3.x", func(ctx context.Context, sys host.System, in engine.Input) ([]engine.Change, error) {
-		return steps.PlanMigration(ctx, sys, in, "ssh.migrate", "")
+		return steps.PlanMigration(ctx, sys, in, "ssh.migrate")
 	}}
 }
 

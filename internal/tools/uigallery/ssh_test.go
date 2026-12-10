@@ -105,7 +105,7 @@ func TestSSHHosts(t *testing.T) {
 			t.Fatalf("%s: %v", sh.name, err)
 		}
 		sess, _ := revert.ReadSession(ctx, sys, sh.getenv, applyPID)
-		r, err := sshchange.Read(ctx, sys, f, nil, sess, sh.getenv)
+		r, err := sshchange.Read(ctx, sys, f, sess, sh.getenv)
 		want, ok := ports[sh.name]
 		if !ok {
 			want = "22"

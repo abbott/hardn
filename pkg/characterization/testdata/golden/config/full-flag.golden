@@ -4,7 +4,7 @@
 # Fixture: testdata/fixtures/config/full.yml, passed as explicit path (hardn -f <file>, cmd/hardn/main.go, Run's loadConfig)
 # FIXED: V3 (refactor plan slice 2b, next/s2b-mode): LoadConfig keeps dryRun from the file, and the session now runs in it unless -n/--dry-run is given, true or false (§3.19: cmd/hardn/main.go, config.Config.ResolveDryRun); origin/main overwrote it with the -n flag's value.
 # NOTE: The unknown key notAConfigKey is ignored without a warning.
-# NOTE: sshConfigFile is loaded but not read by FileSSHRepository (Run All's ConfigureSSH; the path hard-coded); main menu 2's Move old settings reads it.
+# NOTE: sshConfigFile is retired (next/ssh-config-file): Config has no field for it, and it warns where it names a path other than its old default.
 # Output: the loaded Config as JSON (Go field names), or the error with the temp dir shown as <tmp>.
 
 {
@@ -21,7 +21,6 @@
   ],
   "SshPort": 2020,
   "PermitRootLogin": false,
-  "SshConfigFile": "/etc/ssh/sshd_config.d/hardn.conf",
   "SshAllowedUsers": [
     "alice"
   ],

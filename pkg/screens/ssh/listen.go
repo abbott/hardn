@@ -73,7 +73,7 @@ func listenDefault(addrs []netip.Addr) string {
 // reading, of lockout risk, narrowing or widening; applied, hardn.yml's
 // sshListenAddress is saved, as Allowed users saves its key.
 func (r *runner) listen(ctx context.Context, _ reading) error {
-	rd, err := sshchange.Read(ctx, r.o.System, r.o.Facts, r.o.Config, r.o.Session, r.o.Getenv)
+	rd, err := sshchange.Read(ctx, r.o.System, r.o.Facts, r.o.Session, r.o.Getenv)
 	if err != nil {
 		return err
 	}

@@ -227,7 +227,7 @@ type sshState struct {
 // readSSH reads sshd's installed configuration and hardn's legacy files.
 // sshd -T failing for a missing /run/sshd is a Refusal (CodeNoRunDir), for
 // want of a host key another (CodeNoHostKeys).
-func readSSH(ctx context.Context, sys host.System, in engine.Input, configFile string) (sshState, error) {
+func readSSH(ctx context.Context, sys host.System, in engine.Input) (sshState, error) {
 	st := sshState{in: in}
 	var err error
 	if in.Facts.Init.Kind == detect.OpenRC {
@@ -247,7 +247,7 @@ func readSSH(ctx context.Context, sys host.System, in engine.Input, configFile s
 		}
 		return st, noRunDir(in.Facts.SSH, err)
 	}
-	if st.found, err = migrate.Find(ctx, sys, migrate.FindRequest{ConfigFile: configFile}); err != nil {
+	if st.found, err = migrate.Find(ctx, sys); err != nil {
 		return st, err
 	}
 	if st.pve, err = pve.Applies(in.Facts.Proxmox); err != nil {

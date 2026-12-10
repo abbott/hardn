@@ -148,7 +148,7 @@ func PlanSSH(ctx context.Context, sys host.System, in engine.Input, s SSH) ([]en
 		}
 		return nil, nil
 	}
-	st, err := readSSH(ctx, sys, in, "")
+	st, err := readSSH(ctx, sys, in)
 	if err != nil {
 		return nil, err
 	}
@@ -894,7 +894,7 @@ func portWords(ports []string) string {
 // from the other nodes and port 22 must each be Yes. A No in RootByKey or
 // Port22 locks the cluster out (pve.md §6), and an Unknown is not a pass.
 func (st sshState) checkPVE(ctx context.Context, sys host.System, after sshd.Effective, groups pve.Groups) error {
-	found, err := migrate.Find(ctx, sys, migrate.FindRequest{})
+	found, err := migrate.Find(ctx, sys)
 	if err != nil {
 		return err
 	}
