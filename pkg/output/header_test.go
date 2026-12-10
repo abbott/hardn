@@ -131,7 +131,7 @@ func TestHeaderViewOf(t *testing.T) {
 	for _, fx := range headerFixtures() {
 		t.Run(fx.name, func(t *testing.T) {
 			w := want[fx.name]
-			w.Header = component.Header{Version: "v0.4.0", URL: "https://github.com/abbott/hardn"}
+			w.Header = component.Header{Version: "v0.4.0", URL: "https://hardn.sh"}
 			if got := output.HeaderViewOf("v0.4.0", fx.h); got != w {
 				t.Errorf("got  %+v\nwant %+v", got, w)
 			}
@@ -171,7 +171,7 @@ func TestHeaderAddress(t *testing.T) {
 // not established, the version and the link alone, and the reboot line
 // says it could not tell, as the risk level counts it.
 func TestHeaderViewOfZero(t *testing.T) {
-	want := output.HeaderView{Header: component.Header{Version: "v0.4.0", URL: output.RepoURL},
+	want := output.HeaderView{Header: component.Header{Version: "v0.4.0", URL: output.SiteURL},
 		Host: component.HostBlock{Reboot: component.RebootUnknown}}
 	if got := output.HeaderViewOf("v0.4.0", header.Header{}); got != want {
 		t.Errorf("got  %+v\nwant %+v", got, want)

@@ -12,9 +12,9 @@ import (
 	"github.com/abbott/hardn/pkg/version"
 )
 
-// RepoURL is the repository link in the main menu's header, as Figma's
-// 00-TUI-MAIN shows it.
-const RepoURL = version.RepoURL
+// SiteURL is the link in the main menu's header, where Figma's 00-TUI-MAIN
+// shows the repository's: hardn's website.
+const SiteURL = version.SiteURL
 
 // The host block's words for an address the probe established there is
 // none of (proposed wording, _internal/docs/engineering/engine/header.md §5.2). An address not
@@ -41,7 +41,7 @@ type HeaderView struct {
 // on the main menu. It is pure.
 func HeaderViewOf(version string, h header.Header) HeaderView {
 	v := HeaderView{
-		Header:  component.Header{Version: version, URL: RepoURL},
+		Header:  component.Header{Version: version, URL: SiteURL},
 		Context: component.ContextBar{Name: h.OS.Name, Version: h.OS.Version, Codename: capitalised(h.OS.Codename)},
 		Host: component.HostBlock{Hostname: h.Hostname.Name, Address: addressWords(h.Address),
 			Reboot: rebootLine(h.Reboot)},

@@ -34,7 +34,7 @@ func firstLines(out string) []string {
 // TestReleaseLine: what the check knows is asked on every pass and drawn
 // in the header, under the link; with no hook the header is as ever.
 func TestReleaseLine(t *testing.T) {
-	const link = "hardn  v0.4.0              https://github.com/abbott/hardn"
+	const link = "hardn  v0.4.0              https://hardn.sh"
 	m := liveMenu(t, plainEnv(), fixtureStatus(new(int)), "q")
 	if out, _, _ := session(t, func() { show(m) }); len(firstLines(out)) != 1 || firstLines(out)[0] != link {
 		t.Errorf("no hook: %q", firstLines(out))

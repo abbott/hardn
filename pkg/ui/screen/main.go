@@ -41,7 +41,7 @@ const CompactMainMenu = false
 // Here its full form with no colour and ASCII glyphs, Figma's fixture
 // (MainMenuFixture) cut short, the blank lines being theme.SectionGap:
 //
-//	hardn  v0.4.0              https://github.com/abbott/hardn
+//	hardn  v0.4.0              https://hardn.sh
 //
 //	# Debian 12 (Bookworm) #########################################
 //
@@ -121,7 +121,7 @@ const CompactMainMenu = false
 // under them, as hardn's live main menu did until its menu moved onto this
 // layout (slice 2b, next/s2b-menu).
 type MainMenu struct {
-	// Header is the wordmark, the version and the repository link.
+	// Header is the wordmark, the version and the website link.
 	Header component.Header
 	// Release is what the release check found, drawn in the Header under
 	// the link; the zero value, the check off, draws nothing (Release).

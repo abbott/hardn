@@ -13,7 +13,7 @@ import (
 // menu prompts, hardn's and Figma's frames' (P-29 (a)).
 const (
 	fixtureVersion = "v0.4.0"
-	fixtureURL     = "https://github.com/abbott/hardn"
+	fixtureURL     = "https://hardn.sh"
 	fixtureHeading = "Select an option"
 	// menuPrompt is every menu's prompt label, and a form choice's (P-29
 	// (a), decided 2026-11-11): "Option", under a heading that is

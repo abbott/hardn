@@ -31,13 +31,13 @@ const (
 // P-15; _internal/docs/engineering/engine/screen-release-check.md), drawn from hardn's check
 // (version.Checker, through output.ReleaseOf) where hardn.yml's
 // checkReleases is on. It is a notice in the Header, the line under the
-// repository link (_internal/docs/engineering/engine/gallery-release-notice.md, decision 9), so
+// website link (_internal/docs/engineering/engine/gallery-release-notice.md, decision 9), so
 // the menu is one line taller while it shows, and nothing waits on it:
 //
-//	hardn  v0.4.0              https://github.com/abbott/hardn
+//	hardn  v0.4.0              https://hardn.sh
 //	                           v0.4.1 available
 //
-//	hardn  v0.4.0              https://github.com/abbott/hardn
+//	hardn  v0.4.0              https://hardn.sh
 //	                           Release check failed
 //
 // A newer release is in the primary text colour and a failed check muted.
