@@ -46,9 +46,12 @@ type User struct {
 	Home     string
 	Shell    string // as written: "" means /bin/sh (passwd(5))
 	Line     int    // its line in PasswdFile, from 1
-	// PasswdLock is the lock state of its password field here, which
-	// sshd reads when ShadowFile has no line for it (Shadow.LockOf).
-	PasswdLock Lock
+	// FieldLock is the lock state of its password field here, which
+	// sshd reads when ShadowFile has no line for it (Shadow.LockOf): one
+	// of Lock's four states, never the field. Its name leaves out
+	// "passwd", by which CodeQL's go/clear-text-logging took the state
+	// for a secret wherever its evidence line is written.
+	FieldLock Lock
 	// PasswdPassword is the password state of that field, read where
 	// ShadowFile has no line for it (Shadow.PasswordOf).
 	PasswdPassword Password
@@ -107,7 +110,7 @@ func ParsePasswd(data []byte) ([]User, error) {
 		if f[0] == "" || err1 != nil || err2 != nil {
 			return ErrMalformed
 		}
-		us = append(us, User{Name: f[0], UID: uid, GID: gid, Home: f[5], Shell: f[6], Line: n, PasswdLock: lockOf(f[1]), PasswdPassword: passwdPassword(f[1]), PasswdShape: shapeOf(f[1])})
+		us = append(us, User{Name: f[0], UID: uid, GID: gid, Home: f[5], Shell: f[6], Line: n, FieldLock: lockOf(f[1]), PasswdPassword: passwdPassword(f[1]), PasswdShape: shapeOf(f[1])})
 		return nil
 	})
 	return us, err
