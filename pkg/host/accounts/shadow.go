@@ -274,7 +274,7 @@ func (s Shadow) LockOf(u User) (Lock, string) {
 	if e, ok := s[u.Name]; ok {
 		return e.Lock, ShadowFile + ":" + strconv.Itoa(e.Line)
 	}
-	return u.PasswdLock, PasswdFile + ":" + strconv.Itoa(u.Line)
+	return u.FieldLock, PasswdFile + ":" + strconv.Itoa(u.Line)
 }
 
 // PasswordOf is u's password state as a tool that asks one reads it: u's

@@ -27,9 +27,9 @@ const (
 func TestParse(t *testing.T) {
 	us, err := accounts.ParsePasswd([]byte(passwd))
 	want := []accounts.User{
-		{Name: "root", UID: 0, GID: 0, Home: "/root", Shell: "/bin/bash", Line: 1, PasswdLock: accounts.NotLocked, PasswdPassword: accounts.PasswordNone, PasswdShape: accounts.ShapeOther},
-		{Name: "alice", UID: 1000, GID: 1000, Home: "/home/alice", Shell: "/bin/bash", Line: 4, PasswdLock: accounts.NotLocked, PasswdPassword: accounts.PasswordNone, PasswdShape: accounts.ShapeOther},
-		{Name: "bob", UID: 1001, GID: 27, Home: "/home/bob", Shell: "", Line: 5, PasswdLock: accounts.NotLocked, PasswdPassword: accounts.PasswordNone, PasswdShape: accounts.ShapeOther},
+		{Name: "root", UID: 0, GID: 0, Home: "/root", Shell: "/bin/bash", Line: 1, FieldLock: accounts.NotLocked, PasswdPassword: accounts.PasswordNone, PasswdShape: accounts.ShapeOther},
+		{Name: "alice", UID: 1000, GID: 1000, Home: "/home/alice", Shell: "/bin/bash", Line: 4, FieldLock: accounts.NotLocked, PasswdPassword: accounts.PasswordNone, PasswdShape: accounts.ShapeOther},
+		{Name: "bob", UID: 1001, GID: 27, Home: "/home/bob", Shell: "", Line: 5, FieldLock: accounts.NotLocked, PasswdPassword: accounts.PasswordNone, PasswdShape: accounts.ShapeOther},
 	}
 	if err != nil || !reflect.DeepEqual(us, want) {
 		t.Errorf("ParsePasswd: %+v, %v", us, err)
@@ -150,9 +150,9 @@ func TestShadow(t *testing.T) {
 		lock     accounts.Lock
 		at, text string
 	}{
-		{accounts.User{Name: "bob", Line: 3, PasswdLock: accounts.NotLocked, PasswdPassword: accounts.PasswordNone}, accounts.Locked, "/etc/shadow:5", "locked (!)"},
-		{accounts.User{Name: "george", Line: 9, PasswdLock: accounts.NotLocked, PasswdPassword: accounts.PasswordNone}, accounts.NotLocked, "/etc/passwd:9", "not locked"},
-		{accounts.User{Name: "george", Line: 9, PasswdLock: accounts.Locked}, accounts.Locked, "/etc/passwd:9", "locked (!)"},
+		{accounts.User{Name: "bob", Line: 3, FieldLock: accounts.NotLocked, PasswdPassword: accounts.PasswordNone}, accounts.Locked, "/etc/shadow:5", "locked (!)"},
+		{accounts.User{Name: "george", Line: 9, FieldLock: accounts.NotLocked, PasswdPassword: accounts.PasswordNone}, accounts.NotLocked, "/etc/passwd:9", "not locked"},
+		{accounts.User{Name: "george", Line: 9, FieldLock: accounts.Locked}, accounts.Locked, "/etc/passwd:9", "locked (!)"},
 		{accounts.User{Name: "nobody", Line: 4}, accounts.Empty, "/etc/shadow:8", "empty, not locked"},
 	} {
 		if l, at := s.LockOf(c.u); l != c.lock || at != c.at || l.String() != c.text {
@@ -163,7 +163,7 @@ func TestShadow(t *testing.T) {
 		t.Error(accounts.LockNotRead.String())
 	}
 	us, err := accounts.ParsePasswd([]byte("root:!:0:0::/root:/bin/sh\nalice::1000:1000::/home/alice:/bin/sh\n"))
-	if err != nil || us[0].PasswdLock != accounts.Locked || us[1].PasswdLock != accounts.Empty {
+	if err != nil || us[0].FieldLock != accounts.Locked || us[1].FieldLock != accounts.Empty {
 		t.Errorf("passwd's field: %+v, %v", us, err)
 	}
 	// Lines musl's getspnam passes over, or finds no entry for
