@@ -25,6 +25,7 @@ import (
 	"github.com/abbott/hardn/pkg/host/revert"
 	"github.com/abbott/hardn/pkg/host/revert/plans"
 	"github.com/abbott/hardn/pkg/output"
+	"github.com/abbott/hardn/pkg/screens/mainmenu"
 )
 
 // Synthetic values: web-01.example.net, 192.0.2.0/24, port 2020.
@@ -110,6 +111,9 @@ func newRevertSeamsWith(t *testing.T, euid int, record func(revert.Journal) reve
 	revertNow = clock
 	stderr, stderrEnv = &s.stderr, plainEnv
 	revertNoticeSeen = func() bool { return s.seen }
+	journalWas, menuSeenWas := menuJournal, menuNoticeSeen
+	menuJournal, menuNoticeSeen = journalShown{}, func() bool { return s.seen }
+	t.Cleanup(func() { menuJournal, menuNoticeSeen = journalWas, menuSeenWas })
 	revertHoldSignals = func() func() { s.held++; return func() { s.released++ } }
 	revertExecutable = func() (string, error) { return revertTestHardn, nil }
 	revertInit = func(context.Context, host.System) detect.Init {
@@ -544,8 +548,9 @@ func TestRevertNoticesNotLogged(t *testing.T) {
 }
 
 // The notice is shown to root only, on stderr; a subcommand clears the
-// timer's rollback notice once a person has seen it, the root command (the
-// legacy menu clears the screen) does not.
+// timer's rollback notice once a person has seen it, on a terminal, and none
+// clears it unseen. The root command opening the main menu leaves it for the
+// main menu, which draws it and clears it once drawn on a terminal.
 func TestRevertNotices(t *testing.T) {
 	s := newRevertSeams(t, 0)
 	revertNow = func() time.Time { return revertTestNow.Add(3 * time.Minute) }
@@ -558,9 +563,79 @@ func TestRevertNotices(t *testing.T) {
 	outWas := engineStdout
 	engineStdout = &stdout
 	defer func() { engineStdout = outWas }()
+	// The root command opening the main menu: on stderr, kept, and left for
+	// the main menu.
 	showRevertNotices(rootCmd, nil)
+	if !s.has(reverted) || len(menuJournal.alerts) != 1 || menuJournal.alerts[0].Title != "Change rolled back" ||
+		!strings.Contains(menuJournal.alerts[0].Why, "because it was not confirmed within 180s") || !menuJournal.reverted {
+		t.Errorf("the root command: still there %v, for the main menu %+v", s.has(reverted), menuJournal)
+	}
+	// The main menu: drawn off a terminal, kept; on one, cleared.
+	m := withJournal(mainmenu.Options{})
+	if len(m.Journal) != 1 || m.JournalShown == nil {
+		t.Fatalf("the main menu's journal: %+v", m.Journal)
+	}
+	s.seen = false
+	m.JournalShown()
 	if !s.has(reverted) {
-		t.Error("the root command cleared the notice")
+		t.Error("the main menu cleared a notice drawn off a terminal")
+	}
+	s.seen = true
+	menuJournal = journalShown{}
+	showRevertNotices(rootCmd, nil)
+	m = withJournal(mainmenu.Options{})
+	m.JournalShown()
+	m.JournalShown()
+	if s.has(reverted) {
+		t.Error("the main menu did not clear the notice it drew on a terminal")
+	}
+	s.f.AddFile(reverted, []byte("{}"), 0o600, 0, 0) // a new rollback: once a run, so this run leaves it
+	m.JournalShown()
+	if !s.has(reverted) {
+		t.Error("cleared twice in one run")
+	}
+	// Another change rolled back between the start and the main menu's
+	// drawing (a question left open past its deadline): its record is not
+	// the one drawn, and stays.
+	s = newRevertSeams(t, 0)
+	revertNow = func() time.Time { return revertTestNow.Add(3 * time.Minute) }
+	executeHardn(t, "rollback", revertTestID)
+	showRevertNotices(rootCmd, nil)
+	data, err := s.f.ReadFile(context.Background(), reverted)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.f.AddFile(reverted, []byte(strings.Replace(string(data), revertTestID, "20261018T130000Z-9f8e7d6c", 1)), 0o600, 0, 0)
+	withJournal(mainmenu.Options{}).JournalShown()
+	if !s.has(reverted) {
+		t.Error("cleared another rollback's record, which the main menu did not draw")
+	}
+	// -v prints and ends: on a terminal its notice is cleared as a
+	// subcommand's is, and nothing is left for a main menu.
+	versionWas := showVersion
+	t.Cleanup(func() { showVersion = versionWas })
+	s = newRevertSeams(t, 0)
+	revertNow = func() time.Time { return revertTestNow.Add(3 * time.Minute) }
+	executeHardn(t, "rollback", revertTestID)
+	showVersion = true
+	showRevertNotices(rootCmd, nil)
+	showVersion = versionWas
+	if s.has(reverted) || len(menuJournal.alerts) != 0 {
+		t.Errorf("-v: still there %v, left for the main menu %+v", s.has(reverted), menuJournal)
+	}
+	executeHardn(t, "rollback", revertTestID)
+	showVersion = true
+	menuJournal = journalShown{}
+	showRevertNotices(rootCmd, nil)
+	if s.has(reverted) || len(menuJournal.alerts) != 0 {
+		t.Errorf("-v: still there %v, left for the main menu %+v", s.has(reverted), menuJournal)
+	}
+	showVersion = false
+	s = newRevertSeams(t, 0)
+	revertNow = func() time.Time { return revertTestNow.Add(3 * time.Minute) }
+	executeHardn(t, "rollback", revertTestID)
+	if !s.has(reverted) {
+		t.Fatal("no outcome after the timer's rollback")
 	}
 	// system-details --json with stderr a pipe: its stdout stays its own,
 	// and the notice stays for a person to see.
@@ -580,6 +655,20 @@ func TestRevertNotices(t *testing.T) {
 	showRevertNotices(rollbackCmd, nil)
 	if s.has(reverted) {
 		t.Error("a subcommand did not clear the notice once seen")
+	}
+	// A host run only through `sudo hardn` showed it on every start
+	// (ubuntu26-vm, 2026-12-10): once the main menu has drawn it, the next
+	// start shows nothing.
+	s = newRevertSeams(t, 0)
+	revertNow = func() time.Time { return revertTestNow.Add(3 * time.Minute) }
+	executeHardn(t, "rollback", revertTestID)
+	showRevertNotices(rootCmd, nil)
+	withJournal(mainmenu.Options{}).JournalShown()
+	s.stderr.Reset()
+	menuJournal = journalShown{}
+	showRevertNotices(rootCmd, nil)
+	if strings.Contains(s.stderr.String(), revertTestID) || len(menuJournal.alerts) != 0 {
+		t.Errorf("shown again after the main menu drew it: %q, %+v", s.stderr.String(), menuJournal)
 	}
 
 	s = newRevertSeams(t, 1000)

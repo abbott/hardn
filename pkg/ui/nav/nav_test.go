@@ -746,3 +746,22 @@ func TestGolden(t *testing.T) {
 		})
 	}
 }
+
+// TestRunDrawn: a Screen's Drawn is called each time Run writes it, after the
+// write and before its prompt reads a line.
+func TestRunDrawn(t *testing.T) {
+	var ran []string
+	p, out := newPrompter(term.Fixed(80, colorprofile.NoTTY, false, true), []string{"1", "0"})
+	var at []string // the transcript as each call saw it
+	err := p.Run(func() Screen {
+		return Screen{Above: "  Select an option", Menu: mainMenu(&ran), Label: choice, Drawn: func() { at = append(at, out.String()) }}
+	})
+	if err != nil || len(at) != 2 {
+		t.Fatalf("Run = %v; Drawn called %d times, want 2", err, len(at))
+	}
+	for i, s := range at {
+		if strings.Count(s, "Select an option") != i+1 || strings.Count(s, choice) != i {
+			t.Errorf("call %d saw the screen drawn %d times and %d prompts:\n%s", i+1, strings.Count(s, "Select an option"), strings.Count(s, choice), s)
+		}
+	}
+}

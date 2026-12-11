@@ -14,6 +14,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/spf13/cobra"
@@ -24,7 +25,9 @@ import (
 	"github.com/abbott/hardn/pkg/host/revert"
 	"github.com/abbott/hardn/pkg/host/revert/plans"
 	"github.com/abbott/hardn/pkg/output"
+	"github.com/abbott/hardn/pkg/screens/mainmenu"
 	"github.com/abbott/hardn/pkg/ui/component"
+	"github.com/abbott/hardn/pkg/ui/screen"
 )
 
 func init() {
@@ -421,31 +424,120 @@ func (revertWarnLog) Write(p []byte) (int, error) {
 // showRevertNotices is the next-run notice: what the journal holds, for any
 // run as root (the journal is root's). It goes to stderr, so a subcommand's
 // stdout (system-details --json) stays its own. A "rolled back by the
-// timer" notice is cleared once a person has seen it: after a subcommand
-// whose stderr is a terminal. The root command may go on to the legacy main
-// menu, which clears the screen, so there it is shown again on later runs;
-// a stderr that is a pipe, a file or the null device keeps it too.
+// timer" notice is cleared once a person has seen it: after a command whose
+// stderr is a terminal; a stderr that is a pipe, a file or the null device
+// keeps it for a later run. Where the root command opens the main menu
+// (mainMenuRun), which clears the screen as it starts, the notices are
+// drawn in it too (menuJournal, withJournal), above its prompt on every
+// pass, and cleared once it has drawn them. Before 2026-12-10 the root
+// command never cleared the notice, and a host run only through
+// `sudo hardn` showed it on every start (ubuntu26-vm).
 func showRevertNotices(cmd *cobra.Command, _ []string) {
 	if revertEUID() != 0 {
 		return
 	}
+	menu := cmd == rootCmd && mainMenuRun() && !showVersion // -v prints and ends
 	ctx := context.Background()
 	sys := revertHost()
 	opts := revert.Options{}
 	st, err := revert.ReadState(ctx, sys, opts)
 	if err != nil {
-		revertNotice("hardn cannot read its change journal: %v", err)
+		text := fmt.Sprintf("hardn cannot read its change journal: %v", err)
+		revertNotice("%s", text)
+		if menu {
+			menuJournal = journalShown{alerts: []screen.Alert{{Title: journalTitleUnreadable, Why: text}}}
+		}
 		return
 	}
-	reverted := false
+	var j journalShown
 	for _, n := range revert.Notices(st, revertNow()) {
 		revertNotice("%s", n.Text)
-		reverted = reverted || n.Kind == revert.NoticeReverted || n.Kind == revert.NoticeBadOutcome
+		j.alerts = append(j.alerts, screen.Alert{Title: journalTitle(n.Kind), Why: n.Text})
+		switch n.Kind {
+		case revert.NoticeReverted:
+			j.reverted, j.id = true, n.ID
+		case revert.NoticeBadOutcome:
+			j.reverted, j.bad = true, true
+		}
 	}
-	if reverted && cmd != rootCmd && revertNoticeSeen() {
+	switch {
+	case menu:
+		menuJournal = j
+	case j.reverted && revertNoticeSeen():
 		acknowledge(ctx, sys, opts)
 	}
 }
+
+// journalShown is what showRevertNotices leaves for the main menu: the
+// notices as its callouts, and whether one is the timer's rollback, which
+// the main menu clears once drawn: id, the change it names, or bad, the
+// record it could not read.
+type journalShown struct {
+	alerts   []screen.Alert
+	reverted bool
+	id       string
+	bad      bool
+}
+
+// menuJournal is this run's notices for the main menu (withJournal).
+var menuJournal journalShown
+
+// The titles of the journal's notices on the main menu (proposed), each
+// over the notice's own words.
+const journalTitleUnreadable = "Change journal unreadable"
+
+func journalTitle(k revert.NoticeKind) string {
+	switch k {
+	case revert.NoticeApplying:
+		return "Change being applied"
+	case revert.NoticePending:
+		return "Change waiting for confirmation"
+	case revert.NoticeOverdue:
+		return "Change not confirmed"
+	case revert.NoticeInterrupted:
+		return "Change did not finish"
+	case revert.NoticeRollingBack:
+		return "Change being rolled back"
+	case revert.NoticeUnfinished:
+		return "Rollback did not finish"
+	case revert.NoticeReverted:
+		return "Change rolled back"
+	case revert.NoticeBadOutcome:
+		return "Rollback record unreadable"
+	}
+	return "Change journal"
+}
+
+// withJournal gives the main menu this run's journal notices (menuJournal)
+// and, where one is the timer's rollback, what clears it once the main
+// menu has drawn it on a terminal (menuNoticeSeen), once a run: only where
+// the record still holds the rollback drawn, as a question asked before the
+// main menu may have waited past another change's deadline, whose rollback
+// nobody has seen yet.
+func withJournal(m mainmenu.Options) mainmenu.Options {
+	j := menuJournal
+	m.Journal = j.alerts
+	if j.reverted {
+		var once sync.Once
+		m.JournalShown = func() {
+			if !menuNoticeSeen() {
+				return
+			}
+			once.Do(func() {
+				ctx, sys, opts := context.Background(), revertHost(), revert.Options{}
+				st, err := revert.ReadState(ctx, sys, opts)
+				if err == nil && (st.Reverted != nil && st.Reverted.ID == j.id || j.bad && st.OutcomeErr != nil) {
+					acknowledge(ctx, sys, opts)
+				}
+			})
+		}
+	}
+	return m
+}
+
+// menuNoticeSeen reports whether the main menu draws on a terminal, where a
+// person reads it: stdout. A seam for the tests.
+var menuNoticeSeen = func() bool { return isTerminal(os.Stdout) }
 
 // revertNotice writes one notice line to stderr, a warning, and to stderr
 // only, not hardn's log: every root run shows it (PersistentPreRun), so

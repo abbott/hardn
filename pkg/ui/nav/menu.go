@@ -173,6 +173,10 @@ type Screen struct {
 	// on the line under Above, with no blank line between them, as the
 	// main menu's compact form does on a short terminal (pkg/ui/screen).
 	Compact bool
+	// Drawn, where set, is called once the screen is written and before its
+	// prompt asks, each time Run draws it: the main menu clears the change
+	// journal's notice it has now shown.
+	Drawn func()
 }
 
 // Run shows a menu screen and runs what the user chooses until they go
@@ -232,6 +236,9 @@ func (p Prompter) Run(draw func() Screen) error {
 			if _, err := io.WriteString(p.Out, out); err != nil {
 				return fmt.Errorf("nav: write: %w", err)
 			}
+		}
+		if s.Drawn != nil {
+			s.Drawn()
 		}
 		opt, err := p.Choose(s.Menu, s.Label)
 		switch {

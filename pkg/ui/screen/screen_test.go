@@ -951,3 +951,30 @@ func TestMainMenuInfo(t *testing.T) {
 		t.Errorf("%d lines with the rows, %d without:\n%s", lines(with), lines(none), with)
 	}
 }
+
+// TestJournal checks the change journal's notices on the main menu
+// (MainMenu.Journal): each a callout, in order, before the alert and the
+// notice, a blank line between, the long words wrapped; in the compact form
+// too. Plain, at 80 columns.
+func TestJournal(t *testing.T) {
+	c := component.NewCtx(term.Fixed(80, colorprofile.NoTTY, false, true))
+	alert := "   # Warning: CVE-2026-123158\n   # Upgrade openssh.\n   # Select option: 2) SSH"
+	notice := "   # Warning: Alpine 3.22 support ends 2027-05-01\n   # Upgrade to Alpine 3.24."
+	rolled := "   # Warning: Change rolled back\n   # Change 20261204T093022Z-8d4e70c6 (3 changes: SSH Login) was\n" +
+		"   # rolled back at 2026-12-04 09:31:28 UTC, because it was not\n   # confirmed within 60s."
+	vm := MainMenuFixture()
+	vm.Journal = []Alert{{Title: "Change rolled back",
+		Why: "Change 20261204T093022Z-8d4e70c6 (3 changes: SSH Login) was rolled back at 2026-12-04 09:31:28 UTC, because it was not confirmed within 60s."}}
+	if out := ansi.Strip(vm.Render(c)); !strings.Contains(out, "Review\n\n"+rolled+"\n\n----") {
+		t.Errorf("main menu with a journal notice:\n%s", out)
+	}
+	vm.Journal = append(vm.Journal, Alert{Title: "Change waiting for confirmation", Why: "Confirm it."})
+	vm.Alert, vm.Notice = cveAlertFixture().Alert, EndOfSupport{Release: "Alpine 3.22", Date: "2027-05-01", Upgrade: "Alpine 3.24"}.Alert()
+	pending := "   # Warning: Change waiting for confirmation\n   # Confirm it."
+	if out := ansi.Strip(vm.Render(c)); !strings.Contains(out, "Review\n\n"+rolled+"\n\n"+pending+"\n\n"+alert+"\n\n"+notice+"\n\n----") {
+		t.Errorf("main menu with two journal notices, an alert and a notice:\n%s", out)
+	}
+	if out := ansi.Strip(vm.form(c, true)); !strings.Contains(out, "Review\n\n"+rolled+"\n\n"+pending+"\n\n"+alert+"\n\n"+notice+"\n\n  Select an option") {
+		t.Errorf("compact form:\n%s", out)
+	}
+}
