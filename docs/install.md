@@ -178,8 +178,8 @@ Removing hardn doesn't undo its changes to the host: users, SSH settings, firewa
    ```
 
 3. **The program.** Installed by the script, by hand or by `make install`: `sudo rm /usr/local/bin/hardn`. From a package: `sudo apt remove hardn`, `sudo dnf remove hardn` or `doas apk del hardn`. The repository, if added, is `/etc/apt/sources.list.d/hardn.sources` and `/etc/apt/keyrings/hardn.asc`, `/etc/yum.repos.d/hardn.repo`, or the `pkg.hardn.sh` line in `/etc/apk/repositories` and `/etc/apk/keys/hardn.rsa.pub`.
-4. **hardn's own files,** optionally: the configuration in `/etc/hardn`, the logs (`/var/log/hardn.log*`, `/var/log/hardn/`), the backups (`/var/backups/hardn`, or `backupPath`) and its state (`/var/lib/hardn`). A backup is the only copy of a file as it was before hardn changed it, so keep the backups if you may want one back.
+4. **hardn's own files,** optionally: the configuration in `/etc/hardn`, the logs (`/var/log/hardn.log*`, `/var/log/hardn/`), the backups (`/var/backups/hardn`, or `backupPath`), its state (`/var/lib/hardn`) and the file `hardn status --save` writes (`/var/lib/hardn-status`). A backup is the only copy of a file as it was before hardn changed it, so keep the backups if you may want one back.
 
    ```sh
-   sudo rm -rf /etc/hardn /var/log/hardn /var/log/hardn.log* /var/lib/hardn /var/backups/hardn
+   sudo rm -rf /etc/hardn /var/log/hardn /var/log/hardn.log* /var/lib/hardn /var/lib/hardn-status /var/backups/hardn
    ```

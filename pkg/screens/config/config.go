@@ -209,12 +209,27 @@ func texts(cfg *config.Config) map[string]string {
 		"kernel":            strconv.FormatBool(cfg.KernelSettings),
 		"enableBackups":     strconv.FormatBool(cfg.EnableBackups), "backupPath": cfg.BackupPath,
 		"dryRun": strconv.FormatBool(cfg.FileDryRun()), "confirmTimeout": timeout, "checkReleases": strconv.FormatBool(cfg.CheckReleases),
+		config.StatusGroupKey: statusGroup(cfg),
 	}
 	if !config.DNSSupport { // no row for them: the file's are under Not used
 		delete(values, "configureDns")
 		delete(values, "nameservers")
 	}
 	return values
+}
+
+// statusGroup is the group hardn.yml names to read hardn status --save's
+// file; None where it names none, root's group alone; notValid where it is
+// no plain name (Config.StatusGroupAsked), which --save refuses.
+func statusGroup(cfg *config.Config) string {
+	switch name, err := cfg.StatusGroupAsked(); {
+	case err != nil:
+		return notValid
+	case name == "":
+		return none
+	default:
+		return name
+	}
 }
 
 // rootLogin is permitRootLogin as hardn.yml asks it, one of sshd's four

@@ -193,6 +193,7 @@
       ],
       "sshListenAddress": [],
       "sshPort": 2020,
+      "statusGroup": "",
       "syslogServers": [
         {
           "server": "192.0.2.51",

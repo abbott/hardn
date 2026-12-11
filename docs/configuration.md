@@ -172,6 +172,7 @@ For a complete list of configuration options, see the example configuration file
 | `confirmTimeout` | [Safeguards](safeguards.md#yml) |
 | `dryRun` | [Dry run](help.md#dry-run) |
 | `checkReleases` | [below](#checkreleases-new-releases) |
+| `statusGroup` | [hardn status](help.md#hardn-status): the group that reads `hardn status --save`'s file |
 
 **Keys nothing reads are warned.** `dmzSubnet`, the package lists (`linuxCorePackages`, `linuxDmzPackages`, `linuxLabPackages`, `pythonPackages`, `nonWslPythonPackages`, `pythonPipPackages`, `alpineCorePackages`, `alpineDmzPackages`, `alpineLabPackages`, `alpinePythonPackages`), the repository keys (`debianRepos`, `proxmoxSrcRepos`, `proxmoxCephRepo`, `proxmoxEnterpriseRepo`, `proxmoxPackagePatterns`, `alpineTestingRepo`), `useUvPackageManager`, `lang`, `language`, `lcAll`, `tz` and `pythonUnbuffered` are still accepted. Where hardn.yml sets one to other than its default, hardn warns, such as "hardn.yml's dmzSubnet isn't used".
 

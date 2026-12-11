@@ -250,6 +250,9 @@ One directory for each run, with the files backed up before its change.
 .TP
 \fI/var/lib/hardn/\fP
 The change waiting for \fBhardn confirm\fP, the baseline \fBhardn check \-\-accept\fP saves, and the files hardn created or edited.
+.TP
+\fI/var/lib/hardn\-status/status.json\fP
+The document \fBhardn status \-\-save\fP writes, readable by root and the group hardn.yml's \fBstatusGroup\fP names.
 .PP
 Every file hardn writes: https://hardn.sh/docs/files
 .SH ENVIRONMENT

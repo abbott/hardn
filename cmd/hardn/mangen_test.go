@@ -101,6 +101,12 @@ func TestManPages(t *testing.T) {
 			t.Errorf("hardn(1) has no %q", want)
 		}
 	}
+	if !strings.Contains(root, "\n.TP\n\\fI/var/lib/hardn\\-status/status.json\\fP\n") {
+		t.Errorf("hardn(1): FILES has no status.json")
+	}
+	if status := read(t, filepath.Join(dir, "hardn-status.1")); !strings.Contains(status, "\n.TP\n\\fB\\-\\-save\\fP\n") {
+		t.Errorf("hardn-status(1) has no --save")
+	}
 	for _, code := range []int{output.ExitOK, output.ExitError, output.ExitUsage, output.ExitChanges, output.ExitInterrupted} {
 		if !strings.Contains(root, "\n.TP\n\\fB"+strconv.Itoa(code)+"\\fP\n") {
 			t.Errorf("hardn(1): EXIT STATUS has no %d", code)

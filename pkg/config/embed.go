@@ -19,6 +19,7 @@ dryRun: false                     # Preview changes without applying them
 enableBackups: true               # Backup files before modifying them
 backupPath: "/var/backups/hardn"  # Path to store backups
 checkReleases: false              # true: ask GitHub for the latest release's tag, at most once a day
+# statusGroup: "monitor"          # the group that reads hardn status --save's file; left out: root alone
 
 #################################################
 # SSH Configuration
