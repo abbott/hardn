@@ -45,7 +45,7 @@ func TestSysctlMocks(t *testing.T) {
 			"[+] ICMP redirects       0 ignored", "1) Remove settings"}, []string{"Apply settings"}},
 		{"review", []string{"# Apply settings #", "+" + strings.TrimSpace(sysctl.Header), "+# before: net.ipv6.conf.eth0.accept_redirects = 1", "+net.ipv4.conf.*.accept_redirects = 0",
 			"+net.ipv6.conf.*.accept_redirects = 0", "+net.ipv4.conf.*.send_redirects = 0", "+kernel.yama.ptrace_scope = 1", "$ sysctl -w net.ipv6.conf.eth0.accept_redirects=0", "$ sysctl -w kernel.yama.ptrace_scope=1", "gdb -p", "Apply kernel settings? [y/N, 0 or q]:"},
-			[]string{"rp_filter", "ip_forward", "forwarding", "accept_ra", "sysctl -p", "Cancelled", "Successful"}},
+			[]string{"rp_filter", "ip_forward", "forwarding", "accept_ra", "sysctl -p", "Canceled", "Successful"}},
 		{"review-routes", []string{"Sending redirects and Reverse-path filter", "+kernel.kptr_restrict = 1", "+# before: net.ipv6.conf.eth0.accept_redirects = 1", "+net.ipv6.conf.*.accept_redirects = 0"},
 			[]string{"send_redirects", "ip_forward", "forwarding", "rp_filter"}},
 		{"review-alpine", []string{"+net.ipv6.conf.eth0.accept_redirects = 0", "+net.ipv4.conf.all.send_redirects = 0", "+fs.protected_fifos = 1", "$ sysctl -w net.ipv6.conf.eth0.accept_redirects=0"},

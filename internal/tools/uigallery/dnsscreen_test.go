@@ -121,7 +121,7 @@ func TestPlayDNS(t *testing.T) {
 			listed("192.0.2.54"), "configured: 192.0.2.54", []string{written + dns.ResolvConf, written + hardnYML}},
 		{"presets", "debian13", false, []string{"4", "y", "5", "n", "6", "y", "0"}, 0,
 			[]string{"Use Cloudflare DNS? [y/N, 0 or q]: y", "Operation Successful", "Nameservers 1.1.1.1, 1.0.0.1", "Use Google DNS? [y/N, 0 or q]: n",
-				"Operation Cancelled", "Nameservers 1.1.1.1, 1.0.0.1", "Use Quad9 DNS? [y/N, 0 or q]: y", "Operation Successful", "Nameservers 9.9.9.9, 149.112.112.112"},
+				"Operation Canceled", "Nameservers 1.1.1.1, 1.0.0.1", "Use Quad9 DNS? [y/N, 0 or q]: y", "Operation Successful", "Nameservers 9.9.9.9, 149.112.112.112"},
 			listed("9.9.9.9", "149.112.112.112"), "configured: 9.9.9.9, 149.112.112.112",
 			[]string{written + dns.ResolvConf, written + hardnYML, written + dns.ResolvConf, written + hardnYML}},
 		{"configure", "ubuntu2604", false, []string{"1", "y", "0"}, 0,

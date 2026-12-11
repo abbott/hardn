@@ -606,7 +606,7 @@ func TestLayout(t *testing.T) {
 			"  (x) An IPv4 or IPv6\n      address, such as\n      192.0.2.53"},
 		{"inline: no text is nothing", InlineResult{Kind: MessageOK, Text: " "}, 80, false, ""},
 		{"callout: bar, title and body, no glyph", figmaWarning, 80, false, "# Warning\n# Before disabling root SSH login, ensure:"},
-		{"callout: no title is the kind's own", Callout{Kind: MessageCancelled, Body: []string{""}}, 80, true, "█ Operation Cancelled"},
+		{"callout: no title is the kind's own", Callout{Kind: MessageCancelled, Body: []string{""}}, 80, true, "█ Operation Canceled"},
 		{"callout: a title of its own follows the kind's word", Callout{Kind: MessageBad, Title: " Port 2020 refused "}, 80, true, "█ Error: Port 2020 refused"},
 		{"callout: a title that is the kind's word is not repeated", Callout{Kind: MessageOK, Title: "Success"}, 80, false, "# Success"},
 		{"callout: a body wraps beside the bar", Callout{Kind: MessageOK, Title: "Success", Body: []string{"aaa bbb ccc ddd"}}, 13, false,
@@ -1317,7 +1317,7 @@ func TestMessageKinds(t *testing.T) {
 		{MessageOK, co.OK, "Success", "Operation Successful"},
 		{MessageWarn, co.Warn, "Warning", "Warning"},
 		{MessageBad, co.Bad, "Error", "Operation Failed"},
-		{MessageCancelled, co.Cancelled, "Cancelled", "Operation Cancelled"},
+		{MessageCancelled, co.Cancelled, "Canceled", "Operation Canceled"},
 		{MessageKind(9), co.Info, "Info", "Note"},
 	}
 	for _, cell := range uitest.Full() {

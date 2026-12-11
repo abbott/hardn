@@ -63,7 +63,7 @@ $
 $
   ␛[38;2;192;196;216mTurn automatic updates on?␛[m ␛[38;2;192;196;216m[y/N, 0 or q]:␛[m n$
 $
-␛[48;2;210;188;19m ␛[m ␛[1;38;2;219;184;83mOperation Cancelled␛[m$
+␛[48;2;210;188;19m ␛[m ␛[1;38;2;219;184;83mOperation Canceled␛[m$
 $
 ␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mAuto Updates␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
 $
@@ -169,7 +169,7 @@ $
 $
   Turn automatic updates on? [y/N, 0 or q]: n$
 $
-# Operation Cancelled$
+# Operation Canceled$
 $
 # Auto Updates #################################################$
 $
@@ -285,7 +285,7 @@ $
 $
   ␛[38;2;192;196;216mTurn automatic updates on?␛[m ␛[38;2;192;196;216m[y/N, 0 or q]:␛[m n$
 $
-␛[48;2;210;188;19m ␛[m ␛[1;38;2;219;184;83mOperation Cancelled␛[m$
+␛[48;2;210;188;19m ␛[m ␛[1;38;2;219;184;83mOperation Canceled␛[m$
 $
 ␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mAuto Updates␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
 $

@@ -78,7 +78,7 @@ func TestPendingBeforeAsking(t *testing.T) {
 		if w := inOrder(p.out, "Option [", "Checking the host", "Warning", "A change is waiting for hardn confirm.", "or let it roll back, then try again.", tc.title); w != "" {
 			t.Errorf("%s: %q not shown after what came before it:\n%s", tc.name, w, p.out)
 		}
-		for _, not := range []string{"[y/N", "Type the hostname", "Operation Failed", "CHANGE_PENDING", "is already journalled"} {
+		for _, not := range []string{"[y/N", "Type the hostname", "Operation Failed", "CHANGE_PENDING", "is already journaled"} {
 			if strings.Contains(p.out, not) {
 				t.Errorf("%s: %q shown:\n%s", tc.name, not, p.out)
 			}

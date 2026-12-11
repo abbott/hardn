@@ -93,7 +93,7 @@ func TestManPages(t *testing.T) {
 	// name in italics, a default that is not the zero value after the text.
 	for _, want := range []string{
 		"\n.TP\n\\fB\\-\\-ascii\\fP\nUse ASCII glyphs only",
-		"\n.TP\n\\fB\\-\\-color\\fP \\fIauto|always|never\\fP\nWhen to colour the output; auto colours a terminal unless NO_COLOR is set or TERM is dumb (default auto)\n",
+		"\n.TP\n\\fB\\-\\-color\\fP \\fIauto|always|never\\fP\nWhen to color the output; auto colors a terminal unless NO_COLOR is set or TERM is dumb (default auto)\n",
 		"\n.TP\n\\fB\\-f\\fP, \\fB\\-\\-config\\fP \\fIstring\\fP\nSpecify configuration file path\n",
 		"\n.TP\n\\fB\\-\\-confirm\\-timeout\\fP \\fIduration\\fP\n",
 	} {

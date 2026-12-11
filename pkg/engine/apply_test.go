@@ -520,7 +520,7 @@ func TestDoneFails(t *testing.T) {
 }
 
 // TestArmFails: when the timer does not start, Arm takes the journal back
-// and the apply stops there: no change runs, nothing is journalled.
+// and the apply stops there: no change runs, nothing is journaled.
 func TestArmFails(t *testing.T) {
 	ctx := context.Background()
 	h := newHost(t)

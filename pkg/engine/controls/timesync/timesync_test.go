@@ -549,7 +549,7 @@ func TestNotice(t *testing.T) {
 	if cs, err := p.plan(timesync.ActionSet, want); err != nil || len(cs) != 3 {
 		t.Errorf("Proxmox VE plans %v, %v", cs, err)
 	}
-	if timesync.NoticeCluster != "On a cluster, set every node the same way: the nodes need synchronised clocks." {
+	if timesync.NoticeCluster != "On a cluster, set every node the same way: the nodes need synchronized clocks." {
 		t.Errorf("NoticeCluster = %q", timesync.NoticeCluster)
 	}
 	// Raspberry Pi OS: the Pi's clock (design-custom-distros.md, decision 3 (a)).

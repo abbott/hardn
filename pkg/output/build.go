@@ -363,7 +363,7 @@ func unjournalledWords(u Unjournalled) string {
 		parts = append(parts, fmt.Sprintf("restore %s from backup %d in %s", b.Path, b.Seq, u.Dir))
 	}
 	if len(parts) == 0 {
-		return "nothing journalled undoes it"
+		return "nothing journaled undoes it"
 	}
 	return strings.Join(parts, "; ")
 }

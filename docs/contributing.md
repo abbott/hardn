@@ -81,7 +81,7 @@ Use synthetic values only, in tests, goldens and docs: user names such as `georg
 ## Pull requests
 
 - Branch from `main`, and keep a pull request to one change.
-- **Tests:** new behaviour comes with tests, and a bug fix with a test that fails without it. A change to what a screen shows updates its [goldens](#goldens).
+- **Tests:** new behavior comes with tests, and a bug fix with a test that fails without it. A change to what a screen shows updates its [goldens](#goldens).
 - `make check` passes before you open it.
 - Commit messages start with the package or area changed, or a type: `cmd/hardn: ...`, `pkg/config: ...`, `docs: ...`, `fix(cmd): ...`.
 - A change users will notice gets a line in `docs/releases/unreleased.md`.

@@ -465,7 +465,7 @@ func States() []State {
 		{"inlineresult/empty", component.InlineResult{Kind: component.MessageBad}},
 		{"callout/warn", FigmaWarning()},
 		{"callout/ok", component.Callout{Kind: component.MessageOK, Title: "Operation Successful"}},
-		{"callout/cancelled", component.Callout{Kind: component.MessageCancelled, Title: "Operation Cancelled"}},
+		{"callout/cancelled", component.Callout{Kind: component.MessageCancelled, Title: "Operation Canceled"}},
 		{"callout/bad", component.Callout{Kind: component.MessageBad, Body: []string{"sshd -t rejected the new configuration, so nothing was changed."}}},
 		{"callout/info", component.Callout{Body: []string{"Dry-run mode: the plan was not applied."}}},
 		{"callout/no-title", component.Callout{Kind: component.MessageWarn}},

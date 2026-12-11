@@ -1057,7 +1057,7 @@ func selinuxChange(id string, s selinux.PortStep) (engine.Change, error) {
 		if err == nil && !ok {
 			err = fmt.Errorf("selinux: port %d is not %s after %s: %w", s.Port, selinux.SSHPortType, host.FormatArgv(s.Argv), selinux.ErrMislabeled)
 		}
-		return engine.Ran{Detail: fmt.Sprintf("selinux: port %d labelled", s.Port)}, err
+		return engine.Ran{Detail: fmt.Sprintf("selinux: port %d labeled", s.Port)}, err
 	}
 	return c, nil
 }

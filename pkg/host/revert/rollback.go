@@ -266,7 +266,7 @@ func reasonFor(j Journal, opts Options) Reason {
 func nothingWhy(st State, id, kept string, abandoned bool) string {
 	switch {
 	case st.Pending != nil:
-		return fmt.Sprintf("the journalled change is %s, not this one", st.Pending.ID)
+		return fmt.Sprintf("the journaled change is %s, not this one", st.Pending.ID)
 	case st.RollingBack != nil:
 		return fmt.Sprintf("the rollback of change %s, not this one, has not finished", st.RollingBack.ID)
 	case abandoned:
@@ -274,7 +274,7 @@ func nothingWhy(st State, id, kept string, abandoned bool) string {
 	case st.Reverted != nil && st.Reverted.ID == id:
 		return revertedWords(*st.Reverted)
 	}
-	return "it is not journalled: confirmed, or rolled back already"
+	return "it is not journaled: confirmed, or rolled back already"
 }
 
 // abandonedRecord is the full path of the record Abandon keeps for change
@@ -352,7 +352,7 @@ func restoredDropIns(ctx context.Context, sys host.System, r Reload, b *Backups)
 	}
 	for _, d := range r.SocketDropIns {
 		if !slices.ContainsFunc(m.Entries, func(e backup.Entry) bool { return e.Path == d && e.Kind == backup.KindFile }) {
-			return fmt.Errorf("revert: socketDropIns %s is not a file the journalled backups restore: %w", d, ErrJournal)
+			return fmt.Errorf("revert: socketDropIns %s is not a file the journaled backups restore: %w", d, ErrJournal)
 		}
 	}
 	return nil
@@ -603,9 +603,9 @@ func abandonable(ctx context.Context, sys host.System, st State, id, kept string
 	}
 	switch p := st.Pending; {
 	case p != nil && p.ID == id:
-		return refuse(NoRollbackNotStarted, "", fmt.Sprintf("change %s is journalled and its rollback has not started; to undo it, run `%s rollback %s`", id, st.hardn(), id))
+		return refuse(NoRollbackNotStarted, "", fmt.Sprintf("change %s is journaled and its rollback has not started; to undo it, run `%s rollback %s`", id, st.hardn(), id))
 	case p != nil:
-		return refuse(NoRollbackOtherPending, p.ID, fmt.Sprintf("the journalled change is %s, not this one, and its rollback has not started", p.ID))
+		return refuse(NoRollbackOtherPending, p.ID, fmt.Sprintf("the journaled change is %s, not this one, and its rollback has not started", p.ID))
 	}
 	if _, err := sys.Lstat(ctx, kept); err == nil {
 		return &NoRollbackError{ID: id, Kind: NoRollbackGivenUp, Kept: kept, why: "its rollback was abandoned already, and its record is kept in " + kept}
@@ -616,7 +616,7 @@ func abandonable(ctx context.Context, sys host.System, st State, id, kept string
 		}
 		return refuse(NoRollbackRolledBack, "", revertedWords(*o))
 	}
-	return refuse(NoRollbackNotJournalled, "", "it is not journalled: confirmed, rolled back already, or not a change made on this host")
+	return refuse(NoRollbackNotJournalled, "", "it is not journaled: confirmed, rolled back already, or not a change made on this host")
 }
 
 // Unfinished is what the unfinished rollback of j had done by its record

@@ -12,4 +12,4 @@
 
 It changes nothing and exits 0 whatever it found. It doesn't need root, but without root what only root can read shows Unknown, and the report says so. It reads hardn.yml; a hardn.yml that doesn't load is an error (exit 1).
 
-The document has no colour. Text read from the host is escaped or shown as code, so a hostname or a file's content can't add formatting, links or HTML to the report.
+The document has no color. Text read from the host is escaped or shown as code, so a hostname or a file's content can't add formatting, links or HTML to the report.

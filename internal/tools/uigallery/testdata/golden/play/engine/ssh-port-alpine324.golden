@@ -26,7 +26,7 @@ $
       ␛[38;2;112;212;127m↪ installs␛[m$
       ␛[38;2;112;212;127m+# it before it arms the revert timer of a change that␛[m$
       ␛[38;2;112;212;127m↪ could lock you out, and␛[m$
-      ␛[38;2;112;212;127m+# removes it at a boot that finds no change journalled.␛[m$
+      ␛[38;2;112;212;127m+# removes it at a boot that finds no change journaled.␛[m$
       ␛[38;2;112;212;127m+#␛[m$
       ␛[38;2;112;212;127m+# At boot, before sshd starts: re-arm the revert timer of␛[m$
       ␛[38;2;112;212;127m↪ a change waiting␛[m$
@@ -145,7 +145,7 @@ $
       | installs$
       +# it before it arms the revert timer of a change that$
       | could lock you out, and$
-      +# removes it at a boot that finds no change journalled.$
+      +# removes it at a boot that finds no change journaled.$
       +#$
       +# At boot, before sshd starts: re-arm the revert timer of$
       | a change waiting$
@@ -266,7 +266,7 @@ $
       ␛[38;2;112;212;127m+# it before it arms the revert timer of a change that␛[m$
       ␛[38;2;112;212;127m↪ could lock you out, and␛[m$
       ␛[38;2;112;212;127m+# removes it at a boot that finds no change␛[m$
-      ␛[38;2;112;212;127m↪ journalled.␛[m$
+      ␛[38;2;112;212;127m↪ journaled.␛[m$
       ␛[38;2;112;212;127m+#␛[m$
       ␛[38;2;112;212;127m+# At boot, before sshd starts: re-arm the revert␛[m$
       ␛[38;2;112;212;127m↪ timer of a change waiting␛[m$

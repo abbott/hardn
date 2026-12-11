@@ -59,7 +59,7 @@ var (
 	ErrConflict = errors.New("signals disagree")
 	// ErrUnrecognised: a file or a command's output is not in a form the
 	// detector knows.
-	ErrUnrecognised = errors.New("unrecognised")
+	ErrUnrecognised = errors.New("unrecognized")
 	// ErrNoSignal: none of the fact's signals is present.
 	ErrNoSignal = errors.New("no signal")
 )

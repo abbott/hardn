@@ -33,10 +33,10 @@ func TestRollbackNotFinished(t *testing.T) {
 			output.OutcomeCancelled, false, "The rollback did not finish: run `sudo hardn rollback " + fixtureID + "` to finish it."},
 		{"another process's rollback runs", fmt.Errorf("revert: %w", revert.ErrRollingBack), revert.RollbackResult{}, engine.StepApply,
 			output.OutcomeRollbackIncomplete, false, "Another hardn process is rolling the change back; wait for it to end."},
-		{"the journal gone", fmt.Errorf("engine: nothing rolled back here: it is not journalled: confirmed, or rolled back already: %w", revert.ErrRollingBack),
-			revert.RollbackResult{Nothing: true, Why: "it is not journalled: confirmed, or rolled back already"}, engine.StepApply,
+		{"the journal gone", fmt.Errorf("engine: nothing rolled back here: it is not journaled: confirmed, or rolled back already: %w", revert.ErrRollingBack),
+			revert.RollbackResult{Nothing: true, Why: "it is not journaled: confirmed, or rolled back already"}, engine.StepApply,
 			output.OutcomeRollbackIncomplete, false,
-			"Another hardn process had taken the change, so this run undid nothing: it is not journalled: confirmed, or rolled back already."},
+			"Another hardn process had taken the change, so this run undid nothing: it is not journaled: confirmed, or rolled back already."},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			err := errors.New("x")

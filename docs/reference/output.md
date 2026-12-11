@@ -53,8 +53,8 @@ The facts hardn detected, in this schema's own words. A fact not established is 
 | `id` | the change's id (its journal's, its backups' and its revert timer's, `<backupPath>/<id>/`); `""` without a plan |
 | `risk` | the plan's risk class: `plain`, `package-install`, `service-restart`, `lockout` (open); `""` without a plan |
 | `confirm` | only while a lockout-risk change waits for confirmation: `deadline` (RFC 3339, UTC: when the revert timer fires), `approximate` (true when the timer's own trigger time could not be read and the deadline is the journal's: the timer fires a few seconds after it, 1 to 2 s on Ubuntu 26.04), `via` (the listeners a confirming connection must reach, `address:port`), `command` (`sudo hardn confirm`, `doas hardn confirm` on a host with doas and no sudo), `undo` (`sudo hardn rollback <id>`, doas likewise) |
-| `rollback` | only when an apply stopped once its change was journalled, whatever the plan's risk: `finished` (the rollback in this run finished and undid every change started), `byAnotherProcess` (another process had taken the change: the timer's rollback, a `hardn rollback <id>`, a rollback given up, a confirmation; this run undid nothing, and its `ROLLBACK_RUNNING` error says which), `step` (`start`, `window`, `backup`, `journal`, `apply`, `journal-after`, `mark-applied`, `done`), `change` (the change that failed, or at `start` and `window` the one that was next and never started; `""` for the apply's last write), `changeUndone` (true when nothing of the change that failed is left either: it undid its own steps before the rollback, or left the rest to its journalled undo and this rollback finished), `restored` (files put back), `undone` (the inverse steps run, in words), `unjournalled` (§1.4.1; left out when none), `command` (`sudo hardn rollback <id>`, `doas` on a host with doas and no sudo, which finishes a rollback that did not finish; `""` otherwise) |
-| `boot` | only when the apply ran the install of hardn's boot unit, before the change was journalled: `installed` (false when the install failed, and nothing was armed), `detail`. It is never rolled back; it removes itself at a boot that finds nothing journalled |
+| `rollback` | only when an apply stopped once its change was journaled, whatever the plan's risk: `finished` (the rollback in this run finished and undid every change started), `byAnotherProcess` (another process had taken the change: the timer's rollback, a `hardn rollback <id>`, a rollback given up, a confirmation; this run undid nothing, and its `ROLLBACK_RUNNING` error says which), `step` (`start`, `window`, `backup`, `journal`, `apply`, `journal-after`, `mark-applied`, `done`), `change` (the change that failed, or at `start` and `window` the one that was next and never started; `""` for the apply's last write), `changeUndone` (true when nothing of the change that failed is left either: it undid its own steps before the rollback, or left the rest to its journaled undo and this rollback finished), `restored` (files put back), `undone` (the inverse steps run, in words), `unjournalled` (§1.4.1; left out when none), `command` (`sudo hardn rollback <id>`, `doas` on a host with doas and no sudo, which finishes a rollback that did not finish; `""` otherwise) |
+| `boot` | only when the apply ran the install of hardn's boot unit, before the change was journaled: `installed` (false when the install failed, and nothing was armed), `detail`. It is never rolled back; it removes itself at a boot that finds nothing journaled |
 | `backup` | only when an apply applied every change (`applied`, `awaiting-confirmation`) and kept a copy of a file first: `dir` (the backup run's directory, `<backupPath>/<id>`), `files` (each file whose content was kept, once, in the order backed up; a path that was not there before is not one), `takenAnyway` (true when a copy was taken with `enableBackups: false`, as the rollback needs it). The human report says the same after "Operation Successful": "Backup of <files> kept in", the directory, and "Backed up anyway: the rollback needs it." when `takenAnyway` |
 | `revert` | only on the audit log's records of `hardn confirm` and `hardn rollback` (`<id>`, `--abandon`, `--boot`): who ran it and what it did (§4.1) |
 
@@ -370,11 +370,11 @@ The *Exit* column is the status an error of the code gives a run (§3).
 | `JOURNAL_LOCK_HELD` | 1 | another hardn has held the journal lock past its wait |
 | `ABANDON_OTHER_ROLLBACK_RUNNING` | 1 | nothing given up: another change's rollback runs now |
 | `ABANDON_OTHER_ROLLBACK_UNFINISHED` | 1 | nothing given up: another change's rollback has not finished |
-| `ABANDON_NOT_STARTED` | 1 | nothing given up: the change is journalled and its rollback has not started |
-| `ABANDON_OTHER_PENDING` | 1 | nothing given up: another change is journalled |
+| `ABANDON_NOT_STARTED` | 1 | nothing given up: the change is journaled and its rollback has not started |
+| `ABANDON_OTHER_PENDING` | 1 | nothing given up: another change is journaled |
 | `ABANDON_GIVEN_UP` | 1 | nothing given up: the change's rollback was given up already |
 | `ABANDON_ROLLED_BACK` | 1 | nothing given up: the timer rolled the change back |
-| `ABANDON_NOT_JOURNALLED` | 1 | nothing given up: the change is not journalled |
+| `ABANDON_NOT_JOURNALLED` | 1 | nothing given up: the change is not journaled |
 | `CHANGE_ROLLBACK_GIVEN_UP` | 1 | nothing to confirm: the change was not confirmed in time, and its rollback did not finish and was given up |
 | `CHANGE_ROLLED_BACK` | 1 | nothing to confirm: the change was not confirmed in time and was rolled back |
 | `CONFIRM_TIMEOUT_INVALID` | 2 | the confirm timeout is not accepted (confirmTimeout: a duration of at least 60 s) |
@@ -386,9 +386,9 @@ The *Exit* column is the status an error of the code gives a run (§3).
 | `JOURNAL_INVALID` | 1 | the change journal is not valid |
 | `JOURNAL_UNSAFE` | 1 | the change journal, the run directory, or a directory above them, can be changed by a user other than root |
 | `RECORD_INVALID` | 1 | hardn's record of what it changed for a control is not valid |
-| `CHANGE_PENDING` | 1 | a change is already journalled |
+| `CHANGE_PENDING` | 1 | a change is already journaled |
 | `NOTHING_PENDING` | 1 | no change is waiting for confirmation |
-| `NOT_CONFIRMABLE` | 1 | the journalled change is not waiting for confirmation |
+| `NOT_CONFIRMABLE` | 1 | the journaled change is not waiting for confirmation |
 | `ROLLBACK_RUNNING` | 1 | a rollback of the change has started |
 | `CONFIRM_SAME_SESSION` | 1 | this is the SSH connection that applied the change |
 | `CONFIRM_OLD_CONNECTION` | 1 | this SSH connection was open before the change was applied |
@@ -398,8 +398,8 @@ The *Exit* column is the status an error of the code gives a run (§3).
 | `CHANGE_APPLIED_ALREADY` | 1 | the change is applied already |
 | `REVERT_NO_TIMER` | 1 | no revert timer for this init system |
 | `SELINUX_HARDN_NOT_RUNNABLE` | 1 | where SELinux enforces, hardn's binary is not of type `bin_t`, so systemd would not run it for the revert timer: install it in `/usr/local/bin` with `install`, or `restorecon -v` it there |
-| `SELINUX_MISLABELED` | 1 | on Rocky Linux, AlmaLinux, RHEL, CentOS Stream and Oracle Linux where SELinux enforces, a file sshd rereads, a file it links to, or a host key is labelled otherwise than its policy: `restorecon -v` puts the policy's label back |
-| `SELINUX_NO_SEMANAGE` | 1 | SELinux is on and `semanage` (policycoreutils-python-utils) isn't installed, so a new SSH port can't be labelled for sshd |
+| `SELINUX_MISLABELED` | 1 | on Rocky Linux, AlmaLinux, RHEL, CentOS Stream and Oracle Linux where SELinux enforces, a file sshd rereads, a file it links to, or a host key is labeled otherwise than its policy: `restorecon -v` puts the policy's label back |
+| `SELINUX_NO_SEMANAGE` | 1 | SELinux is on and `semanage` (policycoreutils-python-utils) isn't installed, so a new SSH port can't be labeled for sshd |
 | `SELINUX_PORT_TAKEN` | 1 | SELinux's policy gives the new SSH port to another service by name |
 | `FIREWALLD_NO_SSH_PATH` | 1 | firewalld runs and no zone lets the current SSH port through by its ports or services, so hardn can't plan the new one's way through |
 | `FIREWALLD_STOPPED` | 1 | firewalld is stopped and starts at boot, so hardn can't read what it will let through then: start it or disable it |
@@ -700,7 +700,7 @@ What the boot unit's command did (`revert.BootAction`) and why (`revert.BootReas
 | `BOOT_REARMED` | the revert timer runs again, for what remains of the window |
 | `BOOT_ROLLED_BACK` | the change was rolled back at once |
 | `BOOT_LEFT` | a change or a rollback left to the person: exit 1 |
-| `BOOT_NO_CHANGE` | nothing is journalled |
+| `BOOT_NO_CHANGE` | nothing is journaled |
 | `BOOT_NO_TIMER` | a change with no timer, left to the next run's notice |
 | `BOOT_TIMER_RUNS` | its timer was started in this boot, and is there |
 | `BOOT_ROLLBACK_RUNS` | a rollback of it runs |
@@ -834,7 +834,7 @@ The record has the nine fields, `changes`, `status` and `findings` empty; `host`
   ```
 
   In the JSON document a deprecated value is a finding, `CONFIG_DEPRECATED_VALUE`; nothing else repeats the warning. The value still works. The main menu does not clear the screen as it opens when hardn.yml warned, so the warning stays above it.
-- **Colour:** stdout and stderr are each styled by their own detection (`term.Detect`): a stream that is not a terminal is plain, as with `--plain` or `HARDN_PLAIN`: no animation, ASCII symbols, and no colour. `NO_COLOR` and `TERM=dumb` turn colour off too. `--color=always` colours a stream whatever else holds; `--color=never` (`--no-color`, deprecated) never does. Under the systemd timer `hardn rollback`'s streams are the journal, under the OpenRC sleeper the null device, so its lines there carry no escape codes.
+- **Color:** stdout and stderr are each styled by their own detection (`term.Detect`): a stream that is not a terminal is plain, as with `--plain` or `HARDN_PLAIN`: no animation, ASCII symbols, and no color. `NO_COLOR` and `TERM=dumb` turn color off too. `--color=always` colors a stream whatever else holds; `--color=never` (`--no-color`, deprecated) never does. Under the systemd timer `hardn rollback`'s streams are the journal, under the OpenRC sleeper the null device, so its lines there carry no escape codes.
 - **The operation flags:** the human report of §7 on stdout and the exit statuses of §3; on a terminal a plan with no lockout risk applies without a question; off one, only with `--yes` (§6). With `--output json` and one of `-c`, `-d`, `-w` or `-r`, stdout is the run's document alone, the one its audit record holds, and nothing is asked (§6). Refused, exit 2, nothing run: a format other than `json`, no operation flag, more than one, `-p` and `-v`. A refusal before the plan (not root, an OS hardn refuses, a hardn.yml that doesn't load, `-c` with no user named or listed, `-r`'s change pending or host not read) prints no document: stdout is empty and the refusal is on stderr. Goldens: `cmd/hardn/testdata/json/`.
 - **`hardn system-details --output json`** (§1.10), **`--output markdown`** (§8), and `-p`'s exit statuses.
 - **`hardn check`** and **`hardn check --accept`**, as text or with `--output json` (§1.11).
@@ -883,7 +883,7 @@ What it reads, and so what it holds beyond `--output json`'s document: the main 
 
 **The exit status is 0** once the document is written, whatever the checks found: it reports and gates nothing. 1 for a hardn.yml that does not load or a failed write; 2 for a refused flag.
 
-**No colour, and nothing from the host is markup.** The document has no escape sequence, whatever `--color` says. Every string hardn did not write itself (a hostname, a file's line, a command's output, a user name, an error's text) is put on one line and written one of two ways:
+**No color, and nothing from the host is markup.** The document has no escape sequence, whatever `--color` says. Every string hardn did not write itself (a hostname, a file's line, a command's output, a user name, an error's text) is put on one line and written one of two ways:
 
 - **as a code span**, for a value (a name, a path, an address, an evidence line): Markdown reads nothing inside one. Its backtick strings are longer than any run of backticks in it;
 - **as escaped text**, for a sentence (a status detail, a finding): a backslash before each of `` \ ` * _ [ ] < > & | ~ $ # ! ``. A sentence holding `://`, `www.`, `@` or `mailto:`, which GitHub's Markdown links with no markup at all, is written as a code span instead.

@@ -60,7 +60,7 @@ func (h Held) Report(o Outcome) Report {
 		return w.finish(Report{Left: []string{"The clean-up of change " + h.Change.ID + " did not finish, nor did its rollback here, so whether " + w.ports() +
 			" " + w.is() + " still open is not established: what to do first is above."}}, "Once that is done, "+w.again()+".")
 	case errors.Is(o.Err, engine.ErrPlanChanged) || errors.Is(o.Err, host.ErrLocked) || errors.Is(o.Err, revert.ErrPending):
-		return w.finish(Report{Left: []string{"Another hardn run changed the host, held its lock or left a change journalled (above), and may have dropped " +
+		return w.finish(Report{Left: []string{"Another hardn run changed the host, held its lock or left a change journaled (above), and may have dropped " +
 			w.ports() + ", which change " + h.Change.ID + " held during its confirm window: whether " + w.it(true) + " " + w.is() + " still open is not established."}},
 			"If `"+w.root("sshd -T")+"` still shows "+w.ports()+", "+w.again()+".")
 	}

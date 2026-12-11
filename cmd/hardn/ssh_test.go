@@ -393,7 +393,7 @@ func TestDisallowRootFlag(t *testing.T) {
 	}{
 		{name: "on a terminal", host: "debian13", tty: true, lines: []string{"web-01"}, applied: true,
 			said: []string{"Lockout risk", "Disallow root login?", "Type the hostname [web-01, 0 or q]", "Done", "Operation Successful", "sudo hardn confirm"}},
-		{name: "0 declines", host: "debian13", tty: true, lines: []string{"0"}, code: 3, said: []string{"Type the hostname", "Operation Cancelled"}},
+		{name: "0 declines", host: "debian13", tty: true, lines: []string{"0"}, code: 3, said: []string{"Type the hostname", "Operation Canceled"}},
 		{name: "q declines", host: "debian13", tty: true, lines: []string{"q"}, code: 3, said: []string{"Type the hostname"}},
 		{name: "the hostname unreadable", host: "no-hostname", tty: true, code: 1,
 			said: []string{"Lockout risk", "Can't confirm with the hostname"}, unsaid: []string{"Type the hostname"}},

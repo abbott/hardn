@@ -35,7 +35,7 @@ func (k MessageKind) String() string {
 	case MessageBad:
 		return "Error"
 	case MessageCancelled:
-		return "Cancelled"
+		return "Canceled"
 	}
 	return "Info"
 }
@@ -54,7 +54,7 @@ func (k MessageKind) title() string {
 	case MessageBad:
 		return "Operation Failed"
 	case MessageCancelled:
-		return "Operation Cancelled"
+		return "Operation Canceled"
 	}
 	return "Note"
 }

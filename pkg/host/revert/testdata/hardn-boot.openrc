@@ -1,7 +1,7 @@
 #!/sbin/openrc-run
 # hardn's boot service (docs/safeguards.md). hardn installs
 # it before it arms the revert timer of a change that could lock you out, and
-# removes it at a boot that finds no change journalled.
+# removes it at a boot that finds no change journaled.
 #
 # At boot, before sshd starts: re-arm the revert timer of a change waiting
 # for "hardn confirm", for what remains of its window, or roll the change

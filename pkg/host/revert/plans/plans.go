@@ -139,14 +139,14 @@ func SELinuxPorts(u selinux.PortsUndo, why string) (revert.Step, error) { return
 // the way through encoding/json is refused here, before it is journalled.
 func (k kind[P]) step(p P, why string) (revert.Step, error) {
 	if err := k.check(p); err != nil {
-		return revert.Step{}, fmt.Errorf("plans: %s: %w, so it is not journalled: %w", k.unit, ErrPlan, err)
+		return revert.Step{}, fmt.Errorf("plans: %s: %w, so it is not journaled: %w", k.unit, ErrPlan, err)
 	}
 	data, err := json.Marshal(p)
 	if err != nil {
 		return revert.Step{}, fmt.Errorf("plans: %s: %w", k.unit, err)
 	}
 	if _, err := k.decode(data); err != nil {
-		return revert.Step{}, fmt.Errorf("%w (its round trip through JSON), so it is not journalled", err)
+		return revert.Step{}, fmt.Errorf("%w (its round trip through JSON), so it is not journaled", err)
 	}
 	return revert.Step{Op: revert.OpPlan, Unit: k.unit, Plan: data, Why: why}, nil
 }

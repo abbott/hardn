@@ -87,7 +87,7 @@ func Arm(ctx context.Context, sys host.System, j Journal, in detect.Init, opts O
 		return j, err
 	}
 	if j.Timer == nil {
-		opts.logf("journalled change %s (%s), risk %s, no timer", j.ID, j.Summary, j.Risk)
+		opts.logf("journaled change %s (%s), risk %s, no timer", j.ID, j.Summary, j.Risk)
 		return j, nil
 	}
 	if err := startTimer(ctx, sys, *j.Timer, opts); err != nil {

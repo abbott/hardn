@@ -275,11 +275,11 @@ func TestPaths(t *testing.T) {
 		{"applied", createUser, spy{Fixture: Fixture{Planned: createUserPlan}}, false, slices.Concat(answers, []string{"y"}), Applied, true,
 			"  [+] Let george use sudo without a password  Done\n\n# Operation Successful\n"},
 		{"cancelled", createUser, spy{Fixture: Fixture{Planned: createUserPlan}}, false, slices.Concat(answers, []string{"n"}), Cancelled, false,
-			"'george'? [y/N, 0 or q]: n\n\n# Operation Cancelled\n"},
+			"'george'? [y/N, 0 or q]: n\n\n# Operation Canceled\n"},
 		{"cancelled by the default", createUser, spy{Fixture: Fixture{Planned: createUserPlan}}, false, slices.Concat(answers, []string{""}), Cancelled, false,
-			"  Create user 'george'? [y/N]: n\n\n# Operation Cancelled\n"},
+			"  Create user 'george'? [y/N]: n\n\n# Operation Canceled\n"},
 		{"back at the confirmation", createUser, spy{Fixture: Fixture{Planned: createUserPlan}}, false, slices.Concat(answers, []string{"0"}), Cancelled, false,
-			"Operation Cancelled"},
+			"Operation Canceled"},
 		{"dry-run", createUser, spy{Fixture: Fixture{Planned: createUserPlan}}, true, answers, Planned, false,
 			"\n\n  No actual changes were made to your system.\n"},
 		{"failed", createUser, spy{Fixture: sudoFails}, false, slices.Concat(answers, []string{"y"}), Failed, true,
@@ -299,7 +299,7 @@ func TestPaths(t *testing.T) {
 		{"y/N with no lockout risk", disableRoot, spy{Fixture: Fixture{Planned: low}}, false, []string{"y"}, Applied, true,
 			"  Disable SSH login for 'root'? [y/N, 0 or q]: y\n"},
 		{"back at a typed confirmation", disableRoot, spy{Fixture: Fixture{Planned: lockout}}, false, []string{"0"}, Cancelled, false,
-			"Operation Cancelled"},
+			"Operation Canceled"},
 		// b is a line as any other (P-25): no answer at a y/N question,
 		// and compared with the phrase at a typed confirmation.
 		{"b refused at the confirmation", createUser, spy{Fixture: Fixture{Planned: createUserPlan}}, false, slices.Concat(answers, []string{"b", "y"}), Applied, true,
@@ -490,7 +490,7 @@ func TestFindingsPaths(t *testing.T) {
 		listed bool
 	}{
 		{"applied", useCloudflare, Fixture{Planned: dnsPlan}, []string{"y"}, Applied, []string{review, question + "y\n", "# Operation Successful\n"}, true},
-		{"declined", useCloudflare, Fixture{Planned: dnsPlan}, []string{"n"}, Cancelled, []string{review, question + "n\n", "# Operation Cancelled\n"}, true},
+		{"declined", useCloudflare, Fixture{Planned: dnsPlan}, []string{"n"}, Cancelled, []string{review, question + "n\n", "# Operation Canceled\n"}, true},
 		{"a dry run", dryRun, Fixture{Planned: dnsPlan}, nil, Planned, []string{review, "  No actual changes were made to your system.\n"}, true},
 		{"typed", typed, Fixture{Planned: locked}, []string{hostname}, Applied,
 			[]string{review, "  Use Cloudflare DNS?\n\n  Type the hostname [bos-san-l01, 0 or q]: bos-san-l01\n", "# Operation Successful\n"}, true},
@@ -616,7 +616,7 @@ func TestRefused(t *testing.T) {
 // TestNarrow checks a typed confirmation at the widths around the
 // narrowest that shows "bos-san-l01" whole beside "Type the hostname":
 // 27 columns in Unicode glyphs and 29 in ASCII ones, plain mode's.
-// Narrower, the flow says "Operation Cancelled" and that the terminal is
+// Narrower, the flow says "Operation Canceled" and that the terminal is
 // too narrow, after one gap, with nothing asked or applied and no error,
 // so that a menu carries on (TestReturn). A dotted phrase is never cut to
 // fit: only a short phrase the action gives is asked in its place.
@@ -663,7 +663,7 @@ func TestNarrow(t *testing.T) {
 			_, text, _ := strings.Cut(l, " ")
 			body = append(body, text)
 		}
-		said = said && strings.HasSuffix(lines[0], " Operation Cancelled") && strings.Join(body, " ") == tooNarrow
+		said = said && strings.HasSuffix(lines[0], " Operation Canceled") && strings.Join(body, " ") == tooNarrow
 		if o != tt.want || err != nil || applied != (tt.want == Applied) || asked != (tt.want == Applied) || said == asked {
 			t.Errorf("%s: %d, %v, applied %t, asked %t, said too narrow %t; want %d, nil:\n%s", tt.name, o, err, applied, asked, said, tt.want, out)
 		}

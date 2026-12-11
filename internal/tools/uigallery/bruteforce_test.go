@@ -31,7 +31,7 @@ func TestBruteForceMocks(t *testing.T) {
 		{"ssh-off", []string{"[ ] Brute-Force Limit    Off by 20-site.conf"}, nil},
 		{"ssh-unavailable", []string{"Brute-Force Limit    Not available needs OpenSSH 9.8"}, []string{"MaxAuthTries 6"}},
 		{"firewall-offer", []string{"5) Limit SSH            Block repeated connections", "1) Disable firewall", "[0-3, 5 or q]"}, []string{"Rate limited"}},
-		{"firewall-review", []string{"# Limit SSH #", "6 or more SSH connections in", "[+] 22/tcp (v6)          Limit", "$ ufw limit 22/tcp", "Limit SSH? [y/N, 0 or q]:"}, []string{"Cancelled", "Successful"}},
+		{"firewall-review", []string{"# Limit SSH #", "6 or more SSH connections in", "[+] 22/tcp (v6)          Limit", "$ ufw limit 22/tcp", "Limit SSH? [y/N, 0 or q]:"}, []string{"Canceled", "Successful"}},
 		{"firewall-limited", []string{"[+] 0.0.0.0:22           Rate limited", "[0-3 or q]"}, []string{"Limit SSH"}},
 		{"firewalld", []string{"1) Disable firewalld", "[0-1 or q]"}, []string{"Limit", "limit"}},
 	}

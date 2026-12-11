@@ -277,7 +277,7 @@ func TestRollbackNothing(t *testing.T) {
 	for _, tt := range []struct {
 		id, why string
 	}{
-		{otherID, "the journalled change is " + testID + ", not this one"},
+		{otherID, "the journaled change is " + testID + ", not this one"},
 	} {
 		res, err := Rollback(ctx, ch.f, tt.id, ch.opts)
 		if err != nil || !res.Nothing || res.Why != tt.why {
@@ -288,7 +288,7 @@ func TestRollbackNothing(t *testing.T) {
 		t.Errorf("Rollback(a path) = %v", err)
 	}
 	res, err := Rollback(ctx, newHost(t), testID, ch.opts)
-	if err != nil || !res.Nothing || !strings.Contains(res.Why, "not journalled") {
+	if err != nil || !res.Nothing || !strings.Contains(res.Why, "not journaled") {
 		t.Errorf("Rollback with no journal = %+v, %v", res, err)
 	}
 	if !exists(ch.f, stateFile(PendingName)) {
@@ -964,17 +964,17 @@ func TestAbandonRefused(t *testing.T) {
 	}{
 		{"nothing journalled", func(t *testing.T) (*hostfake.System, Options) {
 			return newHost(t), testOptions(&clock{testNow}, nil)
-		}, testID, ErrNothingPending, NoRollbackNotJournalled, "", "there is no unfinished rollback of it to give up: it is not journalled: confirmed, rolled back already"},
+		}, testID, ErrNothingPending, NoRollbackNotJournalled, "", "there is no unfinished rollback of it to give up: it is not journaled: confirmed, rolled back already"},
 		{"the change waits for confirmation", func(t *testing.T) (*hostfake.System, Options) {
 			f, c := newHost(t), &clock{testNow}
 			armed(t, f, c)
 			return f, testOptions(c, nil)
-		}, testID, ErrNothingPending, NoRollbackNotStarted, "", "change " + testID + " is journalled and its rollback has not started; to undo it, run `sudo hardn rollback " + testID + "`"},
+		}, testID, ErrNothingPending, NoRollbackNotStarted, "", "change " + testID + " is journaled and its rollback has not started; to undo it, run `sudo hardn rollback " + testID + "`"},
 		{"another change waits", func(t *testing.T) (*hostfake.System, Options) {
 			f, c := newHost(t), &clock{testNow}
 			armed(t, f, c)
 			return f, testOptions(c, nil)
-		}, otherID, ErrNothingPending, NoRollbackOtherPending, testID, "the journalled change is " + testID + ", not this one, and its rollback has not started"},
+		}, otherID, ErrNothingPending, NoRollbackOtherPending, testID, "the journaled change is " + testID + ", not this one, and its rollback has not started"},
 		{"the unfinished rollback is another change's", func(t *testing.T) (*hostfake.System, Options) {
 			ch := unfinishedRollback(t)
 			return ch.f, ch.opts
@@ -1088,7 +1088,7 @@ func TestAbandonRaces(t *testing.T) {
 		}, ErrNothingPending, NoRollbackGivenUp, "its rollback was abandoned already, and its record is kept in " + kept, []string{AbandonedName(testID)}},
 		{"a rollback finishes first", func(t *testing.T, ch *change) error {
 			return ch.f.Remove(ctx, rb)
-		}, ErrNothingPending, NoRollbackNotJournalled, "it is not journalled", nil},
+		}, ErrNothingPending, NoRollbackNotJournalled, "it is not journaled", nil},
 		{"another change's journal in its place", func(t *testing.T, ch *change) error {
 			j := readJournalT(t, ch.f, rb)
 			j.ID, j.Timer.Unit = otherID, UnitPrefix+otherID
