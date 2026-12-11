@@ -32,7 +32,21 @@ name: Package repository
 
 on:
   workflow_dispatch:
+  # A caller must pass the environment's secrets by name: a called workflow
+  # gets none it is not handed, the environment's among them (GitHub's
+  # "Reuse workflows": "The caller workflow must still pass the secret").
+  # Each job still reads its value from the environment pkg, which decides
+  # the refs that may.
   workflow_call:
+    secrets:
+      PKG_GPG_PRIVATE_KEY:
+        required: true
+      PKG_APK_PRIVATE_KEY:
+        required: true
+      R2_ACCESS_KEY_ID:
+        required: true
+      R2_SECRET_ACCESS_KEY:
+        required: true
 
 permissions: {}
 

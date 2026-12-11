@@ -460,3 +460,11 @@ jobs:
       attestations: read  # gh attestation verify, in repo.yml's packages job
     # As build's call above: ./, not $/, for actionlint.
     uses: ./.github/workflows/repo.yml  # zizmor: ignore[self-repository]
+    # By name, not secrets: inherit: these four and no other. They exist in
+    # the environment pkg alone, and repo.yml's jobs that name it get them.
+    # Without this the jobs ran with each one empty (v0.13.0).
+    secrets:
+      PKG_GPG_PRIVATE_KEY: ${{ secrets.PKG_GPG_PRIVATE_KEY }}
+      PKG_APK_PRIVATE_KEY: ${{ secrets.PKG_APK_PRIVATE_KEY }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
