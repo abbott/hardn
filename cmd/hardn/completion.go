@@ -106,7 +106,7 @@ func registerCompletions() {
 	mustRegister(rootCmd.MarkPersistentFlagFilename("config", "yml", "yaml"))
 	for _, c := range rootCmd.Commands() {
 		switch c.Name() {
-		case "check":
+		case "check", "status":
 			fixed(c, "output", outputValues)
 		case "system-details":
 			fixed(c, "output", detailOutputValues)

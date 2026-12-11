@@ -1,0 +1,313 @@
+{
+  "schemaVersion": 1,
+  "hardnVersion": "0.4.0",
+  "host": {
+    "hostname": "web-01",
+    "os": {
+      "id": "debian",
+      "versionId": "13",
+      "codename": "trixie",
+      "prettyName": "Debian GNU/Linux 13 (trixie)"
+    },
+    "platform": {
+      "distro": "debian",
+      "version": "13",
+      "support": "supported",
+      "supportEnds": "",
+      "variant": ""
+    },
+    "init": "systemd",
+    "ssh": "unknown",
+    "proxmox": {
+      "installed": "no",
+      "version": ""
+    },
+    "container": {
+      "detected": "unknown",
+      "manager": ""
+    },
+    "elevation": {
+      "sudo": "yes",
+      "sudoFlavor": "sudo",
+      "doas": "no"
+    }
+  },
+  "mode": "check",
+  "result": {
+    "outcome": "nothing-to-do",
+    "exitCode": 0,
+    "id": "",
+    "risk": ""
+  },
+  "changes": [],
+  "status": [
+    {
+      "control": "ssh.login",
+      "title": "SSH Login",
+      "state": "configured",
+      "detail": "root disallowed",
+      "evidence": []
+    },
+    {
+      "control": "ssh.auth",
+      "title": "SSH Auth",
+      "state": "configured",
+      "detail": "key-only auth",
+      "evidence": []
+    },
+    {
+      "control": "ssh.port",
+      "title": "SSH Port",
+      "state": "configured",
+      "detail": "non-default (2020)",
+      "evidence": [
+        "sshd -T: port 2020"
+      ]
+    },
+    {
+      "control": "firewall.incoming",
+      "title": "Firewall",
+      "state": "configured",
+      "detail": "deny policy",
+      "evidence": []
+    },
+    {
+      "control": "users.admin",
+      "title": "User",
+      "state": "configured",
+      "detail": "non-root, sudo",
+      "evidence": []
+    },
+    {
+      "control": "apparmor.enforce",
+      "title": "AppArmor",
+      "state": "not-configured",
+      "detail": "no profiles loaded",
+      "evidence": []
+    },
+    {
+      "control": "updates.auto",
+      "title": "Auto Updates",
+      "state": "not-configured",
+      "detail": "no unattended-upgrades",
+      "evidence": []
+    },
+    {
+      "control": "dns.nameservers",
+      "title": "DNS",
+      "state": "configured",
+      "detail": "192.0.2.54, 2001:db8::54",
+      "evidence": []
+    },
+    {
+      "control": "kernel.settings",
+      "title": "Kernel",
+      "state": "configured",
+      "detail": "6 items applied",
+      "evidence": []
+    }
+  ],
+  "findings": [
+    {
+      "code": "USERS_UID0",
+      "detail": "synthetic",
+      "source": "",
+      "control": "users.admin",
+      "change": ""
+    },
+    {
+      "code": "REBOOT_REQUIRED",
+      "detail": "package request",
+      "source": "/var/run/reboot-required",
+      "control": "",
+      "change": ""
+    },
+    {
+      "code": "UPTIME_NO_AUTO_UPDATES",
+      "detail": "up 182 days, no auto updates",
+      "source": "/proc/uptime",
+      "control": "",
+      "change": ""
+    },
+    {
+      "code": "CONFIG_DEPRECATED_VALUE",
+      "detail": "disableRootSSH (line 6) is deprecated; write permitRootLogin: \"no\", which means the same",
+      "source": "/etc/hardn/hardn.yml:6",
+      "control": "",
+      "change": ""
+    },
+    {
+      "code": "CHECK_NOT_COMPARED",
+      "detail": "ss is not installed",
+      "source": "firewall.ports",
+      "control": "",
+      "change": ""
+    }
+  ],
+  "errors": [],
+  "risk": {
+    "band": "high",
+    "score": 40,
+    "forced": false,
+    "bypass": false,
+    "factors": [
+      {
+        "kind": "second-root",
+        "control": "users.admin",
+        "detail": "Second root account",
+        "established": true
+      },
+      {
+        "kind": "reboot",
+        "control": "",
+        "detail": "Reboot pending",
+        "established": true
+      },
+      {
+        "kind": "uptime",
+        "control": "updates.auto",
+        "detail": "Up 182 days, no updates",
+        "established": true
+      }
+    ]
+  },
+  "config": {
+    "path": "/etc/hardn/hardn.yml",
+    "found": "search path",
+    "values": {
+      "backupPath": "/var/backups/hardn",
+      "checkReleases": false,
+      "confirmTimeout": "3m",
+      "dryRun": false,
+      "enableAutoUpdates": true,
+      "enableBackups": true,
+      "enableUfwSshPolicy": false,
+      "kernel": false,
+      "ntpServers": [
+        "192.0.2.10"
+      ],
+      "permitRootLogin": "no",
+      "sshAllowedUsers": [
+        "george",
+        "alice"
+      ],
+      "sshListenAddress": [],
+      "sshPort": 2020,
+      "syslogServers": [
+        {
+          "server": "192.0.2.51",
+          "port": 0,
+          "protocol": "tcp",
+          "caFile": ""
+        }
+      ],
+      "ufwAppProfiles": [],
+      "ufwTrustedInterfaces": [],
+      "users": [
+        {
+          "name": "george",
+          "sshKeys": [
+            "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGVvcmdlLXN5bnRoZXRpYy1rZXktZm9yLXRlc3Rz george@web-01"
+          ],
+          "adminNoPassword": false
+        }
+      ]
+    }
+  },
+  "read": {
+    "time": "2026-10-20T12:30:01Z",
+    "user": "root",
+    "root": true
+  },
+  "details": {
+    "kernel": "6.12.113+deb13-cloud-amd64",
+    "uptime": "182 days, 2 hours, 26 minutes",
+    "addresses": [
+      {
+        "interface": "eth0",
+        "family": "inet",
+        "address": "192.0.2.20/24"
+      },
+      {
+        "interface": "eth0",
+        "family": "inet6",
+        "address": "2001:db8::20/64"
+      }
+    ],
+    "users": [
+      {
+        "name": "alice",
+        "tool": "sudo"
+      },
+      {
+        "name": "svc",
+        "tool": ""
+      }
+    ],
+    "cpu": {
+      "model": "QEMU Virtual CPU version 2.5+",
+      "cpus": 4,
+      "sockets": 1,
+      "load": [
+        "0.12",
+        "0.08",
+        "0.03"
+      ]
+    },
+    "disk": {
+      "source": "/dev/vda1",
+      "type": "ext4",
+      "usedBytes": 4518241280,
+      "totalBytes": 41442029568
+    },
+    "memory": {
+      "usedBytes": 1288490189,
+      "totalBytes": 4080218931
+    },
+    "logins": [
+      {
+        "user": "root",
+        "when": "",
+        "tty": "",
+        "from": ""
+      },
+      {
+        "user": "alice",
+        "when": "2026-10-20T11:42:05+00:00",
+        "tty": "pts/0",
+        "from": "192.0.2.10"
+      },
+      {
+        "user": "svc",
+        "when": "",
+        "tty": "",
+        "from": "",
+        "unknown": true
+      }
+    ],
+    "time": {
+      "service": "chrony",
+      "running": true,
+      "clock": "in sync",
+      "syncedTo": "2.ntp.ubuntu.com"
+    }
+  },
+  "check": {
+    "accepted": false,
+    "baseline": {
+      "path": "/var/lib/hardn/baseline.json",
+      "format": 1,
+      "saved": "2026-11-13T10:00:00Z",
+      "user": "george",
+      "hardnVersion": "0.4.0"
+    },
+    "differences": [
+      {
+        "fact": "ssh.passwordLogin",
+        "change": "changed",
+        "was": "no",
+        "is": "yes"
+      }
+    ]
+  }
+}

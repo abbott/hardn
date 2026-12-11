@@ -2,6 +2,10 @@
 
 > **Draft: every line is proposed until the maintainer approves the words.** At the release candidate this file becomes `docs/releases/v<x.y.z>.md`, the release's whole body, and this note is cut.
 
+## Added
+
+- **`hardn status` shows how a host stands**, as the main menu does: the risk level, each control's state, and what lowers the level. `--output json` prints it for a program to read, with hardn.yml's values and System Details, and as root `hardn check`'s differences. It changes nothing and exits 0. It runs without root, but then what only root can read shows Unknown: run it as root for a true reading.
+
 ## Changed
 
 - **`sshConfigFile` is no longer used.** It never chose where hardn writes SSH settings. Configuration no longer shows it, and a new hardn.yml leaves it out. Where hardn.yml names a file other than `/etc/ssh/sshd_config.d/hardn.conf`, hardn says so at start; delete the line.

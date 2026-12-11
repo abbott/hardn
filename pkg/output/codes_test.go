@@ -792,6 +792,7 @@ func TestFindingCodes(t *testing.T) {
 	want = append(want, users.CodeNoKey)                                                                                         // next/s5-control
 	want = append(want, output.CodeDetailsUnreadable)                                                                            // next/s1-readers
 	want = append(want, output.CodeNotCompared)                                                                                  // hardn check (_internal/docs/engineering/engine/design-check.md)
+	want = append(want, output.CodeCheckNotRun)                                                                                  // hardn status (_internal/docs/engineering/engine/design-status.md)
 	want = append(want, ssh.CodePasswordBypass, ssh.CodeSSHDUnfixed, ssh.CodeFixUnknown)                                         // CVE-2026-123158
 	want = append(want, ssh.CodeSSHDUnfixedLatent)                                                                               // its line with no password path
 	want = append(want, firewall.CodePortsBlocked, firewall.CodePortsUnread)                                                     // the other listeners Enable blocks
