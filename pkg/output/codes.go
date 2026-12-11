@@ -285,11 +285,11 @@ var errorCodes = []Entry{
 		as(func(e *revert.LockedError) bool { return !e.Run })),
 	typed("ABANDON_OTHER_ROLLBACK_RUNNING", "nothing given up: another change's rollback runs now", noRollback(revert.NoRollbackOtherRunning)),
 	typed("ABANDON_OTHER_ROLLBACK_UNFINISHED", "nothing given up: another change's rollback has not finished", noRollback(revert.NoRollbackOtherUnfinished)),
-	typed("ABANDON_NOT_STARTED", "nothing given up: the change is journalled and its rollback has not started", noRollback(revert.NoRollbackNotStarted)),
-	typed("ABANDON_OTHER_PENDING", "nothing given up: another change is journalled", noRollback(revert.NoRollbackOtherPending)),
+	typed("ABANDON_NOT_STARTED", "nothing given up: the change is journaled and its rollback has not started", noRollback(revert.NoRollbackNotStarted)),
+	typed("ABANDON_OTHER_PENDING", "nothing given up: another change is journaled", noRollback(revert.NoRollbackOtherPending)),
 	typed("ABANDON_GIVEN_UP", "nothing given up: the change's rollback was given up already", noRollback(revert.NoRollbackGivenUp)),
 	typed("ABANDON_ROLLED_BACK", "nothing given up: the timer rolled the change back", noRollback(revert.NoRollbackRolledBack)),
-	typed("ABANDON_NOT_JOURNALLED", "nothing given up: the change is not journalled", noRollback(revert.NoRollbackNotJournalled)),
+	typed("ABANDON_NOT_JOURNALLED", "nothing given up: the change is not journaled", noRollback(revert.NoRollbackNotJournalled)),
 	typed("CHANGE_ROLLBACK_GIVEN_UP", "nothing to confirm: the change was not confirmed in time, and its rollback did not finish and was given up",
 		as(func(e *revert.NotPendingError) bool { return e.Abandoned != "" })),
 	typed("CHANGE_ROLLED_BACK", "nothing to confirm: the change was not confirmed in time and was rolled back",
@@ -696,7 +696,7 @@ var (
 		revert.BootLeft:       boot("BOOT_LEFT", "a change or a rollback left to the person: exit 1"),
 	}
 	bootReasons = map[revert.BootReason]Entry{
-		revert.BootReasonNoChange:           boot("BOOT_NO_CHANGE", "nothing is journalled"),
+		revert.BootReasonNoChange:           boot("BOOT_NO_CHANGE", "nothing is journaled"),
 		revert.BootReasonNoTimer:            boot("BOOT_NO_TIMER", "a change with no timer, left to the next run's notice"),
 		revert.BootReasonTimerRuns:          boot("BOOT_TIMER_RUNS", "its timer was started in this boot, and is there"),
 		revert.BootReasonRollbackRuns:       boot("BOOT_ROLLBACK_RUNS", "a rollback of it runs"),

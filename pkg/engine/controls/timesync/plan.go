@@ -65,7 +65,7 @@ const (
 const (
 	NoticeSet     = "hardn's servers take the place of the host's own. Remove servers puts those back."
 	NoticeNTS     = "The host's own servers are authenticated (NTS). hardn's are not."
-	NoticeCluster = "On a cluster, set every node the same way: the nodes need synchronised clocks."
+	NoticeCluster = "On a cluster, set every node the same way: the nodes need synchronized clocks."
 	// NoticePiClock: on Raspberry Pi OS (design-custom-distros.md,
 	// decision 3 (a)).
 	NoticePiClock = "Most Raspberry Pi models have no clock of their own: if no server is reached, the time is wrong after a reboot."

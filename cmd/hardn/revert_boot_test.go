@@ -114,7 +114,7 @@ func TestRevertBootCommand(t *testing.T) {
 		if s.exit != -1 || !strings.Contains(out, "has passed: rolled back") || s.has(pending) || !s.has(revert.DefaultDir+"/"+revert.RevertedName) {
 			t.Errorf("exit %d:\n%s", s.exit, out)
 		}
-		if !strings.Contains(out, "No change is journalled, so hardn's boot unit is removed") || strings.Contains(out, "Warning") {
+		if !strings.Contains(out, "No change is journaled, so hardn's boot unit is removed") || strings.Contains(out, "Warning") {
 			t.Errorf("the boot unit is not removed:\n%s", out)
 		}
 	})
@@ -147,7 +147,7 @@ func TestRevertBootCommand(t *testing.T) {
 		executeHardn(t, "confirm")
 		rebootSeams(s, time.Minute)
 		out := s.output(t, "rollback", "--boot")
-		if s.exit != -1 || !strings.Contains(out, "At boot: nothing to do: no change is journalled; the last change confirmed is "+revertTestID) ||
+		if s.exit != -1 || !strings.Contains(out, "At boot: nothing to do: no change is journaled; the last change confirmed is "+revertTestID) ||
 			!strings.Contains(out, "hardn's boot unit is removed") || strings.Contains(out, "Warning") || s.has("/etc/systemd/system/hardn-boot.service") ||
 			s.has("/etc/systemd/system/multi-user.target.wants/hardn-boot.service") {
 			t.Errorf("exit %d:\n%s", s.exit, out)

@@ -29,7 +29,7 @@ new path: the Firewall screen, typed 1, host-01: the hostname typed; -w's plan a
   write /etc/systemd/system/hardn-boot.service 0644, atomic
     | # hardn's boot unit (docs/safeguards.md). hardn installs
     | # it before it arms the revert timer of a change that could lock you out, and
-    | # removes it at a boot that finds no change journalled.
+    | # removes it at a boot that finds no change journaled.
     | #
     | # At boot, before sshd reads its files: re-arm the revert timer of a change
     | # waiting for "hardn confirm", for what remains of its window, or roll the
@@ -95,7 +95,7 @@ new path: the Firewall screen, typed 1, host-01: the hostname typed; -w's plan a
   write /etc/systemd/system/hardn-boot.service 0644, atomic
     | # hardn's boot unit (docs/safeguards.md). hardn installs
     | # it before it arms the revert timer of a change that could lock you out, and
-    | # removes it at a boot that finds no change journalled.
+    | # removes it at a boot that finds no change journaled.
     | #
     | # At boot, before sshd reads its files: re-arm the revert timer of a change
     | # waiting for "hardn confirm", for what remains of its window, or roll the
@@ -162,7 +162,7 @@ new path: the Firewall screen, typed 1, host-01: the hostname typed; -w's plan a
   write /etc/systemd/system/hardn-boot.service 0644, atomic
     | # hardn's boot unit (docs/safeguards.md). hardn installs
     | # it before it arms the revert timer of a change that could lock you out, and
-    | # removes it at a boot that finds no change journalled.
+    | # removes it at a boot that finds no change journaled.
     | #
     | # At boot, before sshd reads its files: re-arm the revert timer of a change
     | # waiting for "hardn confirm", for what remains of its window, or roll the
@@ -228,7 +228,7 @@ new path: the Firewall screen, typed 1, host-01: the hostname typed; -w's plan a
   write /etc/systemd/system/hardn-boot.service 0644, atomic
     | # hardn's boot unit (docs/safeguards.md). hardn installs
     | # it before it arms the revert timer of a change that could lock you out, and
-    | # removes it at a boot that finds no change journalled.
+    | # removes it at a boot that finds no change journaled.
     | #
     | # At boot, before sshd reads its files: re-arm the revert timer of a change
     | # waiting for "hardn confirm", for what remains of its window, or roll the
@@ -305,7 +305,7 @@ new path: the Firewall screen, typed 1, host-01: the hostname typed; then hardn 
   write /etc/systemd/system/hardn-boot.service 0644, atomic
     | # hardn's boot unit (docs/safeguards.md). hardn installs
     | # it before it arms the revert timer of a change that could lock you out, and
-    | # removes it at a boot that finds no change journalled.
+    | # removes it at a boot that finds no change journaled.
     | #
     | # At boot, before sshd reads its files: re-arm the revert timer of a change
     | # waiting for "hardn confirm", for what remains of its window, or roll the
@@ -1135,7 +1135,7 @@ new path: -w's new form: Incoming{ActionEnable} through the engine as runControl
   write /etc/systemd/system/hardn-boot.service 0644, atomic
     | # hardn's boot unit (docs/safeguards.md). hardn installs
     | # it before it arms the revert timer of a change that could lock you out, and
-    | # removes it at a boot that finds no change journalled.
+    | # removes it at a boot that finds no change journaled.
     | #
     | # At boot, before sshd reads its files: re-arm the revert timer of a change
     | # waiting for "hardn confirm", for what remains of its window, or roll the
@@ -1204,7 +1204,7 @@ new path: -w's new form: Incoming{ActionEnable} through the engine as runControl
   write /etc/systemd/system/hardn-boot.service 0644, atomic
     | # hardn's boot unit (docs/safeguards.md). hardn installs
     | # it before it arms the revert timer of a change that could lock you out, and
-    | # removes it at a boot that finds no change journalled.
+    | # removes it at a boot that finds no change journaled.
     | #
     | # At boot, before sshd reads its files: re-arm the revert timer of a change
     | # waiting for "hardn confirm", for what remains of its window, or roll the
@@ -1273,7 +1273,7 @@ new path: -w's new form: Incoming{ActionEnable} through the engine as runControl
     | #!/sbin/openrc-run
     | # hardn's boot service (docs/safeguards.md). hardn installs
     | # it before it arms the revert timer of a change that could lock you out, and
-    | # removes it at a boot that finds no change journalled.
+    | # removes it at a boot that finds no change journaled.
     | #
     | # At boot, before sshd starts: re-arm the revert timer of a change waiting
     | # for "hardn confirm", for what remains of its window, or roll the change
@@ -1374,7 +1374,7 @@ new path: the Firewall screen, typed 1, host-01: the hostname typed; then hardn 
   write /etc/systemd/system/hardn-boot.service 0644, atomic
     | # hardn's boot unit (docs/safeguards.md). hardn installs
     | # it before it arms the revert timer of a change that could lock you out, and
-    | # removes it at a boot that finds no change journalled.
+    | # removes it at a boot that finds no change journaled.
     | #
     | # At boot, before sshd reads its files: re-arm the revert timer of a change
     | # waiting for "hardn confirm", for what remains of its window, or roll the
@@ -1460,7 +1460,7 @@ new path: the Firewall screen, typed 1, host-01: the hostname typed; then hardn 
   write /etc/systemd/system/hardn-boot.service 0644, atomic
     | # hardn's boot unit (docs/safeguards.md). hardn installs
     | # it before it arms the revert timer of a change that could lock you out, and
-    | # removes it at a boot that finds no change journalled.
+    | # removes it at a boot that finds no change journaled.
     | #
     | # At boot, before sshd reads its files: re-arm the revert timer of a change
     | # waiting for "hardn confirm", for what remains of its window, or roll the
@@ -1546,7 +1546,7 @@ new path: the Firewall screen, typed 1, host-01: the hostname typed; then hardn 
     | #!/sbin/openrc-run
     | # hardn's boot service (docs/safeguards.md). hardn installs
     | # it before it arms the revert timer of a change that could lock you out, and
-    | # removes it at a boot that finds no change journalled.
+    | # removes it at a boot that finds no change journaled.
     | #
     | # At boot, before sshd starts: re-arm the revert timer of a change waiting
     | # for "hardn confirm", for what remains of its window, or roll the change

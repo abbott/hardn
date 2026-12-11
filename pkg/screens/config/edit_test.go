@@ -171,7 +171,7 @@ func TestEditSaves(t *testing.T) {
 				"\n  sshd's port is not changed. Change it under SSH (2).\n", "   2) sshPort              2022\n"}},
 		{"sshPort back to its default", "sshPort: 2222\n", []string{"2", "22", "y"}, "sshPort: 22\n", 1, nil},
 		{"sshPort as it is", "username: george\n", []string{"2", ""}, "username: george\n", 0, []string{"  Nothing needs changing.\n"}},
-		{"sshPort declined", "sshPort: 2222\n", []string{"2", "2022", "n"}, "sshPort: 2222\n", 0, []string{"# Operation Cancelled"}},
+		{"sshPort declined", "sshPort: 2222\n", []string{"2", "2022", "n"}, "sshPort: 2222\n", 0, []string{"# Operation Canceled"}},
 		{"confirmTimeout set, then emptied", "username: george\n", []string{item("confirmTimeout"), "5m", "y", item("confirmTimeout"), "", "y"}, "username: george\nconfirmTimeout: \"\"\n", 2,
 			[]string{row("confirmTimeout") + "5m\n", "+confirmTimeout: 5m\n"}},
 		{"users: two added, a key each, all removed", "sshPort: 22\n",

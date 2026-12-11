@@ -491,7 +491,7 @@ func TestBootRearmRaces(t *testing.T) {
 			if op == "read" && what == testHardn {
 				p.at = nil
 				// The confirmation's claim is one rename; then change
-				// otherID is armed, as nothing is journalled.
+				// otherID is armed, as nothing is journaled.
 				if err := ch.f.Rename(ctx, stateFile(PendingName), stateFile(ConfirmedName)); err != nil {
 					t.Fatal(err)
 				}

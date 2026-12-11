@@ -86,10 +86,10 @@ func (o TokenOverride) apply(t *token) error {
 		errs = append(errs, fmt.Errorf("hex %q is not #RRGGBB", o.Hex))
 	}
 	if o.ANSI256 != nil && (*o.ANSI256 < 0 || *o.ANSI256 > 255) {
-		errs = append(errs, fmt.Errorf("256-colour index %d is not 0 to 255", *o.ANSI256))
+		errs = append(errs, fmt.Errorf("256-color index %d is not 0 to 255", *o.ANSI256))
 	}
 	if o.ANSI != nil && (*o.ANSI < 0 || *o.ANSI > 15) {
-		errs = append(errs, fmt.Errorf("16-colour index %d is not 0 to 15", *o.ANSI))
+		errs = append(errs, fmt.Errorf("16-color index %d is not 0 to 15", *o.ANSI))
 	}
 	if err := errors.Join(errs...); err != nil {
 		return err

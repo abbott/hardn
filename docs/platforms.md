@@ -29,7 +29,7 @@ What Syslog Settings (main menu 8, then 3) does differs by the host's logger:
 
 - hardn reads rsyslog's forwarding from `/etc/rsyslog.conf` and `/etc/rsyslog.d/*.conf`: `omfwd` actions and the older `@host` and `@@host` lines. A file another `include` names, RELP, and another syslog daemon (syslog-ng) are not read.
 - TLS uses rsyslog's `gtls` driver (`rsyslog-gnutls`). Alpine gets no TLS: nothing is installed there.
-- Not verified on a host yet: two `-R` on Alpine, read from busybox's source and not run; what rsyslog does while a server is away, read from its documents; hardn's queue lines on rsyslog 8.2112.0 (Ubuntu 22.04); rsyslog's service name outside Debian (`rsyslog` is used); whether Debian 13's journald hands messages to a newly installed rsyslog unaided; where Ubuntu's AppArmor profile lets rsyslogd read a CA file; the TCP ports SELinux lets rsyslogd reach on Rocky, Alma, RHEL, CentOS Stream and Oracle (514, 601, 6514, 10514 and 20514 are labelled for it).
+- Not verified on a host yet: two `-R` on Alpine, read from busybox's source and not run; what rsyslog does while a server is away, read from its documents; hardn's queue lines on rsyslog 8.2112.0 (Ubuntu 22.04); rsyslog's service name outside Debian (`rsyslog` is used); whether Debian 13's journald hands messages to a newly installed rsyslog unaided; where Ubuntu's AppArmor profile lets rsyslogd read a CA file; the TCP ports SELinux lets rsyslogd reach on Rocky, Alma, RHEL, CentOS Stream and Oracle (514, 601, 6514, 10514 and 20514 are labeled for it).
 
 ## NTP
 
@@ -79,7 +79,7 @@ Auto Updates keeps the distribution's own origins: on Debian, security updates a
 
 On Rocky, Alma, RHEL, CentOS Stream and Oracle:
 
-- A new SSH port is labelled for sshd in SELinux and let through firewalld before sshd moves.
+- A new SSH port is labeled for sshd in SELinux and let through firewalld before sshd moves.
 - The Firewall screen installs, enables and disables firewalld. It refuses a dnf install that brings a new kernel.
 - Run All and `-w` leave the firewall to that screen. ufw is never installed or enabled.
 - The Firewall screen has no Limit SSH: firewalld has no limit per address. The SSH screen's Brute-Force Limit row shows sshd's own.
@@ -100,7 +100,7 @@ On a Proxmox node:
 - Root's password is never locked.
 - The firewall is only read (pve-firewall). `ufw` is never touched, and `-w` is refused.
 - Auto Updates only shows the state.
-- NTP's review says to set every node the same way: the nodes need synchronised clocks.
+- NTP's review says to set every node the same way: the nodes need synchronized clocks.
 
 The default cluster join (`pvecm add`, or the web UI) logs in to the other node's API with root's password, and needs no SSH password login. Two steps log in over SSH as root instead. hardn does neither, so do them by hand:
 

@@ -11,3 +11,5 @@
 - **The Firewall row says "deny incoming"** where it said "deny policy", and "reject incoming", "allow incoming", "drop incoming" and "accept incoming" likewise. It is the firewall's own default for incoming connections, not a policy of hardn's. `hardn check`, `hardn status`, the JSON and the Markdown report say the same.
 - **"Set deny policy" is now "Deny incoming"** on the Firewall screen.
 - **The Firewall page explains ufw's three defaults:** incoming, outgoing and routed, and which of them hardn sets.
+- **U.S. spelling** in the help, the screens, messages and the docs: "color", "journaled", "Canceled". The JSON's codes and values keep their spelling, such as `cancelled` and `unjournalled`.
+- **"Security measures" is now "Hardening measures"**, at `docs/measures.md` (was `docs/methods.md`).

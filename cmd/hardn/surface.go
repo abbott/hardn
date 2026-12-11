@@ -58,10 +58,10 @@ func (themeValue) Type() string               { return "dark|light|auto" }
 // persistent flags, so that every command takes them.
 // The words are the flags' help (reported to p7-docs).
 func addSurfaceFlags(flags *pflag.FlagSet) {
-	flags.Var(colorValue{&colorMode}, "color", "When to colour the output; auto colours a terminal unless NO_COLOR is set or TERM is dumb")
+	flags.Var(colorValue{&colorMode}, "color", "When to color the output; auto colors a terminal unless NO_COLOR is set or TERM is dumb")
 	flags.BoolVar(&asciiOutput, "ascii", false, "Use ASCII glyphs only (or set HARDN_ASCII=1)")
-	flags.BoolVar(&plainOutput, "plain", false, "Plain output: ASCII glyphs, no colour, no animation (or set HARDN_PLAIN=1)")
-	flags.Var(themeValue{&themeMode}, "theme", "The colour theme; auto asks the terminal for its background (or set HARDN_THEME; default dark)")
+	flags.BoolVar(&plainOutput, "plain", false, "Plain output: ASCII glyphs, no color, no animation (or set HARDN_PLAIN=1)")
+	flags.Var(themeValue{&themeMode}, "theme", "The color theme; auto asks the terminal for its background (or set HARDN_THEME; default dark)")
 	flags.BoolVar(&noColor, "no-color", false, "Deprecated: use --color=never")
 	noColorFlag = flags.Lookup("no-color")
 }

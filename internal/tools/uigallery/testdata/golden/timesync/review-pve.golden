@@ -17,7 +17,7 @@ $
 ␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mNote␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mhardn's servers take the place of the host's own. Remove␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mservers puts those back. On a cluster, set every node the same␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mway: the nodes need synchronised clocks.␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mway: the nodes need synchronized clocks.␛[m$
 $
   ␛[1;38;2;129;134;156mTime␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
 $
@@ -68,7 +68,7 @@ $
 # Note$
 # hardn's servers take the place of the host's own. Remove$
 # servers puts those back. On a cluster, set every node the same$
-# way: the nodes need synchronised clocks.$
+# way: the nodes need synchronized clocks.$
 $
   Time ---------------------------------------------------------$
 $
@@ -120,7 +120,7 @@ $
 ␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mNote␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mhardn's servers take the place of the host's own. Remove␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mservers puts those back. On a cluster, set every node the␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156msame way: the nodes need synchronised clocks.␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156msame way: the nodes need synchronized clocks.␛[m$
 $
   ␛[1;38;2;129;134;156mTime␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
 $
@@ -173,7 +173,7 @@ $
 ␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mNote␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mhardn's servers take the place of the host's own. Remove␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mservers puts those back. On a cluster, set every node the same␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mway: the nodes need synchronised clocks.␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mway: the nodes need synchronized clocks.␛[m$
 $
   ␛[1;38;2;129;134;156mTime␛[m ␛[38;2;22;24;29m---------------------------------------------------------␛[m$
 $

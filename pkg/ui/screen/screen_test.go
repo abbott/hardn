@@ -197,7 +197,7 @@ func TestDiverged(t *testing.T) {
 	steps, err := toggle.Sequences[0].Play(c)
 	var d *Diverged
 	if !errors.As(err, &d) || steps != nil || d.Ended != flow.Cancelled || d.Want != flow.Applied ||
-		!strings.Contains(d.Transcript, "Operation Cancelled") || strings.HasSuffix(d.Transcript, "\n") ||
+		!strings.Contains(d.Transcript, "Operation Canceled") || strings.HasSuffix(d.Transcript, "\n") ||
 		err.Error() != "sequence normal ended cancelled, want applied" {
 		t.Fatalf("Play() = %q, %v; want a *Diverged, cancelled for applied, with the transcript", steps, err)
 	}

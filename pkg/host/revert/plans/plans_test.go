@@ -674,7 +674,7 @@ func firewalldSetup(t *testing.T) (*hostfake.System, revert.Step, func(), func(*
 	return f, step, apply, restored
 }
 
-// selinuxSetup: port 2020 labelled ssh_port_t beside the policy's 22.
+// selinuxSetup: port 2020 labeled ssh_port_t beside the policy's 22.
 func selinuxSetup(t *testing.T) (*hostfake.System, revert.Step, func(), func(*testing.T)) {
 	labelled := false
 	f := newHost(func(cmd string) (hostfake.Response, bool) {

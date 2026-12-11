@@ -34,9 +34,9 @@ What to expect:
 
 ## Help for schools, clinics and nonprofits
 
-If you look after Linux servers for a school, a clinic, a nonprofit or another small organisation that provides a public service, hardn's maintainers will help you directly.
+If you look after Linux servers for a school, a clinic, a nonprofit or another small organization that provides a public service, hardn's maintainers will help you directly.
 
-- **Ask** in [GitHub Discussions](https://github.com/abbott/hardn/discussions), and say what kind of organisation you are. Nothing is checked.
+- **Ask** in [GitHub Discussions](https://github.com/abbott/hardn/discussions), and say what kind of organization you are. Nothing is checked.
 - **What we help with:** installing hardn, running it, and understanding a plan or a refusal, on a supported distribution.
 - **What we don't:** responding to an incident, general Linux administration, or logging in to your servers.
 - **When:** a first reply within 5 working days, best effort.

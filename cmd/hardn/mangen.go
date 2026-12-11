@@ -264,7 +264,7 @@ The configuration file, where \fB\-f\fP is not given. \fBsudo\fP and \fBdoas\fP 
 As \fB\-\-ascii\fP, \fB\-\-plain\fP and \fB\-\-theme\fP.
 .TP
 \fBNO_COLOR\fP
-No colour, where \fB\-\-color\fP is not given.
+No color, where \fB\-\-color\fP is not given.
 .SH EXIT STATUS
 .TP
 \fB0\fP

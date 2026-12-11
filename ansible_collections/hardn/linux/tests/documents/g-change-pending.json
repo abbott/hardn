@@ -70,7 +70,7 @@
   "errors": [
     {
       "code": "CHANGE_PENDING",
-      "message": "revert: a change is already journalled: change <other-id> (3 changes: SSH Login) is waiting for confirmation until 2026-10-23 12:03:00 UTC; confirm it with `sudo hardn confirm` from a new SSH connection, or undo it with `sudo hardn rollback <other-id>`",
+      "message": "revert: a change is already journaled: change <other-id> (3 changes: SSH Login) is waiting for confirmation until 2026-10-23 12:03:00 UTC; confirm it with `sudo hardn confirm` from a new SSH connection, or undo it with `sudo hardn rollback <other-id>`",
       "control": "",
       "change": "",
       "step": "",

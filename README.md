@@ -64,7 +64,7 @@ The script installs the latest release as `/usr/local/bin/hardn`, after checking
 
 ## Quick Start
 
-`hardn` needs root (e.g., `sudo hardn` or `doas hardn`), except `--version`, `--help`, `--print-logs`, `completion`, `config`, and `system-details`.
+`hardn` needs root (e.g., `sudo hardn` or `doas hardn`), except `--version`, `--help`, `--print-logs`, `completion`, `config`, `status`, and `system-details`.
 
 ```sh
 hardn -h                        # help: usage flags and commands
@@ -100,12 +100,13 @@ Available Commands:
   config           Show hardn.yml: the file hardn reads and each key's value
   confirm          Keep the change that is waiting for confirmation
   help             Help about any command
-  rollback         Undo the journalled change
+  rollback         Undo the journaled change
+  status           Show how the host stands: its risk level and each control's state
   system-details   Display detailed system summary
 
 Flags:
       --ascii                      Use ASCII glyphs only (or set HARDN_ASCII=1)
-      --color auto|always|never    When to colour the output; auto colours a
+      --color auto|always|never    When to color the output; auto colors a
                                    terminal unless NO_COLOR is set or TERM is
                                    dumb (default auto)
   -f, --config string              Specify configuration file path
@@ -122,11 +123,11 @@ Flags:
       --no-color                   Deprecated: use --color=never
       --output string              Print the result in this format (json), with
                                    one of -c, -d, -w or -r
-      --plain                      Plain output: ASCII glyphs, no colour, no
+      --plain                      Plain output: ASCII glyphs, no color, no
                                    animation (or set HARDN_PLAIN=1)
   -p, --print-logs                 Print logs
   -r, --run-all                    Run all hardening steps
-      --theme dark|light|auto      The colour theme; auto asks the terminal for
+      --theme dark|light|auto      The color theme; auto asks the terminal for
                                    its background (or set HARDN_THEME; default
                                    dark)
   -u, --username string            With -c: create this user alone
@@ -304,7 +305,7 @@ I provide `hardn`, and my commitment to it, as a public service. In order of wha
 
 ## Origin
 
-hardn began as hardn.sh, a script I wrote and used for years to harden containers and VMs. It needed a rewrite to stay maintainable, so I adopted Go and published hardn in March 2025. Enjoy! :tumbler_glass:
+hardn began as `hardn.sh`, a script I wrote and used for years to harden containers and VMs. It needed a rewrite to stay maintainable, so I adopted Go and published hardn in March 2025. Enjoy! :tumbler_glass:
 
 Built with the libraries in [acknowledgments.md](docs/acknowledgments.md).
 

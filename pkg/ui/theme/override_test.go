@@ -104,10 +104,10 @@ func TestOverrideErrors(t *testing.T) {
 		{Overrides{"divider": {Hex: "123456"}}, []string{"token divider", `hex "123456"`}},
 		{Overrides{"divider": {Hex: "#FFF"}}, []string{`hex "#FFF"`}},
 		{Overrides{"divider": {Hex: "#12345G"}}, []string{`hex "#12345G"`}},
-		{Overrides{"divider": {ANSI256: &neg}}, []string{"256-colour index -1"}},
-		{Overrides{"divider": {ANSI256: &big}}, []string{"256-colour index 256"}},
-		{Overrides{"divider": {ANSI: &sixteen}}, []string{"16-colour index 16"}},
-		{Overrides{"divider": {Hex: "x", ANSI: &neg}, "nope": {}}, []string{`hex "x"`, "16-colour index -1", `unknown token "nope"`}},
+		{Overrides{"divider": {ANSI256: &neg}}, []string{"256-color index -1"}},
+		{Overrides{"divider": {ANSI256: &big}}, []string{"256-color index 256"}},
+		{Overrides{"divider": {ANSI: &sixteen}}, []string{"16-color index 16"}},
+		{Overrides{"divider": {Hex: "x", ANSI: &neg}, "nope": {}}, []string{`hex "x"`, "16-color index -1", `unknown token "nope"`}},
 	}
 	for _, tt := range tests {
 		th, err := NewWithOverrides(term.Fixed(80, colorprofile.TrueColor, true, true), tt.o)

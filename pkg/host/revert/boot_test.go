@@ -137,7 +137,7 @@ func TestBoot(t *testing.T) {
 				t.Fatal(err)
 			}
 			return ch
-		}, nil, nil, BootNothing, BootReasonNoChange, "no change is journalled", nil, func(t *testing.T, ch *change, res BootResult) {
+		}, nil, nil, BootNothing, BootReasonNoChange, "no change is journaled", nil, func(t *testing.T, ch *change, res BootResult) {
 			if !res.Removed || res.RemoveErr != nil || exists(ch.f, SystemdUnitDir+"/hardn-boot.service") || exists(ch.f, SystemdWants+"/hardn-boot.service") {
 				t.Errorf("the boot unit is still there (removed %v, %v)", res.Removed, res.RemoveErr)
 			}
@@ -150,7 +150,7 @@ func TestBoot(t *testing.T) {
 			u, _ := PlanBootUnit(systemd, testHardn)
 			respond(ch.f, hostfake.Response{}, u.Disable)
 			return ch
-		}, nil, nil, BootNothing, BootReasonNoChange, "no change is journalled", nil, func(t *testing.T, ch *change, res BootResult) {
+		}, nil, nil, BootNothing, BootReasonNoChange, "no change is journaled", nil, func(t *testing.T, ch *change, res BootResult) {
 			if res.Removed || !errors.Is(res.RemoveErr, ErrBootUnit) {
 				t.Errorf("removed %v, %v; want not removed, ErrBootUnit", res.Removed, res.RemoveErr)
 			}
@@ -163,7 +163,7 @@ func TestBoot(t *testing.T) {
 				t.Fatal(err)
 			}
 			return reboot(t, ch, 60*time.Second)
-		}, nil, nil, BootNothing, BootReasonNoChange, "no change is journalled; the last change confirmed is " + testID, nil, func(t *testing.T, ch *change, res BootResult) {
+		}, nil, nil, BootNothing, BootReasonNoChange, "no change is journaled; the last change confirmed is " + testID, nil, func(t *testing.T, ch *change, res BootResult) {
 			if got := ch.dropIn(t); got != applied {
 				t.Errorf("00-hardn.conf = %q: a confirmed change was undone", got)
 			}
@@ -688,7 +688,7 @@ func TestBootFaults(t *testing.T) {
 				}
 				return nil
 			}
-		}, BootNothing, BootReasonClaimedMeanwhile, "it is not journalled: confirmed"},
+		}, BootNothing, BootReasonClaimedMeanwhile, "it is not journaled: confirmed"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			ch := rebooted(t, tt.after)

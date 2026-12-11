@@ -18,10 +18,10 @@
 | `--yes` | Off a terminal, apply a change that can't lock you out (see below) |
 | `--output json` | With one of `-c`, `-d`, `-w` or `-r`: print the result as one JSON document. Nothing is asked (see [JSON](#json)) |
 | `--confirm-timeout <time>` | How long a lockout-risk change waits for `hardn confirm`: seconds (`300`) or a duration (`5m`). Default 3m, at least 1m |
-| `--color auto\|always\|never` | When to use colour. `auto` (the default) colours a terminal unless `NO_COLOR` is set or `TERM` is `dumb` |
+| `--color auto\|always\|never` | When to use color. `auto` (the default) colors a terminal unless `NO_COLOR` is set or `TERM` is `dumb` |
 | `--ascii` | ASCII symbols only |
-| `--plain` | No animation, ASCII symbols, and no colour unless `--color=always` |
-| `--theme dark\|light\|auto` | Colour theme. `auto` asks the terminal for its background. Default dark |
+| `--plain` | No animation, ASCII symbols, and no color unless `--color=always` |
+| `--theme dark\|light\|auto` | Color theme. `auto` asks the terminal for its background. Default dark |
 | `-h, --help` | Help for hardn or a command |
 
 With no operation flag, `hardn` opens the main menu. Operation flags can be combined, and run in the order `-c`, `-d`, `-w`, `-p`.
@@ -180,8 +180,8 @@ ssh web-01 sudo hardn status --output json > web-01.json
 ### JSON
 `hardn system-details --output json`, `hardn check --output json` and `hardn status --output json` each print one JSON document on stdout. So does each operation flag with `--output json`, one flag per call: `sudo hardn -c --yes --output json`. Its exit status is the flag's. With `--output json` nothing is asked, even on a terminal: a change that could lock you out is refused (exit 1), and any other needs `--yes`. `-r` lists each row it skipped in `errors`. A refusal before the plan (not root, a hardn.yml that doesn't load, `-c` with no user named or listed, a change waiting for `hardn confirm` under `-r`) prints no document: stdout is empty and the reason is on stderr. [reference/output.md](reference/output.md) describes its fields and the stable error and finding codes.
 
-### Plain output and colour
-Output off a terminal is plain: no colour, no animation, ASCII symbols. `--color=always` colours it anyway, and wins over `--plain`, `NO_COLOR` and `TERM=dumb` too. hardn's messages go to stderr, so stdout holds only a command's output. The environment variables match the flags: `NO_COLOR` (any non-empty value turns colour off), `HARDN_PLAIN=1`, `HARDN_ASCII=1`, `HARDN_THEME=dark|light|auto`. `--color` and `--theme` win over their variables; `--plain` and `--ascii` can only turn plain or ASCII on.
+### Plain output and color
+Output off a terminal is plain: no color, no animation, ASCII symbols. `--color=always` colors it anyway, and wins over `--plain`, `NO_COLOR` and `TERM=dumb` too. hardn's messages go to stderr, so stdout holds only a command's output. The environment variables match the flags: `NO_COLOR` (any non-empty value turns color off), `HARDN_PLAIN=1`, `HARDN_ASCII=1`, `HARDN_THEME=dark|light|auto`. `--color` and `--theme` win over their variables; `--plain` and `--ascii` can only turn plain or ASCII on.
 
 > [!TIP]
-> `TERM=linux`, as under Proxmox VE's `pct console`, gets basic colours and ASCII symbols. Where your terminal can show more, add `[ "$TERM" = linux ] && alias hardn='TERM=xterm-256color LANG=C.UTF-8 hardn'` to `/root/.profile`.
+> `TERM=linux`, as under Proxmox VE's `pct console`, gets basic colors and ASCII symbols. Where your terminal can show more, add `[ "$TERM" = linux ] && alias hardn='TERM=xterm-256color LANG=C.UTF-8 hardn'` to `/root/.profile`.

@@ -276,7 +276,7 @@ func TestRunAllFlag(t *testing.T) {
 	}{
 		{name: "on a terminal", yml: runAllYML, tty: true, lines: []string{"web-01"}, skipped: true, applied: true, armed: true, dns: true,
 			said: []string{"Lockout risk", "Apply this plan?", "Type the hostname [web-01, 0 or q]", "Operation Successful", "sudo hardn confirm"}},
-		{name: "0 declines", yml: runAllYML, tty: true, lines: []string{"0"}, code: 3, skipped: true, said: []string{"Type the hostname", "Operation Cancelled"}},
+		{name: "0 declines", yml: runAllYML, tty: true, lines: []string{"0"}, code: 3, skipped: true, said: []string{"Type the hostname", "Operation Canceled"}},
 		{name: "q declines", yml: runAllYML, tty: true, lines: []string{"q"}, code: 3, skipped: true, said: []string{"Type the hostname"}},
 		{name: "off a terminal", yml: runAllYML, code: 1, skipped: true,
 			said:   []string{"Lockout risk", "No actual changes were made to your system.", rRefusalWords, "To go on: run hardn -r from a terminal."},
@@ -292,7 +292,7 @@ func TestRunAllFlag(t *testing.T) {
 		{name: "a plain plan on a terminal, --yes", yml: runAllDNSYML, tty: true, args: []string{"--yes"}, lines: []string{"web-01"}, dns: true,
 			said: []string{"Apply this plan?", "Type the hostname", "Operation Successful"}, unsaid: []string{"Lockout risk", "sudo hardn confirm"}},
 		{name: "a plain plan on a terminal, --yes, 0 declines", yml: runAllDNSYML, tty: true, args: []string{"--yes"}, lines: []string{"0"}, code: 3,
-			said: []string{"Type the hostname", "Operation Cancelled"}},
+			said: []string{"Type the hostname", "Operation Canceled"}},
 		{name: "off a terminal, --yes", yml: runAllYML, args: []string{"--yes"}, code: 1, skipped: true,
 			said:   []string{"Lockout risk", "No actual changes were made to your system.", rRefusalWords},
 			unsaid: []string{"Type the hostname", "CONFIRMATION_REQUIRED"}},

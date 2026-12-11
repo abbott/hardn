@@ -199,7 +199,7 @@ func sudoMain(ctx context.Context, sys host.System, flavor detect.SudoFlavor) (s
 	case flavor == detect.SudoRS:
 		return SudoersRS, nil
 	}
-	return "", fmt.Errorf("sudoers: %s exists and the sudo flavour is not established, so whether sudo reads it or %s is not known: %w",
+	return "", fmt.Errorf("sudoers: %s exists and the sudo flavor is not established, so whether sudo reads it or %s is not known: %w",
 		SudoersRS, MainConfig, ErrNotIncluded)
 }
 

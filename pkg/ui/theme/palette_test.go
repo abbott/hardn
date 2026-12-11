@@ -68,10 +68,10 @@ func TestTokensComplete(t *testing.T) {
 					t.Errorf("truecolor %q is not #RRGGBB", tk.hex)
 				}
 				if tk.ansi256 < 16 {
-					t.Errorf("256-colour index %d is one of the 16 terminal colours", tk.ansi256)
+					t.Errorf("256-color index %d is one of the 16 terminal colours", tk.ansi256)
 				}
 				if tk.ansi > lipgloss.BrightWhite {
-					t.Errorf("16-colour index %d is out of range", tk.ansi)
+					t.Errorf("16-color index %d is out of range", tk.ansi)
 				}
 			})
 		}

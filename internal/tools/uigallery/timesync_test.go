@@ -51,7 +51,7 @@ func TestTimeSyncMocks(t *testing.T) {
 		{"review-rhel", []string{"/etc/chrony.conf\n", "-pool 2.rocky.pool.ntp.org iburst", "+#hardn: pool 2.rocky.pool.ntp.org iburst", "+# Added by hardn (NTP Settings): the 2 lines below.",
 			"+server 192.0.2.11 iburst", " sourcedir /run/chrony-dhcp", "$ systemctl restart chronyd"}, []string{"sources.d", "Server               2.rocky"}},
 		{"review-pve", []string{"/etc/chrony/sources.d/hardn.sources", "Switch off chrony's own servers", "+#hardn: pool 2.debian.pool.ntp.org iburst", "$ systemctl restart chrony\n",
-			"On a cluster, set every node the same", "the nodes need synchronised clocks."}, []string{"reload sources", "NTS", "Raspberry"}},
+			"On a cluster, set every node the same", "the nodes need synchronized clocks."}, []string{"reload sources", "NTS", "Raspberry"}},
 		{"review-raspios", []string{"/etc/systemd/timesyncd.conf.d/60-hardn.conf", "Most Raspberry Pi models have no", "if no server is reached, the time is wrong",
 			"Raspberry Pi OS is a custom distribution: a change that is"}, []string{"cluster", "chrony"}},
 		{"review-timesyncd", []string{"/etc/systemd/timesyncd.conf.d/60-hardn.conf", "+[Time]", "+NTP=192.0.2.10 192.0.2.11", "$ systemctl restart systemd-timesyncd"}, []string{"ntp.ubuntu.com", "chrony"}},

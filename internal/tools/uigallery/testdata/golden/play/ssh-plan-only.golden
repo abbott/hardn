@@ -60,7 +60,7 @@ $
       ␛[38;2;112;212;127m+# hardn's boot unit (docs/safeguards.md). hardn installs␛[m$
       ␛[38;2;112;212;127m+# it before it arms the revert timer of a change that␛[m$
       ␛[38;2;112;212;127m↪ could lock you out, and␛[m$
-      ␛[38;2;112;212;127m+# removes it at a boot that finds no change journalled.␛[m$
+      ␛[38;2;112;212;127m+# removes it at a boot that finds no change journaled.␛[m$
       ␛[38;2;112;212;127m+#␛[m$
       ␛[38;2;112;212;127m+# At boot, before sshd reads its files: re-arm the revert␛[m$
       ␛[38;2;112;212;127m↪ timer of a change␛[m$
@@ -155,7 +155,7 @@ $
       ␛[38;2;112;212;127m+# hardn's boot unit (docs/safeguards.md). hardn installs␛[m$
       ␛[38;2;112;212;127m+# it before it arms the revert timer of a change that␛[m$
       ␛[38;2;112;212;127m↪ could lock you out, and␛[m$
-      ␛[38;2;112;212;127m+# removes it at a boot that finds no change journalled.␛[m$
+      ␛[38;2;112;212;127m+# removes it at a boot that finds no change journaled.␛[m$
       ␛[38;2;112;212;127m+#␛[m$
       ␛[38;2;112;212;127m+# At boot, before sshd reads its files: re-arm the revert␛[m$
       ␛[38;2;112;212;127m↪ timer of a change␛[m$
@@ -252,7 +252,7 @@ $
       ␛[38;2;112;212;127m+# hardn's boot unit (docs/safeguards.md). hardn installs␛[m$
       ␛[38;2;112;212;127m+# it before it arms the revert timer of a change that␛[m$
       ␛[38;2;112;212;127m↪ could lock you out, and␛[m$
-      ␛[38;2;112;212;127m+# removes it at a boot that finds no change journalled.␛[m$
+      ␛[38;2;112;212;127m+# removes it at a boot that finds no change journaled.␛[m$
       ␛[38;2;112;212;127m+#␛[m$
       ␛[38;2;112;212;127m+# At boot, before sshd reads its files: re-arm the revert␛[m$
       ␛[38;2;112;212;127m↪ timer of a change␛[m$
@@ -406,7 +406,7 @@ $
       +# hardn's boot unit (docs/safeguards.md). hardn installs$
       +# it before it arms the revert timer of a change that$
       | could lock you out, and$
-      +# removes it at a boot that finds no change journalled.$
+      +# removes it at a boot that finds no change journaled.$
       +#$
       +# At boot, before sshd reads its files: re-arm the revert$
       | timer of a change$
@@ -501,7 +501,7 @@ $
       +# hardn's boot unit (docs/safeguards.md). hardn installs$
       +# it before it arms the revert timer of a change that$
       | could lock you out, and$
-      +# removes it at a boot that finds no change journalled.$
+      +# removes it at a boot that finds no change journaled.$
       +#$
       +# At boot, before sshd reads its files: re-arm the revert$
       | timer of a change$
@@ -598,7 +598,7 @@ $
       +# hardn's boot unit (docs/safeguards.md). hardn installs$
       +# it before it arms the revert timer of a change that$
       | could lock you out, and$
-      +# removes it at a boot that finds no change journalled.$
+      +# removes it at a boot that finds no change journaled.$
       +#$
       +# At boot, before sshd reads its files: re-arm the revert$
       | timer of a change$
@@ -770,7 +770,7 @@ $
       ␛[38;2;112;212;127m+# it before it arms the revert timer of a change that␛[m$
       ␛[38;2;112;212;127m↪ could lock you out, and␛[m$
       ␛[38;2;112;212;127m+# removes it at a boot that finds no change␛[m$
-      ␛[38;2;112;212;127m↪ journalled.␛[m$
+      ␛[38;2;112;212;127m↪ journaled.␛[m$
       ␛[38;2;112;212;127m+#␛[m$
       ␛[38;2;112;212;127m+# At boot, before sshd reads its files: re-arm the␛[m$
       ␛[38;2;112;212;127m↪ revert timer of a change␛[m$
@@ -883,7 +883,7 @@ $
       ␛[38;2;112;212;127m+# it before it arms the revert timer of a change that␛[m$
       ␛[38;2;112;212;127m↪ could lock you out, and␛[m$
       ␛[38;2;112;212;127m+# removes it at a boot that finds no change␛[m$
-      ␛[38;2;112;212;127m↪ journalled.␛[m$
+      ␛[38;2;112;212;127m↪ journaled.␛[m$
       ␛[38;2;112;212;127m+#␛[m$
       ␛[38;2;112;212;127m+# At boot, before sshd reads its files: re-arm the␛[m$
       ␛[38;2;112;212;127m↪ revert timer of a change␛[m$
@@ -998,7 +998,7 @@ $
       ␛[38;2;112;212;127m+# it before it arms the revert timer of a change that␛[m$
       ␛[38;2;112;212;127m↪ could lock you out, and␛[m$
       ␛[38;2;112;212;127m+# removes it at a boot that finds no change␛[m$
-      ␛[38;2;112;212;127m↪ journalled.␛[m$
+      ␛[38;2;112;212;127m↪ journaled.␛[m$
       ␛[38;2;112;212;127m+#␛[m$
       ␛[38;2;112;212;127m+# At boot, before sshd reads its files: re-arm the␛[m$
       ␛[38;2;112;212;127m↪ revert timer of a change␛[m$

@@ -137,7 +137,7 @@ Example (doas in place of sudo on a doas host):
 
 var rollbackCmd = &cobra.Command{
 	Use:   "rollback [--abandon] <id> | --boot",
-	Short: "Undo the journalled change",
+	Short: "Undo the journaled change",
 	Long: `Undo change <id>: restore the files it backed up, run its inverse steps and
 reload the services it changed. The revert timer runs this when a change is not
 confirmed in time; run it to undo a change before then, or to finish a rollback
@@ -375,7 +375,7 @@ func runBoot() {
 		run = append(run, component.Message{Kind: component.MessageOK, Text: fmt.Sprintf("%s: %s.", what, res.Why)})
 	}
 	if res.Removed {
-		run = append(run, component.Message{Text: "No change is journalled, so hardn's boot unit is removed; hardn installs it again before the next change that could lock you out."})
+		run = append(run, component.Message{Text: "No change is journaled, so hardn's boot unit is removed; hardn installs it again before the next change that could lock you out."})
 	}
 	if res.RemoveErr != nil {
 		run = append(run, component.Message{Kind: component.MessageWarn, Text: fmt.Sprintf("hardn's boot unit was not removed: %v", res.RemoveErr)})

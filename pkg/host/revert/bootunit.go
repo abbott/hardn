@@ -81,7 +81,7 @@ type BootUnit struct {
 // command: sshd waits for this unit (TestBootUnitTimeout).
 const systemdBootUnit = `# hardn's boot unit (docs/safeguards.md). hardn installs
 # it before it arms the revert timer of a change that could lock you out, and
-# removes it at a boot that finds no change journalled.
+# removes it at a boot that finds no change journaled.
 #
 # At boot, before sshd reads its files: re-arm the revert timer of a change
 # waiting for "hardn confirm", for what remains of its window, or roll the
@@ -110,7 +110,7 @@ WantedBy=multi-user.target
 const openRCBootUnit = `#!/sbin/openrc-run
 # hardn's boot service (docs/safeguards.md). hardn installs
 # it before it arms the revert timer of a change that could lock you out, and
-# removes it at a boot that finds no change journalled.
+# removes it at a boot that finds no change journaled.
 #
 # At boot, before sshd starts: re-arm the revert timer of a change waiting
 # for "hardn confirm", for what remains of its window, or roll the change
@@ -400,7 +400,7 @@ func removeUnit(ctx context.Context, sys host.System, u BootUnit, opts Options) 
 		return false, fmt.Errorf("revert: boot unit %s does not hold the unit hardn installs (edited, or not hardn's), so it is kept, disabled: check it, then remove it by hand: %w", u.Path, ErrBootUnit)
 	}
 	if removed {
-		opts.logf("boot unit %s: disabled and removed: no change is journalled", u.Path)
+		opts.logf("boot unit %s: disabled and removed: no change is journaled", u.Path)
 		reloadUnits(ctx, sys, u, opts)
 	}
 	return removed, nil

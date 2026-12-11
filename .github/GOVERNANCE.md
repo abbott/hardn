@@ -54,7 +54,7 @@ Contributions from the community are welcome. All contributions are subject to r
 
 hardn lowers the barrier to securing a Linux system: fundamental security hygiene, from one portable command-line program with a menu.
 
-It is for anyone who administers Linux servers without a security team: homelab enthusiasts, students and people starting out in systems administration, and small organisations that provide public services, such as schools, clinics and nonprofits.
+It is for anyone who administers Linux servers without a security team: homelab enthusiasts, students and people starting out in systems administration, and small organizations that provide public services, such as schools, clinics and nonprofits.
 
 ### Sustainable Development Goals
 
@@ -62,7 +62,7 @@ hardn is offered as a digital public good. It serves three of the United Nations
 
 | Goal | How hardn serves it |
 |---|---|
-| **9. Industry, innovation and infrastructure** | Small organisations run their own servers. hardn makes them harder to break into, at no cost, on hardware they already have. |
+| **9. Industry, innovation and infrastructure** | Small organizations run their own servers. hardn makes them harder to break into, at no cost, on hardware they already have. |
 | **16. Peace, justice and strong institutions** | Schools, clinics and nonprofits hold records about the people they serve. A hardened server helps keep those records, and the service, in their hands. |
 | **4. Quality education** | hardn shows each change, with its diff, before it is made. A student learns what hardening changes, on a host they can roll back. |
 

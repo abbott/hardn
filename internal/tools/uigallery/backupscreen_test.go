@@ -214,7 +214,7 @@ func TestPlayBackup(t *testing.T) {
 		{"path", "default", false, []string{"2", "/srv/backups/hardn", "y", "0"}, 0,
 			[]string{"Use /srv/backups/hardn? [y/N, 0 or q]: y", "kept in /srv/backups/hardn/", "Backup Path /srv/backups/hardn Root only"},
 			[]string{yml}},
-		{"declined", "off", false, []string{"1", "n", "0"}, 0, []string{"Turn backups on? [y/N, 0 or q]: n", "Operation Cancelled"}, nil},
+		{"declined", "off", false, []string{"1", "n", "0"}, 0, []string{"Turn backups on? [y/N, 0 or q]: n", "Operation Canceled"}, nil},
 		{"moved", "unsafe", false, []string{"1", "2", "/var/backups/hardn", "y", "1", "y", "0"}, 0,
 			[]string{"Warning Others can change /tmp, so backups can't go in /tmp/hardn-", "backups. Choose a directory only root can change.",
 				"Use /var/backups/hardn? [y/N, 0 or q]: y", "Operation Successful", "Turn backups off? [y/N, 0 or q]: y", "Operation Successful"},

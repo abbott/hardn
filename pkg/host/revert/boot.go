@@ -220,7 +220,7 @@ func boot(ctx context.Context, sys host.System, in detect.Init, applyErr error, 
 	}
 	p := st.Pending
 	if p == nil {
-		return done(BootNothing, BootReasonNoChange, "no change is journalled%s", lastConfirmed(ctx, sys, opts))
+		return done(BootNothing, BootReasonNoChange, "no change is journaled%s", lastConfirmed(ctx, sys, opts))
 	}
 	res.Change = *p
 	if p.Risk != RiskLockout {

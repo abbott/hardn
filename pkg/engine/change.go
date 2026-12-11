@@ -314,7 +314,7 @@ func (c Change) check(plans map[string]revert.PlanRollback) error {
 	case c.Risk > RiskLockout:
 		return bad("risk %v", c.Risk)
 	case c.Stage == StageBoot:
-		return bad("stage boot is the engine's own: it runs before the revert timer, unjournalled")
+		return bad("stage boot is the engine's own: it runs before the revert timer, unjournaled")
 	case c.Stage < StagePackages || c.Stage > StageVerify:
 		return bad("stage %v", c.Stage)
 	case c.Apply == nil:
