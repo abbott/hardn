@@ -26,7 +26,7 @@ From 90 days before a release's vendor support ends, the main menu says so, and 
                              ~ passwordless sudo
   [ ] SSH                  Review ~ password auth on
                              ~ Default port (22)
-  [+] Firewall             + deny policy
+  [+] Firewall             + deny incoming
   [ ] Kernel               Review ~ 6 unset
   [+] Auto Updates         + unattended-upgrades
   [+] AppArmor             + 10 profiles enforced
@@ -55,7 +55,7 @@ The line above the rows, such as `Moderate ≈ medium security`, is a score of 1
 | Auto Updates | 15 |
 | AppArmor | 10 |
 
-- A row earns its points when configured, half when Partial, and none when it needs review or hardn can't read it. A Partial row that protects nothing yet, such as a firewall with an allow policy, earns none.
+- A row earns its points when configured, half when Partial, and none when it needs review or hardn can't read it. A Partial row that protects nothing yet, such as a firewall that allows incoming, earns none.
 - A row that doesn't apply, such as AppArmor in a container, is left out, and the others make up the 100.
 - Some findings cost points of their own, each shown as a line under its row, or in the host block for a reboot: a pending reboot, 30 days up without automatic updates, a second root account, an empty password, sudo without a password, ufw rules that may block SSH after a restart, an unpatched sshd.
 - A firewall that blocks SSH, or an sshd that lets anyone log in, makes it Critical whatever the score.

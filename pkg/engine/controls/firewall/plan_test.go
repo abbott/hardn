@@ -408,8 +408,8 @@ func TestEnableNoServer(t *testing.T) {
 			if got := ranUFW(l); !slices.Equal(got, tc.want) {
 				t.Errorf("ran %q, want %q", got, tc.want)
 			}
-			if st, err := (firewall.Incoming{}).Check(ctx, l, l.facts); err != nil || st.State != engine.Configured || st.Detail != "deny policy" {
-				t.Errorf("after: %s %q, %v; want Configured \"deny policy\"", st.State, st.Detail, err)
+			if st, err := (firewall.Incoming{}).Check(ctx, l, l.facts); err != nil || st.State != engine.Configured || st.Detail != "deny incoming" {
+				t.Errorf("after: %s %q, %v; want Configured \"deny incoming\"", st.State, st.Detail, err)
 			}
 			if r := firewall.Read(ctx, l, l.facts, nil, tc.session); r.First != firewall.ItemDisable {
 				t.Errorf("after: item 1 %d, want Disable: ufw is set", r.First)
@@ -738,7 +738,7 @@ func TestEnableLetsIPv6Through(t *testing.T) {
 	if _, err := e.Apply(ctx, p); err != nil {
 		t.Fatal(err)
 	}
-	if st, _ := (firewall.Incoming{}).Check(ctx, l, l.facts); st.State != engine.Configured || st.Detail != "deny policy" {
+	if st, _ := (firewall.Incoming{}).Check(ctx, l, l.facts); st.State != engine.Configured || st.Detail != "deny incoming" {
 		t.Errorf("after: %v %q, rules %+v", st.State, st.Detail, l.u.rules)
 	}
 }
@@ -1186,7 +1186,7 @@ func TestReadFirst(t *testing.T) {
 		"no ufw":                  {site{plat: debian13(), ufw: fw{missing: true}}, firewall.ItemInstall, false},
 		"inactive":                {site{plat: debian13(), ufw: fw{}}, firewall.ItemEnable, false},
 		"set":                     {site{plat: debian13(), ufw: allow22}, firewall.ItemDisable, false},
-		"allow policy":            {site{plat: debian13(), ufw: fw{active: true, incoming: "allow", rules: allow("22")}}, firewall.ItemEnable, true},
+		"allow incoming":          {site{plat: debian13(), ufw: fw{active: true, incoming: "allow", rules: allow("22")}}, firewall.ItemEnable, true},
 		"refused":                 {site{plat: debian13(), ufw: on}, firewall.ItemEnable, true},
 		"not in effect, active":   {site{plat: debian13(), ports: []uint16{2020}, bound: stale22, ufw: allow22}, firewall.ItemEnable, true},
 		"set, ss not read":        {site{plat: noSS, ufw: allow22}, firewall.ItemInstallSS, true},

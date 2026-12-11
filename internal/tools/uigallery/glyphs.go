@@ -148,7 +148,7 @@ func glyphSets() []glyphSet {
 // state into ⭘ shows it beside a row that is off.
 var glyphRows = []component.StatusRow{
 	{Label: "User", State: component.StatusConfigured, Detail: "non-root, sudo"},
-	{Label: "Firewall", State: component.StatusConfigured, Detail: "deny policy"},
+	{Label: "Firewall", State: component.StatusConfigured, Detail: "deny incoming"},
 	{Label: "SSH Login", State: component.StatusPartial, Detail: "root key-only"},
 	{Label: "SSH Auth", State: component.StatusNotConfigured, Detail: "password auth on"},
 	{Label: "SSH Port", State: component.StatusUnknown, Detail: "can't read"},

@@ -561,10 +561,10 @@ func TestUFW(t *testing.T) {
 	for _, r := range []row{
 		{name: "ufw not installed", site: site{plat: d, ufw: fw{missing: true}}, state: engine.NotConfigured, want: "ufw not installed"},
 		{name: "stock: inactive", site: site{plat: d}, state: engine.NotConfigured, want: "inactive"},
-		{name: "default deny, 22 allowed", site: site{plat: d, ufw: allow22}, state: engine.Configured, want: "deny policy"},
-		{name: "default deny, 2020 allowed", site: site{plat: d, ports: []uint16{2020}, ufw: allow2020}, state: engine.Configured, want: "deny policy"},
-		{name: "default reject, 22 allowed", site: site{plat: d, ufw: with(allow22, func(u *fw) { u.incoming = "reject" })}, state: engine.Configured, want: "reject policy"},
-		{name: "22 rate-limited", site: site{plat: d, ufw: fw{active: true, rules: []rule{{action: "limit", port: "22"}}}}, state: engine.Configured, want: "deny policy"},
+		{name: "default deny, 22 allowed", site: site{plat: d, ufw: allow22}, state: engine.Configured, want: "deny incoming"},
+		{name: "default deny, 2020 allowed", site: site{plat: d, ports: []uint16{2020}, ufw: allow2020}, state: engine.Configured, want: "deny incoming"},
+		{name: "default reject, 22 allowed", site: site{plat: d, ufw: with(allow22, func(u *fw) { u.incoming = "reject" })}, state: engine.Configured, want: "reject incoming"},
+		{name: "22 rate-limited", site: site{plat: d, ufw: fw{active: true, rules: []rule{{action: "limit", port: "22"}}}}, state: engine.Configured, want: "deny incoming"},
 		{name: "22 from 192.0.2.0/24 only, no kernel IPv6", site: site{plat: d, ufw: fw{active: true, noKernel6: true, rules: []rule{{action: "allow", port: "22", src: "192.0.2.0/24"}}}},
 			state: engine.Partial, want: "ssh allowlist", codes: []string{restricted}},
 		{name: "22 from everywhere but 192.0.2.0/24", site: site{plat: d, ufw: fw{active: true, rules: []rule{{action: "deny", port: "22", src: "192.0.2.0/24"}, {action: "allow", port: "22"}}}},
@@ -583,7 +583,7 @@ func TestUFW(t *testing.T) {
 		{name: "every TCP port allowed", site: site{plat: d, ufw: fw{active: true, table: rows("1:65535/tcp", "ALLOW IN", "Anywhere", "1:65535/tcp (v6)", "ALLOW IN", "Anywhere (v6)")}},
 			state: engine.Partial, want: "all ports allowed"},
 		{name: "ports 1 to 1024 allowed", site: site{plat: d, ufw: fw{active: true, table: rows("1:1024/tcp", "ALLOW IN", "Anywhere", "1:1024/tcp (v6)", "ALLOW IN", "Anywhere (v6)")}},
-			state: engine.Configured, want: "deny policy"},
+			state: engine.Configured, want: "deny incoming"},
 		{name: "a default incoming policy ufw does not set", site: site{plat: d, ufw: with(allow22, func(u *fw) { u.incoming = "disabled" })},
 			state: engine.Unknown, want: "can't read", codes: []string{ufwUnknown}},
 		{name: "default deny, 2020 not allowed", site: site{plat: d, ports: []uint16{2020}, ufw: allow22},
@@ -591,7 +591,7 @@ func TestUFW(t *testing.T) {
 		{name: "default deny, nothing allowed", site: site{plat: d, ufw: on}, state: engine.Partial, want: "ssh blocked", codes: []string{notAllowed, notAllowed, blockedF}},
 		{name: "IPV6=no, sshd on [::]:22", site: site{plat: d, ufw: with(allow22, func(u *fw) { u.noV6 = true })},
 			state: engine.Partial, want: "ssh IPv4 only", codes: []string{notAllowed}},
-		{name: "default allow", site: site{plat: d, ufw: fw{active: true, incoming: "allow"}}, state: engine.Partial, want: "allow policy"},
+		{name: "default allow", site: site{plat: d, ufw: fw{active: true, incoming: "allow"}}, state: engine.Partial, want: "allow incoming"},
 		{name: "default allow, 22 denied", site: site{plat: d, ufw: fw{active: true, incoming: "allow", rules: []rule{{action: "deny", port: "22"}}}},
 			state: engine.Partial, want: "ssh blocked", codes: []string{notAllowed, notAllowed, blockedF}},
 		{name: "active with ENABLED=no", site: site{plat: d, ufw: with(allow22, func(u *fw) { u.enabled = "no" })}, state: engine.Partial, want: "off after restart"},
@@ -673,11 +673,11 @@ func TestSSHListeners(t *testing.T) {
 		{name: "an edit to 2020 not reloaded, both allowed", site: site{plat: d, ports: moved, bound: stale22, ufw: fw{active: true, rules: allow("22", "2020")}},
 			state: engine.Unknown, want: "ssh config not in effect", codes: []string{notInEffect}},
 		{name: "an edit not reloaded, default allow", site: site{plat: d, ports: moved, bound: stale22, ufw: fw{active: true, incoming: "allow"}},
-			state: engine.Partial, want: "allow policy", codes: []string{notInEffect, uncheckedF}},
+			state: engine.Partial, want: "allow incoming", codes: []string{notInEffect, uncheckedF}},
 		{name: "22 still bound after the move to 2020, 22 refused", site: site{plat: d, ports: moved, bound: append([]string{"[::]:2020", "0.0.0.0:2020"}, stale22...), ufw: allow2020},
 			state: engine.Unknown, want: "can't tell if 22 is ssh", codes: []string{notAllowed, notAllowed, "SSH_PORT_22_BOUND"}},
 		{name: "22 still bound after the move to 2020, both allowed", site: site{plat: d, ports: moved, bound: append([]string{"[::]:2020", "0.0.0.0:2020"}, stale22...), ufw: fw{active: true, rules: allow("22", "2020")}},
-			state: engine.Configured, want: "deny policy"},
+			state: engine.Configured, want: "deny incoming"},
 		{name: "22 still bound after the move to 2020, 22 from 192.0.2.0/24 only", site: site{plat: d, ports: moved, bound: append([]string{"[::]:2020", "0.0.0.0:2020"}, stale22...),
 			ufw: fw{active: true, noKernel6: true, rules: []rule{{action: "allow", port: "2020"}, {action: "allow", port: "22", src: "192.0.2.0/24"}}}},
 			state: engine.Unknown, want: "can't tell if 22 is ssh", codes: []string{restricted, "SSH_PORT_22_BOUND"}},
@@ -685,16 +685,16 @@ func TestSSHListeners(t *testing.T) {
 			state: engine.Unknown, want: "can't tell ssh ports", codes: []string{notInEffect}},
 		{name: "no sshd", site: site{plat: d, failT: noSSHD, ufw: allow22}, state: engine.Unknown, want: "sshd not installed", err: "COMMAND_NOT_FOUND"},
 		{name: "no sshd, default allow", site: site{plat: d, failT: noSSHD, ufw: fw{active: true, incoming: "allow"}},
-			state: engine.Partial, want: "allow policy", codes: []string{uncheckedF}},
+			state: engine.Partial, want: "allow incoming", codes: []string{uncheckedF}},
 		{name: "no sshd, ENABLED=yes and stopped", site: site{plat: d, failT: noSSHD, ufw: fw{enabled: "yes"}},
 			state: engine.NotConfigured, want: "enabled, not running", codes: []string{uncheckedF}},
 		{name: "a configuration sshd refuses", site: site{plat: d, failT: invalid, ufw: allow22}, state: engine.Unknown, want: "sshd config invalid", err: "SSHD_CONFIG_INVALID"},
 		// No SSH server (sshd.NoServer): no listener to let through, so the
 		// SSH branches fall away and no SSH-unchecked finding is added.
-		{name: "no SSH server, deny policy", site: site{plat: d, failT: noSSHD, noMain: true, dpkg: noServer, bound: []string{}, ufw: fw{active: true}},
-			state: engine.Configured, want: "deny policy"},
+		{name: "no SSH server, deny incoming", site: site{plat: d, failT: noSSHD, noMain: true, dpkg: noServer, bound: []string{}, ufw: fw{active: true}},
+			state: engine.Configured, want: "deny incoming"},
 		{name: "no SSH server, default allow", site: site{plat: d, failT: noSSHD, noMain: true, dpkg: noServer, bound: []string{}, ufw: fw{active: true, incoming: "allow"}},
-			state: engine.Partial, want: "allow policy"},
+			state: engine.Partial, want: "allow incoming"},
 		{name: "no SSH server, ENABLED=yes and stopped", site: site{plat: d, failT: noSSHD, noMain: true, dpkg: noServer, bound: []string{}, ufw: fw{enabled: "yes"}},
 			state: engine.NotConfigured, want: "enabled, not running"},
 		{name: "no SSH server, not started at boot", site: site{plat: d, failT: noSSHD, noMain: true, dpkg: noServer, bound: []string{}, ufw: fw{active: true, boot: "disabled"}},
@@ -713,12 +713,12 @@ func TestSSHListeners(t *testing.T) {
 		{name: "no ss", site: site{plat: noSS(d), ufw: allow22}, state: engine.Unknown, want: "ss not installed", err: "COMMAND_NOT_FOUND"},
 		{name: "no ss, an edit to 2020 not reloaded, 2020 allowed", site: site{plat: noSS(d), ports: moved, ufw: allow2020},
 			state: engine.Unknown, want: "ss not installed", err: "COMMAND_NOT_FOUND"},
-		{name: "no ss, default allow", site: site{plat: noSS(d), ufw: fw{active: true, incoming: "allow"}}, state: engine.Partial, want: "allow policy", codes: []string{uncheckedF}},
+		{name: "no ss, default allow", site: site{plat: noSS(d), ufw: fw{active: true, incoming: "allow"}}, state: engine.Partial, want: "allow incoming", codes: []string{uncheckedF}},
 		{name: "ubuntu: stock: inactive", site: site{plat: u}, state: engine.NotConfigured, want: "inactive"},
 		{name: "ubuntu: ufw not installed", site: site{plat: u, ufw: fw{missing: true}}, state: engine.NotConfigured, want: "ufw not installed"},
-		{name: "ubuntu: default allow", site: site{plat: u, ufw: fw{active: true, incoming: "allow"}}, state: engine.Partial, want: "allow policy"},
-		{name: "ubuntu: the socket's [::]:22, 22 allowed", site: site{plat: u, ufw: allow22}, state: engine.Configured, want: "deny policy"},
-		{name: "ubuntu: socket on 2020, 2020 allowed", site: site{plat: u, ports: moved, ufw: allow2020}, state: engine.Configured, want: "deny policy"},
+		{name: "ubuntu: default allow", site: site{plat: u, ufw: fw{active: true, incoming: "allow"}}, state: engine.Partial, want: "allow incoming"},
+		{name: "ubuntu: the socket's [::]:22, 22 allowed", site: site{plat: u, ufw: allow22}, state: engine.Configured, want: "deny incoming"},
+		{name: "ubuntu: socket on 2020, 2020 allowed", site: site{plat: u, ports: moved, ufw: allow2020}, state: engine.Configured, want: "deny incoming"},
 		{name: "ubuntu: socket on 2020, 22 allowed only", site: site{plat: u, ports: moved, ufw: allow22},
 			state: engine.Partial, want: "ssh blocked", codes: []string{notAllowed, notAllowed, blockedF}},
 		{name: "ubuntu: socket not restarted, *:22 bound, 2020 allowed", site: site{plat: u, ports: moved, bound: []string{"[::]:22"}, ufw: allow2020},
@@ -729,7 +729,7 @@ func TestSSHListeners(t *testing.T) {
 			state: engine.Partial, want: "ssh blocked", codes: []string{notAllowed, notAllowed, notInEffect, blockedF}},
 		{name: "ubuntu: no ss", site: site{plat: noSS(u), ufw: allow22}, state: engine.Unknown, want: "ss not installed", err: "COMMAND_NOT_FOUND"},
 		{name: "ubuntu: no ss, 22 not allowed", site: site{plat: noSS(u), ufw: on}, state: engine.Partial, want: "ssh blocked", codes: []string{notAllowed, notAllowed, blockedF}},
-		{name: "ubuntu: no ss, default allow", site: site{plat: noSS(u), ufw: fw{active: true, incoming: "allow"}}, state: engine.Partial, want: "allow policy", codes: []string{uncheckedF}},
+		{name: "ubuntu: no ss, default allow", site: site{plat: noSS(u), ufw: fw{active: true, incoming: "allow"}}, state: engine.Partial, want: "allow incoming", codes: []string{uncheckedF}},
 	} {
 		t.Run(r.name, func(t *testing.T) { run(t, r) })
 	}
@@ -750,7 +750,7 @@ func TestAlpine(t *testing.T) {
 	for _, r := range []row{
 		{name: "stock: no ufw", site: site{plat: a, ufw: fw{missing: true}}, state: engine.NotConfigured, want: "ufw not installed"},
 		{name: "ufw active, 22 allowed, no ss", site: site{plat: a, ufw: allow22}, state: engine.Unknown, want: "ss not installed", err: "COMMAND_NOT_FOUND"},
-		{name: "ufw active, 22 allowed, ss installed", site: site{plat: withSS, ufw: allow22}, state: engine.Configured, want: "deny policy"},
+		{name: "ufw active, 22 allowed, ss installed", site: site{plat: withSS, ufw: allow22}, state: engine.Configured, want: "deny incoming"},
 		{name: "an edit to 2020 not reloaded, 2020 allowed, no ss", site: site{plat: a, ports: moved, ufw: allow2020},
 			state: engine.Unknown, want: "ss not installed", err: "COMMAND_NOT_FOUND"},
 		{name: "an edit to 2020 not reloaded, 2020 allowed, ss installed", site: site{plat: withSS, ports: moved, bound: stale22, ufw: allow2020},
@@ -791,7 +791,7 @@ func TestRocky(t *testing.T) {
 		{name: "no firewalld, ufw, stock sysconfig, 22 allowed", site: site{plat: r, ufw: allow22, edit: func(h *hostfake.System) {
 			noFirewalld(h)
 			h.AddFile(reload.SysconfigSSHD, []byte("OPTIONS=\"\"\n"), 0o644, 0, 0)
-		}}, state: engine.Configured, want: "deny policy"},
+		}}, state: engine.Configured, want: "deny incoming"},
 		{name: "no firewalld, ufw, sysconfig gives sshd a port", site: site{plat: r, ufw: allow22, edit: func(h *hostfake.System) {
 			noFirewalld(h)
 			h.AddFile(reload.SysconfigSSHD, []byte("OPTIONS=\"-p 2222\"\n"), 0o644, 0, 0)
@@ -806,12 +806,12 @@ func TestProxmox(t *testing.T) {
 	for _, r := range []row{
 		{name: "stock: no firewall files", site: site{plat: p}, state: engine.NotConfigured, want: "disabled"},
 		{name: "disabled at the datacenter", site: site{plat: p, pve: pf{cluster: pveDisable}}, state: engine.NotConfigured, want: "disabled"},
-		{name: "on, DROP, sshd on 22", site: site{plat: p, pve: pf{cluster: pveOn}}, state: engine.Configured, want: "drop policy"},
-		{name: "on, REJECT", site: site{plat: p, pve: pf{cluster: "[OPTIONS]\nenable: 1\npolicy_in: REJECT\n\n[IPSET management]\n192.0.2.0/24\n"}}, state: engine.Configured, want: "reject policy"},
+		{name: "on, DROP, sshd on 22", site: site{plat: p, pve: pf{cluster: pveOn}}, state: engine.Configured, want: "drop incoming"},
+		{name: "on, REJECT", site: site{plat: p, pve: pf{cluster: "[OPTIONS]\nenable: 1\npolicy_in: REJECT\n\n[IPSET management]\n192.0.2.0/24\n"}}, state: engine.Configured, want: "reject incoming"},
 		{name: "on, DROP, no management IP set", site: site{plat: p, pve: pf{cluster: "[OPTIONS]\nenable: 1\n"}},
 			state: engine.Unknown, want: "no management ipset", codes: []string{firewall.CodeLocalOnly}},
-		{name: "on, ACCEPT", site: site{plat: p, pve: pf{cluster: "[OPTIONS]\nenable: 1\npolicy_in: ACCEPT\n"}}, state: engine.Partial, want: "accept policy"},
-		{name: "ufw installed and active: ignored", site: site{plat: p, ufw: on, pve: pf{cluster: pveOn}}, state: engine.Configured, want: "drop policy"},
+		{name: "on, ACCEPT", site: site{plat: p, pve: pf{cluster: "[OPTIONS]\nenable: 1\npolicy_in: ACCEPT\n"}}, state: engine.Partial, want: "accept incoming"},
+		{name: "ufw installed and active: ignored", site: site{plat: p, ufw: on, pve: pf{cluster: pveOn}}, state: engine.Configured, want: "drop incoming"},
 		{name: "service stopped", site: site{plat: p, pve: pf{cluster: pveOn, state: "inactive"}}, state: engine.Unknown, want: "pve-firewall stopped"},
 		{name: "nftables, service stopped", site: site{plat: p, pve: pf{cluster: pveOn, hostfw: "[OPTIONS]\nnftables: 1\n", unit: pve.NFTablesUnit, state: "inactive"}},
 			state: engine.Unknown, want: "proxmox-firewall stopped"},
@@ -850,7 +850,7 @@ func TestProxmox(t *testing.T) {
 // TestEvidence: what the row was read from, as the commands printed it,
 // and the cross-check's one line.
 func TestEvidence(t *testing.T) {
-	st := run(t, row{site: site{plat: debian13(), ports: []uint16{2020}, ufw: allow2020}, state: engine.Configured, want: "deny policy"})
+	st := run(t, row{site: site{plat: debian13(), ports: []uint16{2020}, ufw: allow2020}, state: engine.Configured, want: "deny incoming"})
 	want := []string{
 		"ufw status verbose: Status: active",
 		"ufw status verbose: Default: deny (incoming), allow (outgoing), disabled (routed)",
@@ -873,12 +873,12 @@ func TestEvidence(t *testing.T) {
 		t.Errorf("evidence %q: no socket listeners or bound sockets", st.Evidence)
 	}
 	st = run(t, row{site: site{plat: debian13(), ports: []uint16{2020}, bound: stale22, ufw: fw{active: true, incoming: "allow"}},
-		state: engine.Partial, want: "allow policy", codes: []string{notInEffect, uncheckedF}})
+		state: engine.Partial, want: "allow incoming", codes: []string{notInEffect, uncheckedF}})
 	if a, b := st.Findings[0], st.Findings[1]; a.Detail != "[::]:2020 0.0.0.0:2020 configured, not bound: not in effect (an edit not reloaded)" || a.Source != "ss -Htln" ||
 		b.Detail != "ssh config not in effect" || b.Source != "ss -Htln" {
 		t.Errorf("findings %+v", st.Findings)
 	}
-	st = run(t, row{site: site{plat: debian13(), failT: noSSHD, ufw: fw{active: true, incoming: "allow"}}, state: engine.Partial, want: "allow policy", codes: []string{uncheckedF}})
+	st = run(t, row{site: site{plat: debian13(), failT: noSSHD, ufw: fw{active: true, incoming: "allow"}}, state: engine.Partial, want: "allow incoming", codes: []string{uncheckedF}})
 	if f := st.Findings[0]; f.Detail != "sshd not installed" || f.Source != "sshd -T" {
 		t.Errorf("finding %+v", f)
 	}
@@ -903,7 +903,7 @@ func TestEvidence(t *testing.T) {
 	if f := st.Findings[0]; f.Source != "sshd -T" {
 		t.Errorf("finding %+v: no source", f)
 	}
-	st = run(t, row{site: site{plat: pve9(), pve: pf{cluster: pveOn}}, state: engine.Configured, want: "drop policy"})
+	st = run(t, row{site: site{plat: pve9(), pve: pf{cluster: pveOn}}, state: engine.Configured, want: "drop incoming"})
 	want = []string{
 		"pve-firewall: enabled yes, policy_in DROP, nftables no",
 		"systemctl is-active pve-firewall.service: active",
@@ -927,7 +927,7 @@ func TestEngineCheck(t *testing.T) {
 		t.Fatal(err)
 	}
 	if len(reps) != 1 || reps[0].Control != "firewall.incoming" || reps[0].Title != "Firewall" || reps[0].Err != nil ||
-		reps[0].Status.State != engine.Configured || reps[0].Status.Detail != "deny policy" {
+		reps[0].Status.State != engine.Configured || reps[0].Status.Detail != "deny incoming" {
 		t.Fatalf("reports %+v", reps)
 	}
 	h, facts = site{plat: debian13(), failT: invalid, ufw: allow22}.build(t)
@@ -960,8 +960,8 @@ func TestCheckBoot(t *testing.T) {
 		{"over an allowlist", site{plat: debian13(), ufw: fw{active: true, noKernel6: true, boot: "disabled", rules: []rule{{action: "allow", port: "22", src: "192.0.2.0/24"}}}}, engine.Partial, "off after restart", unit},
 		{"a listener refused stays", site{plat: debian13(), ufw: fw{active: true, boot: "disabled"}}, engine.Partial, "ssh blocked", unit},
 		{"an allow policy stays", site{plat: debian13(), ufw: fw{active: true, incoming: "allow", boot: "disabled", rules: allow("22")}}, engine.Partial, firewall.DetailAllowPolicy, unit},
-		{"enabled", site{plat: debian13(), ufw: allow22}, engine.Configured, "deny policy", ""},
-		{"in a runlevel", site{plat: alpine, ufw: allow22}, engine.Configured, "deny policy", ""},
+		{"enabled", site{plat: debian13(), ufw: allow22}, engine.Configured, "deny incoming", ""},
+		{"in a runlevel", site{plat: alpine, ufw: allow22}, engine.Configured, "deny incoming", ""},
 		{"linked", site{plat: debian13(), ufw: with(allow22, func(u *fw) { u.boot = "linked" })}, engine.Partial, "off after restart", unit},
 		{"not-found", site{plat: debian13(), ufw: with(allow22, func(u *fw) { u.boot = "not-found" })}, engine.Partial, "off after restart", unit},
 		{"not read: the bus", site{plat: debian13(), ufw: with(allow22, func(u *fw) { u.boot = "fail" })}, engine.Unknown, "can't tell boot state", ""},

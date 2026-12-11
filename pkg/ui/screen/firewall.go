@@ -135,7 +135,7 @@ type firewallWords struct{ label, about, title, question string }
 var firewallFirsts = map[FirewallFirst]firewallWords{
 	FirewallInstall:      {"Install UFW", "Install the ufw package", "Install UFW", "Install ufw?"},
 	FirewallEnable:       {"Enable firewall", "Let SSH through, then start ufw", "Enable Firewall", "Enable the firewall?"},
-	FirewallSetDeny:      {"Set deny policy", "Let SSH through, deny by default", "Set Deny Policy", "Set the deny policy?"},
+	FirewallSetDeny:      {"Deny incoming", "Let SSH through, deny by default", "Deny Incoming", "Deny incoming by default?"},
 	FirewallLetSSH:       {"Let SSH through", "Add its rules; other rules stay", "Let SSH Through", "Let SSH through?"},
 	FirewallLetSSHBoot:   {"Let SSH through", "Add its rules, start at boot", "Let SSH Through", "Let SSH through?"},
 	FirewallStartBoot:    {"Start ufw at boot", "Add it to the boot services", "Start at Boot", "Start ufw at boot?"},
@@ -143,7 +143,7 @@ var firewallFirsts = map[FirewallFirst]firewallWords{
 	FirewallDisableFirst: {firewallDisableLabel, firewallDisableAbout, "Disable Firewall", "Disable the firewall?"},
 	// No SSH server (the maintainer, 2026-11-07): nothing for SSH to let through.
 	FirewallEnableNoSSH:  {"Enable firewall", "Deny by default, then start ufw", "Enable Firewall", "Enable the firewall?"},
-	FirewallSetDenyNoSSH: {"Set deny policy", "Deny incoming by default", "Set Deny Policy", "Set the deny policy?"},
+	FirewallSetDenyNoSSH: {"Deny incoming", "Set ufw's default to deny", "Deny Incoming", "Deny incoming by default?"},
 	// No ss: Enable needs it to read the bound sockets (approved by the
 	// maintainer, 2026-11-07; gallery-firewall.md §6).
 	FirewallInstallSS: {"Install iproute2", "Needed to check SSH gets through", "Install iproute2", "Install iproute2?"},

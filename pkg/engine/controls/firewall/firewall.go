@@ -1,5 +1,5 @@
 // Package firewall holds the firewall area's control: Figma's Firewall row
-// ("deny policy"), and the changes the Firewall screen makes (refactor plan
+// ("deny incoming"), and the changes the Firewall screen makes (refactor plan
 // slice 4, next/s4-control). It no longer only checks.
 //
 // Controls() is the status list: Incoming with ActionNone, whose Plan is
@@ -78,9 +78,9 @@ const (
 // denies. Exported so that the risk level (next/p4-risk) tells them apart
 // from the other Partial lines without a copy of the wording.
 const (
-	DetailAllowPolicy  = "allow policy"      // ufw: default allow incoming
+	DetailAllowPolicy  = "allow incoming"    // ufw: default allow incoming
 	DetailAllPorts     = "all ports allowed" // ufw: a rule that opens every port
-	DetailAcceptPolicy = "accept policy"     // pve-firewall: policy_in ACCEPT
+	DetailAcceptPolicy = "accept incoming"   // pve-firewall: policy_in ACCEPT
 )
 
 // ID is the control's ID.

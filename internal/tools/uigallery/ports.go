@@ -166,7 +166,7 @@ func portsUFWRules(note string) []component.KeyValue {
 // default, with p's Ports section.
 func portsUFW(ports []component.KeyValue) screen.Firewall {
 	return screen.Firewall{
-		Status: portsStatus(component.StatusConfigured, "deny policy"),
+		Status: portsStatus(component.StatusConfigured, "deny incoming"),
 		UFW:    []component.KeyValue{okRow("Installed", "Yes"), okRow(screen.FirewallStatusKey, "Active"), okRow(screen.FirewallPolicyKey, "Deny"), okRow(screen.FirewallBootKey, "Yes")},
 		SSH:    portsSSHRows("Allowed", component.ValueOK),
 		Rules:  portsUFWRules(""), Ports: ports,

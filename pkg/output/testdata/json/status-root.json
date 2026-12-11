@@ -68,7 +68,7 @@
       "control": "firewall.incoming",
       "title": "Firewall",
       "state": "configured",
-      "detail": "deny policy",
+      "detail": "deny incoming",
       "evidence": []
     },
     {

@@ -565,7 +565,7 @@ func TestCompactForm(t *testing.T) {
   [*] Risk Level           Moderate ~ medium security
   [+] User                 + non-root, sudo
   [+] SSH                  + key-only, no root, port 2020
-  [+] Firewall             + deny policy
+  [+] Firewall             + deny incoming
   [+] Kernel               + 6 items applied
   [ ] Auto Updates         Review
   [ ] AppArmor             Review

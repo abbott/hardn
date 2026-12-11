@@ -36,7 +36,7 @@ Generated 2026-10-20 12:30 UTC by hardn 0.4.0.
 | SSH Login | Configured | root disallowed |
 | SSH Auth | Configured | key-only auth |
 | SSH Port | Configured | non-default (2020) |
-| Firewall | Configured | deny policy |
+| Firewall | Configured | deny incoming |
 | Kernel | Configured | 6 items applied |
 | Auto Updates | Not Configured | no unattended-upgrades |
 | AppArmor | Not Configured | no profiles loaded |

@@ -94,7 +94,7 @@ func TestFirewallItems(t *testing.T) {
 func TestFirewallChanges(t *testing.T) {
 	for first, want := range map[FirewallFirst][2]string{
 		FirewallInstall: {"Install UFW", "Install ufw?"}, FirewallEnable: {"Enable Firewall", "Enable the firewall?"},
-		FirewallSetDeny: {"Set Deny Policy", "Set the deny policy?"}, FirewallLetSSH: {"Let SSH Through", "Let SSH through?"},
+		FirewallSetDeny: {"Deny Incoming", "Deny incoming by default?"}, FirewallLetSSH: {"Let SSH Through", "Let SSH through?"},
 		FirewallLetSSHBoot: {"Let SSH Through", "Let SSH through?"}, FirewallStartBoot: {"Start at Boot", "Start ufw at boot?"},
 		FirewallDisableFirst: {"Disable Firewall", "Disable the firewall?"},
 	} {

@@ -183,8 +183,8 @@ func TestFirewallHosts(t *testing.T) {
 	}{
 		{host: "debian13", state: component.StatusNotConfigured, detail: "no ufw", first: firewall.ItemInstall},
 		{host: "ubuntu2604", state: component.StatusNotConfigured, detail: "inactive", first: firewall.ItemEnable, risky: true},
-		{host: "active22", state: component.StatusConfigured, detail: "deny policy", first: firewall.ItemDisable},
-		{host: "hardened", state: component.StatusConfigured, detail: "deny policy", first: firewall.ItemDisable},
+		{host: "active22", state: component.StatusConfigured, detail: "deny incoming", first: firewall.ItemDisable},
+		{host: "hardened", state: component.StatusConfigured, detail: "deny incoming", first: firewall.ItemDisable},
 		{host: "allow-policy", state: component.StatusPartial, detail: firewall.DetailAllowPolicy, first: firewall.ItemEnable, risky: true},
 		{host: "lockout", state: component.StatusPartial, detail: "ssh blocked", first: firewall.ItemEnable, risky: true},
 		{host: "lockout-at-start", state: component.StatusNotConfigured, detail: "enabled, not running", first: firewall.ItemEnable, refused: ufw.ErrEnabledMismatch},
@@ -201,9 +201,9 @@ func TestFirewallHosts(t *testing.T) {
 		{host: "alpine-runlevel", state: component.StatusPartial, detail: "off after restart", first: firewall.ItemEnable},
 		{host: "unit-off", state: component.StatusPartial, detail: "off after restart", first: firewall.ItemEnable},
 		{host: "pve9", state: component.StatusNotConfigured, detail: "disabled", first: firewall.ItemNone},
-		{host: "pve9-drop", state: component.StatusConfigured, detail: "drop policy", first: firewall.ItemNone},
+		{host: "pve9-drop", state: component.StatusConfigured, detail: "drop incoming", first: firewall.ItemNone},
 		{host: "pve9-ufw", state: component.StatusNotConfigured, detail: "disabled", first: firewall.ItemNone},
-		{host: "profiles", state: component.StatusConfigured, detail: "deny policy", first: firewall.ItemDisable},
+		{host: "profiles", state: component.StatusConfigured, detail: "deny incoming", first: firewall.ItemDisable},
 	}
 	if len(tests) != len(fwHosts()) {
 		t.Fatalf("%d hosts tested, %d hosts", len(tests), len(fwHosts()))
@@ -346,7 +346,7 @@ func TestFirewallApplies(t *testing.T) {
 	if r := read(apply("debian13", firewall.ActionInstall)); !r.State.Installed || r.State.Status.Active || r.First != firewall.ItemEnable {
 		t.Errorf("install: %+v, item 1 %v", r.State.Status, r.First)
 	}
-	if r := read(apply("ubuntu2604", firewall.ActionEnable)); !r.State.Status.Active || r.First != firewall.ItemDisable || r.status.Rows[0].Detail != "deny policy" {
+	if r := read(apply("ubuntu2604", firewall.ActionEnable)); !r.State.Status.Active || r.First != firewall.ItemDisable || r.status.Rows[0].Detail != "deny incoming" {
 		t.Errorf("enable: %+v, %q", r.State.Status, r.status.Rows[0].Detail)
 	}
 	if r := read(apply("lockout", firewall.ActionEnable)); r.First != firewall.ItemDisable || r.Coverage()[0].Verdict != ufw.Allowed {

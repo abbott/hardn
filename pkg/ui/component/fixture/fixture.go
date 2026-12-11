@@ -89,7 +89,7 @@ func FigmaRisk() component.RiskSummary {
 func FigmaStatus() component.StatusList {
 	return component.StatusList{Rows: []component.StatusRow{
 		{Label: "User", State: component.StatusConfigured, Detail: "non-root, sudo"},
-		{Label: "Firewall", State: component.StatusConfigured, Detail: "deny policy"},
+		{Label: "Firewall", State: component.StatusConfigured, Detail: "deny incoming"},
 		{Label: "SSH Login", State: component.StatusConfigured, Detail: "root disallowed"},
 		{Label: "SSH Auth", State: component.StatusConfigured, Detail: "key-only auth"},
 		SSHPort(),

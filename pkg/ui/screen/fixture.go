@@ -57,7 +57,7 @@ func MainMenuFixture() MainMenu {
 		Status: component.StatusList{Rows: []component.StatusRow{
 			configured("User", "non-root, sudo"),
 			configured(SSHTitle, "key-only, no root, port 2020"),
-			configured("Firewall", "deny policy"),
+			configured("Firewall", "deny incoming"),
 			configured("Kernel", "6 items applied"),
 			{Label: "Auto Updates", State: component.StatusNotConfigured},
 			{Label: "AppArmor", State: component.StatusNotConfigured},

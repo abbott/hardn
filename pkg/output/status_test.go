@@ -47,7 +47,7 @@ func figmaReports() []engine.Report {
 		row("ssh.login", "SSH Login", engine.Configured, "root disallowed"),
 		row("ssh.auth", "SSH Auth", engine.Configured, "key-only auth"),
 		row("ssh.port", "SSH Port", engine.Configured, "non-default (2020)"),
-		row("firewall.incoming", "Firewall", engine.Configured, "deny policy"),
+		row("firewall.incoming", "Firewall", engine.Configured, "deny incoming"),
 		row("users.admin", "User", engine.Configured, "non-root, sudo"),
 		row(apparmor.ID, "AppArmor", engine.NotConfigured, apparmor.DetailNoProfiles),
 		row(updates.ID, "Auto Updates", engine.NotConfigured, updates.DetailNoUnattended),
@@ -80,7 +80,7 @@ func TestStatusViewOfFigma(t *testing.T) {
 		Status: component.StatusList{Rows: []component.StatusRow{
 			{Label: "User", State: component.StatusConfigured, Detail: "non-root, sudo"},
 			{Label: "SSH", State: component.StatusConfigured, Detail: "key-only, no root, port 2020"},
-			{Label: "Firewall", State: component.StatusConfigured, Detail: "deny policy"},
+			{Label: "Firewall", State: component.StatusConfigured, Detail: "deny incoming"},
 			{Label: "Kernel", State: component.StatusConfigured, Detail: "6 items applied"},
 			{Label: "Auto Updates", State: component.StatusNotConfigured, Detail: "no unattended-upgrades",
 				Lines: []component.StatusLine{{Text: "Up 182 days, no updates", Warn: true}}},
@@ -111,7 +111,7 @@ func TestStatusRows(t *testing.T) {
 	want := []component.StatusRow{
 		{Label: "User", State: component.StatusUnknown, Lines: counted},
 		{Label: "SSH", State: component.StatusUnknown, Detail: "sshd not running", Lines: counted},
-		{Label: "Firewall", State: component.StatusConfigured, Detail: "deny policy"},
+		{Label: "Firewall", State: component.StatusConfigured, Detail: "deny incoming"},
 		{Label: "Kernel", State: component.StatusConfigured, Detail: "6 items applied"},
 		{Label: "Auto Updates", State: component.StatusNotConfigured, Detail: "no unattended-upgrades"},
 		{Label: "AppArmor", State: component.StatusNotConfigured, Detail: "no profiles loaded"},
@@ -410,7 +410,7 @@ func TestReportRows(t *testing.T) {
 		}
 	}
 	want := []string{"User: Configured non-root, sudo", "SSH Login: Configured root disallowed", "SSH Auth: Configured key-only auth",
-		"SSH Port: Configured non-default (2020)", "Firewall: Configured deny policy", "Kernel: Configured 6 items applied",
+		"SSH Port: Configured non-default (2020)", "Firewall: Configured deny incoming", "Kernel: Configured 6 items applied",
 		"Auto Updates: Not Configured no unattended-upgrades", "AppArmor: Not Configured no profiles loaded", "DNS: Configured 192.0.2.54, 2001:db8::54"}
 	if !slices.Equal(got, want) {
 		t.Errorf("got  %q\nwant %q", got, want)

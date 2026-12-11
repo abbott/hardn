@@ -48,7 +48,7 @@ var mlMenuText = dnsWords(`   ⛬  Risk Level           Low ≈ strong security
    ⛛  User                 + non-root, sudo
                              ~ passwordless sudo
    ⛛  SSH                  + key-only, no root, port 2020
-   ⛛  Firewall             + deny policy
+   ⛛  Firewall             + deny incoming
    ⛛  Kernel               + 6 items applied
    ⛛  Auto Updates         + unattended-upgrades
    ⛛  AppArmor             + 10 profiles enforced
@@ -168,7 +168,7 @@ func TestMenuLayoutKernel(t *testing.T) {
 	draw := mlDraw(t, "kernel")
 	for _, want := range []string{"+ 6 items applied\n", "+ 1 item applied\n", "+ baseline default\n", "Partial ~ 3 unset\n", "Review ~ 6 unset\n",
 		"  [-] Kernel               in a container\n",
-		"  [+] Firewall             + deny policy\n  [+] Kernel               + 6 items applied\n  [+] Auto Updates         + unattended-upgrades\n"} {
+		"  [+] Firewall             + deny incoming\n  [+] Kernel               + 6 items applied\n  [+] Auto Updates         + unattended-upgrades\n"} {
 		if !strings.Contains(draw, want) {
 			t.Errorf("no %q in\n%s", want, draw)
 		}
@@ -204,7 +204,7 @@ func TestMenuLayoutLong(t *testing.T) {
 		t.Fatalf("details of %d and %d cells", len(mlDetail35), len(mlDetail40))
 	}
 	draw := mlDraw(t, "long-detail")
-	for _, want := range []string{"  [+] Firewall             + " + mlDetail35 + "\n", "  [+] Firewall             + deny policy, 14 rules, 3 profile..."} {
+	for _, want := range []string{"  [+] Firewall             + " + mlDetail35 + "\n", "  [+] Firewall             + deny incoming, 14 rules, 3 profi..."} {
 		if !strings.Contains(draw, want) {
 			t.Errorf("no %q in\n%s", want, draw)
 		}

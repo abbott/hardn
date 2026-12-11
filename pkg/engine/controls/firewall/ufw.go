@@ -165,7 +165,7 @@ func checkUFW(ctx context.Context, sys host.System, f detect.Facts) (engine.Stat
 		out.State, out.Detail = engine.Unknown, "can't tell boot state"
 		return out, nil
 	default: // deny or reject
-		out.State, out.Detail = engine.Configured, string(st.Status.Incoming)+" policy"
+		out.State, out.Detail = engine.Configured, string(st.Status.Incoming)+" incoming"
 		return out, nil
 	}
 	if !sk.Established() && !sk.NoServer {

@@ -22,7 +22,7 @@ $
 $
    ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mUser␛[m                 ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mnon-root, sudo␛[m$
    ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mSSH␛[m                  ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mkey-only, no root, port 2020␛[m$
-   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mFirewall␛[m             ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mdeny policy␛[m$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mFirewall␛[m             ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mdeny incoming␛[m$
    ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mKernel␛[m               ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107m5 items applied␛[m$
    ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mAuto Updates␛[m         ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107munattended-upgrades␛[m$
    ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mAppArmor␛[m             ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107m7 profiles enforced␛[m$
@@ -67,7 +67,7 @@ $
 $
   [+] User                 + non-root, sudo$
   [+] SSH                  + key-only, no root, port 2020$
-  [+] Firewall             + deny policy$
+  [+] Firewall             + deny incoming$
   [+] Kernel               + 5 items applied$
   [+] Auto Updates         + unattended-upgrades$
   [+] AppArmor             + 7 profiles enforced$
@@ -118,7 +118,7 @@ $
    ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mSSH␛[m$
       ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mkey-only, no root, port 2020␛[m$
    ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mFirewall␛[m$
-      ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mdeny policy␛[m$
+      ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mdeny incoming␛[m$
    ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mKernel␛[m$
       ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107m5 items applied␛[m$
    ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mAuto Updates␛[m$

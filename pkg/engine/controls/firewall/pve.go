@@ -103,7 +103,7 @@ func pveSSH(ctx context.Context, sys host.System, f detect.Facts, fw pve.Firewal
 		out.State, out.Detail = engine.Unknown, "no management ipset"
 		return out, nil
 	}
-	out.State, out.Detail = engine.Configured, strings.ToLower(fw.PolicyIn)+" policy"
+	out.State, out.Detail = engine.Configured, strings.ToLower(fw.PolicyIn)+" incoming"
 	return out, nil
 }
 

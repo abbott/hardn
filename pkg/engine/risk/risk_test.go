@@ -62,7 +62,7 @@ func rep(id string, s engine.State, d string, codes ...string) engine.Report {
 func hardened() []engine.Report {
 	return []engine.Report{
 		rep(idUser, engine.Configured, "non-root, sudo"),
-		rep(idFW, engine.Configured, "deny policy"),
+		rep(idFW, engine.Configured, "deny incoming"),
 		rep(idLogin, engine.Configured, "root disallowed"),
 		rep(idAuth, engine.Configured, "key-only auth"),
 		rep(idPort, engine.Configured, "non-default (2020)"),
@@ -202,9 +202,9 @@ func TestAssess(t *testing.T) {
 			want{band: risk.Low, score: 85, factors: []string{unread}}},
 		{"updates lists not refreshed, a fact open: no factor of its own", with(rep(idUpdate, engine.Partial, updates.DetailListsStale, updates.CodeScheduleUnknown)), quiet,
 			want{band: risk.Low, score: 85}},
-		{"firewall allow policy: none", with(rep(idFW, engine.Partial, firewall.DetailAllowPolicy)), quiet, want{band: risk.Low, score: 80}},
+		{"firewall allow incoming: none", with(rep(idFW, engine.Partial, firewall.DetailAllowPolicy)), quiet, want{band: risk.Low, score: 80}},
 		{"firewall all ports: none", with(rep(idFW, engine.Partial, firewall.DetailAllPorts)), quiet, want{band: risk.Low, score: 80}},
-		{"pve-firewall accept policy: none", with(rep(idFW, engine.Partial, firewall.DetailAcceptPolicy)), quiet, want{band: risk.Low, score: 80}},
+		{"pve-firewall accept incoming: none", with(rep(idFW, engine.Partial, firewall.DetailAcceptPolicy)), quiet, want{band: risk.Low, score: 80}},
 		{"AppArmor logging only: none", with(rep(idAA, engine.Partial, apparmor.DetailLoggingOnly)), quiet, want{band: risk.Low, score: 90}},
 		{"AppArmor off after restart: half", with(rep(idAA, engine.Partial, apparmor.DetailOffAfterRestart)), quiet, want{band: risk.Minimal, score: 95}},
 		{"updates lists not refreshed: none", with(rep(idUpdate, engine.Partial, updates.DetailListsStale)), quiet, want{band: risk.Low, score: 85}},
@@ -227,7 +227,7 @@ func TestAssess(t *testing.T) {
 			rep(idKernel, engine.NotApplicable, kernelsettings.DetailContainer)},
 			quiet, want{band: risk.Critical, score: 0}},
 		{"an LXC with no SSH server, the firewall and updates on", []engine.Report{rep(idUser, engine.NotConfigured, "root only"),
-			rep(idFW, engine.Configured, "deny policy"), rep(idLogin, engine.NotApplicable, ssh.DetailNoServer),
+			rep(idFW, engine.Configured, "deny incoming"), rep(idLogin, engine.NotApplicable, ssh.DetailNoServer),
 			rep(idAuth, engine.NotApplicable, ssh.DetailNoServer), rep(idPort, engine.NotApplicable, ssh.DetailNoServer),
 			rep(idAA, engine.NotApplicable, apparmor.DetailByHost), rep(idUpdate, engine.Configured, "apk-cron"),
 			rep(idKernel, engine.NotApplicable, kernelsettings.DetailContainer)},
@@ -689,7 +689,7 @@ func TestBypass(t *testing.T) {
 	}{
 		{"exposed", with(auth(ssh.CodePasswordBypass)), risk.Critical, 100, true,
 			[]risk.Factor{{Kind: risk.KindPasswordBypass, Control: idAuth, Detail: "Anyone can log in: upgrade openssh", Established: true}}},
-		{"exposed, the firewall refusing SSH too", with(auth(ssh.CodePasswordBypass), rep(idFW, engine.Partial, "deny policy", firewall.CodeSSHBlocked)), risk.Critical, 90, true,
+		{"exposed, the firewall refusing SSH too", with(auth(ssh.CodePasswordBypass), rep(idFW, engine.Partial, "deny incoming", firewall.CodeSSHBlocked)), risk.Critical, 90, true,
 			[]risk.Factor{{Kind: risk.KindPasswordBypass, Control: idAuth, Detail: "Anyone can log in: upgrade openssh", Established: true}}},
 		{"unfixed", with(auth(ssh.CodeSSHDUnfixed)), risk.Low, 85, false,
 			[]risk.Factor{{Kind: risk.KindSSHDUnfixed, Control: idAuth, Detail: "sshd unpatched: upgrade openssh", Established: true, Penalty: risk.PenaltyUnfixed}}},
