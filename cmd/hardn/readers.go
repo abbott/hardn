@@ -217,21 +217,35 @@ func runSystemDetails(form SystemDetailsForm, refused error) {
 // reads shows Unknown. The exit status is 0 whatever the checks found: it reports,
 // and gates nothing.
 func handOver(ctx context.Context, sys host.System, facts detect.Facts, c *config.Config) error {
-	e := engine.New(sys, engine.Options{
-		Detect: func(context.Context, host.System) (detect.Facts, error) { return facts, nil },
-	})
-	reports, err := e.Check(ctx, controls.Status(c))
+	run, _, err := readReport(ctx, sys, &facts, c)
 	if err != nil {
 		return err
 	}
-	h := header.Read(ctx, sys, facts)
-	level := risk.Assess(reports, h)
-	report := details.Read(ctx, sys, facts)
 	u, uerr := lookupCurrentUser()
-	return output.WriteMarkdown(engineStdout, output.Run{
-		Mode: output.ModeCheck, HardnVersion: Version, Hostname: report.Host.Hostname, Facts: &facts,
+	return output.WriteMarkdown(engineStdout, run, output.MarkdownOptions{Now: revertNow(), NotRoot: uerr == nil && u.Uid != "0"})
+}
+
+// readReport is what the report to hand over and hardn status read of the
+// host, on facts, detected once: each status control's check against c,
+// hardn.yml as read (controls.Status; Engine.Check only reads), the header
+// probe, the risk level over both and the System Details report, as one
+// run of mode check with c's deprecated values, and the header probe's h.
+// The error is Engine.Check's.
+func readReport(ctx context.Context, sys host.System, facts *detect.Facts, c *config.Config) (output.Run, header.Header, error) {
+	e := engine.New(sys, engine.Options{
+		Detect: func(context.Context, host.System) (detect.Facts, error) { return *facts, nil },
+	})
+	reports, err := e.Check(ctx, controls.Status(c))
+	if err != nil {
+		return output.Run{}, header.Header{}, err
+	}
+	h := header.Read(ctx, sys, *facts)
+	level := risk.Assess(reports, h)
+	report := details.Read(ctx, sys, *facts)
+	return output.Run{
+		Mode: output.ModeCheck, HardnVersion: Version, Hostname: report.Host.Hostname, Facts: facts,
 		Reports: reports, RiskLevel: &level, Details: &report, Deprecations: c.Deprecations(), ConfigPath: c.Path(),
-	}, output.MarkdownOptions{Now: revertNow(), NotRoot: uerr == nil && u.Uid != "0"})
+	}, h, nil
 }
 
 // readConfig is hardn.yml as hardn config and the report to hand over read it: the

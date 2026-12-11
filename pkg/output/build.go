@@ -36,7 +36,8 @@ type Run struct {
 	// RiskLevel is a check's risk level (risk.Assess over Reports and the
 	// header probe), not a plan's risk class: its cross-checks' findings,
 	// which no report carries, go in findings[] (next/p4-risk). The level
-	// itself is the main menu's (StatusViewOf), not the document's.
+	// itself is the main menu's (StatusViewOf), and Build leaves it out:
+	// hardn status's document alone carries it (BuildStatus).
 	RiskLevel *risk.Level
 	// Result is Engine.Apply's, once it ran.
 	Result *engine.Result
@@ -57,7 +58,8 @@ type Run struct {
 	// Details is the System Details report, for that form's document alone
 	// (ModeCheck, no Reports): Document.Details and its findings. Hostname and
 	// Facts are the caller's, as for every document. hardn system-details
-	// --output json alone reaches it (docs/reference/output.md §1.10).
+	// --output json and hardn status reach it (docs/reference/output.md
+	// §1.10, §1.12).
 	Details *details.Report
 	// Reviewed: pkg/ui/flow's Plan step listed the plan's findings
 	// before its confirmation, as FlowEngine hands them (FlowEngine.Run),

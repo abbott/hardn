@@ -675,6 +675,7 @@ var findingCodes = []Entry{
 	// The System Details form's own (slice 1, next/s1-readers).
 	finding(CodeDetailsUnreadable, "a section of the System Details report, or a fact of it, was not read: source says what; the rest was read"),
 	finding(CodeNotCompared, "hardn check left a fact out of its comparison: source names the fact, detail says why (the listening ports, on a host with no ss; a fact the baseline does not have yet)"),
+	finding(CodeCheckNotRun, "hardn status did not compare the host with hardn check's baseline: source is the baseline, detail says why (not root; no baseline, or one not read, with its error's code)"),
 }
 
 // CodeDeprecated is the finding of a configuration value read in a

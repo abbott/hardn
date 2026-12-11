@@ -1,0 +1,74 @@
+# Golden file of TestHumanStatus/status-user, written by pkg/ui/uitest. Do not edit: regenerate with make golden-update.
+# One section per cell: "=== <cell>: <env>", then the output as written through term.Env.Writer.
+# Control characters are Unicode Control Pictures (ESC is ␛) and every line ends with $.
+
+=== truecolor-dark-unicode-80: width 80, height 24, profile truecolor, dark, glyphs unicode
+  ␛[1;38;2;223;223;223;48;2;12;42;192m web-01 ␛[m                 ␛[38;2;129;134;156mUnknown␛[m$
+                           ␛[38;2;86;91;107m3 days␛[m$
+                             ␛[38;2;129;134;156m~ Can't tell if reboot pending␛[m$
+$
+   ␛[38;2;129;134;156m⛬␛[m  ␛[1;38;2;192;196;216mRisk Level␛[m           ␛[38;2;129;134;156mUnknown␛[m$
+$
+   ␛[38;2;129;134;156m?␛[m  ␛[38;2;192;196;216mUser␛[m                 ␛[38;2;129;134;156mUnknown␛[m$
+                             ␛[38;2;129;134;156m~ Counted as not configured␛[m$
+   ␛[38;2;129;134;156m?␛[m  ␛[38;2;192;196;216mSSH␛[m                  ␛[38;2;129;134;156mUnknown␛[m$
+                             ␛[38;2;129;134;156m~ Counted as not configured␛[m$
+   ␛[38;2;129;134;156m?␛[m  ␛[38;2;192;196;216mFirewall␛[m             ␛[38;2;129;134;156mUnknown␛[m$
+                             ␛[38;2;129;134;156m~ Counted as not configured␛[m$
+   ␛[38;2;129;134;156m?␛[m  ␛[38;2;192;196;216mKernel␛[m               ␛[38;2;129;134;156mUnknown␛[m$
+                             ␛[38;2;129;134;156m~ Counted as not configured␛[m$
+   ␛[38;2;129;134;156m?␛[m  ␛[38;2;192;196;216mAuto Updates␛[m         ␛[38;2;129;134;156mUnknown␛[m$
+                             ␛[38;2;129;134;156m~ Counted as not configured␛[m$
+   ␛[38;2;129;134;156m?␛[m  ␛[38;2;192;196;216mAppArmor␛[m             ␛[38;2;129;134;156mUnknown␛[m$
+                             ␛[38;2;129;134;156m~ Counted as not configured␛[m$
+$
+
+=== plain-80: width 80, height 24, profile notty, dark, glyphs ascii, plain
+  [web-01]                 Unknown$
+                           3 days$
+                             ~ Can't tell if reboot pending$
+$
+  [*] Risk Level           Unknown$
+$
+  [?] User                 Unknown$
+                             ~ Counted as not configured$
+  [?] SSH                  Unknown$
+                             ~ Counted as not configured$
+  [?] Firewall             Unknown$
+                             ~ Counted as not configured$
+  [?] Kernel               Unknown$
+                             ~ Counted as not configured$
+  [?] Auto Updates         Unknown$
+                             ~ Counted as not configured$
+  [?] AppArmor             Unknown$
+                             ~ Counted as not configured$
+$
+
+=== truecolor-dark-unicode-60: width 60, height 24, profile truecolor, dark, glyphs unicode
+  ␛[1;38;2;223;223;223;48;2;12;42;192m web-01 ␛[m$
+      ␛[38;2;129;134;156mUnknown␛[m$
+      ␛[38;2;86;91;107m3 days␛[m$
+        ␛[38;2;129;134;156m~ Can't tell if reboot pending␛[m$
+$
+   ␛[38;2;129;134;156m⛬␛[m  ␛[1;38;2;192;196;216mRisk Level␛[m$
+      ␛[38;2;129;134;156mUnknown␛[m$
+$
+   ␛[38;2;129;134;156m?␛[m  ␛[38;2;192;196;216mUser␛[m$
+      ␛[38;2;129;134;156mUnknown␛[m$
+        ␛[38;2;129;134;156m~ Counted as not configured␛[m$
+   ␛[38;2;129;134;156m?␛[m  ␛[38;2;192;196;216mSSH␛[m$
+      ␛[38;2;129;134;156mUnknown␛[m$
+        ␛[38;2;129;134;156m~ Counted as not configured␛[m$
+   ␛[38;2;129;134;156m?␛[m  ␛[38;2;192;196;216mFirewall␛[m$
+      ␛[38;2;129;134;156mUnknown␛[m$
+        ␛[38;2;129;134;156m~ Counted as not configured␛[m$
+   ␛[38;2;129;134;156m?␛[m  ␛[38;2;192;196;216mKernel␛[m$
+      ␛[38;2;129;134;156mUnknown␛[m$
+        ␛[38;2;129;134;156m~ Counted as not configured␛[m$
+   ␛[38;2;129;134;156m?␛[m  ␛[38;2;192;196;216mAuto Updates␛[m$
+      ␛[38;2;129;134;156mUnknown␛[m$
+        ␛[38;2;129;134;156m~ Counted as not configured␛[m$
+   ␛[38;2;129;134;156m?␛[m  ␛[38;2;192;196;216mAppArmor␛[m$
+      ␛[38;2;129;134;156mUnknown␛[m$
+        ␛[38;2;129;134;156m~ Counted as not configured␛[m$
+$

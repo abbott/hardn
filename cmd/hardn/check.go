@@ -18,6 +18,7 @@ import (
 	"github.com/abbott/hardn/pkg/config"
 	"github.com/abbott/hardn/pkg/engine/drift"
 	"github.com/abbott/hardn/pkg/host"
+	"github.com/abbott/hardn/pkg/host/detect"
 	"github.com/abbott/hardn/pkg/host/revert"
 	"github.com/abbott/hardn/pkg/output"
 )
@@ -171,17 +172,30 @@ func runCheck(form CheckForm, refused error) {
 // form.Accept, saves it as the baseline. It reads the baseline before the
 // host, so that a host with none is told so at once.
 func checkRun(ctx context.Context, sys host.System, form CheckForm) output.CheckRun {
-	run := output.CheckRun{HardnVersion: Version, Hostname: auditHostname(ctx, sys), Accept: form.Accept,
-		Path: drift.Path}
-	if checkOpts.Dir != "" {
-		run.Path = checkOpts.Dir + "/" + drift.BaselineName
-	}
+	run := checkRunOf(ctx, sys, form)
 	facts, err := engineDetect(ctx, sys)
 	if err != nil {
 		run.Err = err
 		return run
 	}
-	run.Facts = &facts
+	return checkRunOn(ctx, sys, run, &facts, form)
+}
+
+// checkRunOf is a run of form on sys before anything is read but the
+// host's name: the baseline's path.
+func checkRunOf(ctx context.Context, sys host.System, form CheckForm) output.CheckRun {
+	run := output.CheckRun{HardnVersion: Version, Hostname: auditHostname(ctx, sys), Accept: form.Accept,
+		Path: drift.Path}
+	if checkOpts.Dir != "" {
+		run.Path = checkOpts.Dir + "/" + drift.BaselineName
+	}
+	return run
+}
+
+// checkRunOn is checkRun's run on facts, detected already: hardn status's
+// comparison reads the host on the facts its own reading detected.
+func checkRunOn(ctx context.Context, sys host.System, run output.CheckRun, facts *detect.Facts, form CheckForm) output.CheckRun {
+	run.Facts = facts
 	var base drift.Baseline
 	if !form.Accept {
 		if base, run.Err = drift.Load(ctx, sys, checkOpts); run.Err != nil {
@@ -189,7 +203,7 @@ func checkRun(ctx context.Context, sys host.System, form CheckForm) output.Check
 		}
 		run.Baseline = &base
 	}
-	now, err := checkRead(ctx, sys, facts)
+	now, err := checkRead(ctx, sys, *facts)
 	if err != nil {
 		run.Err = err
 		return run

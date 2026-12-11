@@ -23,12 +23,19 @@ type Document struct {
 	Status        []Status  `json:"status"`
 	Findings      []Finding `json:"findings"`
 	Errors        []Error   `json:"errors"`
+	// Risk, Config and Read are hardn status's, on that command's documents
+	// alone (BuildStatus): the risk level, hardn.yml as read, and when and
+	// by whom the host was read.
+	Risk   *Risk    `json:"risk,omitempty"`
+	Config *Config  `json:"config,omitempty"`
+	Read   *Reading `json:"read,omitempty"`
 	// Details is the System Details report, on that form's document alone
-	// (Run.Details); every other document, and so the audit log's lines, has the
-	// nine fields above.
+	// (Run.Details) and hardn status's; every other document, and so the
+	// audit log's lines, has the nine fields above.
 	Details *Details `json:"details,omitempty"`
 	// Check is hardn check's part, on that command's documents alone
-	// (BuildCheck): the baseline and each difference from it.
+	// (BuildCheck), and on hardn status's where root read a baseline: the
+	// baseline and each difference from it.
 	Check *Check `json:"check,omitempty"`
 }
 

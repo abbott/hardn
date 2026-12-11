@@ -2,11 +2,11 @@
 
 > What hardn reports, to a script and to a person: the JSON document, its codes, the exit statuses and the audit log. Once released, none of it changes but by the rules below.
 >
-> JSON is written by `hardn system-details --output json` (§1.10), `hardn check --output json` (§1.11) and the operation flags with `--output json` (§5); no other command has `--output`. `hardn system-details --output markdown` is the report to hand over (§8).
+> JSON is written by `hardn system-details --output json` (§1.10), `hardn check --output json` (§1.11), `hardn status --output json` (§1.12) and the operation flags with `--output json` (§5); no other command has `--output`. `hardn system-details --output markdown` is the report to hand over (§8).
 
 ## 1. The JSON document
 
-One run writes **exactly one JSON value on stdout**, then a newline; everything for a person (progress, warnings, notices) goes to stderr, so stdout parses whole. The same document, with a `time`, is one line of the audit log (§4). Strings are UTF-8; `<`, `>` and `&` are not escaped; DEL, C1 controls and format characters are, as `\uXXXX`, as stdout may be a terminal, the string's value unchanged. **Arrays are never `null`**: an empty one is `[]`. Optional objects (`result.confirm`, `result.rollback`, `result.boot`, `result.backup`, `result.revert`, `details`, `check`) are left out when they do not apply.
+One run writes **exactly one JSON value on stdout**, then a newline; everything for a person (progress, warnings, notices) goes to stderr, so stdout parses whole. The same document, with a `time`, is one line of the audit log (§4). Strings are UTF-8; `<`, `>` and `&` are not escaped; DEL, C1 controls and format characters are, as `\uXXXX`, as stdout may be a terminal, the string's value unchanged. **Arrays are never `null`**: an empty one is `[]`. Optional objects (`result.confirm`, `result.rollback`, `result.boot`, `result.backup`, `result.revert`, `risk`, `config`, `read`, `details`, `check`) are left out when they do not apply.
 
 ### 1.1 `schemaVersion` and the rule for bumping it
 
@@ -93,7 +93,7 @@ A change that ran whose undo the journal did not hold once it had run (its journ
 
 `code` (§2.2), `detail`, `source` (a file and line, a command; `""` when not known), `control` (whose check or plan found it), `change` (the change it rides on; `""` for a check's). A finding stops nothing.
 
-A check with a risk level (`Run.RiskLevel`) also carries its cross-checks' own findings, after the controls': why a reboot is pending (`REBOOT_*`, the header probe's) and `UPTIME_NO_AUTO_UPDATES`, each with no `control` and no `change`. The level itself, its band and its factors, is the main menu's, not this document's.
+A check with a risk level (`Run.RiskLevel`) also carries its cross-checks' own findings, after the controls': why a reboot is pending (`REBOOT_*`, the header probe's) and `UPTIME_NO_AUTO_UPDATES`, each with no `control` and no `change`. The level itself, its band and its factors, is in `hardn status`'s document alone (§1.12).
 
 ### 1.8 `errors[]`
 
@@ -127,7 +127,7 @@ The goldens are the reference, each a whole document: `pkg/output/testdata/json/
 
 ### 1.10 `details`: `hardn system-details`'s form alone
 
-**`hardn system-details --output json` reaches it** (`cmd/hardn/readers.go`). The form is the document of §1, mode `check`, with the nine fields and one more; **every other document but `hardn check`'s (§1.11), and so every other line of the audit log (§4), has the nine alone**. Added as §1.1 allows, so `schemaVersion` stays `1`. Goldens: `pkg/output/testdata/json/details.json` (every section read), `details-unreadable.json` (none).
+**`hardn system-details --output json` reaches it** (`cmd/hardn/readers.go`). The form is the document of §1, mode `check`, with the nine fields and one more; **every other document but `hardn check`'s (§1.11) and `hardn status`'s (§1.12), and so every other line of the audit log (§4), has the nine alone**. Added as §1.1 allows, so `schemaVersion` stays `1`. Goldens: `pkg/output/testdata/json/details.json` (every section read), `details-unreadable.json` (none).
 
 **Here a `null` is a fact**, where the rest of the document's arrays are never `null`: a section, or one fact of it, that was not read or is not known is `null`. An array read and holding none is `[]`. Each section with anything not read adds one finding, `DETAILS_UNREADABLE`, `detail` `<section> not read`, `source` each thing not read, joined by `, `. It stops nothing: the rest was read, so the exit status stays as it was.
 
@@ -211,6 +211,45 @@ A document with two differences, its `check`:
     { "fact": "firewall.rules", "change": "added", "was": "", "is": "allow in 8080/tcp" }
   ]
 }
+```
+
+### 1.12 `risk`, `config` and `read`: `hardn status`'s form alone
+
+**`hardn status --output json` reaches it** (`cmd/hardn/statuscmd.go`; `output.BuildStatus`). The form is the document of §1, mode `check`: `status` and `findings` filled from the main menu's status checks, `details` as in §1.10, and three fields of its own, `risk`, `config` and `read`. As root, with a baseline saved by `hardn check --accept`, it has `check` too, as in §1.11. Added as §1.1 allows, so `schemaVersion` stays `1`. Goldens: `pkg/output/testdata/json/status-root.json` (as root, one difference from the baseline), `status-user.json` (as a user other than root, no hardn.yml).
+
+**`result.outcome` is `nothing-to-do` and `exitCode` `0` whatever the host's state**: `hardn status` reports and gates nothing. `status[]` and `risk` say how the host stands; `hardn check` is the command that exits non-zero.
+
+**As a user other than root, `read.root` is `false` and the level is not the host's**: each row only root reads is `unknown`, which the level counts as not configured, so a hardened host can read `critical`. hardn says so on stderr ("Not root: what only root can read shows Unknown."). A program should take `risk` and `status[]` as the host's only where `read.root` is `true`.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `risk.band` | string | the main menu's level: `critical`, `high`, `moderate`, `low`, `minimal`, `unknown` (open) |
+| `risk.score` | number | the points the host earns of 100, in whole points, rounded down |
+| `risk.forced`, `risk.bypass` | bool | what makes the band `critical` whatever the score: a firewall that refuses SSH, and anyone able to log in with a long password |
+| `risk.factors` | array | what explains the level, in the main menu's order: `kind` (open: `lockout-at-start`, `unknown`, `second-root`, `ssh-unchecked`, `updates-open`, `reboot`, `uptime`, `no-password`, `password-bypass`, `sshd-unfixed`, `fix-unknown`, `sshd-unfixed-latent`, `empty-password`), `control` (the row it is under; `""` for the pending reboot), `detail` (the main menu's line, which may change: match on `kind`), `established` (a fact hardn established, not one it couldn't) |
+| `config.path` | string | the hardn.yml read; the file `-f` or `HARDN_CONFIG` names where it isn't there; `""` with none |
+| `config.found` | string | how it was found, as `hardn config` says it: `-f`, `HARDN_CONFIG`, `search path`; `not found` where `-f` or `HARDN_CONFIG` names a file that isn't there; `none` where no file is on the search path. With the last two, hardn uses its defaults |
+| `config.values` | object | each key hardn reads, as hardn.yml names it, with the value hardn uses: the keys `hardn config` lists, not those it lists as not used (and, while DNS support is off, not `configureDns` or `nameservers`). Keys are sorted |
+| `read.time` | string | when the host was read (RFC 3339, UTC, to the second) |
+| `read.user` | string | the account hardn ran as (`root` under sudo or doas); `""` where not known |
+| `read.root` | bool | hardn ran as root. Otherwise what only root reads is `unknown`, and the baseline is not compared |
+
+`config.values`' types: numbers for `sshPort`; bools for `enableUfwSshPolicy`, `enableAutoUpdates`, `kernel`, `enableBackups`, `dryRun` (the file's, not the session's) and `checkReleases`; strings for `backupPath` and `confirmTimeout` (`3m` where the file sets none); arrays of strings for `sshListenAddress`, `sshAllowedUsers`, `ufwTrustedInterfaces` and `ntpServers`. `permitRootLogin` is what hardn.yml asks (the deprecated `disableRootSSH: true` as `"no"`), `null` where it asks nothing. `users` are the users hardn creates, the deprecated `username`, `sshKeys` and `adminNoPassword` as one where `users` lists none, each `name`, `sshKeys`, `adminNoPassword`; `ufwAppProfiles` each `name`, `title`, `description`, `ports`, `interface`; `syslogServers` each `server`, `port`, `protocol`, `caFile`. An item's field the file leaves out is its zero value, which hardn reads as the default (`port` `0`: the protocol's; `protocol` `""`: `tcp`). hardn.yml holds no secret: its SSH keys are public keys.
+
+**Where the baseline is not compared**, `check` is left out and a finding, `CHECK_NOT_RUN`, `source` the baseline's path, says why in `detail`: `not root`; or, as root, the baseline's refusal with its code, `no baseline (BASELINE_MISSING)`, `the baseline is not root's alone (BASELINE_UNSAFE)`, `the baseline is not one hardn wrote (BASELINE_INVALID)`, `the baseline is of another version of its format (BASELINE_OTHER_FORMAT)`, or another error with its code. It is never an error: the exit status stays `0`. A fact not compared is `CHECK_NOT_COMPARED`, as in §1.11.
+
+The text form (no `--output`) is not a contract: the main menu's host block, its level with its gloss, and each row with its factors under it.
+
+```json
+"risk": {
+  "band": "high", "score": 40, "forced": false, "bypass": false,
+  "factors": [
+    { "kind": "second-root", "control": "users.admin", "detail": "Second root account", "established": true },
+    { "kind": "reboot", "control": "", "detail": "Reboot pending", "established": true }
+  ]
+},
+"config": { "path": "/etc/hardn/hardn.yml", "found": "search path", "values": { "permitRootLogin": "no", "sshPort": 2020, "...": "..." } },
+"read": { "time": "2026-10-20T12:30:01Z", "user": "root", "root": true }
 ```
 
 ## 2. Codes
@@ -647,6 +686,7 @@ Each primitive's stable kind code, upper case under its prefix (`SSHD_`, `PVE_`,
 | `USERS_PASSWORD_NOT_SET` | admin rights that ask a password are planned for a user who has none, so the user cannot use them until one is set |
 | `DETAILS_UNREADABLE` | a section of the System Details report, or a fact of it, was not read: `source` says what; the rest was read (§1.10) |
 | `CHECK_NOT_COMPARED` | hardn check left a fact out of its comparison: `source` names the fact, `detail` says why (the listening ports, on a host with no `ss`) (§1.11) |
+| `CHECK_NOT_RUN` | hardn status did not compare the host with hardn check's baseline: `source` is the baseline, `detail` says why (not root; no baseline, or one not read, with its error's code) (§1.12) |
 
 ### 2.3 `hardn rollback --boot`'s codes
 
@@ -687,7 +727,7 @@ A public interface: `0`, `1`, `2`, `3`, `130`, and no other. One function over a
 | Status | When |
 |---|---|
 | `130` | anything in the run was interrupted (`CANCELLED`): Ctrl-C, or `SIGTERM` or a hangup, which hardn treats as Ctrl-C, or a prompt aborted (Ctrl-C, the end of the input). An apply interrupted is rolled back first; whether that finished is `result.rollback.finished`, never the outcome: an unfinished one is still `cancelled`, with `result.rollback.command` to finish it |
-| `2` | a usage error: bad flags or configuration (an error whose code's *Exit* is 2: `USAGE`, `CONFIRM_TIMEOUT_INVALID`, `CHANGE_ID_INVALID`), and changes that would be applied without a terminal and without an explicit yes (`CONFIRMATION_REQUIRED`, §6; not for a plan with nothing to change, which is 0). Before anything runs, `cmd/hardn` exits 2 for: a command line cobra rejects; `-r` with `-c`, `-d` or `-w` (`-r` runs alone); `-g` (DNS support is off); a bad `--confirm-timeout` or hardn.yml `confirmTimeout`; `hardn confirm` or `hardn rollback` under `-n`; a change id `hardn rollback` cannot take; `system-details`' refused flags; `hardn check` with an operation flag, `-n`, or an `--output` other than `json`; the root command's `--output` other than `json`, or with no operation flag, more than one, `-p` or `-v` |
+| `2` | a usage error: bad flags or configuration (an error whose code's *Exit* is 2: `USAGE`, `CONFIRM_TIMEOUT_INVALID`, `CHANGE_ID_INVALID`), and changes that would be applied without a terminal and without an explicit yes (`CONFIRMATION_REQUIRED`, §6; not for a plan with nothing to change, which is 0). Before anything runs, `cmd/hardn` exits 2 for: a command line cobra rejects; `-r` with `-c`, `-d` or `-w` (`-r` runs alone); `-g` (DNS support is off); a bad `--confirm-timeout` or hardn.yml `confirmTimeout`; `hardn confirm` or `hardn rollback` under `-n`; a change id `hardn rollback` cannot take; `system-details`' refused flags; `hardn check` or `hardn status` with an operation flag, `-n`, or an `--output` other than `json`; the root command's `--output` other than `json`, or with no operation flag, more than one, `-p` or `-v` |
 | `1` | an error. What this run applied, it rolled back (`result.rollback.finished` says whether that finished; `rollback-incomplete` when it did not, and `result.rollback.command` finishes it). **A refusal is 1 too**: the run did not do what was asked and changed nothing, as `hardn confirm`'s and `hardn rollback`'s refusals do, and `hardn rollback --boot` when it leaves a change to the person (`BOOT_LEFT`) |
 | `3` | a check found a control not as asked (`not-configured`, `partial`, or `unknown`: a state not established is not taken as hardened), a plan has changes to make, or the user declined them at the confirmation or quit (`q`) or went back (`0`) before they were applied (`declined`): so a script can tell when a host has drifted from its hardened state |
 | `0` | success: nothing to change, or every change applied, a change waiting for confirmation included (it is rolled back at its deadline unless confirmed: `result.confirm`) |
@@ -697,6 +737,8 @@ A public interface: `0`, `1`, `2`, `3`, `130`, and no other. One function over a
 **Every operation flag** (`-c`, `-d`, `-w`, `-r`) runs on the engine and exits with this function's status, its human report (§7) on stdout. **A dry run** (`-n`, or hardn.yml's `dryRun: true` with no `-n`/`--dry-run` given; `--dry-run=false` turns it off) makes each flag a plan (`mode` `plan`): 3 with changes to make, 0 with none, 1 refused. **Several flags in one invocation** run in order, `-c`, `-d`, `-w`, then `-p`, and hardn's status is the worst of theirs: a 1 or a 2 over a 3, a 3 over a 0 (`runStatus`, `cmd/hardn/rootcheck.go`). Other statuses outside this function: not root, an OS hardn refuses, a hardn.yml that does not load, or `-c` with no user named or listed, is 1 before anything runs; `hardn confirm` exits 1 when it does not confirm, and `hardn rollback` 1 when it refuses.
 
 **`hardn check`** exits by the same statuses (`output.CheckExit`, §1.11): 0 with no difference from the baseline, and for `--accept` once the baseline is saved; 3 with a difference, in either direction; 1 on an error, with no baseline, with one that is not read or of another format, and for a user other than root; 2 for a refused flag; 130 interrupted.
+
+**`hardn status`** exits 0 whatever it found, a baseline it did not compare included (§1.12); 1 for a hardn.yml that does not load or an error of its reading or its write; 2 for a refused flag; 130 interrupted, by the signal, as it writes nothing.
 
 **Signals** (`cmd/hardn/dns.go`, `runControls`). Ctrl-C, `SIGTERM` or a hangup during a flag's apply cancels it, rolls it back, and ends hardn with 130 once reported. One that reaches the apply or its report without interrupting the apply ends hardn once the flag is reported, the flags after it not run: with the failure's status during the rollback of a failed apply, and with 130 for a change applied, not this function's 0, so that a script never reads 0 for an invocation whose later flags did not run. Before the apply, while it plans, a signal ends hardn by the signal. After a hangup during the apply or its report, the report is not written to a terminal or a pipe, so that a terminal nothing reads any more cannot hang hardn; to a regular file (`hardn -c > report.txt`) it is written. Ctrl-C at a typed-hostname question (`-w`, `-d`, `-r` on a terminal) ends hardn by the signal, its audit record written first; the end of the input there is 130.
 
@@ -794,6 +836,7 @@ The record has the nine fields, `changes`, `status` and `findings` empty; `host`
 - **The operation flags:** the human report of §7 on stdout and the exit statuses of §3; on a terminal a plan with no lockout risk applies without a question; off one, only with `--yes` (§6). With `--output json` and one of `-c`, `-d`, `-w` or `-r`, stdout is the run's document alone, the one its audit record holds, and nothing is asked (§6). Refused, exit 2, nothing run: a format other than `json`, no operation flag, more than one, `-p` and `-v`. A refusal before the plan (not root, an OS hardn refuses, a hardn.yml that doesn't load, `-c` with no user named or listed, `-r`'s change pending or host not read) prints no document: stdout is empty and the refusal is on stderr. Goldens: `cmd/hardn/testdata/json/`.
 - **`hardn system-details --output json`** (§1.10), **`--output markdown`** (§8), and `-p`'s exit statuses.
 - **`hardn check`** and **`hardn check --accept`**, as text or with `--output json` (§1.11).
+- **`hardn status`**, as text or with `--output json` (§1.12). No root check; it writes no file, takes no lock, opens no log and writes no audit record.
 - **After a change applied on a host with a baseline**, the report ends with "Run `sudo hardn check --accept` to keep this as the baseline." ("Once confirmed, run ..." for a change waiting for confirmation): the host no longer matches the baseline until it is accepted again. It is not in the JSON document.
 - Nothing else: no other `--output`.
 

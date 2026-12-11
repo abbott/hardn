@@ -50,7 +50,7 @@ func TestManPages(t *testing.T) {
 	for _, e := range entries {
 		names = append(names, e.Name())
 	}
-	want := []string{"hardn-check.1", "hardn-config.1", "hardn-confirm.1", "hardn-rollback.1", "hardn-system-details.1", "hardn.1"}
+	want := []string{"hardn-check.1", "hardn-config.1", "hardn-confirm.1", "hardn-rollback.1", "hardn-status.1", "hardn-system-details.1", "hardn.1"}
 	if !slices.Equal(names, want) {
 		t.Fatalf("pages %v, want %v", names, want)
 	}

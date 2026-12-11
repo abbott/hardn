@@ -21,9 +21,13 @@ type MarkdownOptions struct {
 	NotRoot bool
 }
 
+// NotRootReading says a reading made as a user other than root: the
+// Markdown report's line, and hardn status's warning on stderr.
+const NotRootReading = "Not root: what only root can read shows Unknown."
+
 // The Markdown report's own words.
 const (
-	mdNotRoot    = "Not root: what only root can read shows Unknown."
+	mdNotRoot    = NotRootReading
 	mdNone       = "None"
 	mdNotRead    = "Not read"
 	mdNotKnown   = "Not known"

@@ -2,7 +2,7 @@
 
 ## Flags and commands
 
-`hardn` needs root, except `-p` alone, `--version`, `--help`, `completion`, `config` and `system-details`. Run it with `sudo hardn` or `doas hardn`.
+`hardn` needs root, except `-p` alone, `--version`, `--help`, `completion`, `config`, `status` and `system-details`. Run it with `sudo hardn` or `doas hardn`.
 
 | Flag | What it does |
 |---|---|
@@ -35,6 +35,7 @@ With no operation flag, `hardn` opens the main menu. Operation flags can be comb
 | `hardn rollback <id>` | Undo that change now, or finish a rollback that stopped partway |
 | `hardn rollback --abandon <id>` | Give up a rollback that can never finish. The host stays as the rollback left it |
 | `hardn rollback --boot` | What hardn's boot unit runs. You don't run it yourself |
+| `hardn status` | Print how the host stands, as the main menu shows it: the risk level and each control's state. `--output json` prints it as JSON for a program to read. See [hardn status](#hardn-status) |
 | `hardn system-details` | Print the System Details report. `--output json` prints it as JSON; `--output markdown` prints a [report to hand over](system-details.md#markdown-report). Save it with `> file` |
 
 **On a terminal, and off one (scripts, cron).** Off a terminal, hardn never asks a question.
@@ -115,6 +116,21 @@ MAILTO=root
 - **A change you made on purpose**, until you run `sudo hardn check --accept`.
 - **IPv6 switched on**, which gives each ufw rule an IPv6 twin.
 
+## hardn status
+
+`hardn status` shows how a host stands without opening the menu: the risk level, each control's state, and what lowers the level. It reads the host and hardn.yml, changes nothing and makes no network request.
+
+```sh
+hardn status                         # as the main menu shows it
+sudo hardn status --output json      # the same, as JSON, with hardn.yml's values and System Details
+ssh web-01 sudo hardn status --output json > web-01.json
+```
+
+- **It doesn't need root, but run it as root for a true reading.** As another user, what only root can read shows Unknown and counts as not configured, so a hardened host can read Critical. hardn warns on stderr, and the JSON says `"root": false`.
+- **As root, the JSON has `hardn check`'s differences** where a baseline is saved. Without one, a finding says why.
+- **It exits 0 whatever it finds.** Use `hardn check` to fail a cron job.
+- It writes nothing: no file, no log, no audit line.
+
 ## Dry run
 
 `sudo hardn -n` (or `dryRun: true` in hardn.yml) shows each operational plan and changes nothing. Operation flags exit 3 when there are changes. `--dry-run=false` overrides the file.
@@ -141,7 +157,7 @@ MAILTO=root
 | `130` | Interrupted: Ctrl-C, SIGTERM or a hangup. An apply that was running is rolled back first |
 
 ### JSON
-`hardn system-details --output json` and `hardn check --output json` each print one JSON document on stdout. So does each operation flag with `--output json`, one flag per call: `sudo hardn -c --yes --output json`. Its exit status is the flag's. With `--output json` nothing is asked, even on a terminal: a change that could lock you out is refused (exit 1), and any other needs `--yes`. `-r` lists each row it skipped in `errors`. A refusal before the plan (not root, a hardn.yml that doesn't load, `-c` with no user named or listed, a change waiting for `hardn confirm` under `-r`) prints no document: stdout is empty and the reason is on stderr. [reference/output.md](reference/output.md) describes its fields and the stable error and finding codes.
+`hardn system-details --output json`, `hardn check --output json` and `hardn status --output json` each print one JSON document on stdout. So does each operation flag with `--output json`, one flag per call: `sudo hardn -c --yes --output json`. Its exit status is the flag's. With `--output json` nothing is asked, even on a terminal: a change that could lock you out is refused (exit 1), and any other needs `--yes`. `-r` lists each row it skipped in `errors`. A refusal before the plan (not root, a hardn.yml that doesn't load, `-c` with no user named or listed, a change waiting for `hardn confirm` under `-r`) prints no document: stdout is empty and the reason is on stderr. [reference/output.md](reference/output.md) describes its fields and the stable error and finding codes.
 
 ### Plain output and colour
 Output off a terminal is plain: no colour, no animation, ASCII symbols. `--color=always` colours it anyway, and wins over `--plain`, `NO_COLOR` and `TERM=dumb` too. hardn's messages go to stderr, so stdout holds only a command's output. The environment variables match the flags: `NO_COLOR` (any non-empty value turns colour off), `HARDN_PLAIN=1`, `HARDN_ASCII=1`, `HARDN_THEME=dark|light|auto`. `--color` and `--theme` win over their variables; `--plain` and `--ascii` can only turn plain or ASCII on.

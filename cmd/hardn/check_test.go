@@ -32,6 +32,12 @@ type checkSeams struct {
 	euid  int
 	// cancelled: a signal arrives before the host is read.
 	cancelled bool
+	// mode is the stubbed host steps' (hostUnreachable, the zero value, for
+	// hardn check, which reads no hardn.yml); hardn status's tests run
+	// asRoot, whose hardn.yml loads.
+	mode hostMode
+	// alice: the user hardn runs as is alice, not root.
+	alice bool
 }
 
 // checkFacts are a reading, every fact established: v its value or its one
@@ -66,12 +72,18 @@ func newCheckSeams() *checkSeams {
 func (s *checkSeams) run(t *testing.T, args ...string) result {
 	t.Helper()
 	auditOnRunHost(t)
-	return runHardnWith(t, hostUnreachable, func() {
+	return runHardnWith(t, s.mode, func() {
 		hostWas, readWas, euidWas, rhostWas, getenvWas, nowWas, signalsWas, envWas := checkHost, checkRead, revertEUID, revertHost, revertGetenv, revertNow, confirmSignals, stdoutEnv
+		readerWas := readerHost
 		t.Cleanup(func() {
 			checkHost, checkRead, revertEUID, revertHost, revertGetenv, revertNow, confirmSignals, stdoutEnv = hostWas, readWas, euidWas, rhostWas, getenvWas, nowWas, signalsWas, envWas
+			readerHost = readerWas
 		})
 		checkHost = func() host.System { return s.h }
+		readerHost = func() host.System { return s.h } // hardn status's
+		if s.alice {
+			asUser(t)
+		}
 		revertHost = func() host.System { return s.h }
 		checkRead = func(ctx context.Context, _ host.System, _ detect.Facts) (drift.Facts, error) {
 			s.reads++
