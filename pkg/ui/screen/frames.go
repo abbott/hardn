@@ -71,13 +71,13 @@ func sshLoginFixture() SubMenu {
 
 // backupFixture returns the Backup sub-menu as Figma's 05-BACKUP fills
 // it. Its status rows are Figma's drift, copied from other screens ("UFW
-// installed, deny policy" beside Backups, and the SSH port), drawn as the
+// installed, deny incoming" beside Backups, and the SSH port), drawn as the
 // frame has them.
 func backupFixture() SubMenu {
 	return SubMenu{
 		Title: trail("Manage Hardn Backups"),
 		Status: component.StatusList{Rows: []component.StatusRow{
-			{Label: "Backups", State: component.StatusConfigured, Word: "Enabled", Detail: "UFW installed, deny policy"},
+			{Label: "Backups", State: component.StatusConfigured, Word: "Enabled", Detail: "UFW installed, deny incoming"},
 			sshPortRow(),
 		}},
 		Sections: []Section{{

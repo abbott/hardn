@@ -11,9 +11,9 @@ $
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mdetail after "+" has 35 cells; a longer one is cut.␛[m$
 $
 35 and 40 cells:$
-   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mFirewall␛[m             ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mdeny policy, 9 rules, 3 profiles on␛[m$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mFirewall␛[m             ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mdeny incoming, 12 rules, 3 profiles␛[m$
 $
-   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mFirewall␛[m             ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mdeny policy, 14 rules, 3 profiles…␛[m$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mFirewall␛[m             ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mdeny incoming, 14 rules, 3 profile…␛[m$
 $
 $
 
@@ -26,9 +26,9 @@ $
 # detail after "+" has 35 cells; a longer one is cut.$
 $
 35 and 40 cells:$
-  [+] Firewall             + deny policy, 9 rules, 3 profiles on$
+  [+] Firewall             + deny incoming, 12 rules, 3 profiles$
 $
-  [+] Firewall             + deny policy, 14 rules, 3 profile...$
+  [+] Firewall             + deny incoming, 14 rules, 3 profi...$
 $
 $
 
@@ -43,10 +43,10 @@ $
 $
 35 and 40 cells:$
    ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mFirewall␛[m$
-      ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mdeny policy, 9 rules, 3 profiles on␛[m$
+      ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mdeny incoming, 12 rules, 3 profiles␛[m$
 $
    ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mFirewall␛[m$
-      ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mdeny policy, 14 rules, 3 profiles in use␛[m$
+      ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mdeny incoming, 14 rules, 3 profiles used␛[m$
 $
 $
 
@@ -59,8 +59,8 @@ $
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mdetail after "+" has 35 cells; a longer one is cut.␛[m$
 $
 35 and 40 cells:$
-  ␛[38;2;112;212;127m[+]␛[m ␛[38;2;192;196;216mFirewall␛[m             ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mdeny policy, 9 rules, 3 profiles on␛[m$
+  ␛[38;2;112;212;127m[+]␛[m ␛[38;2;192;196;216mFirewall␛[m             ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mdeny incoming, 12 rules, 3 profiles␛[m$
 $
-  ␛[38;2;112;212;127m[+]␛[m ␛[38;2;192;196;216mFirewall␛[m             ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mdeny policy, 14 rules, 3 profile...␛[m$
+  ␛[38;2;112;212;127m[+]␛[m ␛[38;2;192;196;216mFirewall␛[m             ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mdeny incoming, 14 rules, 3 profi...␛[m$
 $
 $

@@ -30,7 +30,7 @@ func TestContainer(t *testing.T) {
 	const line = "container: " + detect.InitEnviron
 	for _, c := range []row{
 		{name: "alpine, ufw not installed", site: site{plat: alpine324(), ufw: fw{missing: true}}, state: engine.NotConfigured, want: "ufw not installed"},
-		{name: "debian, deny policy, 22 allowed", site: site{plat: debian13(), ufw: allow22}, state: engine.Configured, want: "deny policy"},
+		{name: "debian, deny incoming, 22 allowed", site: site{plat: debian13(), ufw: allow22}, state: engine.Configured, want: "deny incoming"},
 		{name: "debian, inactive", site: site{plat: debian13()}, state: engine.NotConfigured, want: "inactive"},
 	} {
 		t.Run(c.name, func(t *testing.T) {
@@ -58,7 +58,7 @@ func TestContainer(t *testing.T) {
 		})
 	}
 	t.Run("proxmox", func(t *testing.T) {
-		st := run(t, row{site: site{plat: pve9(), pve: pf{cluster: pveOn}, facts: inLXC}, state: engine.Configured, want: "drop policy"})
+		st := run(t, row{site: site{plat: pve9(), pve: pf{cluster: pveOn}, facts: inLXC}, state: engine.Configured, want: "drop incoming"})
 		if slices.Contains(st.Evidence, line) {
 			t.Errorf("Proxmox VE: evidence %q", st.Evidence)
 		}

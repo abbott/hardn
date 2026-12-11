@@ -26,7 +26,7 @@ $
    ␛[38;2;219;184;83m⛬␛[m  ␛[1;38;2;192;196;216mRisk Level␛[m           ␛[38;2;219;184;83mModerate␛[m ␛[38;2;86;91;107m≈ medium security␛[m$
 $
    ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mUser␛[m                 ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mnon-root, sudo␛[m$
-   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mFirewall␛[m             ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mdeny policy␛[m$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mFirewall␛[m             ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mdeny incoming␛[m$
    ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216mSSH Login␛[m            ␛[38;2;219;184;83mPartial␛[m ␛[38;2;86;91;107m~ root key-only␛[m$
    ␛[38;2;231;70;105m⭘␛[m  ␛[38;2;192;196;216mSSH Auth␛[m             ␛[38;2;231;70;105mReview␛[m ␛[38;2;86;91;107m~ password auth on␛[m$
    ␛[38;2;129;134;156m?␛[m  ␛[38;2;192;196;216mSSH Port␛[m             ␛[38;2;129;134;156mUnknown␛[m ␛[38;2;86;91;107m~ can't read␛[m$
@@ -58,7 +58,7 @@ $
   [*] Risk Level           Moderate ~ medium security$
 $
   [+] User                 + non-root, sudo$
-  [+] Firewall             + deny policy$
+  [+] Firewall             + deny incoming$
   [ ] SSH Login            Partial ~ root key-only$
   [ ] SSH Auth             Review ~ password auth on$
   [?] SSH Port             Unknown ~ can't read$
@@ -97,7 +97,7 @@ $
    ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mUser␛[m$
       ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mnon-root, sudo␛[m$
    ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mFirewall␛[m$
-      ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mdeny policy␛[m$
+      ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mdeny incoming␛[m$
    ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216mSSH Login␛[m$
       ␛[38;2;219;184;83mPartial␛[m ␛[38;2;86;91;107m~ root key-only␛[m$
    ␛[38;2;231;70;105m⭘␛[m  ␛[38;2;192;196;216mSSH Auth␛[m$

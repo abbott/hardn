@@ -51,9 +51,9 @@ func TestScreen(t *testing.T) {
 	}{
 		{"debian13", "Review ~ no ufw", "1 Install UFW", false},
 		{"ubuntu2604", "Review ~ inactive", "1 Enable firewall" + p2, true},
-		{"active22", "+ deny policy", "1 Disable firewall" + p2 + l5, false},
-		{"hardened", "+ deny policy", "1 Disable firewall" + p2 + l5, false},
-		{"allow-policy", "Partial ~ allow policy", "1 Set deny policy" + p2 + d3, true},
+		{"active22", "+ deny incoming", "1 Disable firewall" + p2 + l5, false},
+		{"hardened", "+ deny incoming", "1 Disable firewall" + p2 + l5, false},
+		{"allow-policy", "Partial ~ allow incoming", "1 Deny incoming" + p2 + d3, true},
 		{"lockout", "Partial ~ ssh blocked", "1 Let SSH through" + p2 + d3, true},
 		{"lockout-at-start", "Review ~ enabled, not running", "1 Enable firewall" + p2, false},
 		{"allowlist", "Partial ~ ssh allowlist", "1 Disable firewall" + p2, false},
@@ -66,8 +66,8 @@ func TestScreen(t *testing.T) {
 		{"alpine-runlevel", "Partial ~ off after restart", "1 Start ufw at boot" + p2 + d3 + l5, false},
 		{"unit-off", "Partial ~ off after restart", "1 Start ufw at boot" + p2 + d3 + l5, false},
 		{"pve9", "Review ~ disabled", "", false},
-		{"pve9-drop", "+ drop policy", "", false},
-		{"profiles", "+ deny policy", "1 Disable firewall" + p2 + l5, false},
+		{"pve9-drop", "+ drop incoming", "", false},
+		{"profiles", "+ deny incoming", "1 Disable firewall" + p2 + l5, false},
 	} {
 		for _, dryRun := range []bool{false, true} {
 			h, cfg := screenHost(t, tt.host)
@@ -345,7 +345,7 @@ func TestEnable(t *testing.T) {
 		t.Errorf("declined with 0: Run = %v, active %t, wrote %v:\n%s", p.err, h.active, writes(h, n), p.out)
 	}
 	for _, tt := range []struct{ host, answer, title, check string }{
-		{"allow-policy", hostName, "Set Deny Policy #", "deny"}, {"lockout", hostName, "Let SSH Through #", "2020"},
+		{"allow-policy", hostName, "Deny Incoming #", "deny"}, {"lockout", hostName, "Let SSH Through #", "2020"},
 		{"unit-off", "y", "Start at Boot #", "unit"}, {"alpine-runlevel", "y", "Start at Boot #", "runlevel"},
 	} {
 		h, cfg := screenHost(t, tt.host)

@@ -48,7 +48,7 @@ type wantStatus struct {
 const (
 	sudoAdmin   = "configured: non-root, sudo"
 	rootOnly    = "not-configured: root only"
-	denyPolicy  = "configured: deny policy"
+	denyPolicy  = "configured: deny incoming"
 	rootKeyOnly = "partial: root key-only"
 	passwordOn  = "not-configured: password auth on"
 	port22      = "not-configured: default (22)"

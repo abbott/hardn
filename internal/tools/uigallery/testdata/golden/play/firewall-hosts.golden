@@ -18,8 +18,8 @@ $
 $
    ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mDebian 13␛[m            ␛[38;2;129;134;156mNo ufw␛[m$
    ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216mUbuntu 26.04␛[m         ␛[38;2;129;134;156mufw inactive, ssh.socket␛[m$
-   ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216mActive on 22␛[m         ␛[38;2;129;134;156mDeny policy, SSH let through␛[m$
-   ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mHardened␛[m             ␛[38;2;129;134;156mDeny policy, sshd on 2020␛[m$
+   ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216mActive on 22␛[m         ␛[38;2;129;134;156mDeny incoming, SSH let through␛[m$
+   ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mHardened␛[m             ␛[38;2;129;134;156mDeny incoming, sshd on 2020␛[m$
    ␛[1;38;2;192;196;216m5)␛[m ␛[38;2;192;196;216mAllow policy␛[m         ␛[38;2;129;134;156mufw on, refusing nothing␛[m$
    ␛[1;38;2;192;196;216m6)␛[m ␛[38;2;192;196;216mLockout␛[m              ␛[38;2;129;134;156mufw refuses SSH␛[m$
    ␛[1;38;2;192;196;216m7)␛[m ␛[38;2;192;196;216mLockout at start␛[m     ␛[38;2;129;134;156mStopped, saved rules refuse SSH␛[m$
@@ -50,7 +50,7 @@ $
 $
 ␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mFirewall Settings␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
 $
-   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mFirewall␛[m             ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mdeny policy␛[m$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mFirewall␛[m             ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mdeny incoming␛[m$
 $
   ␛[1;38;2;129;134;156mufw␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
 $
@@ -90,8 +90,8 @@ $
 $
    ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mDebian 13␛[m            ␛[38;2;129;134;156mNo ufw␛[m$
    ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216mUbuntu 26.04␛[m         ␛[38;2;129;134;156mufw inactive, ssh.socket␛[m$
-   ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216mActive on 22␛[m         ␛[38;2;129;134;156mDeny policy, SSH let through␛[m$
-   ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mHardened␛[m             ␛[38;2;129;134;156mDeny policy, sshd on 2020␛[m$
+   ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216mActive on 22␛[m         ␛[38;2;129;134;156mDeny incoming, SSH let through␛[m$
+   ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mHardened␛[m             ␛[38;2;129;134;156mDeny incoming, sshd on 2020␛[m$
    ␛[1;38;2;192;196;216m5)␛[m ␛[38;2;192;196;216mAllow policy␛[m         ␛[38;2;129;134;156mufw on, refusing nothing␛[m$
    ␛[1;38;2;192;196;216m6)␛[m ␛[38;2;192;196;216mLockout␛[m              ␛[38;2;129;134;156mufw refuses SSH␛[m$
    ␛[1;38;2;192;196;216m7)␛[m ␛[38;2;192;196;216mLockout at start␛[m     ␛[38;2;129;134;156mStopped, saved rules refuse SSH␛[m$
@@ -138,8 +138,8 @@ $
 $
    1) Debian 13            No ufw$
    2) Ubuntu 26.04         ufw inactive, ssh.socket$
-   3) Active on 22         Deny policy, SSH let through$
-   4) Hardened             Deny policy, sshd on 2020$
+   3) Active on 22         Deny incoming, SSH let through$
+   4) Hardened             Deny incoming, sshd on 2020$
    5) Allow policy         ufw on, refusing nothing$
    6) Lockout              ufw refuses SSH$
    7) Lockout at start     Stopped, saved rules refuse SSH$
@@ -170,7 +170,7 @@ $
 $
 # Firewall Settings ############################################$
 $
-  [+] Firewall             + deny policy$
+  [+] Firewall             + deny incoming$
 $
   ufw ----------------------------------------------------------$
 $
@@ -210,8 +210,8 @@ $
 $
    1) Debian 13            No ufw$
    2) Ubuntu 26.04         ufw inactive, ssh.socket$
-   3) Active on 22         Deny policy, SSH let through$
-   4) Hardened             Deny policy, sshd on 2020$
+   3) Active on 22         Deny incoming, SSH let through$
+   4) Hardened             Deny incoming, sshd on 2020$
    5) Allow policy         ufw on, refusing nothing$
    6) Lockout              ufw refuses SSH$
    7) Lockout at start     Stopped, saved rules refuse SSH$
@@ -262,9 +262,9 @@ $
    ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216mUbuntu 26.04␛[m$
       ␛[38;2;129;134;156mufw inactive, ssh.socket␛[m$
    ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216mActive on 22␛[m$
-      ␛[38;2;129;134;156mDeny policy, SSH let through␛[m$
+      ␛[38;2;129;134;156mDeny incoming, SSH let through␛[m$
    ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mHardened␛[m$
-      ␛[38;2;129;134;156mDeny policy, sshd on 2020␛[m$
+      ␛[38;2;129;134;156mDeny incoming, sshd on 2020␛[m$
    ␛[1;38;2;192;196;216m5)␛[m ␛[38;2;192;196;216mAllow policy␛[m$
       ␛[38;2;129;134;156mufw on, refusing nothing␛[m$
    ␛[1;38;2;192;196;216m6)␛[m ␛[38;2;192;196;216mLockout␛[m$
@@ -315,7 +315,7 @@ $
 ␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mFirewall Settings␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
 $
    ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mFirewall␛[m$
-      ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mdeny policy␛[m$
+      ␛[38;2;112;212;127m+␛[m ␛[38;2;86;91;107mdeny incoming␛[m$
 $
   ␛[1;38;2;129;134;156mufw␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
 $
@@ -371,9 +371,9 @@ $
    ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216mUbuntu 26.04␛[m$
       ␛[38;2;129;134;156mufw inactive, ssh.socket␛[m$
    ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216mActive on 22␛[m$
-      ␛[38;2;129;134;156mDeny policy, SSH let through␛[m$
+      ␛[38;2;129;134;156mDeny incoming, SSH let through␛[m$
    ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mHardened␛[m$
-      ␛[38;2;129;134;156mDeny policy, sshd on 2020␛[m$
+      ␛[38;2;129;134;156mDeny incoming, sshd on 2020␛[m$
    ␛[1;38;2;192;196;216m5)␛[m ␛[38;2;192;196;216mAllow policy␛[m$
       ␛[38;2;129;134;156mufw on, refusing nothing␛[m$
    ␛[1;38;2;192;196;216m6)␛[m ␛[38;2;192;196;216mLockout␛[m$

@@ -79,7 +79,7 @@ func mlConfigured() []engine.Report {
 	user := mlOK(mlUser, "non-root, sudo")
 	user.Status.Findings = []engine.Finding{{Code: users.CodeNoPassword}}
 	return []engine.Report{user, mlOK(mlLogin, "root disallowed"), mlOK(mlAuth, "key-only auth"), mlOK(mlPort, "non-default (2020)"),
-		mlOK(mlFirewall, "deny policy"), mlOK(mlKernel, kernelsettings.Applied(6)), mlOK(mlUpdates, "unattended-upgrades"),
+		mlOK(mlFirewall, "deny incoming"), mlOK(mlKernel, kernelsettings.Applied(6)), mlOK(mlUpdates, "unattended-upgrades"),
 		mlOK(mlAppArmor, "10 profiles enforced"), mlOK(mlDNS, mlServer), mlOK(mlNTP, mlServer), mlOK(mlLogs, mlSyslog)}
 }
 
@@ -193,8 +193,8 @@ func mlNoColour(c component.Ctx) component.Ctx {
 
 // Details as wide as the value column after "+ ", 35 cells, and wider.
 const (
-	mlDetail35 = "deny policy, 9 rules, 3 profiles on"
-	mlDetail40 = "deny policy, 14 rules, 3 profiles in use"
+	mlDetail35 = "deny incoming, 12 rules, 3 profiles"
+	mlDetail40 = "deny incoming, 14 rules, 3 profiles used"
 )
 
 // mlSSHCases are the one SSH row's cases (the maintainer, 2026-11-15):
@@ -244,7 +244,7 @@ func mlRocky() (detect.Facts, []engine.Report) {
 func mlPVE() (detect.Facts, []engine.Report) {
 	var f detect.Facts
 	f.Platform.Distro, f.Proxmox.Installed = detect.DistroProxmox, detect.Yes
-	return f, mlWith(mlConfigured(), mlOK(mlLogin, ssh.DetailProxmoxKeyOnly), mlOK(mlFirewall, "drop policy"),
+	return f, mlWith(mlConfigured(), mlOK(mlLogin, ssh.DetailProxmoxKeyOnly), mlOK(mlFirewall, "drop incoming"),
 		mlOK(mlKernel, kernelsettings.Applied(4)), mlReport(mlUpdates, engine.NotApplicable, updates.DetailByHand))
 }
 
@@ -288,7 +288,7 @@ func mlMocks() []listMock {
 				{"Never applied:", mlReport(mlKernel, engine.NotConfigured, fmt.Sprintf(kernelsettings.DetailToSet, 6))},
 				{"In a container:", mlReport(mlKernel, engine.NotApplicable, kernelsettings.DetailContainer)},
 			} {
-				out = append(out, mlBlock{label: k.label, reports: []engine.Report{mlOK(mlFirewall, "deny policy"), k.r, mlOK(mlUpdates, "unattended-upgrades")}})
+				out = append(out, mlBlock{label: k.label, reports: []engine.Report{mlOK(mlFirewall, "deny incoming"), k.r, mlOK(mlUpdates, "unattended-upgrades")}})
 			}
 			return out
 		}), note: "The Kernel row, between Firewall and Auto Updates, on every host. The row reads the host: it needs no visit to the screen."},
