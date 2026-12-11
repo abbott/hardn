@@ -75,6 +75,7 @@ var configReport = dnsOffReport(`# Configuration ###############################
    -  dryRun               false (default)
    -  confirmTimeout       3m (default)
    -  checkReleases        false (default)
+   -  statusGroup          None (default)
 
   Not used -----------------------------------------------------
 

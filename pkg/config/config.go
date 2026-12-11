@@ -59,6 +59,12 @@ type Config struct {
 	// hardn.yml hardn creates holds the key
 	// (_internal/docs/engineering/engine/design-release-ask.md).
 	CheckReleases bool `yaml:"checkReleases"`
+	// StatusGroup is the group that reads hardn status --save's file
+	// besides root (statusgroup.go;
+	// _internal/docs/engineering/engine/design-status.md, D3): a group's
+	// name; "", the default, root's group alone. Not written when unset.
+	// Read it through StatusGroupAsked.
+	StatusGroup string `yaml:"statusGroup,omitempty"`
 
 	// Network Configuration
 	Nameservers []string `yaml:"nameservers"`

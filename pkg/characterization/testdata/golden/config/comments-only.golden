@@ -12,6 +12,7 @@
   "BackupPath": "/var/backups/hardn",
   "ConfirmTimeout": "",
   "CheckReleases": false,
+  "StatusGroup": "",
   "Nameservers": null,
   "SshPort": 22,
   "PermitRootLogin": false,

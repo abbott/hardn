@@ -2,7 +2,7 @@
 
 ## Flags and commands
 
-`hardn` needs root, except `-p` alone, `--version`, `--help`, `completion`, `config`, `status` and `system-details`. Run it with `sudo hardn` or `doas hardn`.
+`hardn` needs root, except `-p` alone, `--version`, `--help`, `completion`, `config`, `status` without `--save`, and `system-details`. Run it with `sudo hardn` or `doas hardn`.
 
 | Flag | What it does |
 |---|---|
@@ -35,7 +35,7 @@ With no operation flag, `hardn` opens the main menu. Operation flags can be comb
 | `hardn rollback <id>` | Undo that change now, or finish a rollback that stopped partway |
 | `hardn rollback --abandon <id>` | Give up a rollback that can never finish. The host stays as the rollback left it |
 | `hardn rollback --boot` | What hardn's boot unit runs. You don't run it yourself |
-| `hardn status` | Print how the host stands, as the main menu shows it: the risk level and each control's state. `--output json` prints it as JSON for a program to read. See [hardn status](#hardn-status) |
+| `hardn status` | Print how the host stands, as the main menu shows it: the risk level and each control's state. `--output json` prints it as JSON for a program to read. `--save` also writes the JSON to a file on the host. See [hardn status](#hardn-status) |
 | `hardn system-details` | Print the System Details report. `--output json` prints it as JSON; `--output markdown` prints a [report to hand over](system-details.md#markdown-report). Save it with `> file` |
 
 **On a terminal, and off one (scripts, cron).** Off a terminal, hardn never asks a question.
@@ -118,18 +118,39 @@ MAILTO=root
 
 ## hardn status
 
-`hardn status` shows how a host stands without opening the menu: the risk level, each control's state, and what lowers the level. It reads the host and hardn.yml, changes nothing and makes no network request.
+`hardn status` shows how a host stands without opening the menu: the risk level, each control's state, and what lowers the level. It reads the host and hardn.yml, changes nothing but the file `--save` writes, and makes no network request.
 
 ```sh
 hardn status                         # as the main menu shows it
 sudo hardn status --output json      # the same, as JSON, with hardn.yml's values and System Details
+sudo hardn status --save             # as hardn status, and the JSON kept in a file on the host
 ssh web-01 sudo hardn status --output json > web-01.json
 ```
 
 - **It doesn't need root, but run it as root for a true reading.** As another user, what only root can read shows Unknown and counts as not configured, so a hardened host can read Critical. hardn warns on stderr, and the JSON says `"root": false`.
 - **As root, the JSON has `hardn check`'s differences** where a baseline is saved. Without one, a finding says why.
 - **It exits 0 whatever it finds.** Use `hardn check` to fail a cron job.
-- It writes nothing: no file, no log, no audit line.
+- Without `--save` it writes nothing: no file, no log, no audit line.
+
+**`--save` keeps the JSON on the host**, in `/var/lib/hardn-status/status.json`, so a program can read it over SSH without root. It needs root. It still prints what it prints without `--save`.
+
+- **Who can read it:** root, and the group hardn.yml names, such as `statusGroup: monitor`. Without the key, root alone. No one else. The file is 0640 and its directory 0750, both set again on each save.
+- **hardn doesn't run it for you.** Run it from cron, beside `hardn check`'s line:
+
+  ```sh
+  # /etc/cron.d/hardn-status
+  */15 * * * * root /usr/local/bin/hardn status --save > /dev/null
+  ```
+
+- **Read it as a member of the group**, with no root:
+
+  ```sh
+  ssh web-01 cat /var/lib/hardn-status/status.json
+  ```
+
+  `read.time` in the JSON says when it was saved.
+- **A save that fails** is said on stderr, exit 1, and nothing is printed. So is a `statusGroup` the host has no group of.
+- It writes no log and no audit line. Deleting `/var/lib/hardn-status` removes it.
 
 ## Dry run
 

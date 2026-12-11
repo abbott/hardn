@@ -11,6 +11,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/abbott/hardn/pkg/config"
 	"github.com/abbott/hardn/pkg/engine/drift"
 	"github.com/abbott/hardn/pkg/engine/header"
 	"github.com/abbott/hardn/pkg/host"
@@ -38,6 +39,8 @@ type checkSeams struct {
 	mode hostMode
 	// alice: the user hardn runs as is alice, not root.
 	alice bool
+	// statusGroup is hardn.yml's statusGroup, for hardn status --save.
+	statusGroup string
 }
 
 // checkFacts are a reading, every fact established: v its value or its one
@@ -81,6 +84,16 @@ func (s *checkSeams) run(t *testing.T, args ...string) result {
 		})
 		checkHost = func() host.System { return s.h }
 		readerHost = func() host.System { return s.h } // hardn status's
+		if s.statusGroup != "" {
+			load := loadExisting
+			loadExisting = func(p string) (*config.Config, error) {
+				c, err := load(p)
+				if c != nil {
+					c.StatusGroup = s.statusGroup
+				}
+				return c, err
+			}
+		}
 		if s.alice {
 			asUser(t)
 		}

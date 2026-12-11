@@ -169,6 +169,7 @@
       "sshAllowedUsers": [],
       "sshListenAddress": [],
       "sshPort": 22,
+      "statusGroup": "",
       "syslogServers": [],
       "ufwAppProfiles": [],
       "ufwTrustedInterfaces": [],

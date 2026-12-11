@@ -46,6 +46,7 @@ hardn's own files in the host's configuration directories:
 | `/var/lib/hardn/files.json` | each file hardn created or edited, what Configuration's Changed Files lists. Backed up with each change, so a rollback puts it back |
 | `/var/lib/hardn/baseline.json` | the baseline `hardn check --accept` saves |
 | `/var/lib/hardn/release.json`, `release-ask.json` | the release check's last answer, and your answer to its question |
+| `/var/lib/hardn-status/status.json` | the JSON `hardn status --save` writes, root's and the group `statusGroup` names. Written only by `--save` |
 | `/run/hardn/` | the run lock (`engine.lock`), each run's working directory, removed when it ends, and under OpenRC the revert timer's `revert-<id>.pid`. Gone at a reboot |
 | `/etc/systemd/system/hardn-boot.service`, or `/etc/init.d/hardn-boot` under OpenRC | the boot unit. Installed before the first change that could lock you out; removed at the first boot with nothing waiting |
 

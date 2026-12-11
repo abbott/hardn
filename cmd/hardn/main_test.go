@@ -83,9 +83,11 @@ func resetFlags() {
 		rootCmd.PersistentFlags().Lookup(name).Changed = false
 	}
 	if c, _, err := rootCmd.Find([]string{"status"}); err == nil {
-		f := c.Flags().Lookup("output")
-		_ = f.Value.Set(f.DefValue)
-		f.Changed = false
+		for _, name := range []string{"output", "save"} {
+			f := c.Flags().Lookup(name)
+			_ = f.Value.Set(f.DefValue)
+			f.Changed = false
+		}
 	}
 	if c, _, err := rootCmd.Find([]string{"check"}); err == nil {
 		for _, name := range []string{"accept", "output"} {

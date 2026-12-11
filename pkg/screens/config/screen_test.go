@@ -370,6 +370,18 @@ func TestUsersRow(t *testing.T) {
 	}
 }
 
+// TestStatusGroupRow: statusGroup's row is the name the file gives; None,
+// the default, where it gives none; Not valid where it is no plain name.
+func TestStatusGroupRow(t *testing.T) {
+	for yml, row := range map[string]string{
+		"sshPort: 22\n":                "   -  statusGroup          None (default)\n",
+		"statusGroup: monitor\n":       "   -  statusGroup          monitor\n",
+		"statusGroup: \"two words\"\n": "   -  statusGroup          Not valid\n",
+	} {
+		has(t, yml, play(read(t, etc, yml), found(etc, config.FoundSearch), "0").out, row)
+	}
+}
+
 // TestMergedKeys: a key the file sets through a YAML merge shows the value hardn
 // loaded and is no default.
 func TestMergedKeys(t *testing.T) {

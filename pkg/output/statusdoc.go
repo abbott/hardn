@@ -215,8 +215,9 @@ type (
 // permitRootLogin is what hardn.yml asks, the deprecated disableRootSSH:
 // true as "no", null where it asks nothing (Config.RootLoginAsked); dryRun
 // is the file's, not the session's; confirmTimeout is the default, 3m,
-// where the file sets none. A key the screen lists as not used is no key
-// here, as no field of Config holds it.
+// where the file sets none; statusGroup is the name as written, "" where
+// the file names none. A key the screen lists as not used is no key here,
+// as no field of Config holds it.
 var configValueOf = map[string]func(c *config.Config) any{
 	config.UsersKey: func(c *config.Config) any {
 		out := []configUser{}
@@ -264,7 +265,8 @@ var configValueOf = map[string]func(c *config.Config) any{
 		}
 		return strings.TrimSuffix(revert.DefaultTimeout.String(), "0s") // "3m", as the screen says it
 	},
-	"checkReleases": func(c *config.Config) any { return c.CheckReleases },
+	"checkReleases":       func(c *config.Config) any { return c.CheckReleases },
+	config.StatusGroupKey: func(c *config.Config) any { return c.StatusGroup },
 }
 
 // dnsKeys are the keys of DNS, which hardn does not read while

@@ -70,6 +70,7 @@ func TestCompletionValues(t *testing.T) {
 		{[]string{"--output", ""}, "json\n:4"},
 		{[]string{"check", "--output", ""}, "json\n:4"},
 		{[]string{"status", "--output", ""}, "json\n:4"},
+		{[]string{"status", "--sa"}, "--save\n:4"},
 		{[]string{"system-details", "--output", ""}, "json\nmarkdown\n:4"},
 		{[]string{"-f", ""}, "yml\nyaml\n:8"},
 		{[]string{"-u", ""}, ":4"},
