@@ -116,7 +116,7 @@ sudo apt install ./hardn-linux-amd64.deb
 
 ## Build from Source
 
-You need Go 1.26 or later ([install Go](https://go.dev/doc/install)), git and make. If your Go is older than 1.27.4, `go` fetches 1.27.4 by default, because releases are built with it (the `toolchain` line in go.mod).
+You need Go 1.26 or later ([install Go](https://go.dev/doc/install)), git and make. If your Go is older than 1.27.5, `go` fetches 1.27.5 by default, because releases are built with it (the `toolchain` line in go.mod).
 
 ```sh
 git clone https://github.com/abbott/hardn.git
