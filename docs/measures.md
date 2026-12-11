@@ -1,4 +1,4 @@
-# Security measures
+# Hardening measures
 
 The twelve measures hardn puts on a host. Each answers one common way into a server, and each is a screen or a setting you can read before you change it.
 
