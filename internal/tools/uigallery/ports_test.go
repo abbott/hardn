@@ -28,6 +28,8 @@ func TestPortsMocks(t *testing.T) {
 			"9090/tcp             Blocked prometheus", "9100/tcp             Blocked node_exporter"}, []string{"Not filtered"}},
 		{"ufw-inactive", []string{"22/tcp               Not filtered sshd", "5432/tcp             Local only postgres", "Allow Saved"}, []string{"nothing listening", "Blocked"}},
 		{"ufw-no-ss", []string{"Listening ports      ss not installed", "1) Install iproute2"}, []string{"Open"}},
+		{"ufw-docker", []string{"80/tcp               Not filtered docker-proxy", "443/udp              Not filtered docker-proxy", "2377/tcp             Blocked dockerd",
+			"4789/udp             Blocked"}, []string{"Unknown", "8080"}},
 		{"firewalld", []string{"firewalld ---", "Ports ---", "9090/tcp             Some sources prometheus", "8080/tcp             Open nothing listening", "5353/udp             Blocked avahi-daemon"}, []string{"Rules ---"}},
 		{"firewalld-no-ss", []string{"Listening ports      ss not installed"}, []string{"Open"}},
 		{"details", []string{"Listening Ports ---", "22/tcp               [::] sshd", "5432/tcp             127.0.0.1 postgres", "1) Refresh"}, []string{"Open", "Run hardn as root"}},

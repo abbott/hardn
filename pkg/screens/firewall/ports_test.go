@@ -12,7 +12,8 @@ import (
 
 // TestPortRows: the Ports section's rows from the control's reading
 // (_internal/docs/engineering/engine/screen-ports.md): each standing in its word, a port let in
-// with nothing listening the one warning, one not established "Unknown"; no
+// with nothing listening a warning, one not established "Unknown" with its
+// program, one Docker forwards ahead of the rules "Not filtered", a warning; no
 // ss, an ss that failed, a line not read and nothing listening each in its
 // words; and a program's name, the host's word, made safe.
 func TestPortRows(t *testing.T) {
@@ -28,11 +29,13 @@ func TestPortRows(t *testing.T) {
 			{Spec: "22", Proto: "tcp", Process: "sshd", Reach: firewallctl.ReachOpen}, {Spec: "9090", Proto: "tcp", Process: "prometheus", Reach: firewallctl.ReachSome},
 			{Spec: "9100", Proto: "tcp", Reach: firewallctl.ReachBlocked}, {Spec: "5432", Proto: "tcp", Process: "postgres", Reach: firewallctl.ReachLocal},
 			{Spec: "6000:6007", Proto: "tcp", Reach: firewallctl.ReachUnused}, {Spec: "53", Reach: firewallctl.ReachUnused},
-			{Spec: "80", Proto: "tcp", Process: "nginx", Reach: firewallctl.ReachUnfiltered}, {Spec: "8000", Proto: "tcp", Process: "docker-proxy", Reach: firewallctl.ReachUnknown}}},
+			{Spec: "80", Proto: "tcp", Process: "nginx", Reach: firewallctl.ReachUnfiltered}, {Spec: "8000", Proto: "tcp", Process: "docker-proxy", Reach: firewallctl.ReachUnknown},
+			{Spec: "8082", Proto: "tcp", Process: "dockerd", Reach: firewallctl.ReachForwarded}}},
 			[]component.KeyValue{{Key: "22/tcp", Value: "Open", Extra: "sshd"}, {Key: "9090/tcp", Value: "Some sources", Extra: "prometheus"},
 				{Key: "9100/tcp", Value: "Blocked"}, {Key: "5432/tcp", Value: "Local only", Extra: "postgres"},
 				{Key: "6000:6007/tcp", Value: "Open", Note: "nothing listening", State: component.ValueWarn}, {Key: "53", Value: "Open", Note: "nothing listening", State: component.ValueWarn},
-				{Key: "80/tcp", Value: "Not filtered", Extra: "nginx"}, {Key: "8000/tcp", Extra: "docker-proxy", State: component.ValueUnknown}}},
+				{Key: "80/tcp", Value: "Not filtered", Extra: "nginx"}, {Key: "8000/tcp", Value: "Unknown", Extra: "docker-proxy", State: component.ValueUnknown},
+				{Key: "8082/tcp", Value: "Not filtered", Extra: "dockerd", State: component.ValueWarn}}},
 		{"no ss", firewallctl.Ports{NoSS: true}, []component.KeyValue{unknown("ss not installed")}},
 		{"ss failed", firewallctl.Ports{Failed: true}, []component.KeyValue{unknown("ss failed")}},
 		{"a line not read", firewallctl.Ports{Partial: true, List: []firewallctl.Port{{Spec: "22", Proto: "tcp", Reach: firewallctl.ReachOpen}}},

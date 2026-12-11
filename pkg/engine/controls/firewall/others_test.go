@@ -47,7 +47,8 @@ func findingsOf(p *engine.Plan, id string) []engine.Finding {
 // ran, other than SSH's, with the program ss names and how to keep one open
 // (the maintainer, 2026-11-11). Loopback's, sshd's, the session's, a port a
 // saved rule lets through, the DHCP client's, and a port ufw blocks already
-// are not listed, nor a port Docker publishes. A read that fails is said,
+// are not listed, nor a port Docker forwards ahead of ufw, nor docker-proxy's
+// where Docker's rules were not read. A read that fails is said,
 // and refuses nothing. Each finding is Volatile, so a socket that comes or
 // goes before Apply doesn't change the plan.
 func TestEnableOthers(t *testing.T) {
@@ -60,7 +61,16 @@ func TestEnableOthers(t *testing.T) {
 		"vaultwarden on 8000, inactive": {site{plat: debian13(), ufw: fw{}, tcp: vaultwarden}, console, firewall.CodePortsBlocked, wordsVault},
 		"loopback only":                 {site{plat: debian13(), ufw: fw{}, tcp: postgres, udp: dhcp}, console, "", ""},
 		"a port Docker publishes":       {site{plat: debian13(), ufw: fw{}, tcp: docker}, console, "", ""},
-		"a saved allow for 8000":        {site{plat: debian13(), ufw: fw{rules: allow("8000")}, tcp: vaultwarden}, console, "", ""},
+		// Docker 29's ports, read: those it forwards stay reachable; swarm's own, which ufw filters, are listed; and
+		// docker-proxy with Docker's chain and no DNAT rule for its port is a program as any.
+		"Docker 29, read": {site{plat: debian13(), ufw: fw{}, tcp: dockerTCP, docker: &dockerTables{nat4: dockerNat4}}, console, firewall.CodePortsBlocked,
+			"ufw will block 2377/tcp (dockerd), 7946/tcp (dockerd). To keep one open, run ufw allow 2377/tcp first."},
+		"docker-proxy, no DNAT rule": {site{plat: debian13(), ufw: fw{}, tcp: docker, docker: &dockerTables{nat4: "-N DOCKER\n"}}, console, firewall.CodePortsBlocked,
+			"ufw will block 8080/tcp (docker-proxy). To keep it open, run ufw allow 8080/tcp first."},
+		// DOCKER-USER rules: IPv4's forward is not established, and the IPv6 socket ufw would block doesn't list the port.
+		"Docker, DOCKER-USER rules": {site{plat: debian13(), ufw: fw{}, tcp: docker + docker6, docker: &dockerTables{nat4: dockerNat4, nat6: "-N DOCKER\n",
+			filter4: "-A DOCKER-USER -s 192.0.2.0/24 -j DROP\n"}}, console, "", ""},
+		"a saved allow for 8000": {site{plat: debian13(), ufw: fw{rules: allow("8000")}, tcp: vaultwarden}, console, "", ""},
 		"active, the policy allow, two ports": {site{plat: debian13(), ufw: fw{active: true, incoming: "allow", rules: allow("22")}, tcp: vaultwarden, udp: coturn + dhcp},
 			console, firewall.CodePortsBlocked, "ufw will block 8000/tcp (vaultwarden), 3478/udp (turnserver). To keep one open, run ufw allow 8000/tcp first."},
 		"no program named": {site{plat: debian13(), ufw: fw{}, tcp: unnamed}, console, firewall.CodePortsBlocked,

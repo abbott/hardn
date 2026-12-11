@@ -23,6 +23,7 @@ const (
 	portBlocked    = "Blocked"
 	portLocal      = "Local only"
 	portUnfiltered = "Not filtered"
+	portUnknown    = "Unknown"
 	portUnusedNote = "nothing listening"
 
 	portsKey         = "Listening ports"
@@ -52,8 +53,12 @@ const (
 	// PortUnfiltered: something listens and the firewall is not running.
 	PortUnfiltered
 	// PortUnknown: something listens, and how the firewall stands to it is
-	// not established. Its row's value is the component's "Unknown".
+	// not established: "Unknown", with what listens.
 	PortUnknown
+	// PortForwarded: something listens, and Docker forwards the port to a
+	// container ahead of the firewall's rules, which neither block it nor
+	// are needed to let it in: "Not filtered", a warning, with what listens.
+	PortForwarded
 )
 
 // FirewallPort is one port of the Firewall screen's Ports section: a port
@@ -110,14 +115,16 @@ func partialRow() component.KeyValue {
 
 // Rows are the Ports section's rows, for Firewall.Ports and Firewalld.Ports:
 // each port, how it stands and what listens on it; a rule's port with nothing
-// listening, a warning; one not established, "Unknown"; without ss, or with
+// listening, a warning; one Docker forwards ahead of the rules, "Not filtered",
+// a warning; one not established, "Unknown"; without ss, or with
 // an ss that failed, the one row that says so; with ss and no port, a muted
 // line; and a last row where some of ss's lines were not read.
 func (p FirewallPorts) Rows() []component.KeyValue {
 	if rows, ok := unreadRows(p.NoSS, p.Failed, len(p.Ports) == 0 && !p.Partial); ok {
 		return rows
 	}
-	words := map[PortReach]string{PortOpen: portOpen, PortSome: portSome, PortBlocked: portBlocked, PortLocal: portLocal, PortUnfiltered: portUnfiltered}
+	words := map[PortReach]string{PortOpen: portOpen, PortSome: portSome, PortBlocked: portBlocked, PortLocal: portLocal, PortUnfiltered: portUnfiltered,
+		PortUnknown: portUnknown, PortForwarded: portUnfiltered}
 	var rows []component.KeyValue
 	for _, port := range p.Ports {
 		row := component.KeyValue{Key: portKey(port.Port, port.Proto), Value: words[port.Reach], Extra: port.Process}
@@ -126,6 +133,8 @@ func (p FirewallPorts) Rows() []component.KeyValue {
 			row = component.KeyValue{Key: row.Key, Value: portOpen, Note: portUnusedNote, State: component.ValueWarn}
 		case PortUnknown:
 			row.State = component.ValueUnknown
+		case PortForwarded:
+			row.State = component.ValueWarn
 		}
 		rows = append(rows, row)
 	}

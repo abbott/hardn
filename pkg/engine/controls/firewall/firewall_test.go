@@ -272,6 +272,9 @@ type site struct {
 	// ss -Hulnp's answer instead.
 	tcp, udp  string
 	listenErr *hostfake.Response
+	// docker is iptables' and ip6tables' tables, as Docker writes them; nil is no
+	// iptables on the host.
+	docker *dockerTables
 }
 
 const stockMain = "Include /etc/ssh/sshd_config.d/*.conf\n\nKbdInteractiveAuthentication no\nUsePAM yes\n"
@@ -359,6 +362,10 @@ func (s site) build(t *testing.T) (*hostfake.System, detect.Facts) {
 	h.Handler = func(argv []string, _ []byte) hostfake.Response {
 		cmd := strings.Join(argv, " ")
 		switch {
+		case (argv[0] == "iptables" || argv[0] == "ip6tables") && s.docker == nil:
+			return hostfake.Response{Err: fmt.Errorf("host: run %s: %w", argv[0], host.ErrNotFound)}
+		case argv[0] == "iptables" || argv[0] == "ip6tables":
+			return s.docker.answer(cmd)
 		case argv[0] == "dpkg-query" && argv[len(argv)-1] == "iproute2" && s.plat.noSS && !s.iproute2: // ss's package, as ss is missing or not
 			return hostfake.Response{Stderr: "dpkg-query: no packages found matching iproute2\n", ExitCode: 1}
 		case argv[0] == "dpkg-query" && argv[len(argv)-1] == "iproute2":
@@ -500,6 +507,7 @@ func readOnly(t *testing.T, h *hostfake.System, p platform) {
 				cmd == "systemctl show -p Listen ssh.socket", cmd == "ss -Htln", cmd == "ss -Htlnp" && !onPVE, cmd == "ss -Hulnp" && !onPVE, strings.HasPrefix(cmd, "dpkg-query --show "),
 				cmd == "apk info -e iproute2", cmd == "apt-get install -s -y iproute2", cmd == "apk add --simulate iproute2",
 				cmd == "systemctl is-active "+pve.FirewallUnit, cmd == "systemctl is-active "+pve.NFTablesUnit,
+				cmd == "iptables -w 5 -t nat -S", cmd == "ip6tables -w 5 -t nat -S", cmd == "iptables -w 5 -S", cmd == "ip6tables -w 5 -S",
 				p.facts.Platform.Distro.EL() && strings.HasPrefix(cmd, "firewall-cmd ") && !strings.Contains(cmd, "-add-") && !strings.Contains(cmd, "-remove-"),
 				p.facts.Platform.Distro.EL() && (cmd == "systemctl is-active firewalld.service" || cmd == "systemctl is-enabled firewalld.service"):
 			default:
@@ -1160,4 +1168,21 @@ func TestActionNone(t *testing.T) {
 			t.Errorf("plan: %v", c)
 		}
 	}
+}
+
+// dockerTables are iptables -S's tables for each family, as Docker writes
+// them: the nat table's DOCKER chain and DNAT rules, and the filter table's
+// DOCKER-USER chain. A table left "" prints only its policies: no DOCKER
+// chain, as with Docker's nftables backend.
+type dockerTables struct {
+	nat4, nat6, filter4, filter6 string
+	fail6                        bool // ip6tables fails, as with no IPv6 in the kernel
+}
+
+func (d dockerTables) answer(cmd string) hostfake.Response {
+	if d.fail6 && strings.HasPrefix(cmd, "ip6tables") {
+		return hostfake.Response{Stderr: "ip6tables v1.8.11 (nf_tables): Could not fetch rule set generation id: Invalid argument\n", ExitCode: 4}
+	}
+	out := map[string]string{"iptables -w 5 -t nat -S": d.nat4, "ip6tables -w 5 -t nat -S": d.nat6, "iptables -w 5 -S": d.filter4, "ip6tables -w 5 -S": d.filter6}[cmd]
+	return hostfake.Response{Stdout: "-P INPUT ACCEPT\n-P OUTPUT ACCEPT\n" + out}
 }

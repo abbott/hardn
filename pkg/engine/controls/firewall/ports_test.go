@@ -25,14 +25,32 @@ const (
 		"LISTEN 0 244 [::1]:5432 [::]:* users:((\"postgres\",pid=801,fd=7))\n" +
 		"LISTEN 0 4096 192.0.2.20:9090 0.0.0.0:* users:((\"prometheus\",pid=820,fd=7))\n" +
 		"LISTEN 0 4096 *:9100 *:* users:((\"node_exporter\",pid=733,fd=3))\n"
-	nine100 = "LISTEN 0 4096 *:9100 *:* users:((\"node_exporter\",pid=733,fd=3))\n"
-	webUDP  = "UNCONN 0 0 0.0.0.0:5353 0.0.0.0:* users:((\"avahi-daemon\",pid=590,fd=12))\n"
+	// ubuntu26-vm's Docker sockets and nat table (docker.io 29.1.3, 2026-12-10).
+	dockerTCP = "LISTEN 0 4096 0.0.0.0:8081 0.0.0.0:* users:((\"docker-proxy\",pid=2861,fd=7))\n" +
+		"LISTEN 0 4096 0.0.0.0:8080 0.0.0.0:* users:((\"docker-proxy\",pid=2681,fd=7))\n" +
+		"LISTEN 0 4096 *:2377 *:* users:((\"dockerd\",pid=2321,fd=36))\n" +
+		"LISTEN 0 4096 [::]:8081 [::]:* users:((\"docker-proxy\",pid=2867,fd=7))\n" +
+		"LISTEN 0 4096 [::]:8080 [::]:* users:((\"docker-proxy\",pid=2687,fd=7))\n" +
+		"LISTEN 0 4096 *:8082 *:* users:((\"dockerd\",pid=2321,fd=62))\n" +
+		"LISTEN 0 4096 *:7946 *:* users:((\"dockerd\",pid=2321,fd=44))\n"
+	dockerUDP = "UNCONN 0 0 0.0.0.0:4789 0.0.0.0:*\n" +
+		"UNCONN 0 0 *:7946 *:* users:((\"dockerd\",pid=2321,fd=47))\n"
+	dockerNat4 = "-N DOCKER\n-N DOCKER-INGRESS\n-A PREROUTING -m addrtype --dst-type LOCAL -j DOCKER-INGRESS\n" +
+		"-A DOCKER ! -i docker0 -p tcp -m tcp --dport 8080 -j DNAT --to-destination 172.17.0.2:80\n" +
+		"-A DOCKER ! -i docker0 -p tcp -m tcp --dport 8081 -j DNAT --to-destination 172.17.0.3:80\n" +
+		"-A DOCKER-INGRESS -p tcp -m tcp --dport 8082 -j DNAT --to-destination 172.18.0.2:8082\n-A DOCKER-INGRESS -j RETURN\n"
+	docker6    = "LISTEN 0 4096 [::]:8080 [::]:* users:((\"docker-proxy\",pid=2687,fd=7))\n"
+	dockerSome = "-N DOCKER\n-A DOCKER -s 192.0.2.0/24 ! -i docker0 -p tcp -m tcp --dport 8080 -j DNAT --to-destination 172.17.0.2:80\n"
+	swarm      = "LISTEN 0 4096 *:2377 *:* users:((\"dockerd\",pid=2321,fd=36))\n"
+	nginxOther = "LISTEN 0 511 192.0.2.11:8080 0.0.0.0:* users:((\"nginx\",pid=700,fd=6))\n"
+	nine100    = "LISTEN 0 4096 *:9100 *:* users:((\"node_exporter\",pid=733,fd=3))\n"
+	webUDP     = "UNCONN 0 0 0.0.0.0:5353 0.0.0.0:* users:((\"avahi-daemon\",pid=590,fd=12))\n"
 )
 
 // portsOf are a reading's ports as "spec/proto reach process".
 func portsOf(p firewall.Ports) []string {
 	words := map[firewall.Reach]string{firewall.ReachUnknown: "unknown", firewall.ReachOpen: "open", firewall.ReachSome: "some", firewall.ReachBlocked: "blocked",
-		firewall.ReachLocal: "local", firewall.ReachUnused: "unused", firewall.ReachUnfiltered: "unfiltered"}
+		firewall.ReachLocal: "local", firewall.ReachUnused: "unused", firewall.ReachUnfiltered: "unfiltered", firewall.ReachForwarded: "forwarded"}
 	var out []string
 	for _, port := range p.List {
 		out = append(out, strings.TrimSpace(fmt.Sprintf("%s/%s %s %s", port.Spec, port.Proto, words[port.Reach], port.Process)))
@@ -86,9 +104,39 @@ func TestPortsUFW(t *testing.T) {
 		// The policy allow: every port is open, and no rule's port is unused.
 		"the policy allow": {s: site{plat: debian13(), ufw: fw{active: true, incoming: "allow"}, tcp: some},
 			want: []string{"22/tcp open", "9090/tcp open prometheus"}},
-		// A port Docker publishes is forwarded ahead of ufw's rules: not established.
-		"docker-proxy": {s: site{plat: debian13(), ufw: fw{active: true, rules: allow("22")}, tcp: docker},
+		// docker-proxy's port with no iptables to read Docker's rules from: not established.
+		"docker-proxy, no iptables": {s: site{plat: debian13(), ufw: fw{active: true, rules: allow("22")}, tcp: docker},
 			want: []string{"22/tcp open", "8080/tcp unknown docker-proxy"}},
+		// ubuntu26-vm with docker.io 29.1.3: -p 8080, a swarm host-mode publish on 8081 (docker-proxy), an ingress
+		// publish on 8082 (dockerd), each forwarded ahead of ufw; swarm's own ports, which ufw filters, blocked.
+		"Docker 29": {s: site{plat: debian13(), ufw: fw{active: true, rules: allow("22")}, tcp: dockerTCP, udp: dockerUDP, docker: &dockerTables{nat4: dockerNat4}},
+			want: []string{"22/tcp open", "2377/tcp blocked dockerd", "4789/udp blocked", "7946/tcp blocked dockerd", "7946/udp blocked dockerd",
+				"8080/tcp forwarded docker-proxy", "8081/tcp forwarded docker-proxy", "8082/tcp forwarded dockerd"}},
+		// ip6tables fails: IPv4's forward still counts; docker-proxy's IPv6 socket alone is not established.
+		"Docker, ip6tables fails": {s: site{plat: debian13(), ufw: fw{active: true, rules: allow("22")}, tcp: dockerTCP, docker: &dockerTables{nat4: dockerNat4, fail6: true}},
+			want: []string{"22/tcp open", "2377/tcp blocked dockerd", "7946/tcp blocked dockerd", "8080/tcp forwarded docker-proxy",
+				"8081/tcp forwarded docker-proxy", "8082/tcp forwarded dockerd"}},
+		"docker-proxy on IPv6 alone, ip6tables fails": {s: site{plat: debian13(), ufw: fw{active: true, rules: allow("22")}, tcp: docker6, docker: &dockerTables{nat4: dockerNat4, fail6: true}},
+			want: []string{"22/tcp open", "8080/tcp unknown docker-proxy"}},
+		// DOCKER-USER holds a rule hardn does not read: a forwarded port is not established.
+		"Docker, DOCKER-USER rules": {s: site{plat: debian13(), ufw: fw{active: true, rules: allow("22")}, tcp: docker, docker: &dockerTables{nat4: dockerNat4, filter4: "-A DOCKER-USER -s 192.0.2.0/24 -j DROP\n"}},
+			want: []string{"22/tcp open", "8080/tcp unknown docker-proxy"}},
+		// A DNAT rule of some sources only: Some, and the other sources ufw's, which lets 8080 in from anywhere
+		// in the second.
+		"Docker, a rule of some sources": {s: site{plat: debian13(), ufw: fw{active: true, rules: allow("22")}, tcp: docker, docker: &dockerTables{nat4: dockerSome}},
+			want: []string{"22/tcp open", "8080/tcp some docker-proxy"}},
+		"Docker, a rule of some sources, ufw allows the port": {s: site{plat: debian13(), ufw: fw{active: true, rules: allow("22", "8080")}, tcp: docker, docker: &dockerTables{nat4: dockerSome}},
+			want: []string{"22/tcp open", "8080/tcp open docker-proxy"}},
+		// Docker's DOCKER chain but no DNAT rule for the port: the socket gets it through INPUT, and ufw decides.
+		// No DOCKER chain at all, as with Docker's nftables backend: docker-proxy's port is not established.
+		"Docker, no DNAT rule": {s: site{plat: debian13(), ufw: fw{active: true, rules: allow("22")}, tcp: docker, docker: &dockerTables{nat4: "-N DOCKER\n"}},
+			want: []string{"22/tcp open", "8080/tcp blocked docker-proxy"}},
+		"Docker, no DOCKER chain": {s: site{plat: debian13(), ufw: fw{active: true, rules: allow("22")}, tcp: docker, docker: &dockerTables{}},
+			want: []string{"22/tcp open", "8080/tcp unknown docker-proxy"}},
+		// A port published on one host address forwards nothing to another program on another address.
+		"Docker, a publish on one address": {s: site{plat: debian13(), ufw: fw{active: true, rules: allow("22")}, tcp: swarm + nginxOther,
+			docker: &dockerTables{nat4: "-N DOCKER\n-A DOCKER -d 192.0.2.10/32 ! -i docker0 -p tcp -m tcp --dport 8080 -j DNAT --to-destination 172.17.0.2:80\n"}},
+			want: []string{"22/tcp open", "2377/tcp blocked dockerd", "8080/tcp blocked nginx"}},
 		// A program ss does not name; the DHCP client's port, which before.rules accepts from a server.
 		"no program, and DHCP": {s: site{plat: debian13(), ufw: fw{active: true, rules: allow("22")}, tcp: unnamed, udp: dhcp},
 			want: []string{"22/tcp open", "68/udp some systemd-network", "323/udp local chronyd", "9000/tcp blocked"}},

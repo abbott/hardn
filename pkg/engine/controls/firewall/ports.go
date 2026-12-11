@@ -11,6 +11,7 @@ import (
 
 	"github.com/abbott/hardn/pkg/host"
 	"github.com/abbott/hardn/pkg/host/detect"
+	"github.com/abbott/hardn/pkg/host/docker"
 	"github.com/abbott/hardn/pkg/host/firewalld"
 	"github.com/abbott/hardn/pkg/host/reload"
 	"github.com/abbott/hardn/pkg/host/ufw"
@@ -30,7 +31,7 @@ type Reach uint8
 const (
 	// ReachUnknown: not established: a rule or the firewall's state was not
 	// read, a rich rule hardn does not read may decide, or a container
-	// runtime forwards the port ahead of the host's rules.
+	// runtime may forward the port ahead of the host's rules (docker.go).
 	ReachUnknown    Reach = iota
 	ReachOpen             // listening, and let in from anywhere
 	ReachSome             // listening, and let in from some sources, on some addresses or interfaces only
@@ -38,6 +39,9 @@ const (
 	ReachLocal            // listening on loopback alone
 	ReachUnused           // let in from anywhere, and nothing listens
 	ReachUnfiltered       // listening, and no firewall hardn reads is running
+	// ReachForwarded: Docker forwards the port to a container ahead of ufw's
+	// rules, which neither block it nor are needed to let it in (docker.go).
+	ReachForwarded
 )
 
 // Port is one row of the section: a port something listens on, or one a
@@ -85,7 +89,7 @@ func ReadPorts(ctx context.Context, sys host.System, r Reading) Ports {
 	case r.EL:
 		judge, unused = firewalldJudge(ctx, sys, r, socks)
 	default:
-		judge, unused = ufwJudge(r, socks)
+		judge, unused = ufwJudge(r, socks, func() *docker.Published { return readDocker(ctx, sys, socks) })
 	}
 	p.List = portRows(socks, judge)
 	if !p.Partial {
@@ -129,7 +133,7 @@ func portRows(socks []reload.Socket, judge func(reload.Socket) Reach) []Port {
 // wider is the wider of a port's reach so far and one more socket's.
 func wider(have, more Reach) Reach {
 	rank := func(r Reach) int {
-		return slices.Index([]Reach{ReachLocal, ReachBlocked, ReachSome, ReachUnknown, ReachUnfiltered, ReachOpen}, r)
+		return slices.Index([]Reach{ReachLocal, ReachBlocked, ReachSome, ReachUnknown, ReachUnfiltered, ReachForwarded, ReachOpen}, r)
 	}
 	if rank(more) > rank(have) {
 		return more
@@ -162,8 +166,10 @@ func dhcpPort(port uint16, proto string) bool {
 // (socketNeeds), the widest counting: Allowed and Limited are Open;
 // Restricted and Excepted, Some; Blocked and Denied, Blocked, but the UDP
 // ports before.rules accepts ahead of the user's rules (ufwBeforeUDP), which
-// are Some. docker-proxy's ports are not established (dockerProxy).
-func ufwJudge(r Reading, socks []reload.Socket) (func(reload.Socket) Reach, []Port) {
+// are Some. Where Docker decides a socket's need (dockerReach, Docker's rules
+// read by dockerRead once ufw is active), its standing counts, and ufw's
+// beside it for a rule of some sources.
+func ufwJudge(r Reading, socks []reload.Socket, dockerRead func() *docker.Published) (func(reload.Socket) Reach, []Port) {
 	st := r.State
 	all := func(v Reach) func(reload.Socket) Reach { return func(reload.Socket) Reach { return v } }
 	switch {
@@ -178,12 +184,16 @@ func ufwJudge(r Reading, socks []reload.Socket) (func(reload.Socket) Reach, []Po
 	}
 	fw := ufw.Firewall{Active: true, IPv6: st.IPv6, NoKernelIPv6: st.NoKernelIPv6, Incoming: st.Status.Incoming}
 	rules := st.Status.Rules
+	pub := dockerRead()
 	judge := func(s reload.Socket) Reach {
-		if s.Process == dockerProxy {
-			return ReachUnknown
-		}
 		out := ReachLocal // below every verdict: an IPv6 socket no connection can arrive on adds nothing
 		for _, n := range socketNeeds(s) {
+			if v, ok, ufwToo := dockerReach(pub, s, n); ok {
+				out = wider(out, v)
+				if !ufwToo {
+					continue
+				}
+			}
 			v := ReachBlocked
 			switch ufw.Evaluate(rules, fw, []ufw.Need{n})[0].Verdict {
 			case ufw.Allowed, ufw.Limited:

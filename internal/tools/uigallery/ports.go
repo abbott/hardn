@@ -187,6 +187,54 @@ func portsUFWInactive() screen.Firewall {
 	}
 }
 
+// The Docker host's sockets and nat table, as a Disco install leaves them
+// (ubuntu26-vm, docker.io 29.1.3, 2026-12-10): Caddy published in host mode on
+// 80, 443 and 443/udp, which docker-proxy holds and Docker forwards ahead of
+// ufw; swarm's own 2377, 7946 and the kernel's 4789/udp, which ufw filters.
+const (
+	portsDockerTCP = "LISTEN 0 4096 0.0.0.0:22 0.0.0.0:* users:((\"sshd\",pid=1035,fd=3))\n" +
+		"LISTEN 0 4096 0.0.0.0:80 0.0.0.0:* users:((\"docker-proxy\",pid=2681,fd=7))\n" +
+		"LISTEN 0 4096 0.0.0.0:443 0.0.0.0:* users:((\"docker-proxy\",pid=2690,fd=7))\n" +
+		"LISTEN 0 4096 *:2377 *:* users:((\"dockerd\",pid=2321,fd=36))\n" +
+		"LISTEN 0 4096 *:7946 *:* users:((\"dockerd\",pid=2321,fd=44))\n"
+	portsDockerUDP = "UNCONN 0 0 0.0.0.0:443 0.0.0.0:* users:((\"docker-proxy\",pid=2701,fd=7))\n" +
+		"UNCONN 0 0 0.0.0.0:4789 0.0.0.0:*\n" +
+		"UNCONN 0 0 *:7946 *:* users:((\"dockerd\",pid=2321,fd=47))\n"
+	portsDockerNat = "-N DOCKER\n-A PREROUTING -m addrtype --dst-type LOCAL -j DOCKER\n" +
+		"-A DOCKER ! -i docker_gwbridge -p tcp -m tcp --dport 80 -j DNAT --to-destination 172.18.0.3:80\n" +
+		"-A DOCKER ! -i docker_gwbridge -p tcp -m tcp --dport 443 -j DNAT --to-destination 172.18.0.3:443\n" +
+		"-A DOCKER ! -i docker_gwbridge -p udp -m udp --dport 443 -j DNAT --to-destination 172.18.0.3:443\n"
+)
+
+// portsDockerRows are the Ports section's rows on the Docker host, ufw active,
+// denying by default and letting in 22 alone.
+func portsDockerRows() []component.KeyValue {
+	sim := ufwSim{incoming: "deny", active: true, rules: []simRule{{action: "allow", port: "22"}}}
+	r := firewall.Reading{State: ufw.State{Installed: true, IPv6: true, Status: ufw.ParseStatus([]byte(sim.status()))}}
+	h := hostfake.New(host.Options{})
+	h.Handler = func(argv []string, _ []byte) hostfake.Response {
+		switch cmd := strings.Join(argv, " "); cmd {
+		case host.FormatArgv(reload.ListenTCPArgv):
+			return hostfake.Response{Stdout: portsDockerTCP}
+		case host.FormatArgv(reload.ListenUDPArgv):
+			return hostfake.Response{Stdout: portsDockerUDP}
+		case "iptables -w 5 -t nat -S":
+			return hostfake.Response{Stdout: portsDockerNat}
+		case "iptables -w 5 -S":
+			return hostfake.Response{Stdout: "-N DOCKER-USER\n"}
+		}
+		return hostfake.Response{Err: fmt.Errorf("%s: %w", argv[0], hostfake.ErrUnscripted)}
+	}
+	return fwscreen.PortRows(firewall.ReadPorts(context.Background(), h, r))
+}
+
+// portsUFWDocker is the Firewall screen on the Docker host: its one rule, 22.
+func portsUFWDocker() screen.Firewall {
+	v := portsUFW(portsDockerRows())
+	v.Rules = []component.KeyValue{{Key: "22/tcp", Value: "Allow", State: component.ValueOK}, {Key: "22/tcp (v6)", Value: "Allow", State: component.ValueOK}}
+	return v
+}
+
 // portsUFWNoSS is the ufw host without ss: the SSH section says so already,
 // item 1 installs iproute2, and the Ports section is the one row.
 func portsUFWNoSS() screen.Firewall {
@@ -238,6 +286,8 @@ func portsMocks() []portsMock {
 			note: host + "ufw is installed and not running, so nothing is filtered: every port but the loopback one says so, and a saved rule's port with nothing listening has no row."},
 		{name: "ufw-no-ss", view: func() screen.SubMenu { return portsUFWNoSS().SubMenu() },
 			note: "The ufw host without ss (iproute2): the Ports section is one row that says so. Item 1 installs iproute2, as it does today."},
+		{name: "ufw-docker", view: func() screen.SubMenu { return portsUFWDocker().SubMenu() },
+			note: "A Disco host: Caddy in Docker on 80, 443 and 443/udp, and a one-node swarm. ufw denies by default and lets in 22 alone. Docker forwards its published ports ahead of ufw, so they say Not filtered, a warning, with docker-proxy; swarm's own ports, which ufw filters, say Blocked."},
 		{name: "firewalld", view: func() screen.SubMenu { return portsFirewalld(portsFirewalldRows(false)).SubMenu() },
 			note: host + "firewalld is running, its zone public letting in the same ports, and its zone internal 9090 from 192.0.2.0/24 alone. The same Ports section, after firewalld's, with a port let in from some sources."},
 		{name: "firewalld-no-ss", view: func() screen.SubMenu { return portsFirewalld(portsFirewalldRows(true)).SubMenu() },
