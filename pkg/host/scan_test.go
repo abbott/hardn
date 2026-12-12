@@ -237,3 +237,60 @@ func TestScanTail(t *testing.T) {
 		t.Errorf("symlink: %v, want ErrSymlink", err)
 	}
 }
+
+// TestReadAtNoFollow: the open file read at offsets, its FileInfo that one
+// file's, no run-log line; a symlink, a FIFO with no writer and a device
+// refused as ScanLines refuses them, without blocking; read's error returned;
+// a done ctx opens nothing.
+func TestReadAtNoFollow(t *testing.T) {
+	ctx := context.Background()
+	var log bytes.Buffer
+	r := NewReal(Options{RunLog: &log})
+	dir := t.TempDir()
+	name := filepath.Join(dir, "wtmp")
+	if err := os.WriteFile(name, []byte("0123456789"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	var got []byte
+	var size int64
+	err := r.ReadAtNoFollow(ctx, name, func(f io.ReaderAt, fi fs.FileInfo) error {
+		size = fi.Size()
+		got = make([]byte, 3)
+		_, err := f.ReadAt(got, 6)
+		return err
+	})
+	if err != nil || size != 10 || string(got) != "678" || log.Len() != 0 {
+		t.Errorf("ReadAtNoFollow: %v, size %d, %q, run log %q", err, size, got, log.String())
+	}
+	stop := errors.New("stop")
+	if err := r.ReadAtNoFollow(ctx, name, func(io.ReaderAt, fs.FileInfo) error { return stop }); !errors.Is(err, stop) {
+		t.Errorf("read's error: %v", err)
+	}
+	link := filepath.Join(dir, "link")
+	if err := os.Symlink(name, link); err != nil {
+		t.Fatal(err)
+	}
+	fifo := filepath.Join(dir, "fifo")
+	if err := unix.Mkfifo(fifo, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	for p, want := range map[string]error{link: ErrSymlink, fifo: fs.ErrInvalid, "/dev/null": fs.ErrInvalid, filepath.Join(dir, "none"): fs.ErrNotExist} {
+		done := make(chan error, 1)
+		go func() {
+			done <- r.ReadAtNoFollow(ctx, p, func(io.ReaderAt, fs.FileInfo) error { t.Errorf("%s: opened", p); return nil })
+		}()
+		select {
+		case err := <-done:
+			if !errors.Is(err, want) {
+				t.Errorf("%s: %v, want %v", p, err, want)
+			}
+		case <-time.After(10 * time.Second):
+			t.Fatalf("%s: did not return", p)
+		}
+	}
+	cancelled, cancel := context.WithCancel(ctx)
+	cancel()
+	if err := r.ReadAtNoFollow(cancelled, name, func(io.ReaderAt, fs.FileInfo) error { t.Error("opened"); return nil }); !errors.Is(err, context.Canceled) {
+		t.Errorf("done ctx: %v", err)
+	}
+}

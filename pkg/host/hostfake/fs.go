@@ -3,6 +3,7 @@ package hostfake
 import (
 	"bytes"
 	"context"
+	"io"
 	"io/fs"
 	"os"
 	"path"
@@ -301,6 +302,33 @@ func (s *System) ScanTail(ctx context.Context, name string, n int64, yield func(
 		return nil, err
 	}
 	return fi, host.ScanTailReader(ctx, bytes.NewReader(data), int64(len(data)), n, yield)
+}
+
+// ReadAtNoFollow gives read a regular file as it is at the call, as
+// host.Real does; otherwise as ScanLines. The call is recorded before read
+// runs, so read may call the fake.
+func (s *System) ReadAtNoFollow(ctx context.Context, name string, read func(io.ReaderAt, fs.FileInfo) error) error {
+	var data []byte
+	var fi fs.FileInfo
+	err := s.do(ctx, Call{Op: "read-at", Path: name}, func() error {
+		_, nd, err := s.guardedLookup(name)
+		switch {
+		case err != nil:
+			return perr("open", name, err)
+		case nd.mode&fs.ModeSymlink != 0:
+			return perr("open", name, host.ErrSymlink)
+		case nd.mode.IsDir():
+			return perr("read", name, syscall.EISDIR)
+		case !nd.mode.IsRegular():
+			return perr("open", name, fs.ErrInvalid)
+		}
+		data, fi = bytes.Clone(nd.data), info(path.Base(name), nd)
+		return nil
+	})
+	if err != nil {
+		return err
+	}
+	return read(bytes.NewReader(data), fi)
 }
 
 // Stat follows a symlink at name.

@@ -3,12 +3,14 @@ package details_test
 import (
 	"bytes"
 	"context"
+	"encoding/binary"
 	"errors"
 	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
 	"reflect"
+	"runtime"
 	"slices"
 	"strings"
 	"syscall"
@@ -76,6 +78,38 @@ const (
 // lsloginsArgv is decision 3 (a)'s one call for names.
 func lsloginsArgv(names string) []string {
 	return []string{"lslogins", "--time-format=iso", "--noheadings", "--raw", "--output=USER,LAST-LOGIN,LAST-TTY,LAST-HOSTNAME", "-l", names}
+}
+
+// lsloginsNoWtmpArgv is the call where hardn reads wtmp itself: wtmp left out.
+func lsloginsNoWtmpArgv(names string) []string {
+	return []string{"lslogins", "--time-format=iso", "--noheadings", "--raw", "--output=USER,LAST-LOGIN,LAST-TTY,LAST-HOSTNAME", "--wtmp-file=/dev/null", "-l", names}
+}
+
+// wtmpLogin is a login as one wtmp record in this arch's glibc struct utmp
+// (bits/utmp.h: 384 bytes on amd64, 400 on arm64), and glibc's loader there,
+// whose presence lets hardn read wtmp itself. Another arch skips the test.
+func wtmpLogin(t *testing.T, user, line, from string, at time.Time) (loader, record string) {
+	t.Helper()
+	size, sec, wide := 384, 340, false
+	loader = "/lib64/ld-linux-x86-64.so.2"
+	switch runtime.GOARCH {
+	case "amd64":
+	case "arm64":
+		size, sec, wide, loader = 400, 344, true, "/lib/ld-linux-aarch64.so.1"
+	default:
+		t.Skipf("no wtmp layout for %s", runtime.GOARCH)
+	}
+	b := make([]byte, size)
+	b[0] = 7 // USER_PROCESS
+	copy(b[8:40], line)
+	copy(b[44:76], user)
+	copy(b[76:332], from)
+	if wide {
+		binary.LittleEndian.PutUint64(b[sec:], uint64(at.Unix()))
+	} else {
+		binary.LittleEndian.PutUint32(b[sec:], uint32(at.Unix()))
+	}
+	return loader, string(b)
 }
 
 // debianFacts and alpineFacts are detect's facts for those hosts.
@@ -869,6 +903,23 @@ func TestLogins(t *testing.T) {
 			t.Errorf("lslogins ran %v", calls)
 		}
 	})
+	t.Run("wtmp read by hardn: one call with it left out, wtmp's login over lastlog's", func(t *testing.T) {
+		later := time.Date(2026, 11, 16, 22, 31, 5, 0, time.UTC)
+		loader, rec := wtmpLogin(t, "alice", "pts/1", "192.0.2.11", later)
+		h := newHost(t)
+		h.add(loader, "")
+		h.add(wtmpFile, rec)
+		h.cmd[strings.Join(lsloginsNoWtmpArgv("root,alice"), " ")] = hostfake.Response{Stdout: blankRoot + loginAlice}
+		l := details.Read(context.Background(), h, debianFacts()).Logins
+		at, _ := time.Parse(time.RFC3339, "2026-11-16T22:31:05+00:00") // as lslogins' line is read
+		want := []details.Login{none("root"), {User: "alice", State: details.LoginAt, When: "2026-11-16T22:31:05+00:00", TTY: "pts/1", From: "192.0.2.11", At: at}}
+		if l.State != details.LoginsRead || !reflect.DeepEqual(l.List, want) {
+			t.Errorf("Logins = %+v", l)
+		}
+		if runs := h.runs(); !slices.Contains(runs, strings.Join(lsloginsNoWtmpArgv("root,alice"), " ")) || slices.Contains(runs, strings.Join(lsloginsArgv("root,alice"), " ")) {
+			t.Errorf("ran %q", runs)
+		}
+	})
 	t.Run("a name it would split is not asked", func(t *testing.T) {
 		h := newHost(t)
 		h.add(passwdFile, "root:x:0:0::/root:/bin/bash\nalice:x:1000:1000::/h:/bin/bash\nal,ice:x:1001:1001::/h:/bin/bash\nb ob:x:1002:1002::/h:/bin/bash\n")
@@ -1271,7 +1322,7 @@ func TestBoundOnARealChild(t *testing.T) {
 // list, on a host with every branch taken; its only lines in a run log are the
 // host's own for each command; the reader adds none.
 func TestReadWritesNothing(t *testing.T) {
-	reads := []string{"read", "read-nofollow", "scan-lines", "stat", "lstat", "readdir"}
+	reads := []string{"read", "read-nofollow", "scan-lines", "read-at", "stat", "lstat", "readdir"}
 	lists := map[string]bool{
 		"ip":       true, // -o addr show scope global
 		"df":       true, // -kP /
@@ -1310,8 +1361,11 @@ func TestReadWritesNothing(t *testing.T) {
 			h.add(p, string(e.Data))
 		}
 		h.AddDir(sudoersDir, 0o750, 0, 0)
-		h.add(wtmpFile, "\x07")
+		loader, rec := wtmpLogin(t, "alice", "pts/1", "192.0.2.11", time.Date(2026, 11, 16, 22, 31, 5, 0, time.UTC))
+		h.add(loader, "") // hardn reads wtmp itself
+		h.add(wtmpFile, rec)
 		h.add(lastlogFile, "\x01")
+		h.cmd[strings.Join(lsloginsNoWtmpArgv("root,alice"), " ")] = hostfake.Response{Stdout: blankRoot + loginAlice}
 		// A default route, which the header probe would run its ip for: the report
 		// has no use for it, nor for the reboot facts' dpkg-query.
 		h.add("/proc/net/route", "Iface\tDestination\tGateway\tFlags\tRefCnt\tUse\tMetric\tMask\tMTU\tWindow\tIRTT\neth0\t00000000\t010200C0\t0003\t0\t0\t100\t00000000\t0\t0\t0\n")
@@ -1327,6 +1381,9 @@ func TestReadWritesNothing(t *testing.T) {
 		ctx := context.Background()
 		before := len(f.Calls())
 		details.Read(ctx, h, debianFacts())
+		if !slices.ContainsFunc(f.Calls()[before:], func(c hostfake.Call) bool { return c.Op == "read-at" }) {
+			t.Error("wtmp not read by hardn")
+		}
 		for _, c := range f.Calls()[before:] {
 			switch {
 			case c.Op == "run":
