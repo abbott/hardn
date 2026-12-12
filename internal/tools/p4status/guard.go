@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"io/fs"
 	"slices"
 	"sync"
@@ -41,7 +42,7 @@ const (
 // the guard does not embed a System, so a method added to host.System
 // does not build until the guard has it.
 var decisions = map[string]decision{
-	"ReadFile": pass, "ReadFileNoFollow": pass, "ScanLines": pass, "ScanTail": pass, "Stat": pass, "Lstat": pass, "ReadDir": pass,
+	"ReadFile": pass, "ReadFileNoFollow": pass, "ScanLines": pass, "ScanTail": pass, "ReadAtNoFollow": pass, "Stat": pass, "Lstat": pass, "ReadDir": pass,
 	"Readlink": pass, "ResolveSymlink": pass, "LookupUser": pass, "LookupGroup": pass,
 	"Run": allow,
 	// RunInput: no check or probe gives a command input; StartDetached:
@@ -219,6 +220,10 @@ func (g *guard) ScanLines(ctx context.Context, name string, yield func(host.Line
 
 func (g *guard) ScanTail(ctx context.Context, name string, n int64, yield func(host.Line) bool) (fs.FileInfo, error) {
 	return g.sys.ScanTail(ctx, name, n, yield)
+}
+
+func (g *guard) ReadAtNoFollow(ctx context.Context, name string, read func(io.ReaderAt, fs.FileInfo) error) error {
+	return g.sys.ReadAtNoFollow(ctx, name, read)
 }
 
 func (g *guard) Stat(ctx context.Context, name string) (fs.FileInfo, error) {

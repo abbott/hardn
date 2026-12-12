@@ -15,8 +15,8 @@
 //   - Disk: /proc/self/mounts' line for /, then `df -kP /`, or on ZFS the
 //     dataset mounted there and its pool (`zpool list`, `zfs get`);
 //   - Memory: /proc/meminfo's MemTotal and MemAvailable;
-//   - Last Login: root and each listed user, in one `lslogins` call, with its
-//     blank guarded (logins.go).
+//   - Last Login: root and each listed user, in one `lslogins` call, wtmp
+//     read by hardn where it can be, with its blank guarded (logins.go).
 //
 // Each section keeps what it read when another fails, and a fact keeps its
 // section's others: what could not be read is in the section's Unread, by
@@ -77,7 +77,8 @@ const (
 // up to 15 s where another tool holds it (lslogins.c v2.41:831, lckpwdf; read
 // from glibc, not run), and it reads the whole of wtmp, about 0.9 s on the VMs'
 // 34 to 36 MB (vm-runs/s1/08-lslogins.log). 20 s is one such wait and a wtmp
-// about five times theirs. Past grace, a command that has not ended is left
+// about five times theirs; it bounds hardn's own read of wtmp and the calls
+// together (readLogins). Past grace, a command that has not ended is left
 // behind (host.RunBounded).
 type bounds struct {
 	command, lslogins, grace time.Duration
@@ -104,7 +105,7 @@ func read(ctx context.Context, sys host.System, f detect.Facts, b bounds) Report
 		CPU:    readCPU(ctx, sys),
 		Disk:   readDisk(ctx, sys),
 		Memory: readMemory(ctx, sys),
-		Logins: readLogins(ctx, sys, users.List, b.command),
+		Logins: readLogins(ctx, sys, users.List, b),
 		Time:   timesync.Read(ctx, sys, f),
 	}
 }

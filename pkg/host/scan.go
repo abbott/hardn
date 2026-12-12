@@ -59,6 +59,20 @@ func (r *Real) ScanTail(ctx context.Context, name string, n int64, yield func(Li
 	return fi, ScanTailReader(ctx, f, fi.Size(), n, yield)
 }
 
+// ReadAtNoFollow opens name as ScanLines does, and gives read the open file
+// (see System).
+func (r *Real) ReadAtNoFollow(ctx context.Context, name string, read func(io.ReaderAt, fs.FileInfo) error) error {
+	if err := ctxErr(ctx, "read", name); err != nil {
+		return err
+	}
+	f, fi, err := r.openRegular(name)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = f.Close() }()
+	return read(f, fi)
+}
+
 // ScanTailReader is ScanReader over the last n bytes of in's first size,
 // the line the window starts inside left out: it reads from the byte
 // before the window, and drops the first line, which is that byte's (empty

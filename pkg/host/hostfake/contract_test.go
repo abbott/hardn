@@ -3,6 +3,7 @@ package hostfake_test
 import (
 	"context"
 	"errors"
+	"io"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -562,6 +563,28 @@ func TestContract(t *testing.T) {
 				return true
 			}); !errors.Is(err, context.Canceled) {
 				t.Errorf("done: err = %v", err)
+			}
+		}},
+		{"read at: the open file at offsets and its size; refused as scan lines refuses", func(t *testing.T, w world) {
+			w.file("wtmp", "0123456789", 0o664)
+			w.symlink("link", w.path("wtmp"))
+			w.dir("d")
+			var got []byte
+			var size int64
+			if err := w.sys.ReadAtNoFollow(ctx, w.path("wtmp"), func(r io.ReaderAt, fi fs.FileInfo) error {
+				size, got = fi.Size(), make([]byte, 4)
+				_, err := r.ReadAt(got, 6)
+				return err
+			}); err != nil || size != 10 || string(got) != "6789" {
+				t.Errorf("read at: %v, size %d, %q", err, size, got)
+			}
+			for name, want := range map[string]error{"link": host.ErrSymlink, "d": syscall.EISDIR, "missing": fs.ErrNotExist} {
+				if err := w.sys.ReadAtNoFollow(ctx, w.path(name), func(io.ReaderAt, fs.FileInfo) error {
+					t.Errorf("%s: opened", name)
+					return nil
+				}); !errors.Is(err, want) {
+					t.Errorf("%s: err = %v, want %v", name, err, want)
+				}
 			}
 		}},
 		{"scan lines: guarded, a link on the way only from a trusted directory", func(t *testing.T, w world) {

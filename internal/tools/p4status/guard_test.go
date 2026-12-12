@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"errors"
+	"io"
 	"io/fs"
 	"maps"
 	"reflect"
@@ -25,7 +26,7 @@ import (
 // passOps are the fake's records of each method the guard passes through:
 // ReadFile asks what the file is first.
 var passOps = map[string][]string{
-	"ReadFile": {"stat", "read"}, "ReadFileNoFollow": {"read-nofollow"}, "ScanLines": {"scan-lines"}, "ScanTail": {"scan-tail"}, "Stat": {"stat"}, "Lstat": {"lstat"},
+	"ReadFile": {"stat", "read"}, "ReadFileNoFollow": {"read-nofollow"}, "ScanLines": {"scan-lines"}, "ScanTail": {"scan-tail"}, "ReadAtNoFollow": {"read-at"}, "Stat": {"stat"}, "Lstat": {"lstat"},
 	"ReadDir": {"stat", "readdir"}, "Readlink": {"readlink"}, "ResolveSymlink": {"resolve-symlink"},
 	"LookupUser": {"lookup-user"}, "LookupGroup": {"lookup-group"},
 }
@@ -63,6 +64,8 @@ func TestGuardDecidesEveryMethod(t *testing.T) {
 						in = append(in, reflect.ValueOf(argv[0]))
 					case p == reflect.TypeFor[func(host.Line) bool]():
 						in = append(in, reflect.ValueOf(func(host.Line) bool { return true }))
+					case p == reflect.TypeFor[func(io.ReaderAt, fs.FileInfo) error]():
+						in = append(in, reflect.ValueOf(func(io.ReaderAt, fs.FileInfo) error { return nil }))
 					case p.Kind() == reflect.String:
 						in = append(in, reflect.ValueOf("/etc/ssh/sshd_config"))
 					default:

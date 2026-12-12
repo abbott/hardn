@@ -13,3 +13,7 @@
 - **The Firewall page explains ufw's three defaults:** incoming, outgoing and routed, and which of them hardn sets.
 - **U.S. spelling** in the help, the screens, messages and the docs: "color", "journaled", "Canceled". The JSON's codes and values keep their spelling, such as `cancelled` and `unjournalled`.
 - **"Security measures" is now "Hardening measures"**, at `docs/measures.md` (was `docs/methods.md`).
+
+## Fixed
+
+- **System Details and `hardn status` no longer slow down on a host with a long login history.** hardn reads `/var/log/wtmp` from its end, where `lslogins` read all of it: several seconds for a large file. Last Login says the same as before.

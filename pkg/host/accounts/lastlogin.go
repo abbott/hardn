@@ -16,7 +16,8 @@ import (
 
 // The last-login reader that System Details' Last Login section and the User
 // Management screen share (ReadLastLogins): each account's newest login with
-// its terminal and remote host, from one lslogins call. Moved here from
+// its terminal and remote host, from one lslogins call, wtmp read by hardn
+// where it can be (wtmp.go). Moved here from
 // pkg/engine/details (decision 3 (a) of System Details) so the two screens
 // share it; Account Review's ReadLogins (logins.go) is another reader, of the
 // time alone.
@@ -29,13 +30,14 @@ import (
 const WtmpFile = "/var/log/wtmp"
 
 // lastLoginArgs is decision 3 (a)'s one call, but for its names and, with
-// LastLoginOptions.NoWtmp, --wtmp-file=/dev/null before -l.
+// wtmp left out, --wtmp-file=/dev/null before -l.
 var lastLoginArgs = []string{"--time-format=iso", "--noheadings", "--raw", "--output=USER,LAST-LOGIN,LAST-TTY,LAST-HOSTNAME"}
 
 // noWtmpArg leaves wtmp out of lslogins' sources: lastlog still holds each
 // account's time and host on Debian 13 and Ubuntu 26.04, and the call takes
 // about 5 ms where reading a 36 MB wtmp takes about 1 s
-// (vm-runs/s1/08-lslogins.log, "wtmp empty: does lastlog answer?").
+// (vm-runs/s1/08-lslogins.log, "wtmp empty: does lastlog answer?"). Where
+// hardn reads wtmp itself, the call leaves it out too.
 const noWtmpArg = "--wtmp-file=/dev/null"
 
 // LoginsState is what became of the one lslogins call.
@@ -103,7 +105,8 @@ type LastLoginOptions struct {
 	// and out of the blank guard's: the User Management screen's call.
 	NoWtmp bool
 	// Run, where set, bounds the lslogins call (host.RunBounded, a second's
-	// grace); zero runs it through sys as it is, which may bound it itself.
+	// grace), and with wtmp in, hardn's read of it and each call together;
+	// zero runs it through sys as it is, which may bound it itself.
 	Run time.Duration
 	// Guard bounds the blank guard's reads of the sources.
 	Guard time.Duration
@@ -113,7 +116,8 @@ type LastLoginOptions struct {
 const runGrace = time.Second
 
 // ReadLastLogins is decision 3 (a): one call for every name, its lines keyed
-// by name (vm-runs/s1/02-login.log, 08-lslogins.log), changing nothing. A name
+// by name (vm-runs/s1/02-login.log, 08-lslogins.log), changing nothing; with
+// wtmp in, wtmp read by hardn where it can be (lastLoginsWtmp). A name
 // lslogins would split or print escaped cannot be asked (askable), so it reads
 // as a name with no line does. With no name to ask nothing runs, and each name
 // is LoginUnknown.
@@ -131,26 +135,17 @@ func ReadLastLogins(ctx context.Context, sys host.System, names []string, o Last
 	if len(asked) == 0 {
 		return s
 	}
-	args := slices.Clone(lastLoginArgs)
-	if o.NoWtmp {
-		args = append(args, noWtmpArg)
-	}
-	args = append(args, "-l", strings.Join(asked, ","))
-	var res host.Result
+	var read map[string]LastLogin
 	var err error
-	if o.Run > 0 {
-		res, err = host.RunBounded(ctx, sys, o.Run, runGrace, "lslogins", args...)
+	if o.NoWtmp {
+		read, err = lastLoginCall(ctx, sys, o.Run, asked, true)
 	} else {
-		res, err = sys.Run(ctx, "lslogins", args...)
+		read, err = lastLoginsWtmp(ctx, sys, o.Run, asked)
 	}
 	switch {
 	case errors.Is(err, host.ErrNotFound):
 		return LastLogins{State: LoginsNoTool, Err: err}
 	case err != nil:
-		return LastLogins{Err: err}
-	}
-	read, err := parseLastLogins(asked, string(res.Stdout))
-	if err != nil {
 		return LastLogins{Err: err}
 	}
 	blank := false
@@ -187,6 +182,62 @@ func ReadLastLogins(ctx context.Context, sys host.System, names []string, o Last
 		}
 	}
 	return s
+}
+
+// lastLoginCall is the one lslogins call for asked, wtmp left out where
+// noWtmp, its lines by name; under run where it is set (host.RunBounded).
+func lastLoginCall(ctx context.Context, sys host.System, run time.Duration, asked []string, noWtmp bool) (map[string]LastLogin, error) {
+	args := slices.Clone(lastLoginArgs)
+	if noWtmp {
+		args = append(args, noWtmpArg)
+	}
+	args = append(args, "-l", strings.Join(asked, ","))
+	var res host.Result
+	var err error
+	if run > 0 {
+		res, err = host.RunBounded(ctx, sys, run, runGrace, "lslogins", args...)
+	} else {
+		res, err = sys.Run(ctx, "lslogins", args...)
+	}
+	if err != nil {
+		return nil, err
+	}
+	return parseLastLogins(asked, string(res.Stdout))
+}
+
+// lastLoginsWtmp is lslogins' answer with wtmp among its sources, wtmp read by
+// hardn (wtmp.go): one call with wtmp left out, whose answer is lastlog2's,
+// then lastlog's, and each name it has a line for and wtmp a record takes
+// wtmp's, as lslogins asks wtmp first. Where hardn cannot be sure of wtmp, the
+// one call reads it as before. All of it, the read and each call, is under run
+// where it is set.
+func lastLoginsWtmp(ctx context.Context, sys host.System, run time.Duration, asked []string) (map[string]LastLogin, error) {
+	layout, ok := wtmpLayout(ctx, sys)
+	if !ok {
+		return lastLoginCall(ctx, sys, run, asked, false)
+	}
+	if run > 0 {
+		var cancel context.CancelFunc
+		ctx, cancel = context.WithTimeout(ctx, run)
+		defer cancel()
+	}
+	read, err := lastLoginCall(ctx, sys, run, asked, true)
+	if err != nil {
+		return nil, err
+	}
+	hits, ok, err := wtmpLogins(ctx, sys, WtmpFile, layout, asked)
+	switch {
+	case err != nil:
+		return nil, err
+	case !ok:
+		return lastLoginCall(ctx, sys, run, asked, false)
+	}
+	for n, l := range hits {
+		if _, known := read[n]; known {
+			read[n] = l
+		}
+	}
+	return read, nil
 }
 
 // askable reports whether lslogins' -l takes name whole and its raw form prints

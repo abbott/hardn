@@ -324,7 +324,7 @@ func assertOnlyReads(t *testing.T, name string, h *testHost) {
 	t.Helper()
 	for _, c := range h.Calls()[h.base:] {
 		switch c.Op {
-		case "read", "read-nofollow", "scan-lines", "stat", "lstat", "readdir", "readlink", "resolve-symlink", "lookup-user", "lookup-group":
+		case "read", "read-nofollow", "scan-lines", "read-at", "stat", "lstat", "readdir", "readlink", "resolve-symlink", "lookup-user", "lookup-group":
 		case "run":
 			if !slices.Contains([]string{"ip", "df", "zpool", "zfs", "visudo", "doas", "lslogins", "ss"}, path.Base(c.Argv[0])) {
 				t.Errorf("%s: ran %s", name, c)

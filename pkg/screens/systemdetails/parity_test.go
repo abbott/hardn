@@ -905,7 +905,7 @@ func parserRun(t *testing.T, c parity.Cell) parity.NewRun {
 var writtenLevel = regexp.MustCompile(`^\d{4}/\d{2}/\d{2} \d{2}:\d{2}:\d{2} ([A-Z]+): `)
 
 // readOps are the calls that only read.
-var readOps = []string{"read", "read-nofollow", "scan-lines", "stat", "lstat", "readdir", "readlink", "resolve-symlink", "lookup-user", "lookup-group", "run"}
+var readOps = []string{"read", "read-nofollow", "scan-lines", "read-at", "stat", "lstat", "readdir", "readlink", "resolve-symlink", "lookup-user", "lookup-group", "run"}
 
 // recordOf is what h's record holds from the nth call on, holding it to reads:
 // any other call fails the test, a pager run among them. A run is one of

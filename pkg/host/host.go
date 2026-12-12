@@ -45,7 +45,7 @@ const DefaultTailLines = 20
 //
 // Paths should be absolute. Symlinks in the parent directories of a path are
 // followed by every method except the guarded ones (WriteFileAtomic, Chown,
-// Chmod, Remove, ReadFileNoFollow, ScanLines, ResolveSymlink): those take an absolute
+// Chmod, Remove, ReadFileNoFollow, ScanLines, ReadAtNoFollow, ResolveSymlink): those take an absolute
 // path, and follow a symlink on the way only when the directory holding it is
 // trusted: owned by root (or by hardn's own user) and writable by neither its
 // group nor others. Otherwise they refuse with ErrSymlinkParent, so a user who
@@ -118,6 +118,13 @@ type System interface {
 	// window but the byte before it. An n of 0 or less reads no line. A
 	// log's tail.
 	ScanTail(ctx context.Context, name string, n int64, yield func(Line) bool) (fs.FileInfo, error)
+	// ReadAtNoFollow opens name as ScanLines does and refuses what it
+	// refuses, without blocking, and calls read with the open file, to read
+	// at offsets, and its FileInfo, both of that one open file; the file is
+	// closed when read returns, and read's error is returned. ctx is asked on
+	// entry; read asks it between its reads. It adds nothing to the run log.
+	// wtmp, read from its end (accounts.ReadLastLogins).
+	ReadAtNoFollow(ctx context.Context, name string, read func(io.ReaderAt, fs.FileInfo) error) error
 	// Stat describes name, following a symlink at name.
 	Stat(ctx context.Context, name string) (fs.FileInfo, error)
 	// Lstat describes name itself: a symlink at name is not followed.

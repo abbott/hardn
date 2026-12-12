@@ -2,7 +2,6 @@ package details
 
 import (
 	"context"
-	"time"
 
 	"github.com/abbott/hardn/pkg/host"
 	"github.com/abbott/hardn/pkg/host/accounts"
@@ -53,13 +52,14 @@ type Login = accounts.LastLogin
 
 // readLogins is decision 3 (a): one call for root and each listed user, wtmp
 // among its sources, through the reader the User Management screen shares
-// (accounts.ReadLastLogins); its blank guard under limit.
-func readLogins(ctx context.Context, sys host.System, listed []User, limit time.Duration) Logins {
+// (accounts.ReadLastLogins). hardn's read of wtmp and the call are under
+// lslogins' bound together, its blank guard under command's.
+func readLogins(ctx context.Context, sys host.System, listed []User, b bounds) Logins {
 	names := []string{"root"}
 	for _, u := range listed {
 		names = append(names, u.Name)
 	}
-	l := accounts.ReadLastLogins(ctx, sys, names, accounts.LastLoginOptions{Guard: limit})
+	l := accounts.ReadLastLogins(ctx, sys, names, accounts.LastLoginOptions{Run: b.lslogins, Guard: b.command})
 	if l.Err != nil {
 		return Logins{State: l.State, Unread: []Unread{{SourceLslogins, l.Err}}}
 	}
