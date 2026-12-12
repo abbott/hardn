@@ -1,0 +1,218 @@
+{
+  "schemaVersion": 1,
+  "hardnVersion": "0.4.0",
+  "host": {
+    "hostname": "web-01",
+    "os": {
+      "id": "debian",
+      "versionId": "13",
+      "codename": "trixie",
+      "prettyName": "Debian GNU/Linux 13 (trixie)"
+    },
+    "platform": {
+      "distro": "debian",
+      "version": "13",
+      "support": "supported",
+      "supportEnds": "",
+      "variant": ""
+    },
+    "init": "systemd",
+    "ssh": "unknown",
+    "proxmox": {
+      "installed": "no",
+      "version": ""
+    },
+    "container": {
+      "detected": "unknown",
+      "manager": ""
+    },
+    "elevation": {
+      "sudo": "yes",
+      "sudoFlavor": "sudo",
+      "doas": "no"
+    }
+  },
+  "mode": "check",
+  "result": {
+    "outcome": "nothing-to-do",
+    "exitCode": 0,
+    "id": "",
+    "risk": ""
+  },
+  "changes": [],
+  "status": [
+    {
+      "control": "ssh.port",
+      "title": "SSH Port",
+      "state": "unknown",
+      "detail": "",
+      "evidence": []
+    }
+  ],
+  "findings": [
+    {
+      "code": "DETAILS_UNREADABLE",
+      "detail": "users not read",
+      "source": "/etc/sudoers",
+      "control": "",
+      "change": ""
+    },
+    {
+      "code": "DETAILS_UNREADABLE",
+      "detail": "disk not read",
+      "source": "df",
+      "control": "",
+      "change": ""
+    },
+    {
+      "code": "DETAILS_UNREADABLE",
+      "detail": "last login not read",
+      "source": "lslogins",
+      "control": "",
+      "change": ""
+    },
+    {
+      "code": "CHECK_NOT_RUN",
+      "detail": "not root",
+      "source": "/var/lib/hardn/baseline.json",
+      "control": "",
+      "change": ""
+    }
+  ],
+  "errors": [
+    {
+      "code": "UNCLASSIFIED_ERROR",
+      "message": "sshd -T: permission denied",
+      "control": "ssh.port",
+      "change": "",
+      "step": "",
+      "why": "",
+      "fix": ""
+    }
+  ],
+  "risk": {
+    "band": "unknown",
+    "score": 0,
+    "forced": false,
+    "bypass": false,
+    "factors": [
+      {
+        "kind": "unknown",
+        "control": "users.admin",
+        "detail": "Counted as not configured",
+        "established": false
+      },
+      {
+        "kind": "unknown",
+        "control": "ssh.login",
+        "detail": "Counted as not configured",
+        "established": false
+      },
+      {
+        "kind": "unknown",
+        "control": "ssh.auth",
+        "detail": "Counted as not configured",
+        "established": false
+      },
+      {
+        "kind": "unknown",
+        "control": "ssh.port",
+        "detail": "Counted as not configured",
+        "established": false
+      },
+      {
+        "kind": "unknown",
+        "control": "firewall.incoming",
+        "detail": "Counted as not configured",
+        "established": false
+      },
+      {
+        "kind": "unknown",
+        "control": "kernel.settings",
+        "detail": "Counted as not configured",
+        "established": false
+      },
+      {
+        "kind": "unknown",
+        "control": "updates.auto",
+        "detail": "Counted as not configured",
+        "established": false
+      },
+      {
+        "kind": "unknown",
+        "control": "apparmor.enforce",
+        "detail": "Counted as not configured",
+        "established": false
+      },
+      {
+        "kind": "reboot",
+        "control": "",
+        "detail": "Can't tell if reboot pending",
+        "established": false
+      }
+    ]
+  },
+  "config": {
+    "path": "",
+    "found": "none",
+    "values": {
+      "backupPath": "/var/backups/hardn",
+      "checkReleases": false,
+      "confirmTimeout": "3m",
+      "dryRun": false,
+      "enableAutoUpdates": false,
+      "enableBackups": true,
+      "enableUfwSshPolicy": false,
+      "kernel": false,
+      "ntpServers": [],
+      "permitRootLogin": null,
+      "sshAllowedUsers": [],
+      "sshListenAddress": [],
+      "sshPort": 22,
+      "statusGroup": "",
+      "syslogServers": [],
+      "ufwAppProfiles": [],
+      "ufwTrustedInterfaces": [],
+      "users": []
+    }
+  },
+  "read": {
+    "time": "2026-10-20T12:30:00Z",
+    "user": "george",
+    "root": false
+  },
+  "details": {
+    "kernel": "6.12.113+deb13-cloud-amd64",
+    "uptime": "3 days",
+    "addresses": [
+      {
+        "interface": "eth0",
+        "family": "inet",
+        "address": "192.0.2.20/24"
+      }
+    ],
+    "users": null,
+    "cpu": {
+      "model": null,
+      "cpus": 2,
+      "sockets": null,
+      "load": [
+        "0.01",
+        "0.02",
+        "0.00"
+      ]
+    },
+    "disk": null,
+    "memory": {
+      "usedBytes": 1073741824,
+      "totalBytes": 2147483648
+    },
+    "logins": null,
+    "time": {
+      "service": null,
+      "running": null,
+      "clock": null,
+      "syncedTo": null
+    }
+  }
+}

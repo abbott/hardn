@@ -27,7 +27,7 @@
     HARDN_FAKE_SCENARIO: "{{ case.scenario | default('none') }}"
     HARDN_FAKE_SCENARIO_CHECK: "{{ case.check_scenario | default('') }}"
     HARDN_FAKE_SCENARIO_ACCEPT: ""
-    HARDN_FAKE_SCENARIO_DETAILS: "{{ case.details }}"
+    HARDN_FAKE_SCENARIO_STATUS: "{{ case.status }}"
     HARDN_FAKE_ARGV: "{{ _case_dir }}/argv"
     HARDN_FAKE_EXIT: ""
   changed_when: false
@@ -64,6 +64,7 @@
     that:
       - _case_run.rc == case.rc
       - case.printed | default([]) | reject('in', _case_run.stdout) | list == []
+      - case.not_printed | default([]) | select('in', _case_run.stdout) | list == []
       - _case_argv == case.argv
       - _case_reports.keys() | sort == (case.files | default({})).keys() | sort
       - _case_found.files | default([]) | map(attribute='mode') | reject('==', '0600') | list == []
@@ -85,7 +86,7 @@
     that:
       - _got.keys() | reject('==', 'hardn_reported_at') | sort == item.value
       - _got.hardn_reported_at is match('^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$')
-      - _got.hardn_details == lookup('ansible.builtin.file', playbook_dir ~ '/documents/' ~ case.details ~ '.json') | from_json
+      - _got.hardn_status == lookup('ansible.builtin.file', playbook_dir ~ '/documents/' ~ case.status ~ '.json') | from_json
       # web-01's hardn_results and hardn_check, from report-run.yml
       - "'hardn_results' not in item.value or _got.hardn_results.dns.outcome == 'applied'"
       - "'hardn_check' not in item.value or

@@ -4,9 +4,9 @@
 # documents/<scenario>.json on stdout and documents/<scenario>.stderr on
 # stderr, each when there, and exits with $HARDN_FAKE_EXIT, else
 # documents/<scenario>.exit, else the Document's result.exitCode.
-# "check", "check --accept" and "system-details" take their scenario from
+# "check", "check --accept" and "status" take their scenario from
 # $HARDN_FAKE_SCENARIO_CHECK, $HARDN_FAKE_SCENARIO_ACCEPT and
-# $HARDN_FAKE_SCENARIO_DETAILS when set, so one run can mix them with the
+# $HARDN_FAKE_SCENARIO_STATUS when set, so one run can mix them with the
 # operation flags. Each call appends its arguments to $HARDN_FAKE_ARGV, one
 # line per call, a tab between arguments.
 set -eu
@@ -20,7 +20,7 @@ check)
 	*) scenario=${HARDN_FAKE_SCENARIO_CHECK:-$scenario} ;;
 	esac
 	;;
-system-details) scenario=${HARDN_FAKE_SCENARIO_DETAILS:-$scenario} ;;
+status) scenario=${HARDN_FAKE_SCENARIO_STATUS:-$scenario} ;;
 esac
 case $scenario in
 '' | */* | .*)
