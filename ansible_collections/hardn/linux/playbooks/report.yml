@@ -1,7 +1,7 @@
 ---
-# hardn.linux.report: on each host, hardn system-details --output json; on
-# the controller, <hardn_report_dir>/<inventory_hostname>.json with that
-# report and the host's hardn_results and hardn_check from earlier in the
+# hardn.linux.report: on each host, hardn status --output json; on the
+# controller, <hardn_report_dir>/<inventory_hostname>.json with that
+# document and the host's hardn_results and hardn_check from earlier in the
 # run, when there (_internal/docs/engineering/engine/design-ansible.md §4.2, "Playbook report").
 # hardn_report_hosts picks the hosts; all by default.
 - name: hardn report
@@ -22,30 +22,32 @@
         fail_msg: "{{ inventory_hostname }}: a host name with '/' can't name a report file"
         quiet: true
 
-    # It only reads, so it runs under --check too. Without root some facts
-    # read Unknown, hence become by default.
-    - name: hardn system-details
+    # It only reads, so it runs under --check too. Without root what only
+    # root can read is Unknown and the risk level counts it, hence become by
+    # default. hardn status is in hardn v0.13.0 and later.
+    - name: hardn status
       ansible.builtin.command:
-        argv: [ "{{ hardn_bin | default('/usr/local/bin/hardn') }}", system-details, --output, json ]
+        argv: [ "{{ hardn_bin | default('/usr/local/bin/hardn') }}", status, --output, json ]
       become: "{{ hardn_become | default(true) }}"
       check_mode: false
       changed_when: false
       failed_when: false
       register: _hardn_report_call
 
-    - name: "hardn system-details: parse the report"
+    - name: "hardn status: parse the report"
       block:
-        - name: "hardn system-details: parse it"
+        - name: "hardn status: parse it"
           ansible.builtin.set_fact:
             _hardn_report_doc: >-
               {{ (_hardn_report_call.stdout | from_json) if _hardn_report_call.stdout | trim | length > 0 else none }}
       rescue:
-        - name: "hardn system-details: the report isn't JSON"
+        - name: "hardn status: the report isn't JSON"
           ansible.builtin.set_fact:
             _hardn_report_doc: "{{ none }}"
 
-    # A report of a schemaVersion other than 1 is refused, never read.
-    - name: hardn system-details
+    # A report of a schemaVersion other than 1 is refused, never read; so is
+    # one with no risk field, which isn't hardn status's.
+    - name: hardn status
       ansible.builtin.debug:
         msg: "{{ _hardn_report_msg }}"
       failed_when: _hardn_report_kind != 'ok'
@@ -59,7 +61,7 @@
           {%- elif _hardn_report_doc is not mapping -%}not-json
           {%- elif _hardn_report_doc.schemaVersion | default(none) != 1 -%}schema
           {%- elif _hardn_report_rc != 0 or (_hardn_report_doc.result | default({})).exitCode | default(none) != 0 -%}error
-          {%- elif _hardn_report_doc.details | default(none) is not mapping -%}no-details
+          {%- elif _hardn_report_doc.risk | default(none) is not mapping -%}no-risk
           {%- else -%}ok
           {%- endif -%}
         _hardn_report_msg: >-
@@ -70,9 +72,11 @@
           {%- elif _hardn_report_kind == 'schema' -%}
           hardn's report is schemaVersion {{ _hardn_report_doc.schemaVersion | default('missing') }}; this playbook reads 1
           {%- elif _hardn_report_kind == 'error' -%}
-          hardn system-details failed (exit {{ _hardn_report_rc }}){{ (': ' ~ _hardn_report_codes) if _hardn_report_codes else '' }}
-          {%- elif _hardn_report_kind == 'no-details' -%}
-          hardn system-details' report has no details field
+          hardn status failed (exit {{ _hardn_report_rc }}){{ (': ' ~ _hardn_report_codes) if _hardn_report_codes else '' }}
+          {%- elif _hardn_report_kind == 'no-risk' -%}
+          hardn status's report has no risk field
+          {%- elif not (_hardn_report_doc.read | default({})).root | default(false) -%}
+          read, not as root: what only root can read shows Unknown
           {%- else -%}
           read
           {%- endif -%}
@@ -111,6 +115,6 @@
       become: false
       vars:
         _hardn_report: >-
-          {{ {'hardn_reported_at': _hardn_reported_at, 'hardn_details': _hardn_report_doc}
+          {{ {'hardn_reported_at': _hardn_reported_at, 'hardn_status': _hardn_report_doc}
              | combine({'hardn_results': hardn_results} if hardn_results is defined else {})
              | combine({'hardn_check': hardn_check} if hardn_check is defined else {}) }}

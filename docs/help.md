@@ -142,6 +142,38 @@ ssh web-01 sudo hardn status --output json > web-01.json
   */15 * * * * root /usr/local/bin/hardn status --save > /dev/null
   ```
 
+  On a host with no cron, a systemd timer does the same:
+
+  ```ini
+  # /etc/systemd/system/hardn-status.service
+  [Unit]
+  Description=Save hardn status
+
+  [Service]
+  Type=oneshot
+  ExecStart=/usr/local/bin/hardn status --save
+  StandardOutput=null
+  ```
+
+  ```ini
+  # /etc/systemd/system/hardn-status.timer
+  [Unit]
+  Description=Save hardn status every 15 minutes
+
+  [Timer]
+  OnCalendar=*:0/15
+
+  [Install]
+  WantedBy=timers.target
+  ```
+
+  ```sh
+  sudo systemctl daemon-reload
+  sudo systemctl enable --now hardn-status.timer
+  ```
+
+  A package installs hardn as `/usr/bin/hardn`: use that path in either.
+
 - **Read it as a member of the group**, with no root:
 
   ```sh

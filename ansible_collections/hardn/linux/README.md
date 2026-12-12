@@ -77,14 +77,14 @@ No difference is ok; a difference is changed, each one listed. A saved baseline 
 
 ## The `report` playbook
 
-`hardn.linux.report` runs `hardn system-details --output json` on each host and writes `<hardn_report_dir>/<host>.json` on the controller: the report, the run's time as `hardn_reported_at` (UTC), plus the host's `hardn_results` and `hardn_check` when the same run set them.
+`hardn.linux.report` runs `hardn status --output json` on each host and writes `<hardn_report_dir>/<host>.json` on the controller: the document as `hardn_status`, the run's time as `hardn_reported_at` (UTC), plus the host's `hardn_results` and `hardn_check` when the same run set them. `hardn_status` holds the host's risk level, each control's state, hardn.yml's values and System Details; with a baseline saved on the host, its differences too. Hosts need hardn v0.13.0 or later.
 
 | Option | Default | What it does |
 |---|---|---|
 | `hardn_report_dir` | (required) | The directory on the controller. Made `0700` if missing; an existing one keeps its mode. Files are `0600` |
 | `hardn_report_hosts` | `all` | The hosts to report on, given with `-e` |
 | `hardn_bin` | `/usr/local/bin/hardn` | Where hardn is |
-| `hardn_become` | `true` | Run hardn as root with `become`: without root some facts read Unknown |
+| `hardn_become` | `true` | Run hardn as root with `become`. Without root, what only root can read is Unknown and the risk level counts it: the task says so, and `hardn_status.read.root` is `false` |
 
 Set `hardn_bin` and `hardn_become` in inventory or with `-e`: vars given to `include_role` in an earlier play don't carry over. Daily, from the controller's crontab:
 
@@ -92,7 +92,7 @@ Set `hardn_bin` and `hardn_become` in inventory or with `-e`: vars given to `inc
 0 6 * * * ansible-playbook -i /etc/ansible/hosts hardn.linux.report -e hardn_report_dir=/var/lib/hardn-reports
 ```
 
-To include `hardn_results` and `hardn_check`, import it after the roles, in the same playbook: `ansible.builtin.import_playbook: hardn.linux.report`. A failed hardn run, another `schemaVersion` or a host name with `/` fails the host and writes nothing for it. A host that fails keeps its last report, with that report's time. Under `--check` hardn still reads and nothing is written.
+To include `hardn_results` and `hardn_check`, import it after the roles, in the same playbook: `ansible.builtin.import_playbook: hardn.linux.report`. A failed hardn run, a hardn with no `status` command, another `schemaVersion` or a host name with `/` fails the host and writes nothing for it. A host that fails keeps its last report, with that report's time. Under `--check` hardn still reads and nothing is written.
 
 ## Notes
 

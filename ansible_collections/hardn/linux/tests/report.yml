@@ -10,98 +10,102 @@
   gather_facts: false
   vars:
     _tmp: "{{ lookup('ansible.builtin.env', 'HARDN_TEST_TMP') }}"
-    _details: [system-details, --output, json]
+    _status: [status, --output, json]
     cases:
-      # 0 -> facts: one file per host, the details document alone
-      - name: details
-        details: output-details
+      # 0 -> facts: one file per host, the status document alone
+      - name: status
+        status: output-status-root
         rc: 0
-        argv: ["{{ _details }}", "{{ _details }}"]
-        files: {web-01: [hardn_details], web-02: [hardn_details]}
-      - name: details, nothing read
-        details: output-details-unreadable
+        not_printed: ["not as root"]
+        argv: ["{{ _status }}", "{{ _status }}"]
+        files: {web-01: [hardn_status], web-02: [hardn_status]}
+      # not as root: read and written, and the task says so
+      - name: status, not as root
+        status: output-status-user
         rc: 0
-        argv: ["{{ _details }}", "{{ _details }}"]
-        files: {web-01: [hardn_details], web-02: [hardn_details]}
+        printed: ["read, not as root: what only root can read shows Unknown"]
+        argv: ["{{ _status }}", "{{ _status }}"]
+        files: {web-01: [hardn_status], web-02: [hardn_status]}
       # hardn_report_hosts picks the hosts
       - name: hardn_report_hosts
-        details: output-details
+        status: output-status-root
         extra: [-e, hardn_report_hosts=web-02]
         rc: 0
-        argv: ["{{ _details }}"]
-        files: {web-02: [hardn_details]}
+        argv: ["{{ _status }}"]
+        files: {web-02: [hardn_status]}
       # an existing report directory keeps its mode
       - name: an existing directory
-        details: output-details
+        status: output-status-root
         existing_mode: "0755"
         rc: 0
-        argv: ["{{ _details }}", "{{ _details }}"]
-        files: {web-01: [hardn_details], web-02: [hardn_details]}
+        argv: ["{{ _status }}", "{{ _status }}"]
+        files: {web-01: [hardn_status], web-02: [hardn_status]}
       # hardn_results and hardn_check from earlier in the run, where set
       - name: after apply and check on web-01
         playbook: report-run.yml
         scenario: g-applied
         check_scenario: output-drift-one-difference
-        details: output-details
+        status: output-status-root
         rc: 0
         argv:
           - [-g, --dry-run=false, --yes, --output, json]
           - [check, --output, json]
-          - "{{ _details }}"
-          - "{{ _details }}"
-        files: {web-01: [hardn_check, hardn_details, hardn_results], web-02: [hardn_details]}
+          - "{{ _status }}"
+          - "{{ _status }}"
+        files: {web-01: [hardn_check, hardn_results, hardn_status], web-02: [hardn_status]}
       # else failed, no file written
       - name: schemaVersion 2
-        details: hand-details-schema-2
+        status: hand-status-schema-2
         rc: 2
         printed: ["hardn's report is schemaVersion 2; this playbook reads 1"]
-        argv: ["{{ _details }}", "{{ _details }}"]
+        argv: ["{{ _status }}", "{{ _status }}"]
       - name: a usage error
-        details: hand-details-usage
+        status: hand-status-usage
         rc: 2
-        printed: ["hardn system-details failed (exit 2): USAGE"]
-        argv: ["{{ _details }}", "{{ _details }}"]
+        printed: ["hardn status failed (exit 2): USAGE"]
+        argv: ["{{ _status }}", "{{ _status }}"]
       - name: interrupted
-        details: hand-details-cancelled
+        status: hand-status-cancelled
         rc: 2
-        printed: ["hardn system-details failed (exit 130): CANCELLED"]
-        argv: ["{{ _details }}", "{{ _details }}"]
+        printed: ["hardn status failed (exit 130): CANCELLED"]
+        argv: ["{{ _status }}", "{{ _status }}"]
+      # nothing on stdout: a hardn with no status command, its stderr written by hand
       - name: no report
-        details: hand-details-empty-stdout
+        status: hand-status-empty-stdout
         rc: 2
-        printed: ["no report from hardn (exit 2): hardn: system-details: -g is not a system-details flag"]
-        argv: ["{{ _details }}", "{{ _details }}"]
+        printed: ["no report from hardn (exit 2): Error: unknown command"]
+        argv: ["{{ _status }}", "{{ _status }}"]
       - name: not JSON
-        details: hand-not-json
+        status: hand-not-json
         rc: 2
         printed: ["hardn's report isn't JSON (exit 0)"]
-        argv: ["{{ _details }}", "{{ _details }}"]
-      - name: a report with no details field
-        details: output-drift-same
+        argv: ["{{ _status }}", "{{ _status }}"]
+      - name: a report with no risk field
+        status: output-drift-same
         rc: 2
-        printed: ["hardn system-details' report has no details field"]
-        argv: ["{{ _details }}", "{{ _details }}"]
+        printed: ["hardn status's report has no risk field"]
+        argv: ["{{ _status }}", "{{ _status }}"]
       # a host name with '/' fails before hardn runs; the others write
       - name: a host name with '/'
         inventory: report-hosts-slash.yml
-        details: output-details
+        status: output-status-root
         rc: 2
         printed: ["../web-03: a host name with '/' can't name a report file"]
-        argv: ["{{ _details }}"]
-        files: {web-01: [hardn_details]}
+        argv: ["{{ _status }}"]
+        files: {web-01: [hardn_status]}
       - name: no hardn_report_dir
-        details: output-details
+        status: output-status-root
         report_dir: false
         rc: 2
         printed: ["set hardn_report_dir: the directory on the controller for the reports"]
         argv: []
       # --check: hardn still reads; the write follows check mode
       - name: check mode
-        details: output-details
+        status: output-status-root
         check: true
         rc: 0
         printed: ["changed: [web-01 -> localhost]", "changed: [web-02 -> localhost]"]
-        argv: ["{{ _details }}", "{{ _details }}"]
+        argv: ["{{ _status }}", "{{ _status }}"]
   tasks:
     - name: Check that run.sh started this play, with neither --check nor --diff
       ansible.builtin.assert:
