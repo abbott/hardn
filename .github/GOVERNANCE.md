@@ -52,7 +52,7 @@ Contributions from the community are welcome. All contributions are subject to r
 
 **Simple, precise hardening for Linux servers.** hardn shows each change before it happens, and reverts it if needed.
 
-hardn lowers the barrier to securing a Linux system: fundamental security hygiene, from one portable command-line program with a menu.
+hardn lowers the barrier to securing a Linux system: it puts the fundamentals of server security in a single menu.
 
 It is for anyone who administers Linux servers without a security team: homelab enthusiasts, students and people starting out in systems administration, and small organizations that provide public services, such as schools, clinics and nonprofits.
 
