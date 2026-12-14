@@ -20,16 +20,13 @@ const (
 	updatesTitle   = "Auto Updates"
 	updatesSection = "Update Configuration"
 
-	updatesEnable      = "Enable automatic updates"
-	updatesDisable     = "Disable automatic updates"
+	updatesEnable      = "Enable updates"
+	updatesDisable     = "Disable updates"
 	updatesDescInstall = "Install unattended-upgrades"
 	updatesDescApt     = "Daily, by unattended-upgrades"
 	updatesDescApk     = "Daily, by apk-cron"
 	updatesDescDnf     = "Daily security updates, by dnf-automatic" // proposed, el-updates.md §1.4
 	updatesDescDnfInst = "Install dnf-automatic"                    // proposed, el-updates.md §1.4
-	updatesDescUndo    = "Undo hardn's changes"
-	updatesDescOutside = "Turned on outside hardn"
-	updatesDescPVE     = "Not on Proxmox VE"
 
 	updatesAskOn  = "Turn automatic updates on?"
 	updatesAskOff = "Turn automatic updates off?"
@@ -57,7 +54,7 @@ const (
 	UpdatesTypeKey     = "Updates"
 	UpdatesRebootKey   = "Restarts"
 	UpdatesLastRunKey  = "Last Run" // gallery-last-run.md
-	UpdatesByKey       = "Turned on by"
+	UpdatesByKey       = "Owner"
 )
 
 // UpdatesItemKey is the screen's one item's key.
@@ -68,14 +65,13 @@ type UpdatesItem uint8
 
 // The item's states (gallery-updates.md decisions 1 and 7).
 const (
-	// UpdatesEnable is Enable automatic updates: off, or partial.
+	// UpdatesEnable is Enable updates: off, or partial.
 	UpdatesEnable UpdatesItem = iota
-	// UpdatesDisable is Disable automatic updates: on by hardn.
+	// UpdatesDisable is Disable updates: on by hardn.
 	UpdatesDisable
-	// UpdatesOutside is Disable shown as unavailable: on, not by hardn.
+	// UpdatesOutside is no item: on, turned on by the system, not hardn.
 	UpdatesOutside
-	// UpdatesPVE is Enable shown as unavailable: Proxmox VE, updated by
-	// hand.
+	// UpdatesPVE is no item: Proxmox VE, updated by hand.
 	UpdatesPVE
 )
 
@@ -107,26 +103,29 @@ type Updates struct {
 // Off reports whether the item turns updates off.
 func (u Updates) Off() bool { return u.Item == UpdatesDisable || u.Item == UpdatesOutside }
 
-// MenuItem is the screen's one item, named by its result (P-12).
+// MenuItem is the screen's one item, named by its result (P-12). Where
+// hardn makes no change (the system turned updates on, or Proxmox VE) there
+// is no item: an option that cannot be chosen is not listed (the maintainer,
+// 2026-12-13). The zero MenuItem is not shown.
 func (u Updates) MenuItem() component.MenuItem {
 	it := component.MenuItem{Key: UpdatesItemKey, Label: updatesEnable, Description: updatesDescApt}
 	switch {
 	case u.Apk:
 		it.Description = updatesDescApk
-	case u.Dnf && u.Install:
+	case u.Dnf && u.Install && u.Item != UpdatesDisable:
 		it.Description = updatesDescDnfInst
 	case u.Dnf:
 		it.Description = updatesDescDnf
-	case u.Install:
+	case u.Install && u.Item != UpdatesDisable:
 		it.Description = updatesDescInstall
 	}
 	switch u.Item {
 	case UpdatesPVE:
-		it.Description, it.Disabled = updatesDescPVE, true
-	case UpdatesDisable:
-		it.Label, it.Description = updatesDisable, updatesDescUndo
+		return component.MenuItem{}
+	case UpdatesDisable: // described as Enable is: what it turns off (the maintainer, 2026-12-13)
+		it.Label = updatesDisable
 	case UpdatesOutside:
-		it.Label, it.Description, it.Disabled = updatesDisable, updatesDescOutside, true
+		return component.MenuItem{}
 	}
 	if u.Blocked != "" && !it.Disabled {
 		it.Description = u.Blocked

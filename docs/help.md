@@ -80,13 +80,14 @@ Admin added: carol
 
 | Compared | What |
 |---|---|
-| Users | who can become root (`sudo`, `doas`), accounts with uid 0, their SSH keys (type and fingerprint), accounts with an empty password |
+| Users | who can become root (`sudo`, `doas`), accounts with uid 0, every account's SSH keys (type and fingerprint), accounts with an empty password. A key on any account is a way in, even one with no login shell |
 | SSH | root login, password login, the port and listeners, allowed users, as `sshd -T` prints them |
 | Firewall | on or off, the incoming policy, whether it starts at boot, every rule (ufw's and their order, or each firewalld zone's) |
 | Listening ports | each port the firewall lets in from outside. A port on loopback alone is never counted. It needs `ss`: without it, ports aren't compared, and the result says so. After installing `ss`, run `--accept` again |
 | Auto updates | on or off |
 | Syslog servers | each server the host forwards its logs to, hardn's or not, with its port and protocol. Connections aren't compared |
-| NTP servers | each server the time service uses, and where it is set: by hardn, from DHCP, built in, or another file. Whether the clock is in sync isn't compared. A baseline saved by an earlier hardn doesn't have them: the result says so, and `--accept` adds them |
+| NTP servers | each server the time service uses, and where it is set: by hardn, from DHCP, built in, or another file. Whether the clock is in sync isn't compared |
+| Preloaded libraries | each library named in `/etc/ld.so.preload`. Every program loads these first, so a new one can change what any program does |
 
 Not compared: AppArmor, sysctl, packages, rules written straight into nftables, a cloud provider's firewall, sshd's `Match` blocks, firewalld's rich rules.
 
@@ -100,6 +101,7 @@ Not compared: AppArmor, sysctl, packages, rules written straight into nftables, 
 
 - **A safer change counts too**, such as the firewall turned on: the host isn't as you left it.
 - **What hardn can't read is "not established"**, never assumed. It is a difference only when the baseline had it, or the other way round.
+- **A baseline saved by an earlier hardn** lacks the NTP servers or the preloaded libraries: the result says so, and `--accept` adds them.
 - **After hardn applies a change**, its result says to run `hardn check --accept`. Until you do, `hardn check` reports that change.
 - `hardn check` writes nothing. `--accept` writes the baseline and one line in the audit log, with who ran it.
 

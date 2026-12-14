@@ -21,9 +21,9 @@
       - name: no difference, a fact not compared
         scenario: output-drift-older-baseline
         state: ok
-        msg: "no difference; not compared: time.servers"
+        msg: "no difference; not compared: system.preload"
         argv: [[check, --output, json]]
-        fact: {rc: 0, outcome: nothing-to-do, differences: [], codes: [], notCompared: [time.servers]}
+        fact: {rc: 0, outcome: nothing-to-do, differences: [], codes: [], notCompared: [system.preload]}
       # 3 -> changed, the differences listed
       - name: one difference
         modes: [plain, check]

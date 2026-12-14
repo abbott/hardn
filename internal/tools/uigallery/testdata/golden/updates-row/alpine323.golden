@@ -7,9 +7,9 @@
 $
 ␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mNote␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mProposed: no Figma frame. web-01.example.net runs Alpine 3.23␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156m(OpenRC). Turned on by hardn: apk-cron's daily script runs apk␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156m-U upgrade, every update. The row comes after crond, which␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mruns it.␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156m(OpenRC). On by hardn: apk-cron's daily script runs apk -U␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mupgrade, every update. The row comes after crond, which runs␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mit.␛[m$
 $
 ␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mAuto Updates␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
 $
@@ -21,12 +21,10 @@ $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mDaily Script␛[m         ␛[38;2;129;134;156mIn place␛[m ␛[38;2;129;134;156m/etc/periodic/daily/apk␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mcrond␛[m                ␛[38;2;129;134;156mRunning␛[m ␛[38;2;129;134;156mstarts at boot␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mUpdates␛[m              ␛[38;2;129;134;156mAll updates␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mTurned on by␛[m         ␛[38;2;129;134;156mhardn␛[m ␛[38;2;129;134;156mrecord of 2026-11-05␛[m$
 $
   ␛[4;38;2;129;134;156;4mS␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4ml␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4mc␛[m␛[4;38;2;129;134;156;4mt␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4ma␛[m␛[4;38;2;129;134;156;4mn␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mp␛[m␛[4;38;2;129;134;156;4mt␛[m␛[4;38;2;129;134;156;4mi␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mn␛[m$
 $
-   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mDisable automatic updates␛[m$
-      ␛[38;2;129;134;156mUndo hardn's changes␛[m$
+   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mDisable updates␛[m      ␛[38;2;129;134;156mDaily, by apk-cron␛[m$
 $
    ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
 $
@@ -39,9 +37,9 @@ $
 $
 # Note$
 # Proposed: no Figma frame. web-01.example.net runs Alpine 3.23$
-# (OpenRC). Turned on by hardn: apk-cron's daily script runs apk$
-# -U upgrade, every update. The row comes after crond, which$
-# runs it.$
+# (OpenRC). On by hardn: apk-cron's daily script runs apk -U$
+# upgrade, every update. The row comes after crond, which runs$
+# it.$
 $
 # Auto Updates #################################################$
 $
@@ -53,12 +51,10 @@ $
    -  Daily Script         In place /etc/periodic/daily/apk$
    -  crond                Running starts at boot$
    -  Updates              All updates$
-   -  Turned on by         hardn record of 2026-11-05$
 $
   Select an option$
 $
-   1) Disable automatic updates$
-      Undo hardn's changes$
+   1) Disable updates      Daily, by apk-cron$
 $
    0) Return$
 $
@@ -71,9 +67,9 @@ $
 $
 ␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mNote␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mProposed: no Figma frame. web-01.example.net runs Alpine␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156m3.23 (OpenRC). Turned on by hardn: apk-cron's daily script␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mruns apk -U upgrade, every update. The row comes after␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mcrond, which runs it.␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156m3.23 (OpenRC). On by hardn: apk-cron's daily script runs␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mapk -U upgrade, every update. The row comes after crond,␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mwhich runs it.␛[m$
 $
 ␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mAuto Updates␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
 $
@@ -90,13 +86,11 @@ $
       ␛[38;2;129;134;156mRunning␛[m ␛[38;2;129;134;156mstarts at boot␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mUpdates␛[m$
       ␛[38;2;129;134;156mAll updates␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mTurned on by␛[m$
-      ␛[38;2;129;134;156mhardn␛[m ␛[38;2;129;134;156mrecord of 2026-11-05␛[m$
 $
   ␛[4;38;2;129;134;156;4mS␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4ml␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4mc␛[m␛[4;38;2;129;134;156;4mt␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4ma␛[m␛[4;38;2;129;134;156;4mn␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mp␛[m␛[4;38;2;129;134;156;4mt␛[m␛[4;38;2;129;134;156;4mi␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mn␛[m$
 $
-   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mDisable automatic updates␛[m$
-      ␛[38;2;129;134;156mUndo hardn's changes␛[m$
+   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mDisable updates␛[m$
+      ␛[38;2;129;134;156mDaily, by apk-cron␛[m$
 $
    ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
 $
@@ -109,9 +103,9 @@ $
 $
 ␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mNote␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mProposed: no Figma frame. web-01.example.net runs Alpine 3.23␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156m(OpenRC). Turned on by hardn: apk-cron's daily script runs apk␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156m-U upgrade, every update. The row comes after crond, which␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mruns it.␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156m(OpenRC). On by hardn: apk-cron's daily script runs apk -U␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mupgrade, every update. The row comes after crond, which runs␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mit.␛[m$
 $
 ␛[38;2;43;47;59m#␛[m ␛[1;38;2;192;196;216mAuto Updates␛[m ␛[38;2;43;47;59m#################################################␛[m$
 $
@@ -123,12 +117,10 @@ $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mDaily Script␛[m         ␛[38;2;129;134;156mIn place␛[m ␛[38;2;129;134;156m/etc/periodic/daily/apk␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mcrond␛[m                ␛[38;2;129;134;156mRunning␛[m ␛[38;2;129;134;156mstarts at boot␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mUpdates␛[m              ␛[38;2;129;134;156mAll updates␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mTurned on by␛[m         ␛[38;2;129;134;156mhardn␛[m ␛[38;2;129;134;156mrecord of 2026-11-05␛[m$
 $
   ␛[4;38;2;129;134;156;4mS␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4ml␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4mc␛[m␛[4;38;2;129;134;156;4mt␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4ma␛[m␛[4;38;2;129;134;156;4mn␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mp␛[m␛[4;38;2;129;134;156;4mt␛[m␛[4;38;2;129;134;156;4mi␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mn␛[m$
 $
-   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mDisable automatic updates␛[m$
-      ␛[38;2;129;134;156mUndo hardn's changes␛[m$
+   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mDisable updates␛[m      ␛[38;2;129;134;156mDaily, by apk-cron␛[m$
 $
    ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
 $

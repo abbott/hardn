@@ -88,10 +88,10 @@ type Options struct {
 // it, with the "changed since hardn" line where the control finds it, the
 // section and the item.
 //
-// Item 1 is Enable automatic updates while off or partial, Disable
-// automatic updates while on by hardn; Unavailable (P-22) on Proxmox VE and
-// while on not by hardn; its description, where it is offered, what is in
-// the way (R1). Chosen, it is planned by the engine first, from a fresh
+// Item 1 is Enable updates while off or partial, Disable updates while on
+// by hardn; there is none on Proxmox VE or where the system turned updates
+// on (the maintainer, 2026-12-13); its description, where it is offered,
+// what is in the way (R1). Chosen, it is planned by the engine first, from a fresh
 // reading, and its refusal (the control's or the engine's) said before
 // anything is asked; then the review with the control's notes, the plan,
 // planned again from a fresh reading, y/N, the apply. n changes nothing,

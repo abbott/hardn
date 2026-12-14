@@ -30,12 +30,10 @@ $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mLists Timer␛[m          ␛[38;2;129;134;156mOn␛[m ␛[38;2;129;134;156mapt-daily.timer␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mUpdates␛[m              ␛[38;2;129;134;156mSecurity, point releases␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mLast Run␛[m             ␛[38;2;129;134;156mToday␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mTurned on by␛[m         ␛[38;2;129;134;156mhardn␛[m ␛[38;2;129;134;156mrecord of 2026-10-20␛[m$
 $
   ␛[4;38;2;129;134;156;4mS␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4ml␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4mc␛[m␛[4;38;2;129;134;156;4mt␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4ma␛[m␛[4;38;2;129;134;156;4mn␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mp␛[m␛[4;38;2;129;134;156;4mt␛[m␛[4;38;2;129;134;156;4mi␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mn␛[m$
 $
-   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mDisable automatic updates␛[m$
-      ␛[38;2;129;134;156mUndo hardn's changes␛[m$
+   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mDisable updates␛[m      ␛[38;2;129;134;156mDaily, by unattended-upgrades␛[m$
 $
    ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
 $
@@ -43,7 +41,7 @@ $
 $
   ␛[38;2;129;134;156mChecking the host…␛[m$
 $
-␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mDisable automatic updates␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
+␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mDisable updates␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
 $
   ␛[1;38;2;129;134;156mUpdate Configuration␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
 $
@@ -97,8 +95,7 @@ $
 $
   ␛[4;38;2;129;134;156;4mS␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4ml␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4mc␛[m␛[4;38;2;129;134;156;4mt␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4ma␛[m␛[4;38;2;129;134;156;4mn␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mp␛[m␛[4;38;2;129;134;156;4mt␛[m␛[4;38;2;129;134;156;4mi␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mn␛[m$
 $
-   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mEnable automatic updates␛[m$
-      ␛[38;2;129;134;156mInstall unattended-upgrades␛[m$
+   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mEnable updates␛[m       ␛[38;2;129;134;156mInstall unattended-upgrades␛[m$
 $
    ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
 $
@@ -119,6 +116,9 @@ $
       ␛[38;2;129;134;156m$ apt-config dump APT::Periodic␛[m$
       ␛[38;2;129;134;156m↪ Unattended-Upgrade::Origins-Pattern␛[m$
       ␛[38;2;129;134;156m↪ Unattended-Upgrade::Allowed-Origins␛[m$
+      ␛[38;2;129;134;156m↪ Unattended-Upgrade::Automatic-Reboot␛[m$
+      ␛[38;2;129;134;156m↪ Unattended-Upgrade::Automatic-Reboot-Time␛[m$
+      ␛[38;2;129;134;156m↪ Unattended-Upgrade::Automatic-Reboot-WithUsers␛[m$
       ␛[38;2;129;134;156m$ apt-config dump APT::Periodic␛[m$
       ␛[38;2;129;134;156m↪ Unattended-Upgrade::Origins-Pattern␛[m$
       ␛[38;2;129;134;156m↪ Unattended-Upgrade::Allowed-Origins␛[m$
@@ -130,6 +130,9 @@ $
       ␛[38;2;129;134;156m$ apt-config dump APT::Periodic␛[m$
       ␛[38;2;129;134;156m↪ Unattended-Upgrade::Origins-Pattern␛[m$
       ␛[38;2;129;134;156m↪ Unattended-Upgrade::Allowed-Origins␛[m$
+      ␛[38;2;129;134;156m↪ Unattended-Upgrade::Automatic-Reboot␛[m$
+      ␛[38;2;129;134;156m↪ Unattended-Upgrade::Automatic-Reboot-Time␛[m$
+      ␛[38;2;129;134;156m↪ Unattended-Upgrade::Automatic-Reboot-WithUsers␛[m$
       ␛[38;2;129;134;156m$ apt-config dump APT::Periodic␛[m$
       ␛[38;2;129;134;156m↪ Unattended-Upgrade::Origins-Pattern␛[m$
       ␛[38;2;129;134;156m↪ Unattended-Upgrade::Allowed-Origins␛[m$
@@ -175,12 +178,10 @@ $
    -  Lists Timer          On apt-daily.timer$
    -  Updates              Security, point releases$
    -  Last Run             Today$
-   -  Turned on by         hardn record of 2026-10-20$
 $
   Select an option$
 $
-   1) Disable automatic updates$
-      Undo hardn's changes$
+   1) Disable updates      Daily, by unattended-upgrades$
 $
    0) Return$
 $
@@ -188,7 +189,7 @@ $
 $
   Checking the host...$
 $
-# Disable automatic updates ####################################$
+# Disable updates ##############################################$
 $
   Update Configuration -----------------------------------------$
 $
@@ -242,8 +243,7 @@ $
 $
   Select an option$
 $
-   1) Enable automatic updates$
-      Install unattended-upgrades$
+   1) Enable updates       Install unattended-upgrades$
 $
    0) Return$
 $
@@ -264,6 +264,9 @@ $
       $ apt-config dump APT::Periodic$
       | Unattended-Upgrade::Origins-Pattern$
       | Unattended-Upgrade::Allowed-Origins$
+      | Unattended-Upgrade::Automatic-Reboot$
+      | Unattended-Upgrade::Automatic-Reboot-Time$
+      | Unattended-Upgrade::Automatic-Reboot-WithUsers$
       $ apt-config dump APT::Periodic$
       | Unattended-Upgrade::Origins-Pattern$
       | Unattended-Upgrade::Allowed-Origins$
@@ -275,6 +278,9 @@ $
       $ apt-config dump APT::Periodic$
       | Unattended-Upgrade::Origins-Pattern$
       | Unattended-Upgrade::Allowed-Origins$
+      | Unattended-Upgrade::Automatic-Reboot$
+      | Unattended-Upgrade::Automatic-Reboot-Time$
+      | Unattended-Upgrade::Automatic-Reboot-WithUsers$
       $ apt-config dump APT::Periodic$
       | Unattended-Upgrade::Origins-Pattern$
       | Unattended-Upgrade::Allowed-Origins$
@@ -329,13 +335,11 @@ $
       ␛[38;2;129;134;156mSecurity, point releases␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mLast Run␛[m$
       ␛[38;2;129;134;156mToday␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mTurned on by␛[m$
-      ␛[38;2;129;134;156mhardn␛[m ␛[38;2;129;134;156mrecord of 2026-10-20␛[m$
 $
   ␛[4;38;2;129;134;156;4mS␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4ml␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4mc␛[m␛[4;38;2;129;134;156;4mt␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4ma␛[m␛[4;38;2;129;134;156;4mn␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mp␛[m␛[4;38;2;129;134;156;4mt␛[m␛[4;38;2;129;134;156;4mi␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mn␛[m$
 $
-   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mDisable automatic updates␛[m$
-      ␛[38;2;129;134;156mUndo hardn's changes␛[m$
+   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mDisable updates␛[m$
+      ␛[38;2;129;134;156mDaily, by unattended-upgrades␛[m$
 $
    ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
 $
@@ -343,7 +347,7 @@ $
 $
   ␛[38;2;129;134;156mChecking the host…␛[m$
 $
-␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mDisable automatic updates␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
+␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mDisable updates␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
 $
   ␛[1;38;2;129;134;156mUpdate Configuration␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
 $
@@ -411,7 +415,7 @@ $
 $
   ␛[4;38;2;129;134;156;4mS␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4ml␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4mc␛[m␛[4;38;2;129;134;156;4mt␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4ma␛[m␛[4;38;2;129;134;156;4mn␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mp␛[m␛[4;38;2;129;134;156;4mt␛[m␛[4;38;2;129;134;156;4mi␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mn␛[m$
 $
-   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mEnable automatic updates␛[m$
+   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mEnable updates␛[m$
       ␛[38;2;129;134;156mInstall unattended-upgrades␛[m$
 $
    ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
@@ -433,6 +437,9 @@ $
       ␛[38;2;129;134;156m$ apt-config dump APT::Periodic␛[m$
       ␛[38;2;129;134;156m↪ Unattended-Upgrade::Origins-Pattern␛[m$
       ␛[38;2;129;134;156m↪ Unattended-Upgrade::Allowed-Origins␛[m$
+      ␛[38;2;129;134;156m↪ Unattended-Upgrade::Automatic-Reboot␛[m$
+      ␛[38;2;129;134;156m↪ Unattended-Upgrade::Automatic-Reboot-Time␛[m$
+      ␛[38;2;129;134;156m↪ Unattended-Upgrade::Automatic-Reboot-WithUsers␛[m$
       ␛[38;2;129;134;156m$ apt-config dump APT::Periodic␛[m$
       ␛[38;2;129;134;156m↪ Unattended-Upgrade::Origins-Pattern␛[m$
       ␛[38;2;129;134;156m↪ Unattended-Upgrade::Allowed-Origins␛[m$
@@ -444,6 +451,9 @@ $
       ␛[38;2;129;134;156m$ apt-config dump APT::Periodic␛[m$
       ␛[38;2;129;134;156m↪ Unattended-Upgrade::Origins-Pattern␛[m$
       ␛[38;2;129;134;156m↪ Unattended-Upgrade::Allowed-Origins␛[m$
+      ␛[38;2;129;134;156m↪ Unattended-Upgrade::Automatic-Reboot␛[m$
+      ␛[38;2;129;134;156m↪ Unattended-Upgrade::Automatic-Reboot-Time␛[m$
+      ␛[38;2;129;134;156m↪ Unattended-Upgrade::Automatic-Reboot-WithUsers␛[m$
       ␛[38;2;129;134;156m$ apt-config dump APT::Periodic␛[m$
       ␛[38;2;129;134;156m↪ Unattended-Upgrade::Origins-Pattern␛[m$
       ␛[38;2;129;134;156m↪ Unattended-Upgrade::Allowed-Origins␛[m$
@@ -489,12 +499,10 @@ $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mLists Timer␛[m          ␛[38;2;129;134;156mOn␛[m ␛[38;2;129;134;156mapt-daily.timer␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mUpdates␛[m              ␛[38;2;129;134;156mSecurity, point releases␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mLast Run␛[m             ␛[38;2;129;134;156mToday␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mTurned on by␛[m         ␛[38;2;129;134;156mhardn␛[m ␛[38;2;129;134;156mrecord of 2026-10-20␛[m$
 $
   ␛[4;38;2;129;134;156;4mS␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4ml␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4mc␛[m␛[4;38;2;129;134;156;4mt␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4ma␛[m␛[4;38;2;129;134;156;4mn␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mp␛[m␛[4;38;2;129;134;156;4mt␛[m␛[4;38;2;129;134;156;4mi␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mn␛[m$
 $
-   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mDisable automatic updates␛[m$
-      ␛[38;2;129;134;156mUndo hardn's changes␛[m$
+   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mDisable updates␛[m      ␛[38;2;129;134;156mDaily, by unattended-upgrades␛[m$
 $
    ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
 $
@@ -502,7 +510,7 @@ $
 $
   ␛[38;2;129;134;156mChecking the host...␛[m$
 $
-␛[38;2;43;47;59m#␛[m ␛[1;38;2;192;196;216mDisable automatic updates␛[m ␛[38;2;43;47;59m####################################␛[m$
+␛[38;2;43;47;59m#␛[m ␛[1;38;2;192;196;216mDisable updates␛[m ␛[38;2;43;47;59m##############################################␛[m$
 $
   ␛[1;38;2;129;134;156mUpdate Configuration␛[m ␛[38;2;22;24;29m-----------------------------------------␛[m$
 $
@@ -556,8 +564,7 @@ $
 $
   ␛[4;38;2;129;134;156;4mS␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4ml␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4mc␛[m␛[4;38;2;129;134;156;4mt␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4ma␛[m␛[4;38;2;129;134;156;4mn␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mp␛[m␛[4;38;2;129;134;156;4mt␛[m␛[4;38;2;129;134;156;4mi␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mn␛[m$
 $
-   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mEnable automatic updates␛[m$
-      ␛[38;2;129;134;156mInstall unattended-upgrades␛[m$
+   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mEnable updates␛[m       ␛[38;2;129;134;156mInstall unattended-upgrades␛[m$
 $
    ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
 $
@@ -578,6 +585,9 @@ $
       ␛[38;2;129;134;156m$ apt-config dump APT::Periodic␛[m$
       ␛[38;2;129;134;156m| Unattended-Upgrade::Origins-Pattern␛[m$
       ␛[38;2;129;134;156m| Unattended-Upgrade::Allowed-Origins␛[m$
+      ␛[38;2;129;134;156m| Unattended-Upgrade::Automatic-Reboot␛[m$
+      ␛[38;2;129;134;156m| Unattended-Upgrade::Automatic-Reboot-Time␛[m$
+      ␛[38;2;129;134;156m| Unattended-Upgrade::Automatic-Reboot-WithUsers␛[m$
       ␛[38;2;129;134;156m$ apt-config dump APT::Periodic␛[m$
       ␛[38;2;129;134;156m| Unattended-Upgrade::Origins-Pattern␛[m$
       ␛[38;2;129;134;156m| Unattended-Upgrade::Allowed-Origins␛[m$
@@ -589,6 +599,9 @@ $
       ␛[38;2;129;134;156m$ apt-config dump APT::Periodic␛[m$
       ␛[38;2;129;134;156m| Unattended-Upgrade::Origins-Pattern␛[m$
       ␛[38;2;129;134;156m| Unattended-Upgrade::Allowed-Origins␛[m$
+      ␛[38;2;129;134;156m| Unattended-Upgrade::Automatic-Reboot␛[m$
+      ␛[38;2;129;134;156m| Unattended-Upgrade::Automatic-Reboot-Time␛[m$
+      ␛[38;2;129;134;156m| Unattended-Upgrade::Automatic-Reboot-WithUsers␛[m$
       ␛[38;2;129;134;156m$ apt-config dump APT::Periodic␛[m$
       ␛[38;2;129;134;156m| Unattended-Upgrade::Origins-Pattern␛[m$
       ␛[38;2;129;134;156m| Unattended-Upgrade::Allowed-Origins␛[m$
