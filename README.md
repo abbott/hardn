@@ -75,7 +75,7 @@ The script installs the latest release as `/usr/local/bin/hardn`, after checking
 
 ```sh
 hardn -h                        # help: usage flags and commands
-hardn -h config                 # help for `config` command
+hardn config -h                 # help for `config` command
 hardn config                    # show hardn.yml
 
 # output system details report as JSON file
