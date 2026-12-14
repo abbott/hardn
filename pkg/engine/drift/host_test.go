@@ -76,7 +76,11 @@ type simHost struct {
 	time       *timefake.Sim
 	ntp        map[string]string
 	ntpWritten []string
-	unexpected []string
+	// preload is /etc/ld.so.preload's text, nil for no file;
+	// preloadUnread makes it a directory, which is not read.
+	preload       []byte
+	preloadUnread bool
+	unexpected    []string
 }
 
 // synthKey is a synthetic ED25519 public key, its 32 bytes seed.
@@ -154,7 +158,7 @@ type setuidInfo struct{ fs.FileInfo }
 func (i setuidInfo) Mode() fs.FileMode { return i.FileInfo.Mode() | fs.ModeSetuid }
 
 // sync writes the model's files: the accounts and their keys, sudoers,
-// sshd's files, ufw's, the time service's, resolv.conf.
+// sshd's files, ufw's, the time service's, resolv.conf, ld.so.preload.
 func (h *simHost) sync() {
 	admin := "sudo"
 	if h.facts.Platform.Distro.EL() {
@@ -241,7 +245,20 @@ func (h *simHost) sync() {
 		rc.WriteString("nameserver " + ns + "\n")
 	}
 	h.AddFile("/etc/resolv.conf", []byte(rc.String()), 0o644, 0, 0)
+
+	switch {
+	case h.preloadUnread:
+		h.AddDir(preloadFile, 0o755, 0, 0)
+	case h.preload != nil:
+		h.AddFile(preloadFile, h.preload, 0o644, 0, 0)
+	default:
+		if _, ok := h.Entry(preloadFile); ok {
+			_ = h.Remove(context.Background(), preloadFile)
+		}
+	}
 }
+
+const preloadFile = "/etc/ld.so.preload"
 
 // ufwStatus is ufw status verbose's output for the model.
 func (h *simHost) ufwStatus() string {

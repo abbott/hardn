@@ -39,10 +39,6 @@ const (
 	lrOverdueLine = "no run in 4 days"
 )
 
-// lrRecordToday is Turned on by's record dated the mocks' today,
-// 2026-11-19: hardn turned the updates on this morning.
-const lrRecordToday = "record of 2026-11-19"
-
 // lrDaily is a daily run's interval in days: Upgrades as hardn sets it,
 // apk-cron's daily job, dnf-automatic's timer.
 const lrDaily = 1
@@ -93,16 +89,9 @@ func lrDebian(value string, state component.ValueState) func() screen.Updates {
 }
 
 // lrNeverScreen is updates-row's debian13 turned on by hardn today, its
-// timer not yet fired: Never, plain, the record's age within the span.
+// timer not yet fired: Never, plain, hardn's turning on within the span.
 func lrNeverScreen() screen.Updates {
-	s := urDebian(urPoint)
-	s.Rows = slices.Clone(s.Rows)
-	for i, kv := range s.Rows {
-		if kv.Key == screen.UpdatesByKey {
-			s.Rows[i].Note = lrRecordToday
-		}
-	}
-	return lrWith(s, lrRow(lrNever, lrAge(0, lrDaily)))
+	return lrWith(urDebian(urPoint), lrRow(lrNever, lrAge(0, lrDaily)))
 }
 
 // lrMenu is menu-layout's menu, a Debian 12 host with everything
@@ -130,7 +119,7 @@ func lrScreens() []urMock {
 			lrDebian(lrFailed, component.ValueWarn)},
 		{"overdue", deb + "The timer is on and has not run for 4 days, more than 2: its age in the warning colour. main-overdue shows the main menu's line.",
 			lrDebian(lrOverdue, lrAge(4, lrDaily))},
-		{"never", deb + "Turned on by hardn today: the timer has not fired yet. Not a warning.",
+		{"never", deb + "On by hardn today: the timer has not fired yet. Not a warning.",
 			lrNeverScreen},
 		{"alpine323", hostFQDN + " runs Alpine 3.23 (OpenRC). apk-cron on: its daily job ran yesterday. The row comes after Updates.",
 			func() screen.Updates { return lrWith(urAlpine(), lrRow(lrYesterday, lrAge(1, lrDaily))) }},

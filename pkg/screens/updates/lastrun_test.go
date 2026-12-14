@@ -17,7 +17,7 @@ var sectionLine = regexp.MustCompile(`(?m)^ +(?:-|\[.\]) +(\S.*?) {2,}(\S.*?)\s*
 
 // TestLastRunRow: the Last Run row (gallery-last-run.md) in its place on
 // each family, after Updates and after Restarts where dnf has it, before
-// Turned on by and Proxmox VE; its words by the last run, Never where it
+// Owner (the system's alone) and Proxmox VE; its words by the last run, Never where it
 // ran only before updates were turned on; no row where the tool is not
 // installed.
 func TestLastRunRow(t *testing.T) {
@@ -27,42 +27,43 @@ func TestLastRunRow(t *testing.T) {
 		value            string // "" no row
 		before, afterKey string
 	}{
-		{"Debian", func(t *testing.T) *model { return newHost(t, "debian13") }, "Today", "Updates", "Turned on by"},
-		{"Ubuntu", func(t *testing.T) *model { return newHost(t, "ubuntu2604") }, "Today", "Updates", "Turned on by"},
-		{"Debian, by hardn", func(t *testing.T) *model { return newHost(t, "by-hardn-debian") }, "Today", "Updates", "Turned on by"},
+		{"Debian", func(t *testing.T) *model { return newHost(t, "debian13") }, "Today", "Updates", "Owner"},
+		{"Ubuntu", func(t *testing.T) *model { return newHost(t, "ubuntu2604") }, "Today", "Updates", "Owner"},
+		{"Debian, by hardn", func(t *testing.T) *model { return newHost(t, "by-hardn-debian") }, "Today", "Updates", ""},
 		{"Debian, failed yesterday", func(t *testing.T) *model {
 			m := newHost(t, "debian-installer").appliedAt(morning.AddDate(0, 0, -7)).ran(morning.AddDate(0, 0, -2))
 			m.starts["apt-daily-upgrade.service"] = morning.AddDate(0, 0, -1) // the stamp left
 			return m
-		}, "Failed yesterday", "Updates", "Turned on by"},
+		}, "Failed yesterday", "Updates", ""},
 		{"Debian, 4 days ago", func(t *testing.T) *model {
 			return newHost(t, "debian-installer").appliedAt(morning.AddDate(0, 0, -7)).ran(morning.AddDate(0, 0, -4))
-		}, "4 days ago", "Updates", "Turned on by"},
+		}, "4 days ago", "Updates", ""},
 		// Starts before updates were turned on are not runs (the record,
 		// here at the clock): by-hardn-debian's run of this morning, then
 		// hardn's Enable; a failed run before it.
 		{"Debian, by hardn after this morning's run", func(t *testing.T) *model {
 			return newHost(t, "debian-installer").ran(morning).appliedAt(clock())
-		}, "Never", "Updates", "Turned on by"},
+		}, "Never", "Updates", ""},
 		{"Debian, by hardn after a failed run", func(t *testing.T) *model {
 			m := newHost(t, "debian-installer").ran(morning.AddDate(0, 0, -20))
 			m.starts["apt-daily-upgrade.service"] = morning // the stamp left
 			return m.appliedAt(clock())
-		}, "Never", "Updates", "Turned on by"},
+		}, "Never", "Updates", ""},
 		{"Debian, never", func(t *testing.T) *model { return newHost(t, "debian-off") }, "Never", "Updates", ""},
 		{"Proxmox VE with the package", func(t *testing.T) *model { return aptHost(t, pve9(), autoOn).ran(morning) }, "Today", "Updates", "Proxmox VE"},
 		{"Alpine", func(t *testing.T) *model {
 			return newHost(t, "alpine323").appliedAt(morning.AddDate(0, 0, -7)).ran(morning.AddDate(0, 0, -1))
-		}, "Yesterday", "Updates", "Turned on by"},
-		{"Alpine, by hardn after yesterday's run", func(t *testing.T) *model { return newHost(t, "by-hardn-alpine") }, "Never", "Updates", "Turned on by"},
+		}, "Yesterday", "Updates", ""},
+		{"Alpine, by hardn after yesterday's run", func(t *testing.T) *model { return newHost(t, "by-hardn-alpine") }, "Never", "Updates", ""},
 		{"Rocky, by hardn after a failed run", func(t *testing.T) *model {
 			m := newHost(t, "rocky102")
 			m.journal["dnf-automatic-install.service"] = morning.Format("2006-01-02T15:04:05-07:00") + " rocky10-test-110 systemd[1]: Starting dnf-automatic-install.service - dnf-automatic-install...\n" +
 				morning.Add(time.Minute).Format("2006-01-02T15:04:05-07:00") + " rocky10-test-110 systemd[1]: dnf-automatic-install.service: Failed with result 'exit-code'.\n"
 			return m.appliedAt(clock())
-		}, "Never", "Updates", "Turned on by"},
-		{"Rocky", func(t *testing.T) *model { return newHost(t, "by-hardn-rocky") }, "Today", "Updates", "Turned on by"},
+		}, "Never", "Updates", ""},
+		{"Rocky", func(t *testing.T) *model { return newHost(t, "by-hardn-rocky") }, "Today", "Updates", ""},
 		{"Rocky, restarts", func(t *testing.T) *model { return newHost(t, "rocky-reboot").ran(morning) }, "Today", "Restarts", ""},
+		{"Debian, restarts", func(t *testing.T) *model { return newHost(t, "debian-restarts") }, "Today", "Restarts", "Owner"},
 		{"no unattended-upgrades", func(t *testing.T) *model { return newHost(t, "debian-installer") }, "", "", ""},
 		{"Proxmox VE as installed", func(t *testing.T) *model { return newHost(t, "pve9") }, "", "", ""},
 		{"no apk-cron", func(t *testing.T) *model { return newHost(t, "alpine323") }, "", "", ""},

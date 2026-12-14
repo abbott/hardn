@@ -3,7 +3,6 @@ package main
 import (
 	"bytes"
 	"os"
-	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -57,11 +56,8 @@ func TestUpdatesRowValues(t *testing.T) {
 	}
 }
 
-// urRecordDate is the date of a record of hardn's, as a row says it.
-var urRecordDate = regexp.MustCompile(`record of \d{4}-\d{2}-\d{2}`)
-
 // urBlock is the screen in out, plain: from its title to the line before
-// its prompt, every record's date the mocks'.
+// its prompt.
 func urBlock(t *testing.T, out string) []string {
 	t.Helper()
 	var block []string
@@ -76,7 +72,7 @@ func urBlock(t *testing.T, out string) []string {
 		case strings.Contains(line, "Option ["):
 			return block
 		}
-		block = append(block, urRecordDate.ReplaceAllString(line, urRecordOf))
+		block = append(block, line)
 	}
 	t.Fatalf("no screen in %q", out)
 	return nil
@@ -87,7 +83,7 @@ var urPlain = []string{"-profile", "plain", "-ascii", "-width", "80"}
 
 // TestUpdatesRowAsScreen: each mock, the Updates row with it, is hardn's
 // Auto Updates screen itself (pkg/screens/updates) on the play host of the
-// same shape, but for the record's date and the Last Run row, which the
+// same shape, but for the Last Run row, which the
 // mocks predate (lastrun.go draws it). rocky10 is the screen's own golden.
 func TestUpdatesRowAsScreen(t *testing.T) {
 	for _, tc := range []struct{ mock, host string }{

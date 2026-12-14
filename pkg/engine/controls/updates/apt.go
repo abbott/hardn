@@ -9,6 +9,7 @@ import (
 
 	"github.com/abbott/hardn/pkg/engine"
 	"github.com/abbott/hardn/pkg/host"
+	"github.com/abbott/hardn/pkg/host/aptconf"
 	"github.com/abbott/hardn/pkg/host/detect"
 )
 
@@ -36,6 +37,69 @@ const (
 // dumpArgs dump the subtrees read, each printed with its root, one item a
 // line: `name "value";`, a list's items named after it with "::".
 var dumpArgs = []string{"dump", "APT::Periodic", keyPattern, keyAllowed}
+
+// unattended-upgrade's restart settings (reboot_if_requested_and_needed,
+// schedule_shutdown): it restarts the host after an upgrade that leaves
+// /var/run/reboot-required where Automatic-Reboot is on (default off), by
+// `shutdown -r <Automatic-Reboot-Time>` (default "now"), and with users
+// logged in only where Automatic-Reboot-WithUsers is on (default on).
+// hardn reads them for the screen and writes none.
+const (
+	keyReboot      = "Unattended-Upgrade::Automatic-Reboot"
+	keyRebootTime  = "Unattended-Upgrade::Automatic-Reboot-Time"
+	keyRebootUsers = "Unattended-Upgrade::Automatic-Reboot-WithUsers"
+)
+
+// readRoots are what Read reads of apt's configuration: dumpArgs' roots
+// and the restart settings, which the check does not rank.
+var readRoots = append(slices.Clone(dumpArgs[1:]), keyReboot, keyRebootTime, keyRebootUsers)
+
+// The screen's and the review's words for unattended-upgrade's restarts.
+const (
+	NoteByUnattended = "by unattended-upgrades"
+	restartNow       = "After an update"
+	restartAt        = "At %s"
+	restartNoUsers   = " if none logged in"
+)
+
+// AptRebootValue is the restart settings of c in the screen's and the
+// review's words: when, and "if none logged in" where users stop it; ""
+// where unattended-upgrade does not restart the host, which they don't
+// draw. Values are read as apt_pkg's find_b and find read them: an empty
+// value is the default, a boolean as StringToBool reads it.
+func AptRebootValue(c aptconf.Config) string {
+	if v, _, _ := c.Value(keyReboot); !aptBool(v, false) {
+		return ""
+	}
+	when, _, _ := c.Value(keyRebootTime)
+	out := restartNow
+	if when != "" && when != "now" {
+		out = fmt.Sprintf(restartAt, when)
+	}
+	if v, _, _ := c.Value(keyRebootUsers); !aptBool(v, true) {
+		out += restartNoUsers
+	}
+	return out
+}
+
+// aptBool is apt-pkg's StringToBool of v: 0 or 1, or no, false, without,
+// off, disable and yes, true, with, on, enable in any case; def for "" and
+// any other value.
+func aptBool(v string, def bool) bool {
+	switch {
+	case decimal(v) && strings.Trim(v, "0") == "":
+		return false
+	case decimal(v) && strings.TrimLeft(v, "0") == "1":
+		return true
+	}
+	switch strings.ToLower(v) {
+	case "no", "false", "without", "off", "disable":
+		return false
+	case "yes", "true", "with", "on", "enable":
+		return true
+	}
+	return def
+}
 
 // What systemctl's states say of a timer, running now (is-active) and
 // started at the next boot (is-enabled), and of the service it starts

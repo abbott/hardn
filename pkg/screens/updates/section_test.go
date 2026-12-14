@@ -40,7 +40,7 @@ func TestSectionRows(t *testing.T) {
 		{"Enable 0", func(t *testing.T) *model { return newHost(t, "enable-off") },
 			[]string{"Periodic Jobs Off by 99site"}, ""},
 		{"record unreadable", func(t *testing.T) *model { return newHost(t, "corrupt-record") },
-			[]string{"Turned on by Can't read hardn's record"}, ""},
+			[]string{"1) Disable updates      Can't read hardn's record"}, "Owner"},
 		{"always", func(t *testing.T) *model {
 			m := aptHost(t, debian13(), autoOn)
 			m.file(confDir+"/99site", "APT::Periodic::Unattended-Upgrade \"always\";\n")
@@ -55,7 +55,7 @@ func TestSectionRows(t *testing.T) {
 			m := aptHost(t, debian13(), autoOn)
 			m.file(confDir+"/99site", "Unattended-Upgrade::Origins-Pattern:: \"origin=Debian\";\n")
 			return m
-		}, []string{"+ unattended-upgrades", "1) Enable automatic updates"}, "Turned on outside hardn"},
+		}, []string{"+ unattended-upgrades", "1) Enable updates"}, "Disable updates"},
 		{"Raspberry Pi OS", func(t *testing.T) *model {
 			m := aptHost(t, debian13(), autoOn)
 			m.facts.Platform.Variant = detect.VariantRaspiOS

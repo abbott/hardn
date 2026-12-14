@@ -954,3 +954,60 @@ func TestOnRaspiOS(t *testing.T) {
 		}
 	}
 }
+
+// TestAptRestarts: Read says unattended-upgrade's restarts as apt reads
+// its settings (absent and false none; true after an update, or at its
+// time; WithUsers false only with no one logged in), none on Proxmox VE;
+// on's review says them, a warning, and hardn writes none of them.
+func TestAptRestarts(t *testing.T) {
+	ctx := context.Background()
+	const reboot, at, users = "Unattended-Upgrade::Automatic-Reboot", "Unattended-Upgrade::Automatic-Reboot-Time", "Unattended-Upgrade::Automatic-Reboot-WithUsers"
+	line := func(k, v string) string { return k + " \"" + v + "\";\n" }
+	for _, c := range []struct{ name, conf, want string }{
+		{"absent", "", ""},
+		{"false", line(reboot, "false"), ""},
+		{"zero", line(reboot, "0"), ""},
+		{"unrecognised", line(reboot, "maybe"), ""}, // StringToBool's default, find_b's false
+		{"true", line(reboot, "true"), "After an update"},
+		{"true, now", line(reboot, "true") + line(at, "now"), "After an update"},
+		{"true, 02:00", line(reboot, "true") + line(at, "02:00"), "At 02:00"},
+		{"on, empty time", line(reboot, "On") + line(at, ""), "After an update"},
+		{"1, no users", line(reboot, "1") + line(at, "02:00") + line(users, "false"), "At 02:00 if none logged in"},
+		{"true, with users", line(reboot, "true") + line(users, "true"), "After an update"},
+	} {
+		for _, p := range []platform{debian13(), ubuntu2604(), pve9()} {
+			m := aptHost(t, p, autoOn)
+			if c.conf != "" {
+				m.file(confDir+"/60restart", c.conf)
+			}
+			r, err := control(updates.AutoNone).Read(ctx, m.f, m.facts, nil)
+			want := c.want
+			if p.name == "pve9" {
+				want = ""
+			}
+			if err != nil || r.AptErr != nil || r.AptRestarts() != want {
+				t.Errorf("%s on %s: %q, want %q (%v, %v)", c.name, p.name, r.AptRestarts(), want, err, r.AptErr)
+			}
+		}
+	}
+	m := debianOff(t)
+	m.file(confDir+"/60restart", line(reboot, "true")+line(at, "02:00"))
+	notes, err := control(updates.AutoOn).Notes(ctx, m.f, in(m))
+	want := updates.Note{Key: "Restarts", Value: "At 02:00", Note: "by unattended-upgrades", Warn: true}
+	if err != nil || !slices.Contains(notes, want) {
+		t.Errorf("on's review: %+v, %v", notes, err)
+	}
+	cs, err := plan(t, m, updates.AutoOn, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, ch := range cs {
+		if strings.Contains(ch.Diff, "Automatic-Reboot") {
+			t.Errorf("%s writes a restart setting: %+v", ch.ID, ch.Diff)
+		}
+	}
+	m = debianOff(t)
+	if notes, err := control(updates.AutoOn).Notes(ctx, m.f, in(m)); err != nil || slices.ContainsFunc(notes, func(n updates.Note) bool { return n.Key == "Restarts" }) {
+		t.Errorf("on's review, no restarts: %+v, %v", notes, err)
+	}
+}

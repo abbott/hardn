@@ -72,11 +72,11 @@ func checkCmd(run func(CheckForm, error)) *cobra.Command {
 		Use:   "check [--accept]",
 		Short: "Compare the host with its saved baseline",
 		Long: checkLong(`Read the host and compare it with the baseline saved earlier: the accounts that
-can become root and their SSH keys, accounts with an empty password, sshd's
-root login, password login, ports and allowed users, the firewall and its
-rules, the listening ports the firewall lets in, the nameservers, automatic
-updates, and the syslog and NTP servers. Each difference is one line: what it
-was and what it is.
+can become root, every account's SSH keys, accounts with an empty password,
+sshd's root login, password login, ports and allowed users, the firewall and
+its rules, the listening ports the firewall lets in, the nameservers, automatic
+updates, the syslog and NTP servers, and the preloaded libraries. Each
+difference is one line: what it was and what it is.
 
 It changes nothing and makes no network request. It exits 0 with no difference,
 3 with one, and 1 on an error or with no baseline, so it suits cron and CI.
@@ -107,10 +107,10 @@ func checkLong(long string) string {
 		return long
 	}
 	return strings.Replace(long, `lets in, the nameservers, automatic
-updates, and the syslog and NTP servers. Each difference is one line: what it
-was and what it is.`, `lets in, automatic updates, and the
-syslog and NTP servers. Each difference is one line: what it was and what it
-is.`, 1)
+updates, the syslog and NTP servers, and the preloaded libraries. Each
+difference is one line: what it was and what it is.`, `lets in, automatic updates,
+the syslog and NTP servers, and the preloaded libraries. Each difference is one
+line: what it was and what it is.`, 1)
 }
 
 // Seams for the tests: the host a check reads, with no run log, as every

@@ -69,7 +69,7 @@ func Read(ctx context.Context, sys host.System, f detect.Facts) (Facts, error) {
 	out = append(out, readUsers(ctx, sys, f, eff, effErr)...)
 	out = append(out, readSSH(eff, effErr)...)
 	out = append(out, readFirewall(ctx, sys, f)...)
-	out = append(out, readDNS(ctx, sys, f), readUpdates(ctx, sys, f), readSyslog(ctx, sys, f), readNTP(ctx, sys, f))
+	out = append(out, readDNS(ctx, sys, f), readUpdates(ctx, sys, f), readSyslog(ctx, sys, f), readNTP(ctx, sys, f), readPreload(ctx, sys))
 	if err := ctx.Err(); err != nil {
 		return nil, fmt.Errorf("drift: %w", err)
 	}
@@ -80,9 +80,10 @@ func Read(ctx context.Context, sys host.System, f detect.Facts) (Facts, error) {
 // Management check does (users.ReadElevation's rules, accounts.Read,
 // accounts.ReadShadow) and the SSH keys screen does (authkeys.ReadAccounts
 // over sshd -T's AuthorizedKeysFile): each account, the first line of its
-// name, that a tool lets run every command as root; each of uid 0; the
-// keys of both kinds, by type and fingerprint; and each with an empty
-// password field.
+// name, that a tool lets run every command as root; each of uid 0; every
+// account's keys, by type and fingerprint, whether or not it is an admin
+// or has a login shell: a key on any account is a way in, and one with no
+// shell can still forward ports; and each with an empty password field.
 func readUsers(ctx context.Context, sys host.System, f detect.Facts, eff effective, effErr error) []Fact {
 	db, err := accounts.Read(ctx, sys)
 	if err != nil {
@@ -99,7 +100,6 @@ func readUsers(ctx context.Context, sys host.System, f detect.Facts, eff effecti
 
 	elev := users.ReadElevation(ctx, sys, f)
 	admins := unknown(Admins, "")
-	holds := map[string]bool{} // the accounts whose keys are kept
 	if nr := elev.NotRead(); len(nr) > 0 {
 		admins.Why = nr[0].Tool + "'s rules are not read"
 		if nr[0].Err != nil {
@@ -116,10 +116,7 @@ func readUsers(ctx context.Context, sys host.System, f detect.Facts, eff effecti
 				names = append(names, u.Name)
 			case detect.Unknown:
 				names = append(names, u.Name+unsure)
-			default:
-				continue
 			}
-			holds[u.Name] = true
 		}
 		admins = set(Admins, names)
 	}
@@ -128,13 +125,11 @@ func readUsers(ctx context.Context, sys host.System, f detect.Facts, eff effecti
 	for _, u := range us {
 		if u.UID == 0 {
 			zero = append(zero, u.Name)
-			holds[u.Name] = true
 		}
 	}
 
-	keys := unknown(Keys, "the admins are not established")
+	var keys Fact
 	switch {
-	case !admins.Known:
 	case effErr != nil:
 		keys = unknown(Keys, effErr)
 	case len(eff.AuthorizedKeysFile) == 0:
@@ -143,7 +138,7 @@ func readUsers(ctx context.Context, sys host.System, f detect.Facts, eff effecti
 		if accts, err := authkeys.ReadAccounts(ctx, sys, eff.AuthorizedKeysFile); err != nil {
 			keys = unknown(Keys, err)
 		} else {
-			keys = set(Keys, keyItems(accts, holds))
+			keys = set(Keys, keyItems(accts))
 		}
 	}
 
@@ -178,17 +173,14 @@ func admin(grants []users.Grant) detect.Tri {
 	return t
 }
 
-// keyItems are the keys of the accounts holds names, one item for each
-// account and key: the name, the key's type and its fingerprint
+// keyItems are the keys of every account, one item for each account and
+// key: the name, the key's type and its fingerprint
 // (authkeys.Review: every key of the file, the weak ones sshd refuses
 // too). A file that is there and not read is an item of its own, so that
 // what it holds is never taken as nothing.
-func keyItems(accts []authkeys.Account, holds map[string]bool) []string {
+func keyItems(accts []authkeys.Account) []string {
 	var items []string
 	for _, a := range accts {
-		if !holds[a.User.Name] {
-			continue
-		}
 		for _, file := range a.Files {
 			if file.Err != nil {
 				items = append(items, a.User.Name+" "+file.Path+unsure)
@@ -544,4 +536,29 @@ func ntpWords(s tshost.Server) string {
 		w += " in " + logview.Safe(path.Base(s.File))
 	}
 	return w
+}
+
+// preloadFile names the libraries the dynamic linker loads into every
+// program it starts, before the program's own (man ld.so).
+const preloadFile = "/etc/ld.so.preload"
+
+// readPreload is the set of preloadFile's entries, as ld.so reads them:
+// separated by spaces, tabs, newlines or colons, '#' starting a comment to
+// the end of its line. No file is none; one not read is not established.
+func readPreload(ctx context.Context, sys host.System) Fact {
+	data, ok, err := host.ReadFileIfThere(ctx, sys, preloadFile)
+	switch {
+	case err != nil:
+		return unknown(Preload, err)
+	case !ok:
+		return set(Preload, nil)
+	}
+	var items []string
+	for _, l := range strings.Split(string(data), "\n") {
+		l, _, _ = strings.Cut(l, "#")
+		for _, e := range strings.FieldsFunc(l, func(r rune) bool { return r == ':' || r == ' ' || r == '\t' }) {
+			items = append(items, logview.Safe(e))
+		}
+	}
+	return set(Preload, items)
 }

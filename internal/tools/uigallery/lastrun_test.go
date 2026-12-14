@@ -69,7 +69,7 @@ func TestLastRunValues(t *testing.T) {
 
 // TestLastRunColour pins decision 2's colour rule: an age is plain within
 // the run's interval plus one day and warning past it, daily and weekly.
-// never's age is its record's, dated the mocks' today: plain.
+// never's age is hardn's turning on, the mocks' today: plain.
 func TestLastRunColour(t *testing.T) {
 	for _, tc := range []struct {
 		days, interval int
@@ -82,14 +82,13 @@ func TestLastRunColour(t *testing.T) {
 			t.Errorf("%d days, every %d: %v, want %v", tc.days, tc.interval, got, tc.want)
 		}
 	}
-	var by string
 	for _, kv := range lrNeverScreen().Rows {
-		if kv.Key == screen.UpdatesByKey {
-			by = kv.Note
+		switch {
+		case kv.Key == screen.UpdatesByKey:
+			t.Errorf("never: an Owner row %q on a host hardn turned on", kv.Value)
+		case kv.Key == lrKey && (kv.Value != lrNever || kv.State != component.ValuePlain):
+			t.Errorf("never: Last Run %q in state %v, want %q plain", kv.Value, kv.State, lrNever)
 		}
-	}
-	if by != lrRecordToday {
-		t.Errorf("never: Turned on by %q, want %q", by, lrRecordToday)
 	}
 }
 

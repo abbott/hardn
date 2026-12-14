@@ -145,7 +145,15 @@ func TestDifferences(t *testing.T) {
 			want: []string{"users.keys added [] [" + georgeKey2 + "]"}},
 		{name: "a key removed", before: func(h *simHost) { h.users[0].keys = []byte{1, 2} }, change: func(h *simHost) { h.users[0].keys = []byte{1} },
 			want: []string{"users.keys removed [" + georgeKey2 + "] []"}},
-		{name: "an account that is no admin gets a key", change: func(h *simHost) { h.users[1].keys = []byte{9} }},
+		// Every account's keys, not the admins' alone: a key on any account
+		// is a way in.
+		{name: "an account that is no admin gets a key", change: func(h *simHost) { h.users[1].keys = []byte{9} },
+			want: []string{"users.keys added [] [alice ssh-ed25519 " + fingerprint(9) + "]"}},
+		{name: "a library preloaded", change: func(h *simHost) { h.preload = []byte("/usr/lib/libhook.so\n") },
+			want: []string{"system.preload added [] [/usr/lib/libhook.so]"}},
+		{name: "a preloaded library removed", before: func(h *simHost) { h.preload = []byte("/usr/lib/a.so /usr/lib/b.so\n") },
+			change: func(h *simHost) { h.preload = []byte("/usr/lib/b.so\n") },
+			want:   []string{"system.preload removed [/usr/lib/a.so] []"}},
 		{name: "an empty password", change: func(h *simHost) { h.users[1].pw = "" },
 			want: []string{"users.emptyPasswords added [] [alice]"}},
 		{name: "nameservers changed", change: func(h *simHost) { h.nameservers = []string{"192.0.2.1"} },
@@ -256,6 +264,8 @@ func TestFirewallOffPorts(t *testing.T) {
 // TestNotEstablished: a fact that cannot be read is kept as not
 // established, never as empty: against a baseline that has it, that is
 // one difference, on either side; against one that lacks it too, none.
+// The SSH keys do not hang on the admins: they are every account's, and
+// stay established.
 func TestNotEstablished(t *testing.T) {
 	h := newHost(t, "debian")
 	base := h.read()
@@ -265,14 +275,17 @@ func TestNotEstablished(t *testing.T) {
 	if admins.ID != drift.Admins || admins.Known || admins.Why == "" || len(admins.Items) != 0 {
 		t.Fatalf("admins: %+v", admins)
 	}
-	want := []string{"users.admins changed [george] [?]",
-		"users.keys changed [george ssh-ed25519 " + fingerprint(1) + ", root ssh-ed25519 " + fingerprint(0x72) + "] [?]"}
+	if keys := now[2]; keys.ID != drift.Keys || !keys.Known ||
+		!slices.Equal(keys.Items, []string{"george ssh-ed25519 " + fingerprint(1), "root ssh-ed25519 " + fingerprint(0x72)}) {
+		t.Errorf("keys, the admins not established: %+v", keys)
+	}
+	want := []string{"users.admins changed [george] [?]"}
 	ds, _ := drift.Compare(base, now)
 	if got := lines(ds); !slices.Equal(got, want) {
 		t.Errorf("established, then not:\ngot  %q\nwant %q", got, want)
 	}
 	ds, _ = drift.Compare(now, base)
-	if got := lines(ds); len(got) != 2 || got[0] != "users.admins changed [?] [george]" {
+	if got := lines(ds); !slices.Equal(got, []string{"users.admins changed [?] [george]"}) {
 		t.Errorf("not established, then established: %q", got)
 	}
 	if ds, _ = drift.Compare(now, h.read()); len(ds) != 0 {
@@ -322,12 +335,7 @@ func ntpSources(t *testing.T, servers ...string) string {
 func TestReadNTP(t *testing.T) {
 	ntp := func(t *testing.T, h *simHost) drift.Fact {
 		t.Helper()
-		fs := h.read()
-		f := fs[len(fs)-1]
-		if f.ID != drift.TimeServers {
-			t.Fatalf("the last fact: %+v", f)
-		}
-		return f
+		return factOf(t, h.read(), drift.TimeServers)
 	}
 	for _, tc := range []struct {
 		name   string
@@ -406,7 +414,7 @@ func TestReadNTP(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if f := fs[len(fs)-1]; f.ID != drift.TimeServers || !f.Known || !slices.Equal(append([]string{}, f.Items...), tc.want) {
+		if f := factOf(t, fs, drift.TimeServers); !f.Known || !slices.Equal(append([]string{}, f.Items...), tc.want) {
 			t.Errorf("%s: %+v", tc.name, f)
 		}
 	}
@@ -439,7 +447,7 @@ func TestCompare(t *testing.T) {
 	a[13].Items = []string{"22/tcp", "80/tcp", "443/tcp"}
 	b := slices.Clone(a)
 	slices.Reverse(b)
-	b[2].Items = []string{"443/tcp", "22/tcp", "80/tcp", "22/tcp"}
+	b[len(b)-1-13].Items = []string{"443/tcp", "22/tcp", "80/tcp", "22/tcp"} // the listening ports
 	if ds, notes := drift.Compare(a, b); len(ds) != 0 || len(notes) != 0 {
 		t.Errorf("another order: %q", lines(ds))
 	}
@@ -473,13 +481,13 @@ func TestCompare(t *testing.T) {
 	}
 
 	ds, _ = drift.Compare(a, a[:len(a)-1])
-	if got := lines(ds); !slices.Equal(got, []string{"time.servers changed [x] [?]"}) {
+	if got := lines(ds); !slices.Equal(got, []string{"system.preload changed [x] [?]"}) {
 		t.Errorf("a fact a reading lacks: %q", got)
 	}
 	changed := slices.Clone(a)
 	changed[len(a)-1].Items = []string{"y"}
 	ds, notes := drift.Compare(a[:len(a)-1], changed)
-	if len(ds) != 0 || len(notes) != 1 || notes[0].Fact != drift.TimeServers || notes[0].Title != "NTP servers" || notes[0].Why != drift.NotInBaseline {
+	if len(ds) != 0 || len(notes) != 1 || notes[0].Fact != drift.Preload || notes[0].Title != "Preloaded libraries" || notes[0].Why != drift.NotInBaseline {
 		t.Errorf("a fact the baseline lacks: %q, %+v", lines(ds), notes)
 	}
 
@@ -711,13 +719,14 @@ func TestBaselineRefused(t *testing.T) {
 	}
 }
 
-// TestOlderBaseline: a baseline of v0.10.0 to v0.10.3, Specs' first
-// MinFacts facts, is read, and compared in those; the NTP servers, which
-// it lacks, are a note and no difference. One with fewer facts, more, or
-// out of order is not one hardn wrote; Save writes every fact.
+// TestOlderBaseline: an older baseline, Specs' first MinFacts facts or
+// more, is read, and compared in those: v0.10.0 to v0.10.3's lacks the NTP
+// servers and the preloaded libraries, a later one the preloaded libraries
+// alone; each it lacks is a note and no difference. One with fewer facts,
+// more, or out of order is not one hardn wrote; Save writes every fact.
 func TestOlderBaseline(t *testing.T) {
 	ctx := context.Background()
-	if drift.MinFacts != 17 || len(drift.Specs) != 18 || drift.Specs[17].ID != drift.TimeServers {
+	if drift.MinFacts != 17 || len(drift.Specs) != 19 || drift.Specs[17].ID != drift.TimeServers || drift.Specs[18].ID != drift.Preload {
 		t.Fatalf("MinFacts %d, %d specs", drift.MinFacts, len(drift.Specs))
 	}
 	plant := func(fs drift.Facts) *hostfake.System {
@@ -731,31 +740,99 @@ func TestOlderBaseline(t *testing.T) {
 		return h
 	}
 	all := facts("x")
-	b, err := drift.Load(ctx, plant(all[:drift.MinFacts]), revert.Options{})
-	if err != nil || len(b.Facts) != drift.MinFacts {
-		t.Fatalf("17 facts: %v, %d", err, len(b.Facts))
-	}
-	now := slices.Clone(all)
-	now[len(now)-1].Items = []string{"y"}
-	if ds, notes := drift.Compare(b.Facts, now); len(ds) != 0 || len(notes) != 1 || notes[0].Fact != drift.TimeServers || notes[0].Why != drift.NotInBaseline {
-		t.Errorf("the NTP servers changed: %q, %+v", lines(ds), notes)
-	}
-	now[4].Value = "y"
-	if ds, notes := drift.Compare(b.Facts, now); !slices.Equal(lines(ds), []string{"ssh.rootLogin changed [x] [y]"}) || len(notes) != 1 {
-		t.Errorf("root login changed: %q, %+v", lines(ds), notes)
+	for _, tc := range []struct {
+		n     int
+		notes []string
+	}{{drift.MinFacts, []string{drift.TimeServers, drift.Preload}}, {18, []string{drift.Preload}}} {
+		b, err := drift.Load(ctx, plant(all[:tc.n]), revert.Options{})
+		if err != nil || len(b.Facts) != tc.n {
+			t.Fatalf("%d facts: %v, %d", tc.n, err, len(b.Facts))
+		}
+		now := slices.Clone(all)
+		for i := tc.n; i < len(now); i++ {
+			now[i].Items = []string{"y"}
+		}
+		ds, notes := drift.Compare(b.Facts, now)
+		var got []string
+		for _, n := range notes {
+			if n.Why != drift.NotInBaseline {
+				t.Errorf("%d facts: %+v", tc.n, n)
+			}
+			got = append(got, n.Fact)
+		}
+		if len(ds) != 0 || !slices.Equal(got, tc.notes) {
+			t.Errorf("%d facts, the facts it lacks changed: %q, %q", tc.n, lines(ds), got)
+		}
+		now[4].Value = "y"
+		if ds, notes := drift.Compare(b.Facts, now); !slices.Equal(lines(ds), []string{"ssh.rootLogin changed [x] [y]"}) || len(notes) != len(tc.notes) {
+			t.Errorf("%d facts, root login changed: %q, %+v", tc.n, lines(ds), notes)
+		}
 	}
 	swapped := slices.Clone(all[:drift.MinFacts])
 	swapped[15], swapped[16] = swapped[16], swapped[15]
 	ntpFirst := append(drift.Facts{all[17]}, all[:16]...)
+	preloadFirst := append(slices.Clone(all[:17]), all[18])
 	for name, fs := range map[string]drift.Facts{"16 facts": all[:16], "out of order": swapped, "the NTP servers in place of the syslog servers": ntpFirst,
-		"19 facts": append(slices.Clone(all), drift.Fact{ID: "x.y", Known: true})} {
+		"the preloaded libraries in place of the NTP servers": preloadFirst, "20 facts": append(slices.Clone(all), drift.Fact{ID: "x.y", Known: true})} {
 		if _, err := drift.Load(ctx, plant(fs), revert.Options{}); !errors.Is(err, drift.ErrInvalid) {
 			t.Errorf("%s: %v", name, err)
 		}
 	}
-	if err := drift.Save(ctx, stateHost(), revert.Options{}, drift.Baseline{Saved: saved, Facts: all[:drift.MinFacts]}); !errors.Is(err, drift.ErrInvalid) {
-		t.Errorf("saved 17 facts: %v", err)
+	for _, n := range []int{drift.MinFacts, 18} {
+		if err := drift.Save(ctx, stateHost(), revert.Options{}, drift.Baseline{Saved: saved, Facts: all[:n]}); !errors.Is(err, drift.ErrInvalid) {
+			t.Errorf("saved %d facts: %v", n, err)
+		}
 	}
+}
+
+// TestReadPreload: /etc/ld.so.preload's entries, as ld.so reads them:
+// separated by whitespace or colons, '#' starting a comment; none with no
+// file; not established, with why, where it is not read.
+func TestReadPreload(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		text *string
+		want []string
+	}{
+		{"no file", nil, []string{}},
+		{"empty", ptr(""), []string{}},
+		{"spaces, newlines, colons and comments", ptr("# hooks\n/usr/lib/b.so  /usr/lib/a.so\t/lib/c.so:/lib/d.so # not /lib/e.so\n\n:/lib/a.so: /usr/lib/a.so\n"),
+			[]string{"/lib/a.so", "/lib/c.so", "/lib/d.so", "/usr/lib/a.so", "/usr/lib/b.so"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := newHost(t, "debian")
+			if tc.text != nil {
+				h.change(func(h *simHost) { h.preload = []byte(*tc.text) })
+			}
+			if f := factOf(t, h.read(), drift.Preload); !f.Known || !slices.Equal(append([]string{}, f.Items...), tc.want) {
+				t.Errorf("got %+v, want %q", f, tc.want)
+			}
+		})
+	}
+	t.Run("not read", func(t *testing.T) {
+		h := newHost(t, "debian")
+		base := h.read()
+		h.change(func(h *simHost) { h.preloadUnread = true })
+		now := h.read()
+		if f := factOf(t, now, drift.Preload); f.Known || len(f.Items) != 0 || !strings.Contains(f.Why, preloadFile) {
+			t.Errorf("%+v", f)
+		}
+		if ds, _ := drift.Compare(base, now); !slices.Equal(lines(ds), []string{"system.preload changed [] [?]"}) {
+			t.Errorf("established, then not: %q", lines(ds))
+		}
+	})
+}
+
+func ptr(s string) *string { return &s }
+
+// factOf is the fact of id in fs.
+func factOf(t *testing.T, fs drift.Facts, id string) drift.Fact {
+	t.Helper()
+	i := slices.IndexFunc(fs, func(f drift.Fact) bool { return f.ID == id })
+	if i < 0 {
+		t.Fatalf("no %s in %+v", id, fs)
+	}
+	return fs[i]
 }
 
 // TestSaveReplacesASymlink: a symlink planted at the baseline's path is
