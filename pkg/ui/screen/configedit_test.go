@@ -20,7 +20,7 @@ func TestConfigEdit(t *testing.T) {
 	sub := ConfigEdit{Values: values}.SubMenu()
 	out := strings.Join(drawn(sub.Render(plainAt(24, false))), "\n")
 	for _, want := range []string{"# Edit a setting ###", "   1) users                Not set\n", "   2) sshPort              2222\n",
-		"  11) enableAutoUpdates    false\n", "  12) sshListenAddress     false\n", "   0) Return", "[0-12 or q]:"} {
+		"  11) enableAutoUpdates    false\n", "  12) sshListenAddress     false\n", "  13) checkCVEs            false\n", "   0) Return", "[0-13 or q]:"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("no %q in:\n%s", want, out)
 		}
@@ -38,7 +38,7 @@ func TestConfigEdit(t *testing.T) {
 	delete(values, "configureDns")
 	edit := ConfigEdit{Values: values}
 	out = strings.Join(drawn(edit.SubMenu().Render(plainAt(24, false))), "\n")
-	for _, want := range []string{"   4) enableUfwSshPolicy   false\n", "   5) syslogServers        false\n", "  11) sshListenAddress     false\n", "[0-11 or q]:"} {
+	for _, want := range []string{"   4) enableUfwSshPolicy   false\n", "   5) syslogServers        false\n", "  11) sshListenAddress     false\n", "  12) checkCVEs            false\n", "[0-12 or q]:"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("without configureDns, no %q in:\n%s", want, out)
 		}

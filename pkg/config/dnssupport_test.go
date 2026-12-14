@@ -13,7 +13,7 @@ import (
 // keys only with DNSSupport on; off, the same text without their lines, set
 // or not, and with permitRootLogin written as a bool or as its string.
 func TestSaveConfigDNS(t *testing.T) {
-	const withDNS = "dryRun: false\nenableBackups: true\nbackupPath: /var/backups/hardn\ncheckReleases: false\nnameservers: []\n" +
+	const withDNS = "dryRun: false\nenableBackups: true\nbackupPath: /var/backups/hardn\ncheckReleases: false\ncheckCVEs: false\nnameservers: []\n" +
 		"sshPort: 22\npermitRootLogin: false\nusers: []\nufwAppProfiles: []\n" +
 		"enableAutoUpdates: false\nenableUfwSshPolicy: false\nconfigureDns: false\n"
 	save := func(c *Config) string {

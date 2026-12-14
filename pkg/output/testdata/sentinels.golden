@@ -97,6 +97,8 @@ host.ErrHardLink HARD_LINK_REFUSED
 host.ErrLocked LOCKED
 host.ErrNotDurable WRITE_NOT_DURABLE
 host.ErrNotFound COMMAND_NOT_FOUND
+host.ErrNotQuiet QUIET_RUN_UNSUPPORTED
+host.ErrOutputLimit COMMAND_OUTPUT_TOO_LARGE
 host.ErrSymlink SYMLINK_REFUSED
 host.ErrSymlinkParent SYMLINK_IN_UNSAFE_DIRECTORY
 host.ErrUnknownGroup UNKNOWN_GROUP

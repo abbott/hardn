@@ -1,0 +1,22 @@
+Package: openssl
+Version: 3.5.5-1ubuntu3.8
+
+Package: openssl
+Version: 3.5.5-1ubuntu3
+
+Package: openssh-server
+Source: openssh
+Version: 1:10.2p1-2ubuntu3.8
+
+Package: openssh-server
+Source: openssh
+Version: 1:10.2p1-2ubuntu3
+
+Package: libc6
+Source: glibc
+Version: 2.43-2ubuntu2.8
+
+Package: libc6
+Source: glibc
+Version: 2.43-2ubuntu2
+

@@ -147,7 +147,7 @@
       {
         "kind": "reboot",
         "control": "",
-        "detail": "Can't tell if reboot pending",
+        "detail": "Pending reboot status unknown",
         "established": false
       }
     ]
@@ -157,6 +157,7 @@
     "found": "none",
     "values": {
       "backupPath": "/var/backups/hardn",
+      "checkCVEs": false,
       "checkReleases": false,
       "confirmTimeout": "3m",
       "dryRun": false,

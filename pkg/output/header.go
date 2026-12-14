@@ -37,8 +37,9 @@ type HeaderView struct {
 // blocks. version is hardn's, shown as given ("v0.4.0"). A fact the probe
 // did not establish is empty, which the components show as "Unknown", and
 // the zero Header establishes none. The host block's reboot line is the
-// risk level's reboot factor (rebootLine): the pending reboot's one place
-// on the main menu. It is pure.
+// risk level's reboot factor (rebootLine): a pending reboot's one place on
+// the main menu; one not established for a lasting cause is the main
+// menu's warning instead (RebootAlertOf). It is pure.
 func HeaderViewOf(version string, h header.Header) HeaderView {
 	v := HeaderView{
 		Header:  component.Header{Version: version, URL: SiteURL},
@@ -52,12 +53,15 @@ func HeaderViewOf(version string, h header.Header) HeaderView {
 	return v
 }
 
-// rebootLine is the host block's reboot line for r, by the rule the risk
+// rebootLine is the host block's reboot state for r, by the rule the risk
 // level counts the reboot by (risk.RebootFactor), so that the line and
-// the cost cannot disagree: "Reboot pending" for a pending reboot, "Can't
-// tell if reboot pending" for one not established (inside a container of
-// a distribution the reboot check reads, none: the kernel is the host's),
-// and no line when none is pending (the maintainer, 2026-10-21).
+// the cost cannot disagree: RebootPending, the "Reboot pending" line, for
+// a pending reboot (the maintainer, 2026-10-21); RebootUnknown for one not
+// established for a lasting cause, which the host block draws no line for,
+// the main menu's warning saying it (RebootAlertOf; the maintainer,
+// 2026-12-14); RebootNone when none is pending, for a passing unknown, and
+// inside a container of a distribution the reboot check reads, where the
+// kernel is the host's.
 func rebootLine(r header.Reboot) component.RebootLine {
 	f, ok := risk.RebootFactor(r)
 	switch {

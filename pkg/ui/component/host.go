@@ -2,25 +2,22 @@ package component
 
 import "github.com/abbott/hardn/pkg/ui/theme"
 
-// RebootLine is the host block's pending-reboot line: none, a reboot
+// RebootLine is the host block's pending-reboot state: none, a reboot
 // pending, or whether one is pending not established. The status model
 // decides it by the rule its risk level counts the reboot by
-// (pkg/engine/risk RebootFactor).
+// (pkg/engine/risk RebootFactor). Only a pending reboot draws a line.
 type RebootLine int
 
-// The reboot lines. The zero value is RebootNone: no line.
+// The reboot states. The zero value is RebootNone: no line.
 const (
 	RebootNone    RebootLine = iota
 	RebootPending            // "~ Reboot pending", in status.warn
-	RebootUnknown            // "~ Can't tell if reboot pending", in text.muted
+	RebootUnknown            // no line (the maintainer, 2026-12-14)
 )
 
-// The reboot lines' words (the maintainer, 2026-10-21; P-21 for the line,
+// The reboot line's words (the maintainer, 2026-10-21; P-21 for the line,
 // P-04 for the finding).
-const (
-	rebootPending = "Reboot pending"
-	rebootUnknown = "Can't tell if reboot pending"
-)
+const rebootPending = "Reboot pending"
 
 // HostBlock identifies the host: the hostname badge at theme.Indent, the
 // primary address beside it at theme.ValueCol, the uptime under that and,
@@ -45,12 +42,13 @@ type HostBlock struct {
 	Uptime string
 	// Reboot adds the reboot line, the pending reboot's only place on the
 	// main menu (it has no status row): "Reboot pending", in status.warn
-	// (Host.Reboot), or "Can't tell if reboot pending", in text.muted
-	// (Host.Unknown), after LineMark and LineIndent cells in from the
+	// (Host.Reboot), after LineMark and LineIndent cells in from the
 	// value, as the lines under the status rows are (the maintainer,
 	// 2026-10-21; the mark and indent, 2026-11-15). P-04 places the
 	// flag next to the uptime, which a long uptime leaves no room for
-	// beside the label, so it goes under it.
+	// beside the label, so it goes under it. A reboot state not
+	// established (RebootUnknown) draws no line (the maintainer,
+	// 2026-12-14).
 	Reboot RebootLine
 }
 
@@ -65,11 +63,8 @@ func (vm HostBlock) Render(c Ctx) string {
 		c.known(vm.Address, t.Address, t.Unknown),
 		c.known(vm.Uptime, t.Uptime, t.Unknown),
 	}
-	switch b := LineMark + " "; vm.Reboot {
-	case RebootPending:
-		values = append(values, line{gap(LineIndent), {b + rebootPending, t.Reboot}})
-	case RebootUnknown:
-		values = append(values, line{gap(LineIndent), {b + rebootUnknown, t.Unknown}})
+	if vm.Reboot == RebootPending {
+		values = append(values, line{gap(LineIndent), {LineMark + " " + rebootPending, t.Reboot}})
 	}
 	return c.columns(label, values...)
 }

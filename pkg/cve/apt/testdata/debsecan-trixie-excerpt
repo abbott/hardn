@@ -1,0 +1,27 @@
+VERSION 1
+CVE-2000-0992,,
+CVE-2014-0998,,
+CVE-2025-15281,,
+CVE-2025-61984,,
+CVE-2026-110875,,
+CVE-2026-33894,,
+CVE-2026-3497,,
+CVE-2026-95838,,
+TEMP-1138849-FDBA9E,,
+
+openssh,3,S  F,1:10.1p1-1,1:10.0p1-7+deb13u1 1:10.0p1-7+deb13u2 1:10.0p1-7+deb13u3 1:10.0p1-7+deb13u4 1:8.4p1-5+deb11u7 1:9.2p1-2+deb12u10 1:9.2p1-2+deb12u8 1:9.2p1-2+deb12u9
+openssh,6,S  F,1:10.2p1-6,1:10.0p1-7+deb13u2 1:10.0p1-7+deb13u3 1:10.0p1-7+deb13u4 1:8.4p1-5+deb11u6 1:8.4p1-5+deb11u7 1:9.2p1-2+deb12u10 1:9.2p1-2+deb12u9
+openssh,0,SL  ,1:3.9p1-1,
+glibc,2,S  F,2.42-11,2.31-13+deb11u14 2.36-9+deb12u14 2.36-9+deb12u15 2.41-12+deb13u2 2.41-12+deb13u3 2.41-12+deb13u4 2.41-12+deb13u5 2.41-12+deb13u6
+containerd,7,S  F,,1.7.24~ds1-6+deb13u2
+mistral,8,S ?F,,20.0.0-2+deb13u1
+kfreebsd-11,1,    ,,11.0~svn284956-1
+adplug,4,S   ,undetermined,
+-node-node-forge,5,S   ,,
+
+-node-node-forge,
+7zip,7zip 7zip 7zip-standalone 7zip-standalone
+abc2ps,
+containerd,containerd containerd golang-github-containerd-containerd-dev golang-github-containerd-containerd-dev
+glibc,glibc-doc glibc-doc glibc-source glibc-source libc-bin libc-bin libc-dev-bin libc-dev-bin libc-devtools libc-devtools libc-l10n libc-l10n libc6 libc6 libc6-amd64 libc6-dbg libc6-dbg libc6-dev libc6-dev libc6-dev-amd64 libc6-dev-i386 libc6-dev-mips32 libc6-dev-mipsn32 libc6-dev-s390 libc6-dev-x32 libc6-i386 libc6-mips32 libc6-mipsn32 libc6-s390 libc6-x32 locales locales locales-all locales-all nscd nscd
+openssh,openssh-client openssh-client openssh-client-gssapi openssh-client-gssapi openssh-server openssh-server openssh-server-gssapi openssh-server-gssapi openssh-sftp-server openssh-sftp-server openssh-tests openssh-tests ssh ssh ssh-askpass-gnome ssh-askpass-gnome

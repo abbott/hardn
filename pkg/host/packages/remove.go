@@ -30,8 +30,8 @@ func removeCommands(name string) (remove, simulate, undo []string, err error) {
 	if err != nil {
 		return nil, nil, nil, err
 	}
-	return []string{"dnf", "remove", "-y", "--noautoremove", dnfNoWait, name},
-		[]string{"dnf", "remove", "--assumeno", "--noautoremove", dnfNoWait, name}, install, nil
+	return []string{"dnf", "remove", "-y", "--noautoremove", DnfNoWait, name},
+		[]string{"dnf", "remove", "--assumeno", "--noautoremove", DnfNoWait, name}, install, nil
 }
 
 // PlanRemove plans removing name, through dnf alone (fs.ErrInvalid for
@@ -52,7 +52,7 @@ func PlanRemove(ctx context.Context, sys host.System, t Tool, name string) (Remo
 	case tri == detect.No:
 		return Removal{Name: name}, nil
 	}
-	res, err := sys.Run(ctx, simulate[0], simulate[1:]...)
+	res, err := RunLocked(ctx, ctx, sys, simulate)
 	if err != nil && !aborted(res, err) {
 		var exit *host.ExitError
 		if errors.As(err, &exit) && exit.ExitCode == 200 {
@@ -99,7 +99,8 @@ func dnfRemovals(out []byte) (removes, refused []string) {
 
 // ExecuteRemove runs r, under its own bound as Execute does, then reads
 // Installed: anything but No is ErrVerify. An empty r, or one that is not
-// what PlanRemove makes (fs.ErrInvalid), runs nothing.
+// what PlanRemove makes (fs.ErrInvalid), runs nothing. The removal counts
+// as a package change once it has run (RunChange).
 func ExecuteRemove(ctx context.Context, sys host.System, r Removal) error {
 	if r.Empty() {
 		return nil
@@ -115,7 +116,7 @@ func ExecuteRemove(ctx context.Context, sys host.System, r Removal) error {
 		return fmt.Errorf("packages: %w", err)
 	}
 	rctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), InstallTimeout)
-	_, err = sys.Run(rctx, r.Argv[0], r.Argv[1:]...)
+	_, err = RunChange(ctx, rctx, sys, r.Argv)
 	cancel()
 	if err != nil {
 		return fmt.Errorf("packages: %w", err)

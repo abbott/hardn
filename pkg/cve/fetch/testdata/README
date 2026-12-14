@@ -1,0 +1,14 @@
+Trimmed excerpts of the vendors' files, fetched on 2026-12-13 from the
+controller (no host: these are the vendors' files, not a host's).
+
+secdb-last-update
+    https://secdb.alpinelinux.org/last-update, whole (11 bytes).
+
+secdb-v3.23-main.json
+    https://secdb.alpinelinux.org/v3.23/main.json, its top-level keys as
+    served and its first 3 packages of 286, re-encoded without spaces.
+
+debsecan-trixie-head.zlib
+    https://security-tracker.debian.org/tracker/debsecan/release/1/trixie,
+    decompressed, its first 12 lines ("VERSION 1" and 11 CVE lines),
+    compressed again with zlib.

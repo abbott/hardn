@@ -1,0 +1,214 @@
+Package: openssl
+Priority: important
+Section: utils
+Installed-Size: 2053
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 3.0.2-0ubuntu1.31
+Suggests: ca-certificates
+Depends: libc6 (>= 2.34), libssl3 (>= 3.0.2-0ubuntu1.2)
+Filename: pool/main/o/openssl/openssl_3.0.2-0ubuntu1.31_amd64.deb
+Size: 1184756
+MD5sum: 936f863177048234e2621e6ffaf8ed77
+SHA1: a20c5d375fcd93ca51ba29b71337d734e9886b55
+SHA256: a833058740a12e395c710be0f04a208149829eebcff5505455001880701a4eac
+SHA512: 44b948d94d254863a522400c1f8d1ca71472b76ce554a825fc4653eab6f64c3363e8f0dfac990d63d4443a3fc957e67b120e0031642124bf8a42f9682923252b
+Homepage: https://www.openssl.org/
+Description-en: Secure Sockets Layer toolkit - cryptographic utility
+ This package is part of the OpenSSL project's implementation of the SSL
+ and TLS cryptographic protocols for secure communication over the
+ Internet.
+ .
+ It contains the general-purpose command line binary /usr/bin/openssl,
+ useful for cryptographic operations such as:
+ * creating RSA, DH, and DSA key parameters;
+ * creating X.509 certificates, CSRs, and CRLs;
+ * calculating message digests;
+ * encrypting and decrypting with ciphers;
+ * testing SSL/TLS clients and servers;
+ * handling S/MIME signed or encrypted mail.
+Description-md5: 1f6f070f1d0a8f3ed379c44218ff7bbf
+Multi-Arch: foreign
+Original-Maintainer: Debian OpenSSL Team <pkg-openssl-devel@alioth-lists.debian.net>
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Task: minimal, server-minimal
+
+Package: openssl
+Architecture: amd64
+Version: 3.0.2-0ubuntu1
+Multi-Arch: foreign
+Priority: important
+Section: utils
+Origin: Ubuntu
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Original-Maintainer: Debian OpenSSL Team <pkg-openssl-devel@alioth-lists.debian.net>
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Installed-Size: 2049
+Depends: libc6 (>= 2.34), libssl3 (>= 3.0.0~~alpha1)
+Suggests: ca-certificates
+Filename: pool/main/o/openssl/openssl_3.0.2-0ubuntu1_amd64.deb
+Size: 1186012
+MD5sum: f202e5956de18501ac667830596ce332
+SHA1: a210f91721eaaecf0dcf9de24ff869361e54cc70
+SHA256: ade3df4e82f3e13b6f0248d06d0652646c39f4dbb97b2cf470d04fbec30acb2a
+SHA512: 109cf3a597e59a154cdb258e5689925b60c3cdb87e37b41a26745b28244decab1a9cc28cff956c567a2c373729133ca2b433fed2d21dcc3260801b1a5fe292e7
+Homepage: https://www.openssl.org/
+Description-en: Secure Sockets Layer toolkit - cryptographic utility
+ This package is part of the OpenSSL project's implementation of the SSL
+ and TLS cryptographic protocols for secure communication over the
+ Internet.
+ .
+ It contains the general-purpose command line binary /usr/bin/openssl,
+ useful for cryptographic operations such as:
+  * creating RSA, DH, and DSA key parameters;
+  * creating X.509 certificates, CSRs, and CRLs;
+  * calculating message digests;
+  * encrypting and decrypting with ciphers;
+  * testing SSL/TLS clients and servers;
+  * handling S/MIME signed or encrypted mail.
+Description-md5: 9b6de2bb6e1d9016aeb0f00bcf6617bd
+Task: minimal, server-minimal
+
+Package: bash
+Priority: required
+Section: shells
+Installed-Size: 1864
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 5.1-6ubuntu1.1
+Recommends: bash-completion (>= 20060301-0)
+Replaces: bash-completion (<< 20060301-0), bash-doc (<= 2.05-1)
+Suggests: bash-doc
+Depends: base-files (>= 2.1.12), debianutils (>= 2.15)
+Conflicts: bash-completion (<< 20060301-0)
+Pre-Depends: libc6 (>= 2.34), libtinfo6 (>= 6)
+Essential: yes
+Filename: pool/main/b/bash/bash_5.1-6ubuntu1.1_amd64.deb
+Size: 768646
+MD5sum: 839255d7d981045fa5d2ae75aec96185
+SHA1: 429c43bad88f1efe895e3ee581a0cbb913a44b41
+SHA256: ada09ec56baa774af85b01ab8aad32f10ce82aeccbd2889110db318d46e26914
+SHA512: 4f3b4481a27fb7d76aabf58a4bb7571363886739cccbf4fa4b8b4a3f7aabb84fc608bb02194fd1f892e213d4650c89455626688b5e58969eb5e6ae9c7dfa9c54
+Homepage: http://tiswww.case.edu/php/chet/bash/bashtop.html
+Description-en: GNU Bourne Again SHell
+ Bash is an sh-compatible command language interpreter that executes
+ commands read from the standard input or from a file.  Bash also
+ incorporates useful features from the Korn and C shells (ksh and csh).
+ .
+ Bash is ultimately intended to be a conformant implementation of the
+ IEEE POSIX Shell and Tools specification (IEEE Working Group 1003.2).
+ .
+ The Programmable Completion Code, by Ian Macdonald, is now found in
+ the bash-completion package.
+Description-md5: 3522aa7b4374048d6450e348a5bb45d9
+Multi-Arch: foreign
+Original-Maintainer: Matthias Klose <doko@debian.org>
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Task: minimal
+
+Package: bash
+Architecture: amd64
+Version: 5.1-6ubuntu1
+Multi-Arch: foreign
+Priority: required
+Essential: yes
+Section: shells
+Origin: Ubuntu
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Original-Maintainer: Matthias Klose <doko@debian.org>
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Installed-Size: 1864
+Pre-Depends: libc6 (>= 2.34), libtinfo6 (>= 6)
+Depends: base-files (>= 2.1.12), debianutils (>= 2.15)
+Recommends: bash-completion (>= 20060301-0)
+Suggests: bash-doc
+Conflicts: bash-completion (<< 20060301-0)
+Replaces: bash-completion (<< 20060301-0), bash-doc (<= 2.05-1)
+Filename: pool/main/b/bash/bash_5.1-6ubuntu1_amd64.deb
+Size: 768660
+MD5sum: 11adc5970b295d29ff2a206bcef6224f
+SHA1: 69b0696ad1f101d2ec4c599c279e9524c4b744c9
+SHA256: 543fc0be88d2cf33ada88fe0cf82e1ec3fdcdd56e411dd2958eb3ef6e1a3d2fa
+SHA512: 89af38fe631eb29e89b8659aca7fa2b26e4a88c907ee1b759f336cc8e0a6d56562380651f210b1ed480bd727d21dfb9b9de9e839310cecdc619d7362cac607b4
+Homepage: http://tiswww.case.edu/php/chet/bash/bashtop.html
+Description-en: GNU Bourne Again SHell
+ Bash is an sh-compatible command language interpreter that executes
+ commands read from the standard input or from a file.  Bash also
+ incorporates useful features from the Korn and C shells (ksh and csh).
+ .
+ Bash is ultimately intended to be a conformant implementation of the
+ IEEE POSIX Shell and Tools specification (IEEE Working Group 1003.2).
+ .
+ The Programmable Completion Code, by Ian Macdonald, is now found in
+ the bash-completion package.
+Description-md5: 3522aa7b4374048d6450e348a5bb45d9
+Task: minimal
+
+Package: libc6
+Source: glibc
+Priority: required
+Section: libs
+Installed-Size: 13596
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 2.35-0ubuntu3.19
+Recommends: libidn2-0 (>= 2.0.5~), libnss-nis, libnss-nisplus
+Replaces: libc6-amd64
+Suggests: glibc-doc, debconf | debconf-2.0, locales
+Depends: libgcc-s1, libcrypt1 (>= 1:4.4.10-10ubuntu4)
+Breaks: busybox (<< 1.30.1-6), fakeroot (<< 1.25.3-1.1ubuntu2~), hurd (<< 1:0.9.git20170910-1), ioquake3 (<< 1.36+u20200211.f2c61c1~dfsg-2~), iraf-fitsutil (<< 2018.07.06-4), libgegl-0.4-0 (<< 0.4.18), libtirpc1 (<< 0.2.3), locales (<< 2.35), locales-all (<< 2.35), macs (<< 2.2.7.1-3~), nocache (<< 1.1-1~), nscd (<< 2.35), openarena (<< 0.8.8+dfsg-4~), openssh-server (<< 1:8.2p1-4), r-cran-later (<< 0.7.5+dfsg-2), wcc (<< 0.0.2+dfsg-3)
+Filename: pool/main/g/glibc/libc6_2.35-0ubuntu3.19_amd64.deb
+Size: 3234982
+MD5sum: 1118bd049a8dfa81dcfbf1c6a8784189
+SHA1: 95a9a4cc21b42b21e871d7c2cbe559f89da8603c
+SHA256: 9ee418dd0a499842f5b59f9698c49ed7a94e2e10b0ca6110563a6ab7a0f9e44a
+SHA512: e8129a42769c4af720123acb5372c306e7eaf83bd540c45f0f104108cbf65e961f69f1a2bb8463328e976f3a296a95e78f02b5f8143a20c0f5dc8b41947e5ecd
+Homepage: https://www.gnu.org/software/libc/libc.html
+Description-en: GNU C Library: Shared libraries
+ Contains the standard libraries that are used by nearly all programs on
+ the system. This package includes shared versions of the standard C library
+ and the standard math library, as well as many others.
+Description-md5: fc3001b0b90a1c8e6690b283a619d57f
+Multi-Arch: same
+Original-Maintainer: GNU Libc Maintainers <debian-glibc@lists.debian.org>
+Original-Vcs-Browser: https://salsa.debian.org/glibc-team/glibc
+Original-Vcs-Git: https://salsa.debian.org/glibc-team/glibc.git
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Task: minimal, server-minimal
+
+Package: libc6
+Architecture: amd64
+Version: 2.35-0ubuntu3
+Multi-Arch: same
+Priority: required
+Section: libs
+Source: glibc
+Origin: Ubuntu
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Original-Maintainer: GNU Libc Maintainers <debian-glibc@lists.debian.org>
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Installed-Size: 13592
+Depends: libgcc-s1, libcrypt1 (>= 1:4.4.10-10ubuntu4)
+Recommends: libidn2-0 (>= 2.0.5~), libnss-nis, libnss-nisplus
+Suggests: glibc-doc, debconf | debconf-2.0, locales
+Breaks: busybox (<< 1.30.1-6), fakeroot (<< 1.25.3-1.1ubuntu2~), hurd (<< 1:0.9.git20170910-1), ioquake3 (<< 1.36+u20200211.f2c61c1~dfsg-2~), iraf-fitsutil (<< 2018.07.06-4), libgegl-0.4-0 (<< 0.4.18), libtirpc1 (<< 0.2.3), locales (<< 2.35), locales-all (<< 2.35), macs (<< 2.2.7.1-3~), nocache (<< 1.1-1~), nscd (<< 2.35), openarena (<< 0.8.8+dfsg-4~), openssh-server (<< 1:8.2p1-4), r-cran-later (<< 0.7.5+dfsg-2), wcc (<< 0.0.2+dfsg-3)
+Replaces: libc6-amd64
+Filename: pool/main/g/glibc/libc6_2.35-0ubuntu3_amd64.deb
+Size: 3235142
+MD5sum: a5195b20efd4841287f8c6c955af72ca
+SHA1: acb061472bf9d12b2ebb1237ace2bc28843e33c9
+SHA256: ea9a27e0ebdd0cfc9c750d94f8074f3a35d1f97dcc77ae04c370fb498a6b6db2
+SHA512: 7f129f7f0bf22e542e47e125b1b1b852c9078e2e5f151210e307ac53b96b2c7708178ee6bdce3494bc39de2269949773e71cd7dd61f67bb3dc3c0d372e56ffae
+Homepage: https://www.gnu.org/software/libc/libc.html
+Description-en: GNU C Library: Shared libraries
+ Contains the standard libraries that are used by nearly all programs on
+ the system. This package includes shared versions of the standard C library
+ and the standard math library, as well as many others.
+Description-md5: fc3001b0b90a1c8e6690b283a619d57f
+Task: minimal, server-minimal
+Original-Vcs-Browser: https://salsa.debian.org/glibc-team/glibc
+Original-Vcs-Git: https://salsa.debian.org/glibc-team/glibc.git
+

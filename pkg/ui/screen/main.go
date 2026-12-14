@@ -70,9 +70,30 @@ const CompactMainMenu = false
 // theme.PromptGap blank lines. An empty StatusList is left out with its
 // gap. Info, a second group of rows which Figma does not draw (DNS, NTP
 // and Syslog, each only with a problem), follows the StatusList after a
-// blank line, and is left out with its gap when it has no row. An Alert, which Figma does not draw, stands between the StatusList
-// and the Divider, in the compact form after the rows: three lines and a
-// gap more. From theme.StackBelow columns up Figma's content, seven rows,
+// blank line, and is left out with its gap when it has no row. Four
+// callouts, which Figma does not draw, stand between the StatusList and
+// the Divider, in the compact form after the rows, each its own,
+// theme.SectionGap blank lines between: Alert, then Fixes (FixesAlert),
+// then Reboot (RebootAlert), then Notice (EndOfSupport), each left out
+// when nil. Alert and Fixes take three lines and a gap more, Notice, which
+// has no route, two; Reboot three with its route, else two:
+//
+//	# Warning: CVE-2026-123158
+//	# Upgrade openssh.
+//	# Select option: 2) SSH
+//
+//	# Warning: 12 CVEs fixed by updates
+//	# Install updates.
+//	# Select option: 5) Auto Updates
+//
+//	# Warning: Pending reboot status unknown
+//	# Install dnf-plugins-core.
+//	# Select option: 5) Auto Updates
+//
+//	# Warning: Alpine 3.22 support ends 2027-05-01
+//	# Upgrade to Alpine 3.24.
+//
+// From theme.StackBelow columns up Figma's content, seven rows,
 // takes 35 lines; a host's six take 34 since 2026-11-15 (one SSH row,
 // Kernel, no DNS), with each line under a row one more; below that width the rows stack (DEV-021), and at 60 columns
 // Figma's content takes 57. The main menu takes this form at every height
@@ -150,6 +171,14 @@ type MainMenu struct {
 	// Alert is a fact the main menu raises between the status rows and the
 	// Divider, nil for none (Alert).
 	Alert *Alert
+	// Fixes is the CVE check's warning, CVEs fixed by available updates
+	// (FixesAlert), drawn as Alert is, after it and before Notice; nil for
+	// none.
+	Fixes *Alert
+	// Reboot is the warning of a pending reboot not read for a lasting
+	// cause (RebootAlert), drawn as Alert is, after Fixes and before
+	// Notice; nil for none.
+	Reboot *Alert
 	// Notice is a second fact, the release's end of support
 	// (EndOfSupport), drawn as Alert is, after it, nil for none.
 	Notice *Alert
@@ -223,16 +252,18 @@ func (vm MainMenu) above(c component.Ctx, short bool) string {
 
 // blocks renders the blocks above the menu heading, which the status
 // model fills: the full form's Header, ContextBar, HostBlock,
-// RiskSummary, StatusList, Info, the Journal's notices, Alert, Notice and
-// Divider, or, when short is set, the compact form's ContextBar, HostBlock,
-// the RiskSummary and StatusList as one group, Info, the Journal's notices,
-// the Alert and the Notice. The Alert's route is vm.Menu's item.
+// RiskSummary, StatusList, Info, the Journal's notices, Alert, Fixes,
+// Reboot, Notice and Divider, or, when short is set, the compact form's
+// ContextBar, HostBlock, the RiskSummary and StatusList as one group,
+// Info, the Journal's notices, the Alert, Fixes, Reboot and the Notice.
+// The Alert's route is vm.Menu's item.
 func (vm MainMenu) blocks(c component.Ctx, short bool) []string {
 	var facts []string
 	for _, j := range vm.Journal {
 		facts = append(facts, j.render(c, vm.Menu))
 	}
-	facts = append(facts, vm.Alert.render(c, vm.Menu), vm.Notice.render(c, vm.Menu))
+	facts = append(facts, vm.Alert.render(c, vm.Menu), vm.Fixes.render(c, vm.Menu),
+		vm.Reboot.render(c, vm.Menu), vm.Notice.render(c, vm.Menu))
 	if short {
 		return append([]string{vm.Context.Render(c), vm.Host.Render(c), stack(vm.Risk.Render(c), vm.Status.Render(c)), vm.Info.Render(c)}, facts...)
 	}
@@ -342,12 +373,21 @@ const CVEUnfixed = "CVE-2026-123158"
 // left out. SSH Login's screen raises the same alert with no fix, its
 // route to Upgrade openssh (SubMenu.Alert).
 //
-// The main menu draws two, each its own callout, SectionGap blank lines
-// between: Alert, then Notice (EndOfSupport), which has no route:
+// The main menu draws four, each its own callout, SectionGap blank lines
+// between: Alert, then Fixes (FixesAlert), routed to Auto Updates, then
+// Reboot (RebootAlert), then Notice (EndOfSupport), which has no route
+// (Reboot here as for a distribution with no reboot check):
 //
 //	# Warning: CVE-2026-123158
 //	# Upgrade openssh.
 //	# Select option: 2) SSH
+//
+//	# Warning: 12 CVEs fixed by updates
+//	# Install updates.
+//	# Select option: 5) Auto Updates
+//
+//	# Warning: Pending reboot status unknown
+//	# Not supported on Arch Linux.
 //
 //	# Warning: Alpine 3.22 support ends 2027-05-01
 //	# Upgrade to Alpine 3.24.

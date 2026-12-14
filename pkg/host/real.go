@@ -108,7 +108,7 @@ func runCmd(cmd *exec.Cmd) (int, error) {
 // The Result is filled in on every return, and the run log gets an entry for
 // every call.
 func (r *Real) Run(ctx context.Context, name string, args ...string) (Result, error) {
-	return r.run(ctx, nil, name, args)
+	return r.run(ctx, runSpec{}, name, args)
 }
 
 // RunInput is Run with stdin as the command's standard input.
@@ -116,31 +116,69 @@ func (r *Real) RunInput(ctx context.Context, stdin []byte, name string, args ...
 	if stdin == nil {
 		stdin = []byte{}
 	}
-	return r.run(ctx, stdin, name, args)
+	return r.run(ctx, runSpec{stdin: stdin}, name, args)
 }
 
-func (r *Real) run(ctx context.Context, stdin []byte, name string, args []string) (Result, error) {
+var _ QuietRunner = (*Real)(nil)
+
+// RunQuiet is Run with its output logged as byte counts and capped; see
+// QuietRunner. Past the cap, the context the command runs under is cancelled,
+// so it is killed as a done ctx kills it (Run), and what it writes after
+// fails with EPIPE, or ends it with SIGPIPE, as os/exec closes the pipe.
+func (r *Real) RunQuiet(ctx context.Context, maxOutput int, name string, args ...string) (Result, error) {
+	return r.run(ctx, runSpec{quiet: true, maxOutput: maxOutput}, name, args)
+}
+
+// runSpec is what a run is given beyond its argv.
+type runSpec struct {
+	stdin     []byte // nil: stdin empty, and no stdin line in the run log
+	quiet     bool   // RunQuiet: output logged as byte counts, and capped
+	maxOutput int    // RunQuiet's cap on stdout and stderr together
+}
+
+func (r *Real) run(ctx context.Context, spec runSpec, name string, args []string) (Result, error) {
 	argv := append([]string{name}, args...)
 	res := Result{Argv: argv, ExitCode: -1}
 	stdinLen := -1
-	if stdin != nil {
-		stdinLen = len(stdin)
+	if spec.stdin != nil {
+		stdinLen = len(spec.stdin)
 	}
 	id := r.log.Begin(argv, stdinLen)
-	err := r.start(ctx, &res, stdin, name, args)
-	r.log.End(id, res, err)
+	started, err := r.start(ctx, &res, spec, name, args)
+	switch {
+	case spec.quiet && !started:
+		r.log.EndNotStarted(id, err)
+	case spec.quiet:
+		r.log.EndQuiet(id, res, err)
+	default:
+		r.log.End(id, res, err)
+	}
 	return res, err
 }
 
-func (r *Real) start(ctx context.Context, res *Result, stdin []byte, name string, args []string) error {
+// start runs the command, and reports whether it got as far as handing it to
+// the exec seam: false when it was refused before (ctx done, a bad cap, not
+// found), and so has no output to count.
+func (r *Real) start(ctx context.Context, res *Result, spec runSpec, name string, args []string) (bool, error) {
 	if err := ctx.Err(); err != nil {
-		return fmt.Errorf("host: run %s: %w", FormatArgv(res.Argv), err)
+		return false, fmt.Errorf("host: run %s: %w", FormatArgv(res.Argv), err)
+	}
+	if spec.quiet && spec.maxOutput <= 0 {
+		return false, fmt.Errorf("host: run %s: output cap %d: %w", FormatArgv(res.Argv), spec.maxOutput, fs.ErrInvalid)
 	}
 	path, err := r.resolve(name)
 	if err != nil {
-		return err
+		return false, err
 	}
-	cmd := exec.CommandContext(ctx, path, args...)
+	runCtx := ctx
+	var limit *outputCap
+	if spec.quiet {
+		var cancel context.CancelFunc
+		runCtx, cancel = context.WithCancel(ctx)
+		defer cancel()
+		limit = &outputCap{left: spec.maxOutput, cancel: cancel}
+	}
+	cmd := exec.CommandContext(runCtx, path, args...)
 	cmd.Args[0] = name // as exec.Command sets it; busybox applets dispatch on it
 	cmd.Env = append([]string(nil), commandEnv...)
 	cmd.Dir = "/"
@@ -148,20 +186,66 @@ func (r *Real) start(ctx context.Context, res *Result, stdin []byte, name string
 	if inOwnSession() {
 		cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
 	}
-	if stdin != nil {
-		cmd.Stdin = bytes.NewReader(stdin)
+	if spec.stdin != nil {
+		cmd.Stdin = bytes.NewReader(spec.stdin)
 	}
 	var stdout, stderr bytes.Buffer
 	combined := &lockedBuffer{}
-	cmd.Stdout = multiWriter{&stdout, combined}
-	cmd.Stderr = multiWriter{&stderr, combined}
+	cmd.Stdout = multiWriter{&stdout, combined, limit}
+	cmd.Stderr = multiWriter{&stderr, combined, limit}
 
 	code, runErr := r.exec(cmd)
 
 	res.Stdout, res.Stderr, res.Combined = stdout.Bytes(), stderr.Bytes(), combined.Bytes()
 	res.ExitCode = code
 	res.Tail = TailLines(res.Combined, r.tail)
-	return runOutcome(ctx, res, code, runErr)
+	if limit.passed() {
+		// Whatever the exit: the output is cut, so never whole.
+		return true, fmt.Errorf("host: run %s: cap %d bytes: %w", FormatArgv(res.Argv), spec.maxOutput, ErrOutputLimit)
+	}
+	return true, runOutcome(ctx, res, code, runErr)
+}
+
+// outputCap is RunQuiet's cap on what stdout and stderr hold together. The
+// first write past it keeps what fits, cancels the command's context, and
+// fails, which ends os/exec's copy from that pipe; every later one keeps
+// nothing. A nil outputCap takes everything.
+type outputCap struct {
+	mu     sync.Mutex
+	left   int
+	over   bool
+	cancel context.CancelFunc
+}
+
+// take returns the part of p that fits, and ErrOutputLimit when that is not
+// all of p.
+func (c *outputCap) take(p []byte) ([]byte, error) {
+	if c == nil {
+		return p, nil
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if len(p) <= c.left {
+		c.left -= len(p)
+		return p, nil
+	}
+	p = p[:c.left]
+	c.left = 0
+	if !c.over {
+		c.over = true
+		c.cancel()
+	}
+	return p, ErrOutputLimit
+}
+
+// passed reports whether a write went past the cap.
+func (c *outputCap) passed() bool {
+	if c == nil {
+		return false
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.over
 }
 
 // runOutcome is what a command that was started returns: nil, or an
@@ -228,18 +312,24 @@ func (b *lockedBuffer) Bytes() []byte {
 	return b.buf.Bytes()
 }
 
-// multiWriter writes p to its own buffer, then to the combined one. Stdout
-// and stderr get different multiWriters, so os/exec gives each its own pipe
-// and copying goroutine: the combined buffer keeps each stream's order, but
-// not the exact order across them.
+// multiWriter writes p to its own buffer, then to the combined one, as much
+// of it as limit takes (RunQuiet; nil for the others). Stdout and stderr get
+// different multiWriters, so os/exec gives each its own pipe and copying
+// goroutine: the combined buffer keeps each stream's order, but not the exact
+// order across them.
 type multiWriter struct {
 	own      *bytes.Buffer
 	combined *lockedBuffer
+	limit    *outputCap
 }
 
 func (w multiWriter) Write(p []byte) (int, error) {
-	w.own.Write(p)
-	return w.combined.Write(p)
+	q, err := w.limit.take(p)
+	w.own.Write(q)
+	if _, werr := w.combined.Write(q); werr != nil {
+		return 0, werr
+	}
+	return len(q), err
 }
 
 // ReadFile is os.ReadFile.

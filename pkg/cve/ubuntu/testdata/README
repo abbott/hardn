@@ -1,0 +1,40 @@
+Fixtures for pkg/cve/ubuntu. Excerpts of recorded data, never executed.
+
+resolute.xml
+  https://security-metadata.canonical.com/oval/com.ubuntu.resolute.pkg.oval.xml.bz2
+  as fetched on 2026-12-13 (generator timestamp 2026-12-11T11:32:04),
+  decompressed and cut by removing whole lines, nothing edited: the
+  generator; the inventory definition; the definitions of 7zip (a ~esm
+  fix), accountsservice, cfitsio (binary versions unlike the note), lxc
+  (a +esm fix, one criterion with no OR), znc (three groups of
+  binaries), tomcat11 cut to CVE-2026-41284 (listed twice, fixed at
+  11.0.27~us1-… and at 11.0.18-…~esm1 for the same binaries) and the
+  kernel linux-vmware cut to its first two CVEs and their one pair; and
+  the tests, objects, states and variables they name.
+
+resolute.xml.bz2
+  resolute.xml compressed: bzip2 -9 -k -c resolute.xml
+
+resolute.golden
+  render() of Parse(resolute.xml.bz2); go test -run TestParseGolden -update
+  rewrites it.
+
+linux-resolute.xml, linux-jammy.xml
+  https://security-metadata.canonical.com/oval/com.ubuntu.<series>.pkg.oval.xml.bz2
+  as fetched on 2026-12-13 (generator timestamps 2026-12-11T11:32:04 and
+  2026-12-11T12:07:01), decompressed and cut by removing whole lines,
+  nothing edited: the generator; the inventory definition; the kernel
+  linux cut to its first two CVEs and their first two pairs; and the
+  tests, objects, states and variables they name. With the status
+  excerpts of ../deb/testdata (ubuntu26-vm, ubu2204-test-123), the
+  recorded hosts' kernel split.
+
+over-cap.xml.bz2
+  Made, not recorded: an oval_definitions root whose generator holds
+  270336 elements "<x>" + 1017 "a" + "</x>", 276824183 bytes in all, over
+  fetch.MaxDecompressed (268435456); bzip2 -9.
+
+The "unfixed criterion" of oval_test.go is made too: "… is affected and
+needs fixing." is a form of Canonical's other OVAL files; neither pkg
+file fetched on 2026-12-13 (resolute, jammy) has a criterion of any form
+but "was vulnerable but has been fixed".

@@ -41,6 +41,14 @@ func TestCompareVersion(t *testing.T) {
 		{"10.6", "10.6a"},     // a letter after the components
 		{"10.6a", "10.6.1"},   // an extra component before a letter
 		{"10.6a", "10.6b"},
+		// A later component with a leading zero, digit by digit (apk
+		// version -t, pkg/cve/apk/testdata/apk-compare).
+		{"2.06", "2.5"},
+		{"2.06", "2.060"},
+		{"9.0.0056", "9.0.56"},
+		{"10.06.1", "10.6"},
+		{"10.6.0", "10.6.00"},
+		{"10.6_p", "10.6_p0"}, // a suffix with no number below one with 0
 	} {
 		if c, err := alpine.CompareVersion(tc.a, tc.b); c != -1 || err != nil {
 			t.Errorf("CompareVersion(%s, %s) = %d, %v; want -1", tc.a, tc.b, c, err)
@@ -54,7 +62,7 @@ func TestCompareVersion(t *testing.T) {
 			t.Errorf("CompareVersion(%s, %s) = %d, %v; want 0", v, v, c, err)
 		}
 	}
-	for _, v := range []string{"", "10", "10.6_p2-r", "10.6_x1", "10.6_p2~abc", "v10.6", "10.6-r1-r2", "10..6", "10.6p2", "10.6_p1a", "1.05"} {
+	for _, v := range []string{"", "10", "10.6_p2-r", "10.6_x1", "10.6_p2~abc", "v10.6", "10.6-r1-r2", "10..6", "10.6p2", "10.6_p1a"} {
 		if v == "10" { // one component is apk's grammar
 			if _, err := alpine.CompareVersion(v, "9"); err != nil {
 				t.Errorf("CompareVersion(10, 9): %v", err)

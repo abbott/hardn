@@ -95,6 +95,7 @@ var acts = map[string]string{
 	config.UsersKey: actsRunAll, config.RootLoginKey: actsRunAll, "enableUfwSshPolicy": actsRunAll,
 	"configureDns": actsRunAll, "kernel": actsRunAll, "enableAutoUpdates": actsRunAll,
 	"ntpServers": actsNTP, "syslogServers": actsSyslog, "sshPort": actsPort, "checkReleases": actsStart,
+	"checkCVEs": actsStart,
 }
 
 // toggles are the yes/no keys, each with its field of the configuration.
@@ -103,6 +104,7 @@ var toggles = map[string]func(*config.Config) *bool{
 	"configureDns":       func(c *config.Config) *bool { return &c.ConfigureDns },
 	"kernel":             func(c *config.Config) *bool { return &c.KernelSettings },
 	"checkReleases":      func(c *config.Config) *bool { return &c.CheckReleases },
+	"checkCVEs":          func(c *config.Config) *bool { return &c.CheckCVEs },
 	"enableAutoUpdates":  func(c *config.Config) *bool { return &c.EnableAutoUpdates },
 }
 

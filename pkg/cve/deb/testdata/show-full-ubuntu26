@@ -1,0 +1,174 @@
+Package: openssl
+Priority: important
+Section: utils
+Installed-Size: 2523
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 3.5.5-1ubuntu3.8
+Suggests: ca-certificates
+Depends: libc6 (>= 2.38), libssl3t64 (>= 3.5.0)
+Filename: pool/main/o/openssl/openssl_3.5.5-1ubuntu3.8_amd64.deb
+Size: 1242806
+MD5sum: 0f3560d43ebdb6216d21fc3cd00f2a0b
+SHA1: 054433e239e07e7688b41cf8fd605760400eda0d
+SHA256: 293344e1ab73c11a3851992e0e9fe96526c934fd877417ad6eb7dd90a4490edd
+SHA512: 6cc041f42ec12803cbbbb5fa2b9a0949f151e4e3a09685cb276fad458f28ad68a34688d7e3ba8958b232846bd655cda50d8bbe1e9a459fa5122d5c92f47cc6b6
+Homepage: https://openssl-library.org
+Description-en: Secure Sockets Layer toolkit - cryptographic utility
+ This package is part of the OpenSSL project's implementation of the SSL
+ and TLS cryptographic protocols for secure communication over the
+ Internet.
+ .
+ It contains the general-purpose command line binary /usr/bin/openssl,
+ useful for cryptographic operations such as:
+ * creating RSA, DH, and DSA key parameters;
+ * creating X.509 certificates, CSRs, and CRLs;
+ * calculating message digests;
+ * encrypting and decrypting with ciphers;
+ * testing SSL/TLS clients and servers;
+ * handling S/MIME signed or encrypted mail.
+Description-md5: 1f6f070f1d0a8f3ed379c44218ff7bbf
+Multi-Arch: foreign
+Original-Maintainer: Debian OpenSSL Team <pkg-openssl-devel@alioth-lists.debian.net>
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Task: cloud-minimal, minimal, server-minimal
+
+Package: openssl
+Priority: important
+Section: utils
+Installed-Size: 2523
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 3.5.5-1ubuntu3
+Suggests: ca-certificates
+Depends: libc6 (>= 2.38), libssl3t64 (>= 3.5.0)
+Filename: pool/main/o/openssl/openssl_3.5.5-1ubuntu3_amd64.deb
+Size: 1242868
+MD5sum: 6f907da2584919353ddb4c712ea21078
+SHA1: c7d220bbbb10993bef56001af8c87cf17a6f6339
+SHA256: 5fe36591ab13d2bd63197cfe6b06e3a9b1fb2bf97b3be67883bb3807fcc8fc32
+SHA512: c822318ca39aa964fe57eb7f0981b8583425bf2ae21ae46e731b8c43ae881af533f32d91daaba0dbbfa93e6b5f6d497f5b1a8c4fdc60ac7d7ebcee389631a3e3
+Homepage: https://openssl-library.org
+Description-en: Secure Sockets Layer toolkit - cryptographic utility
+ This package is part of the OpenSSL project's implementation of the SSL
+ and TLS cryptographic protocols for secure communication over the
+ Internet.
+ .
+ It contains the general-purpose command line binary /usr/bin/openssl,
+ useful for cryptographic operations such as:
+ * creating RSA, DH, and DSA key parameters;
+ * creating X.509 certificates, CSRs, and CRLs;
+ * calculating message digests;
+ * encrypting and decrypting with ciphers;
+ * testing SSL/TLS clients and servers;
+ * handling S/MIME signed or encrypted mail.
+Description-md5: 1f6f070f1d0a8f3ed379c44218ff7bbf
+Multi-Arch: foreign
+Original-Maintainer: Debian OpenSSL Team <pkg-openssl-devel@alioth-lists.debian.net>
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Task: cloud-minimal, minimal, server-minimal
+
+Package: bash
+Priority: required
+Section: shells
+Installed-Size: 2020
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 5.3-2ubuntu1
+Recommends: bash-completion
+Suggests: bash-doc
+Depends: base-files (>= 2.1.12), debianutils (>= 5.6-0.1)
+Pre-Depends: libc6 (>= 2.38), libtinfo6 (>= 6)
+Essential: yes
+Filename: pool/main/b/bash/bash_5.3-2ubuntu1_amd64.deb
+Size: 859874
+MD5sum: afc1a38e6df7a2272b708712827eb1a9
+SHA1: 6544da5bdbe57029b270535d115d0aa033ae3321
+SHA256: 82d4aba3490578089d399921bf6444ad848468a23f2cb37262625b28e3615a76
+SHA512: a36c3eb45112744eda764ba120137da8d3fc1bfc70636bb71154eb581e278b297f74d28549aef8bb00bf68c5079003b6bbf5ad5f359f3b8bdff910e5680993dd
+Homepage: http://tiswww.case.edu/php/chet/bash/bashtop.html
+Description-en: GNU Bourne Again SHell
+ Bash is an sh-compatible command language interpreter that executes
+ commands read from the standard input or from a file.  Bash also
+ incorporates useful features from the Korn and C shells (ksh and csh).
+ .
+ Bash is ultimately intended to be a conformant implementation of the
+ IEEE POSIX Shell and Tools specification (IEEE Working Group 1003.2).
+ .
+ The Programmable Completion Code, by Ian Macdonald, is now found in
+ the bash-completion package.
+Description-md5: 3522aa7b4374048d6450e348a5bb45d9
+Multi-Arch: foreign
+Original-Maintainer: Matthias Klose <doko@debian.org>
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Task: minimal
+
+Package: libc6
+Source: glibc
+Priority: required
+Section: libs
+Installed-Size: 5800
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 2.43-2ubuntu2.8
+Recommends: libidn2-0 (>= 2.0.5~)
+Replaces: libc6-amd64
+Suggests: glibc-doc, debconf | debconf-2.0, locales, libnss-nis, libnss-nisplus
+Depends: libgcc-s1, libc-gconv-modules-extra (= 2.43-2ubuntu2.8)
+Breaks: base-files (<< 13.3~), dhcpcd (<< 1:10.1.0-7~), libamdhip64-5 (<< 5.7.1-5+b1), libhiprtc-builtins5 (<< 5.7.1-5+b1), librccl1 (<< 5.4.3-3build1), libswupdate0.1 (<< 2024.12.1+dfsg-1+b3), locales (<< 2.43), locales-all (<< 2.43), lua-swupdate (<< 2024.12.1+dfsg-1+b3), nscd (<< 2.43), pd-scaf (<< 1:0.14.1+darcs20180201-6build5), postgresql-15-pllua (<< 1:2.0.12-4), postgresql-17-pllua (<< 1:2.0.12-3+b2), python3-mrgingham (<< 1.25-1), python3-onnxruntime (<< 1.20.1+dfsg-2~), sysvinit (<< 3.09-2~), sysvinit-core (<< 3.09-2~), uwsgi-plugin-pypy3 (<< 0.0.2+b1)
+Filename: pool/main/g/glibc/libc6_2.43-2ubuntu2.8_amd64.deb
+Size: 2104972
+MD5sum: ef775569852c09b68034e0e6f6a50589
+SHA1: be512b7fb60b6b0079b7ff1ed2770fe8eec9869d
+SHA256: 1e4e2e2194a5fb6261d733097117a9df7437211d14bbe05c573c1047ce2b549e
+SHA512: b26b7c73af796c11aa5ba37f9effa48497085047e7280bf7f05d23f478dbc2c121806b5061cb53af1da1f9896fe08983316e675bb847b720d27637556ff44a13
+Homepage: https://www.gnu.org/software/libc/libc.html
+Description-en: GNU C Library: Shared libraries
+ Contains the standard libraries that are used by nearly all programs on
+ the system. This package includes shared versions of the standard C library
+ and the standard math library, as well as many others.
+Description-md5: fc3001b0b90a1c8e6690b283a619d57f
+Original-Maintainer: GNU Libc Maintainers <debian-glibc@lists.debian.org>
+Multi-Arch: same
+Original-Vcs-Browser: https://salsa.debian.org/glibc-team/glibc
+Original-Vcs-Git: https://salsa.debian.org/glibc-team/glibc.git
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Task: cloud-minimal, minimal, server-minimal
+
+Package: libc6
+Source: glibc
+Priority: required
+Section: libs
+Installed-Size: 5793
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Version: 2.43-2ubuntu2
+Recommends: libidn2-0 (>= 2.0.5~)
+Replaces: libc6-amd64
+Suggests: glibc-doc, debconf | debconf-2.0, locales, libnss-nis, libnss-nisplus
+Depends: libgcc-s1, libc-gconv-modules-extra (= 2.43-2ubuntu2)
+Breaks: base-files (<< 13.3~), dhcpcd (<< 1:10.1.0-7~), libamdhip64-5 (<< 5.7.1-5+b1), libhiprtc-builtins5 (<< 5.7.1-5+b1), librccl1 (<< 5.4.3-3build1), libswupdate0.1 (<< 2024.12.1+dfsg-1+b3), locales (<< 2.43), locales-all (<< 2.43), lua-swupdate (<< 2024.12.1+dfsg-1+b3), nscd (<< 2.43), pd-scaf (<< 1:0.14.1+darcs20180201-6build5), postgresql-15-pllua (<< 1:2.0.12-4), postgresql-17-pllua (<< 1:2.0.12-3+b2), python3-mrgingham (<< 1.25-1), python3-onnxruntime (<< 1.20.1+dfsg-2~), sysvinit (<< 3.09-2~), sysvinit-core (<< 3.09-2~), uwsgi-plugin-pypy3 (<< 0.0.2+b1)
+Filename: pool/main/g/glibc/libc6_2.43-2ubuntu2_amd64.deb
+Size: 2103270
+MD5sum: 1441687c9da369008574e33c416a7748
+SHA1: 259cbf97faf5dcc37c9aa18dd45eceea72a80c7c
+SHA256: c13775dc0c984403f3fcad229d14507a9f387763bd07ace1e5f93897ee6b8434
+SHA512: ed1401356c89bc62bb74bfcae8ce0de1b41e260c97b639cc44c47bb657c5a902ecd6bd3aa83c101a4cc002c39e1ed32f46319f112bf47c778b2645b2b8fee296
+Homepage: https://www.gnu.org/software/libc/libc.html
+Description-en: GNU C Library: Shared libraries
+ Contains the standard libraries that are used by nearly all programs on
+ the system. This package includes shared versions of the standard C library
+ and the standard math library, as well as many others.
+Description-md5: fc3001b0b90a1c8e6690b283a619d57f
+Original-Maintainer: GNU Libc Maintainers <debian-glibc@lists.debian.org>
+Multi-Arch: same
+Original-Vcs-Browser: https://salsa.debian.org/glibc-team/glibc
+Original-Vcs-Git: https://salsa.debian.org/glibc-team/glibc.git
+Origin: Ubuntu
+Bugs: https://bugs.launchpad.net/ubuntu/+filebug
+Task: cloud-minimal, minimal, server-minimal
+

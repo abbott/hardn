@@ -105,14 +105,26 @@ const (
 	tokEnd
 )
 
+// A token's v is its number; digits, for a component after the first, its
+// digits as written, which a leading zero makes the compared value.
 type token struct {
-	kind int
-	v    int64
+	kind   int
+	v      int64
+	digits string
 }
 
-// tokens splits v into apk's tokens. A component after the first with a
-// leading zero and more digits ("1.05") is refused: apk compares those as
-// a decimal fraction, which hardn does not model, never a guess.
+// fraction is whether two components after the first are compared as
+// apk-tools' version.c compares them when either has a leading zero: as a
+// decimal fraction, digit by digit, the shorter the lesser where one is
+// the other's prefix (2.06 < 2.060 < 2.1; 1.0 < 1.00; the apk-compare
+// corpus of pkg/cve/apk/testdata).
+func fraction(x, y token) bool {
+	return x.kind == tokDigit && y.kind == tokDigit && x.digits != "" && y.digits != "" &&
+		(x.digits[0] == '0' || y.digits[0] == '0')
+}
+
+// tokens splits v into apk's tokens. A suffix with no number has no
+// number token (1.0_p < 1.0_p0, as apk orders them).
 func tokens(v string) ([]token, error) {
 	m := versionForm.FindStringSubmatch(v)
 	if m == nil {
@@ -126,32 +138,37 @@ func tokens(v string) ([]token, error) {
 	}
 	var ts []token
 	for i, c := range strings.Split(m[1], ".") {
-		if i > 0 && len(c) > 1 && c[0] == '0' {
-			return nil, fmt.Errorf("alpine: version %q: a leading zero in %q, which hardn does not compare", v, c)
-		}
 		n, err := num(c)
 		if err != nil {
 			return nil, fmt.Errorf("alpine: version %q: %w", v, err)
 		}
-		ts = append(ts, token{tokDigit, n})
+		t := token{kind: tokDigit, v: n}
+		if i > 0 {
+			t.digits = c
+		}
+		ts = append(ts, t)
 	}
 	if m[2] != "" {
-		ts = append(ts, token{tokLetter, int64(m[2][0])})
+		ts = append(ts, token{kind: tokLetter, v: int64(m[2][0])})
 	}
 	for _, s := range strings.Split(m[3], "_")[1:] {
 		word := strings.TrimRight(s, "0123456789")
+		ts = append(ts, token{kind: tokSuffix, v: int64(suffixRank[word])})
+		if len(word) == len(s) {
+			continue
+		}
 		n, err := num(s[len(word):])
 		if err != nil {
 			return nil, fmt.Errorf("alpine: version %q: %w", v, err)
 		}
-		ts = append(ts, token{tokSuffix, int64(suffixRank[word])}, token{tokSuffixNo, n})
+		ts = append(ts, token{kind: tokSuffixNo, v: n})
 	}
 	if m[4] != "" {
 		n, err := num(m[4])
 		if err != nil {
 			return nil, fmt.Errorf("alpine: version %q: %w", v, err)
 		}
-		ts = append(ts, token{tokRevision, n})
+		ts = append(ts, token{kind: tokRevision, v: n})
 	}
 	return ts, nil
 }
@@ -159,11 +176,12 @@ func tokens(v string) ([]token, error) {
 // CompareVersion compares two apk versions: -1 when a is older than b, 0
 // when they are the same, 1 when a is newer, as apk-tools' version.c
 // orders them (1.2 < 1.2a < 1.2.1; 1.0_rc1 < 1.0 < 1.0_p1; 1.0 < 1.0-r0 <
-// 1.0-r1). A version not in versionForm is an error, never a guess. [I]
-// The order across kinds (a letter against an extra component, an extra
-// suffix against a revision) is version.c's as read, not run against apk;
-// the fixed table's comparisons differ in a revision or a suffix's number
-// alone.
+// 1.0-r1; 2.06 < 2.1 < 2.6). A version not in versionForm is an error,
+// never a guess. The order across kinds (a letter against an extra
+// component, a suffix against a revision, stacked suffixes) and of
+// components with a leading zero is version.c's, run against apk version -t
+// (apk-tools 3.0.8 and 3.0.9) for the pairs of the apk-compare corpus in
+// pkg/cve/apk/testdata, no further.
 func CompareVersion(a, b string) (int, error) {
 	ta, err := tokens(a)
 	if err != nil {
@@ -184,6 +202,11 @@ func CompareVersion(a, b string) (int, error) {
 		switch {
 		case x.kind == tokEnd && y.kind == tokEnd:
 			return 0, nil
+		case fraction(x, y):
+			if c := strings.Compare(x.digits, y.digits); c != 0 {
+				return c, nil
+			}
+			continue
 		case x.kind == y.kind && x.v < y.v:
 			return -1, nil
 		case x.kind == y.kind && x.v > y.v:

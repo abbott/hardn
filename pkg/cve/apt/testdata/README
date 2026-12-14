@@ -1,0 +1,124 @@
+Fixtures for pkg/cve/apt, recorded on 2026-12-13. Excerpts, never executed.
+
+Host: deb13-vm, Debian 13.8 (trixie), dpkg 1.22.22, apt 3.0.4, amd64.
+Recorded twice: the first recording one file a command, the second one file
+a host in sections marked "=====name". Each file names its source.
+
+debsecan-trixie-excerpt
+  https://security-tracker.debian.org/tracker/debsecan/release/1/trixie as
+  fetched on 2026-12-13, decompressed (zlib), cut to ten second-block
+  lines: openssh's CVE-2025-61984, CVE-2026-3497 and one without "F",
+  glibc's CVE-2025-15281, containerd's CVE-2026-95838 (no unstable
+  version), mistral's TEMP- line, a kfreebsd-11 line (blank key flag), an
+  adplug line ("undetermined"), a -node-node-forge line; the first block
+  cut to the vulnerabilities those name, each description removed, and
+  each line's index renumbered to the cut first block; the third block cut
+  to six sources' lines. Every other field is as served.
+
+status-deb13
+  First recording, cat /var/lib/dpkg/status: whole paragraphs of bash,
+  dpkg, libc6, linux-image-6.12.121+deb13-cloud-amd64, openssh-client,
+  openssh-server, openssl. Tests change versions and states in it, and add
+  paragraphs, where a case needs them; each such change is in the test.
+
+policy-noarg-deb13
+  Second recording, section policy-noarg: apt-cache policy (whole).
+
+policy-sample-deb13
+  Second recording, section policy-sample: apt-cache policy openssl
+  openssh-server libc6 linux-image-amd64 linux-image-generic
+  linux-image-virtual bash (whole; apt printed no block for
+  linux-image-virtual).
+
+show-full-deb13
+  Second recording, section show-full: apt-cache show openssl bash libc6
+  (whole).
+
+apt-lists-ls-deb13
+  First recording, ls -la --time-style=full-iso /var/lib/apt/lists/ | head -60 (whole:
+  22 lines)
+
+policy-clean-deb13
+  Second recording, section policy-all (apt-cache policy of the first 400
+  installed packages): the blocks of libc6, openssh-client and
+  openssh-server (whole blocks).
+
+aptage-deb13, aptage-ubu2204
+  Third recording, 2026-12-13, files aptage-deb13-vm.out and
+  aptage-ubu2204-test-123.out. Host ubu2204-test-123: Ubuntu 22.04.5 LTS
+  (jammy), apt 2.4.15, amd64. Section stat, lines of
+  stat -c '%y %n' for /var/lib/apt/lists, its partial and the periodic
+  update stamps; section inrelease (whole), for each
+  /var/lib/apt/lists/*InRelease: its name, stat -c '  mtime %y', and
+  grep -m2 -E '^(Date|Valid-Until):'. Tests put each file's Date and
+  Valid-Until lines in a clearsigned InRelease's frame.
+
+policy-noarg-ubu2204, policy-noarg-ubuntu26
+  Second recording, section policy-noarg of ubu2204-test-123 and of
+  ubuntu26-vm (Ubuntu 26.04.1 LTS (resolute), apt 3.2.1, amd64): apt-cache
+  policy, cut to the status file's, the main components' and, on
+  ubuntu26-vm, pkg.hardn.sh's package files.
+
+policy-ubu2204-excerpt, policy-ubuntu26-excerpt
+  Second recording, section policy-all: the blocks of landscape-common
+  (phased) and less on ubu2204-test-123, of hardn (pkg.hardn.sh) and
+  hdparm on ubuntu26-vm (whole blocks).
+
+Kernel fixtures (kernel_test.go), 2026-12-13:
+
+kernel-status-deb13, kernel-status-ubu2204, kernel-status-ubuntu26
+  First recording, cat /var/lib/dpkg/status of deb13-vm, ubu2204-test-123
+  and ubuntu26-vm: whole paragraphs of the running image, the installed
+  images, the metapackage (linux-image-cloud-amd64, linux-image-virtual),
+  dpkg, and on ubuntu26-vm bpftool. Running kernels (uname -r, same
+  recording): 6.12.116+deb13-cloud-amd64, 5.15.0-203-generic,
+  7.0.0-48-generic.
+
+kernel-policy-deb13, kernel-policy-ubu2204
+  Second recording, section policy-all: the blocks of those images and
+  metapackages (whole blocks).
+
+kernel-policy-ubuntu26
+  Second recording, ubuntu26-vm: section policy-all's block of bpftool
+  and section policy-sample's of linux-image-virtual (whole blocks).
+  policy-all (the first 400 installed packages) had no image's block,
+  and no image's was recorded elsewhere: the test makes them up.
+
+kernel-noarg-ubuntu26
+  Second recording, ubuntu26-vm, section policy-noarg (whole).
+
+debsecan-trixie-linux
+  The feed of debsecan-trixie-excerpt, as fetched: the lines of source
+  linux for CVE-2024-58094 and CVE-2026-99988 (whole), their first-block
+  lines with the description removed, the index renumbered; the third
+  block cut to "linux," with no binary.
+
+kernel-jammy.xml, kernel-jammy.xml.bz2
+  com.ubuntu.jammy.pkg.oval.xml.bz2 as fetched on 2026-12-13 (generator
+  timestamp 2026-12-11T12:07:01), cut by removing whole lines: the lines
+  of ../../ubuntu/testdata/linux-jammy.xml, with the kernel linux's CVEs
+  CVE-2022-49622 (fixed 5.15.0-204.214) and CVE-2024-53224 (fixed
+  5.15.0-208.218) added: their <cve>, their first pair, their tests and
+  states; and the kernel linux-hwe-6.8's definition (uname pattern
+  6\.8\.0\-\d+(\-generic|\-generic\-64k)) cut to CVE-2022-48772 (fixed
+  6.8.0-45.45~22.04.1): its <cve>, its first pair, its uname test and
+  state, the pair's test and state. The .bz2 is bzip2 -9 of it.
+
+kernel-resolute.xml.bz2
+  bzip2 -9 of ../../ubuntu/testdata/linux-resolute.xml.
+
+kernel-resolute-44.xml.bz2
+  Made up, 2026-12-14: kernel-resolute.xml.bz2 with CVE-2023-20585's fix
+  moved from 7.0.0-38.38 to 7.0.0-44.44 (its criterion's note and its
+  state's value), bzip2 -9: a fix between ubuntu26-vm's two tool ABIs.
+
+kernel-tools-ubuntu26
+  ubuntu26-vm, recorded 2026-12-13, cat /var/lib/dpkg/status:
+  whole paragraphs of linux-perf, linux-tools-7.0.0-43,
+  linux-tools-7.0.0-43-generic, linux-tools-7.0.0-48,
+  linux-tools-7.0.0-48-generic and linux-tools-common.
+
+No apt-cache show of a kernel package was recorded: the tests print the
+metapackages' as their status paragraphs without Status (the control
+fields are the same), and every other show, and every policy block of a
+version not recorded, is made up in the test.

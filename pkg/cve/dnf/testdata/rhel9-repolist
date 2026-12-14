@@ -1,0 +1,27 @@
+Loaded plugins: builddep, changelog, config-manager, copr, debug, debuginfo-install, download, generate_completion_cache, groups-manager, needs-restarting, playground, product-id, repoclosure, repodiff, repograph, repomanage, reposync, subscription-manager, system-upgrade, uploadprofile
+Updating Subscription Management repositories.
+DNF version: 4.14.0
+cachedir: /var/cache/dnf
+Last metadata expiration check: 2:03:49 ago on Sun Dec 13 18:54:52 2026.
+Repo-id            : rhel-9-for-x86_64-appstream-rpms
+Repo-name          : Red Hat Enterprise Linux 9 for x86_64 - AppStream (RPMs)
+Repo-revision      : 1797108832
+Repo-updated       : Sat Dec 12 15:53:52 2026
+Repo-pkgs          : 42516
+Repo-available-pkgs: 39055
+Repo-size          : 175 G
+Repo-baseurl       : https://cdn.redhat.com/content/dist/rhel9/9/x86_64/appstream/os
+Repo-expire        : 86400 second(s) (last: Sun Dec 13 18:54:52 2026)
+Repo-filename      : /etc/yum.repos.d/redhat.repo
+
+Repo-id            : rhel-9-for-x86_64-baseos-rpms
+Repo-name          : Red Hat Enterprise Linux 9 for x86_64 - BaseOS (RPMs)
+Repo-revision      : 1797018728
+Repo-updated       : Fri Dec 11 14:52:08 2026
+Repo-pkgs          : 18924
+Repo-available-pkgs: 18924
+Repo-size          : 90 G
+Repo-baseurl       : https://cdn.redhat.com/content/dist/rhel9/9/x86_64/baseos/os
+Repo-expire        : 86400 second(s) (last: Sun Dec 13 18:54:52 2026)
+Repo-filename      : /etc/yum.repos.d/redhat.repo
+Total packages: 61440

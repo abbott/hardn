@@ -1,0 +1,25 @@
+linux-image-6.12.116+deb13-cloud-amd64:
+  Installed: 6.12.116-1
+  Candidate: 6.12.116-1
+  Version table:
+ *** 6.12.116-1 500
+        500 mirror+file:/etc/apt/mirrors/debian-security.list trixie-security/main amd64 Packages
+        100 /var/lib/dpkg/status
+linux-image-6.12.121+deb13-cloud-amd64:
+  Installed: 6.12.121-1
+  Candidate: 6.12.121-1
+  Version table:
+ *** 6.12.121-1 500
+        500 mirror+file:/etc/apt/mirrors/debian-security.list trixie-security/main amd64 Packages
+        100 /var/lib/dpkg/status
+linux-image-cloud-amd64:
+  Installed: 6.12.121-1
+  Candidate: 6.12.121-1
+  Version table:
+     7.3.4-1~bpo13+1 100
+        100 mirror+file:/etc/apt/mirrors/debian.list trixie-backports/main amd64 Packages
+ *** 6.12.121-1 500
+        500 mirror+file:/etc/apt/mirrors/debian-security.list trixie-security/main amd64 Packages
+        100 /var/lib/dpkg/status
+     6.12.117-1 500
+        500 mirror+file:/etc/apt/mirrors/debian.list trixie/main amd64 Packages

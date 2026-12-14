@@ -52,6 +52,17 @@ type StatusOptions struct {
 	// from (output.NoticeOf), and Auto Updates' last run (the engine's
 	// clock: engine.Clocked); nil is time.Now.
 	Now func() time.Time
+	// Fixes, where set, reads the CVE check's saved result on each pass,
+	// as cve.View decides it on the pass's facts at Now
+	// (pkg/screens/cvefixes' Alert): the warning of CVEs fixed by updates
+	// (screen.MainMenu.Fixes), for a count above zero; the check itself is
+	// never run here. Nil, as with hardn.yml's checkCVEs off: nothing is
+	// read or drawn.
+	Fixes func(ctx context.Context, facts detect.Facts, now time.Time) *screen.Alert
+	// Log, where set, takes the line for hardn's log where the warning of
+	// a pending reboot not read sends the user there (output.RebootLogOf),
+	// on each pass that draws it; nil logs nothing.
+	Log func(line string)
 }
 
 // Status reads the host as the main menu's status, through o, and returns
@@ -68,7 +79,10 @@ type StatusOptions struct {
 // facts; and the risk level over both. A check only reads, never plans or applies (Engine.Check), and the
 // engine's signal hold, which only an apply takes, is never taken. A
 // check that fails, or a fact not established, is its row's Unknown, and
-// the status is returned. The error is ctx's alone (Engine.Check's:
+// the status is returned. With Fixes set, the CVE check's saved result
+// adds the warning of CVEs fixed by updates, only for a count above zero.
+// With Log set, a warning of a pending reboot that sends the user to the
+// log gives Log its line. The error is ctx's alone (Engine.Check's:
 // detect fails only with ctx), with the zero view-model: a reading cut
 // short is never returned as a whole one.
 func Status(ctx context.Context, o StatusOptions) (screen.MainMenu, error) {
@@ -90,10 +104,16 @@ func Status(ctx context.Context, o StatusOptions) (screen.MainMenu, error) {
 		return screen.MainMenu{}, fmt.Errorf("main menu: header: %w", err)
 	}
 	vm := output.MainMenuOf(screen.MainMenu{Header: component.Header{Version: o.Version}}, h, reports, risk.Assess(reports, h))
+	if line := output.RebootLogOf(h); line != "" && o.Log != nil {
+		o.Log(line)
+	}
 	now := o.Now
 	if now == nil {
 		now = time.Now
 	}
 	vm.Notice = output.NoticeOf(facts.Platform, now())
+	if o.Fixes != nil {
+		vm.Fixes = o.Fixes(ctx, facts, now())
+	}
 	return vm, nil
 }

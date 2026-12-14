@@ -1,0 +1,58 @@
+Recorded on lab hosts on 2026-12-13, over ssh. Excerpts only:
+whole paragraphs or blocks, cut from the full output, nothing edited.
+Two recordings: the first (status files, policy-deb13, policy-ubu2204,
+the -all excerpts, show-deb13, show-ubu2204); the second, one file a host
+in sections marked "=====name" (dpkg-compare, policy-noarg-*,
+show-full-*, policy-ubuntu26, policy-ubuntu26-all, show-ubuntu26). Each
+file below names its section.
+
+Hosts:
+  deb13-vm          Debian 13.8 (trixie), dpkg 1.22.22, apt 3.0.4, amd64
+  ubu2204-test-123  Ubuntu 22.04.5 LTS (jammy), dpkg 1.21.1, apt 2.4.15, amd64
+  ubuntu26-vm       Ubuntu 26.04.1 LTS (resolute), dpkg 1.23.7, apt 3.2.1, amd64; only its
+                    status file in the first recording (ssh refused the later commands),
+                    everything in the second
+
+dpkg-compare
+  Section dpkg-compare of the second recording: deb13-vm's;
+  ubu2204-test-123's and ubuntu26-vm's are byte for byte the same.
+  85 lines, each "A op B exit": first "A lt B" for every adjacent pair of
+  the corpus "ordered" in version_test.go, then 20 probes. From:
+    while read a op b; do dpkg --compare-versions "$a" "$op" "$b" 2>/dev/null; echo "$a $op $b $?"; done
+  Exit 0: the relation holds; 1: it does not; 2: dpkg refused a version
+  ("1.0-", "1.0:1"). dpkg's standard error was not kept.
+
+status-deb13, status-ubu2204, status-ubuntu26
+  Paragraphs of /var/lib/dpkg/status (cat /var/lib/dpkg/status).
+
+policy-deb13, policy-ubu2204
+  apt-cache policy openssl openssh-server libc6 linux-image-amd64 linux-image-generic linux-image-arm64 bash 2>&1
+  Whole output.
+
+policy-ubuntu26
+  Section policy-sample, ubuntu26-vm:
+  apt-cache policy openssl openssh-server libc6 linux-image-amd64 linux-image-generic linux-image-virtual bash
+  Whole output.
+
+policy-deb13-all, policy-ubu2204-all
+  Blocks of: apt-cache policy $(dpkg-query -W -f '${binary:Package}\n' | head -400) 2>&1
+
+policy-ubuntu26-all
+  Section policy-all, ubuntu26-vm, the same command without 2>&1: the
+  blocks of base-files and fwupd.
+
+policy-noarg-deb13, policy-noarg-ubu2204, policy-noarg-ubuntu26
+  Section policy-noarg of each host: apt-cache policy, with no argument.
+  Whole output.
+
+show-deb13, show-ubu2204
+  apt-cache show openssl openssh-server libc6 2>&1 | grep -E '^(Package|Version|Source|Status|$)'
+  Whole output, cut by that grep when recorded.
+
+show-ubuntu26
+  Section show-sample, ubuntu26-vm: the same command without 2>&1.
+  Whole output, cut by that grep when recorded.
+
+show-full-deb13, show-full-ubu2204, show-full-ubuntu26
+  Section show-full of each host: apt-cache show openssl bash libc6.
+  Whole output, every paragraph whole.

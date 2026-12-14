@@ -1,0 +1,20 @@
+landscape-common:
+  Installed: 23.02-0ubuntu1~22.04.7
+  Candidate: 26.02.2-0ubuntu1~22.04.1
+  Version table:
+     26.02.2-0ubuntu1~22.04.1 500 (phased 90%)
+        500 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 Packages
+ *** 23.02-0ubuntu1~22.04.7 100
+        100 /var/lib/dpkg/status
+     19.12-0ubuntu13 500
+        500 http://archive.ubuntu.com/ubuntu jammy/main amd64 Packages
+less:
+  Installed: 590-1ubuntu0.22.04.3
+  Candidate: 590-1ubuntu0.22.04.3
+  Version table:
+ *** 590-1ubuntu0.22.04.3 500
+        500 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 Packages
+        500 http://security.ubuntu.com/ubuntu jammy-security/main amd64 Packages
+        100 /var/lib/dpkg/status
+     590-1build1 500
+        500 http://archive.ubuntu.com/ubuntu jammy/main amd64 Packages

@@ -1,0 +1,26 @@
+linux-image-5.15.0-203-generic:
+  Installed: 5.15.0-203.213
+  Candidate: 5.15.0-203.213
+  Version table:
+ *** 5.15.0-203.213 500
+        500 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 Packages
+        500 http://security.ubuntu.com/ubuntu jammy-security/main amd64 Packages
+        100 /var/lib/dpkg/status
+linux-image-5.15.0-208-generic:
+  Installed: 5.15.0-208.218
+  Candidate: 5.15.0-208.218
+  Version table:
+ *** 5.15.0-208.218 500
+        500 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 Packages
+        500 http://security.ubuntu.com/ubuntu jammy-security/main amd64 Packages
+        100 /var/lib/dpkg/status
+linux-image-virtual:
+  Installed: 5.15.0.208.180
+  Candidate: 5.15.0.208.180
+  Version table:
+ *** 5.15.0.208.180 500
+        500 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 Packages
+        500 http://security.ubuntu.com/ubuntu jammy-security/main amd64 Packages
+        100 /var/lib/dpkg/status
+     5.15.0.25.27 500
+        500 http://archive.ubuntu.com/ubuntu jammy/main amd64 Packages

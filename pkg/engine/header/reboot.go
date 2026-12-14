@@ -6,10 +6,13 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+	"sync"
+	"time"
 
 	"github.com/abbott/hardn/pkg/engine"
 	"github.com/abbott/hardn/pkg/host"
 	"github.com/abbott/hardn/pkg/host/detect"
+	"github.com/abbott/hardn/pkg/host/packages"
 )
 
 // What the pending-reboot check reads.
@@ -28,8 +31,8 @@ const KernelPackagePrefix = "linux-image-"
 // The finding codes of this package (pkg/output's registry holds them):
 // why a reboot is pending, one finding per source that shows it.
 const (
-	// CodeRebootRequired: /var/run/reboot-required exists, or on Rocky
-	// Linux, AlmaLinux and RHEL dnf needs-restarting -r exits 1.
+	// CodeRebootRequired: /var/run/reboot-required exists, or on dnf's
+	// family (detect.Distro.EL) dnf needs-restarting -r exits 1.
 	CodeRebootRequired = "REBOOT_REQUIRED"
 	// CodeNewerKernel: /boot holds a kernel newer than the one running.
 	CodeNewerKernel = "REBOOT_NEWER_KERNEL"
@@ -70,6 +73,80 @@ type Reboot struct {
 	// Err is why a source could not be read. Pending is Yes beside it
 	// when another source shows a reboot pending.
 	Err error
+	// Unknown is which kind of unknown Pending is, where it is Unknown:
+	// passing, this pass alone, or lasting, with its cause (the
+	// maintainer, 2026-12-14). It says nothing beside Yes or No. The zero
+	// value is UnknownUnread, so the zero Reboot is a lasting unknown, as
+	// the zero Header establishes nothing.
+	Unknown UnknownKind
+}
+
+// UnknownKind is why the pending reboot is not established: passing, or
+// lasting, the same on every start, with its cause.
+type UnknownKind uint8
+
+// The kinds.
+const (
+	// UnknownUnread is lasting: a source could not be read, or not in a
+	// form known (the kernel's own files among them), or os-release was
+	// not read; any unknown not passing and of no other cause.
+	UnknownUnread UnknownKind = iota
+	// UnknownPassing is this pass alone: another program held dnf's lock
+	// (exit 200), the read was cancelled or timed out, or hardn's own dnf
+	// read ran past restartingWait.
+	UnknownPassing
+	// UnknownNoPlugin is lasting: dnf has no needs-restarting command and
+	// rpm says its package, PluginPackage, is not installed. The command
+	// missing with the package installed (the plugin disabled), or its
+	// state not read, is UnknownUnread (pluginState).
+	UnknownNoPlugin
+	// UnknownNoCheck is lasting: the check has no source for the
+	// distribution.
+	UnknownNoCheck
+)
+
+// Lasting reports whether k is the same on every start: every kind but
+// UnknownPassing.
+func (k UnknownKind) Lasting() bool { return k != UnknownPassing }
+
+// The sources' errors that say which kind an unknown is (unknownOf).
+var (
+	// errNoPlugin: dnf says "No such command: needs-restarting", and rpm
+	// says PluginPackage is not installed.
+	errNoPlugin = errors.New("dnf has no needs-restarting command")
+	// errDnfLocked: another program's dnf held dnf's lock (exit 200).
+	errDnfLocked = errors.New("another dnf held its lock")
+)
+
+// unknownOf is the kind of unknown a source's error makes: passing for a
+// context's error (a read cancelled or timed out, hardn's own dnf lock
+// waited for past restartingWait) and for another dnf holding dnf's lock;
+// the plugin missing; else not read.
+func unknownOf(err error) UnknownKind {
+	switch {
+	case errors.Is(err, context.Canceled), errors.Is(err, context.DeadlineExceeded), errors.Is(err, errDnfLocked):
+		return UnknownPassing
+	case errors.Is(err, errNoPlugin):
+		return UnknownNoPlugin
+	}
+	return UnknownUnread
+}
+
+// unknownOfAll is the kind of an unknown its sources' errs make: lasting
+// where one is, the plugin missing first, as the cause the user can
+// remedy; passing only where every one is.
+func unknownOfAll(errs []error) UnknownKind {
+	kinds := make([]UnknownKind, 0, len(errs))
+	for _, err := range errs {
+		kinds = append(kinds, unknownOf(err))
+	}
+	switch {
+	case slices.Contains(kinds, UnknownNoPlugin):
+		return UnknownNoPlugin
+	case slices.Contains(kinds, UnknownUnread):
+		return UnknownUnread
+	}
+	return UnknownPassing
 }
 
 // source is what one source of the check showed.
@@ -87,7 +164,7 @@ const (
 	familyUnknown family = iota
 	familyDebian         // Debian, Ubuntu, Proxmox VE and their derivatives
 	familyAlpine
-	familyEL // Rocky Linux, AlmaLinux, RHEL
+	familyEL // dnf's family: detect.Distro.EL
 )
 
 // familyOf is the first of detect's platform, the platform's ID_LIKE,
@@ -115,7 +192,11 @@ func readReboot(ctx context.Context, sys host.System, f detect.Facts) Reboot {
 	fam, container := familyOf(f), f.Container.Detected == detect.Yes
 	if fam == familyUnknown {
 		why := errOr(f.OS.Err, fmt.Errorf("no reboot signal for %q: %w", f.OS.ID, detect.ErrNoSignal))
-		return Reboot{Err: fmt.Errorf("header: reboot: %w", why)}
+		kind := UnknownNoCheck // os-release read: the distribution is one the check has no source for
+		if f.OS.Err != nil {
+			kind = unknownOf(f.OS.Err)
+		}
+		return Reboot{Err: fmt.Errorf("header: reboot: %w", why), Unknown: kind}
 	}
 	r := Reboot{HostKernel: container}
 	var srcs []source
@@ -133,6 +214,12 @@ func readReboot(ctx context.Context, sys host.System, f detect.Facts) Reboot {
 	r.settle(srcs)
 	if container {
 		r.Evidence = append(r.Evidence, "kernel: the host's (container)")
+	}
+	// The read cut short is this pass alone, unless a lasting cause the
+	// user can act on was established before it ended: the plugin missing,
+	// or no source for the distribution.
+	if r.Pending == detect.Unknown && ctx.Err() != nil && r.Unknown != UnknownNoPlugin && r.Unknown != UnknownNoCheck {
+		r.Unknown = UnknownPassing
 	}
 	return r
 }
@@ -163,10 +250,12 @@ func kernelSources(ctx context.Context, sys host.System, fam family) (release st
 }
 
 // settle sets Pending from the sources: Yes when one shows it, else
-// Unknown when one could not be read or none applies, else No.
+// Unknown when one could not be read or none applies, else No; and
+// Unknown's kind (unknownOfAll), no check where none applies.
 func (r *Reboot) settle(srcs []source) {
 	if len(srcs) == 0 {
 		r.Err = fmt.Errorf("header: reboot: no source applies: %w", detect.ErrNoSignal)
+		r.Unknown = UnknownNoCheck
 		return
 	}
 	r.Pending = detect.No
@@ -188,7 +277,7 @@ func (r *Reboot) settle(srcs []source) {
 	if len(errs) > 0 {
 		r.Err = fmt.Errorf("header: reboot: %w", errors.Join(errs...))
 		if r.Pending != detect.Yes {
-			r.Pending = detect.Unknown
+			r.Pending, r.Unknown = detect.Unknown, unknownOfAll(errs)
 		}
 	}
 }
@@ -207,8 +296,8 @@ func readRelease(ctx context.Context, sys host.System) (string, source) {
 	return release, source{state: detect.No, evidence: KernelReleaseFile + ": " + release}
 }
 
-// needsRestarting is dnf-plugins-core's needs-restarting -r on Rocky Linux,
-// AlmaLinux and RHEL: exit 0 when no core package was updated since boot, exit 1
+// needsRestarting is dnf-plugins-core's needs-restarting -r on dnf's family
+// (detect.Distro.EL): exit 0 when no core package was updated since boot, exit 1
 // with "Reboot is required" when one was. It runs as a dnf command: the
 // needs-restarting program is yum-utils' wrapper for it, which AlmaLinux 9.8
 // and 10.2 don't install. The plugin loads the installed packages only, no
@@ -216,10 +305,86 @@ func readRelease(ctx context.Context, sys host.System) (string, source) {
 // does (needs_restarting.py, read on rocky10-test-110), so exit 1 without
 // that line, and any other exit, are not established: exit 200 among them,
 // another dnf holding its lock (exit_on_lock, as packages' dnf commands
-// run, rather than a wait). dnf without the plugin says "No such command"
-// on stderr, exit 1: no source, as dnf missing is. host.System runs it
-// with LC_ALL=C, so neither line is translated.
+// run, rather than a wait), a passing unknown (UnknownPassing). dnf
+// without the command says "No such command" on stderr, exit 1: no source,
+// as dnf missing is; what kind of unknown is pluginState's. host.System
+// runs it with LC_ALL=C, so neither line is translated.
+//
+// It runs holding hardn's own dnf lock (packages.LockDnf), so that it never
+// meets hardn's other dnf commands on dnf's lock: the CVE check's reads,
+// beside the main menu, made it exit 200 on rocky9-test-113 (2026-12-14).
+// It waits for the lock for restartingWait at most, so that no screen
+// waits behind a long read of hardn's own. Past it, an earlier answer
+// in this process (lastRestarting) is given again; with none, the source
+// is not established for this pass, and nothing is kept: the next pass
+// runs it again.
+//
+// That pass is a passing unknown only because LockDnf's error is its
+// ctx's alone, context.DeadlineExceeded or context.Canceled, which
+// unknownOf takes as passing (TestRebootLockWaitPassing pins it). An
+// error of another kind from LockDnf would make it lasting, and warn.
 func needsRestarting(ctx context.Context, sys host.System) source {
+	wait, cancel := context.WithTimeout(ctx, restartingWait)
+	defer cancel()
+	unlock, err := packages.LockDnf(wait) // ctx's error alone: see above
+	if err != nil {
+		prev, had := lastRestarting.get()
+		switch {
+		case ctx.Err() != nil:
+			return source{err: fmt.Errorf("%s: %w", needsRestartingWords, ctx.Err())}
+		case had:
+			return prev // the bound passed: the last answer
+		}
+		return source{err: fmt.Errorf("%s: not run, hardn's own dnf read was running: %w", needsRestartingWords, err)}
+	}
+	defer unlock()
+	changes := packages.DnfChanges() // read holding the lock: every change run is counted
+	src := runNeedsRestarting(ctx, sys)
+	if ctx.Err() == nil {
+		lastRestarting.set(src, changes)
+	}
+	return src
+}
+
+// restartingWait bounds needsRestarting's wait for hardn's own dnf lock.
+// A variable so a test can shorten it.
+var restartingWait = 2 * time.Second
+
+// lastRestarting is needsRestarting's last answer in this process, read
+// whole: none until it has run once, and none again once hardn has run a
+// dnf command that may change the packages (packages.DnfChanges), so a
+// reboot an install or a removal asks for is read, not the answer from
+// before it. It is the process's one host's answer: hardn reads the host
+// it runs on, one host.System for the process's life (cmd/hardn, the
+// main menu and the updates screen pass the same host), so it is not
+// keyed by System. A process that read two hosts would need it keyed.
+var lastRestarting lastSource
+
+// lastSource is a source kept for the next read, with the count of
+// package changes (packages.DnfChanges) it was read at.
+type lastSource struct {
+	mu      sync.Mutex
+	src     source
+	ok      bool
+	changes uint64
+}
+
+// get is the source kept, and whether there is one read since the last
+// package change.
+func (l *lastSource) get() (source, bool) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return l.src, l.ok && l.changes == packages.DnfChanges()
+}
+
+func (l *lastSource) set(s source, changes uint64) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	l.src, l.ok, l.changes = s, true, changes
+}
+
+// runNeedsRestarting runs NeedsRestarting and reads its answer.
+func runNeedsRestarting(ctx context.Context, sys host.System) source {
 	res, err := sys.Run(ctx, NeedsRestarting[0], NeedsRestarting[1:]...)
 	var xe *host.ExitError
 	switch {
@@ -229,7 +394,9 @@ func needsRestarting(ctx context.Context, sys host.System) source {
 		return source{state: detect.Yes, evidence: needsRestartingWords + ": exit 1",
 			finding: &engine.Finding{Code: CodeRebootRequired, Detail: DetailRebootRequired, Source: needsRestartingWords}}
 	case errors.As(err, &xe) && res.ExitCode == 1 && strings.Contains(string(res.Stderr), noSuchCommand):
-		return source{err: fmt.Errorf("%s: not installed: %w", needsRestartingWords, detect.ErrNoSignal)}
+		return pluginState(ctx, sys)
+	case errors.As(err, &xe) && res.ExitCode == dnfLockedExit:
+		return source{err: fmt.Errorf("%s: exit %d: %w: %w", needsRestartingWords, res.ExitCode, errDnfLocked, detect.ErrUnrecognised)}
 	case errors.As(err, &xe):
 		return source{err: fmt.Errorf("%s: exit %d: %w", needsRestartingWords, res.ExitCode, detect.ErrUnrecognised)}
 	case errors.Is(err, host.ErrNotFound): // no dnf: no source, as a missing dpkg-query is
@@ -238,10 +405,40 @@ func needsRestarting(ctx context.Context, sys host.System) source {
 	return source{err: fmt.Errorf("%s: %w", needsRestartingWords, err)}
 }
 
+// pluginState is needs-restarting's source where dnf has no such command:
+// dnf says so both where PluginPackage is not installed and where it is
+// installed with the plugin disabled (the latter read on alma9-test-111
+// and alma10-test-112).
+// rpm -q tells them apart (packages.Installed), reading rpm's database
+// without dnf's lock. The plugin missing (errNoPlugin, UnknownNoPlugin),
+// which installing the package ends, only where rpm says it is not
+// installed. Installed, or rpm's answer not clear, installing it would
+// change nothing: no source, not read (UnknownUnread), its error the
+// log's line (output.RebootLogOf). rpm's read cut short is ctx's.
+func pluginState(ctx context.Context, sys host.System) source {
+	installed, err := packages.Installed(ctx, sys, packages.Dnf, PluginPackage)
+	switch {
+	case installed == detect.No:
+		return source{err: fmt.Errorf("%s: no such command, %s not installed: %w: %w", needsRestartingWords, PluginPackage, errNoPlugin, detect.ErrNoSignal)}
+	case ctx.Err() != nil:
+		return source{err: fmt.Errorf("%s: %w", needsRestartingWords, ctx.Err())}
+	case installed == detect.Yes:
+		return source{err: fmt.Errorf("%s: the needs-restarting command is missing although %s is installed: %w", needsRestartingWords, PluginPackage, detect.ErrNoSignal)}
+	}
+	return source{err: fmt.Errorf("%s: the needs-restarting command is missing, and whether %s is installed was not read: %w", needsRestartingWords, PluginPackage, err)}
+}
+
+// PluginPackage is dnf's package that brings its needs-restarting command.
+const PluginPackage = "dnf-plugins-core"
+
 // NeedsRestarting is the command needsRestarting runs.
-var NeedsRestarting = []string{"dnf", "--setopt=exit_on_lock=True", "needs-restarting", "-r"}
+var NeedsRestarting = []string{"dnf", packages.DnfNoWait, "needs-restarting", "-r"}
 
 const needsRestartingWords = "dnf needs-restarting -r"
+
+// dnfLockedExit is dnf's exit where another dnf holds its lock
+// (packages.DnfNoWait): a passing unknown.
+const dnfLockedExit = 200
 
 // noSuchCommand is what dnf says on stderr for a command no plugin of its
 // provides (dnf 4.14 and 4.20 with the plugin disabled, read on

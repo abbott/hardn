@@ -59,6 +59,13 @@ type Config struct {
 	// hardn.yml hardn creates holds the key
 	// (_internal/docs/engineering/engine/design-release-ask.md).
 	CheckReleases bool `yaml:"checkReleases"`
+	// CheckCVEs turns the CVE check on: hardn then fetches the host's
+	// release's vulnerability data from its vendor, at most once a day
+	// (pkg/cve/fetch; _internal/docs/engineering/engine/design-cve.md, D2 (a)). False, the
+	// default, nothing is requested and no CVE cache is read. Never
+	// asked; written either way, as CheckReleases is, so that a hardn.yml
+	// hardn creates holds the key.
+	CheckCVEs bool `yaml:"checkCVEs"`
 	// StatusGroup is the group that reads hardn status --save's file
 	// besides root (statusgroup.go;
 	// _internal/docs/engineering/engine/design-status.md, D3): a group's

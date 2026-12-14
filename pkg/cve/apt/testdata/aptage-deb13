@@ -1,0 +1,20 @@
+=====stat
+2026-12-13 07:42:06.037174228 +0000 /var/lib/apt/periodic/update-stamp
+2026-12-13 07:42:04.993163519 +0000 /var/lib/apt/lists
+2026-12-13 07:42:04.993163519 +0000 /var/lib/apt/lists/partial
+=====inrelease
+/var/lib/apt/lists/_etc_apt_mirrors_debian-security.list_dists_trixie-security_InRelease
+  mtime 2026-12-12 15:52:41.000000000 +0000
+  Date: Sat, 12 Dec 2026 15:52:40 UTC
+  Valid-Until: Sat, 19 Dec 2026 15:52:40 UTC
+/var/lib/apt/lists/_etc_apt_mirrors_debian.list_dists_trixie-backports_InRelease
+  mtime 2026-12-13 02:08:33.000000000 +0000
+  Date: Sun, 13 Dec 2026 02:07:11 UTC
+  Valid-Until: Sun, 20 Dec 2026 02:07:11 UTC
+/var/lib/apt/lists/_etc_apt_mirrors_debian.list_dists_trixie-updates_InRelease
+  mtime 2026-12-13 02:08:37.000000000 +0000
+  Date: Sun, 13 Dec 2026 02:07:11 UTC
+  Valid-Until: Sun, 20 Dec 2026 02:07:11 UTC
+/var/lib/apt/lists/_etc_apt_mirrors_debian.list_dists_trixie_InRelease
+  mtime 2026-11-21 09:19:34.000000000 +0000
+  Date: Sat, 21 Nov 2026 09:15:44 UTC

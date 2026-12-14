@@ -1,0 +1,10 @@
+Package files:
+ 100 /var/lib/dpkg/status
+     release a=now
+ 500 http://archive.ubuntu.com/ubuntu resolute/main amd64 Packages
+     release v=26.04,o=Ubuntu,a=resolute,n=resolute,l=Ubuntu,c=main,b=amd64
+     origin archive.ubuntu.com
+ 500 https://pkg.hardn.sh/apt stable/main amd64 Packages
+     release o=hardn,a=stable,n=stable,l=hardn,c=main,b=amd64
+     origin pkg.hardn.sh
+Pinned packages:

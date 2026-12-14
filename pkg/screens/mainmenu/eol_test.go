@@ -151,7 +151,9 @@ func TestStatusNoticeCustom(t *testing.T) {
 			if tc.want != nil && !strings.Contains(out, "Warning: TrueNAS manages its own system\n   # hardn refuses every change.\n   # Make them in TrueNAS's web UI.") {
 				t.Errorf("drawn:\n%s", out)
 			}
-			if strings.Count(out, "Warning:") != btoi(tc.want != nil) {
+			// The fixture's kernel files are not there: the pending reboot's
+			// warning stands beside the notice (output.RebootAlertOf).
+			if strings.Count(out, "Warning:")-strings.Count(out, "Warning: Pending reboot status unknown") != btoi(tc.want != nil) {
 				t.Errorf("drawn:\n%s", out)
 			}
 		})

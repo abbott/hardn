@@ -18,7 +18,8 @@ import (
 //	run 3: | Rule added
 //	run 3: exit 0
 //
-// The header is written before the command starts, the output and the exit
+// A RunQuiet's output is two byte counts instead of its lines (EndQuiet). The
+// header is written before the command starts, the output and the exit
 // line after it ends. Logging is best effort: a failing writer never stops a
 // command (a rollback must still run on a full disk); the first write error is
 // kept for Err. A RunLog is safe for concurrent use.
@@ -53,9 +54,45 @@ func (l *RunLog) Begin(argv []string, stdinLen int) int {
 }
 
 // End writes the output and outcome of entry id. err is Run's error.
-func (l *RunLog) End(id int, res Result, err error) {
+func (l *RunLog) End(id int, res Result, err error) { l.end(id, res, err, outputLines) }
+
+// EndQuiet is End for a RunQuiet: the output as two byte counts, stdout's and
+// stderr's, never its lines:
+//
+//	run 4: $ dnf -q repoquery --installed
+//	run 4: stdout: 157204 bytes, stderr: 0 bytes (not logged)
+//	run 4: exit 0
+//
+// After an overrun (ErrOutputLimit) the counts are of the bytes kept, at
+// most the cap together.
+func (l *RunLog) EndQuiet(id int, res Result, err error) { l.end(id, res, err, quietCounts) }
+
+// EndNotStarted is End for a command that never started (not found, ctx
+// already done, a RunQuiet cap of 0 or less): the outcome line alone, with no
+// output and no byte counts, as there was nothing to count. err is not nil.
+//
+//	run 5: $ dnf -q repoquery --installed
+//	run 5: not run or not finished: host: "dnf": not in /usr/sbin:/usr/bin:/sbin:/bin: command not found
+func (l *RunLog) EndNotStarted(id int, err error) {
+	l.end(id, Result{ExitCode: -1}, err, notStarted)
+}
+
+// endKind is how end writes an entry's output.
+type endKind int
+
+const (
+	outputLines endKind = iota // Run's: every line of Combined
+	quietCounts                // RunQuiet's: two byte counts
+	notStarted                 // a command that never started: nothing
+)
+
+func (l *RunLog) end(id int, res Result, err error, kind endKind) {
 	var b bytes.Buffer
-	if len(res.Combined) > 0 {
+	switch {
+	case kind == notStarted:
+	case kind == quietCounts:
+		fmt.Fprintf(&b, "run %d: stdout: %d bytes, stderr: %d bytes (not logged)\n", id, len(res.Stdout), len(res.Stderr))
+	case len(res.Combined) > 0:
 		for _, line := range strings.Split(strings.TrimSuffix(string(res.Combined), "\n"), "\n") {
 			fmt.Fprintf(&b, "run %d: | %s\n", id, line)
 		}

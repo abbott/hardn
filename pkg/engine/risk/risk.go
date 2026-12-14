@@ -1,8 +1,9 @@
 // Package risk is the main menu's risk level (refactor plan Phase 4,
 // next/p4-risk): one weighted score over the status rows' reports and the
 // header probe's cross-checks, with the factors that explain it, each
-// drawn under the status row it is about, or as the host block's reboot
-// line (next/p4-risk-lines).
+// drawn under the status row it is about, or, for the pending reboot, as
+// the host block's reboot line (next/p4-risk-lines) or, not established for
+// a lasting cause, the main menu's warning (2026-12-14).
 // _internal/docs/engineering/engine/risk.md is the one place the scoring is documented: every
 // weight, threshold and factor, and why.
 //
@@ -23,8 +24,8 @@
 // (the User row: accounts of uid 1000 or more that may log in, risk.md
 // §8), nothing is taken as hardened that was not established. Assess is
 // pure: it reads no host and renders nothing; pkg/output maps a Level to
-// the main menu's RiskSummary, the lines under its status rows and the
-// host block's reboot line.
+// the main menu's RiskSummary, the lines under its status rows, the host
+// block's reboot line and the warning of a reboot not established.
 package risk
 
 import (
@@ -86,7 +87,7 @@ const (
 const (
 	PenaltyAtStart       = 10 // ufw set to start at boot, its saved rules not letting SSH through from everywhere
 	PenaltySecondRoot    = 15 // an account other than root has uid 0
-	PenaltyReboot        = 10 // a reboot pending, or not established
+	PenaltyReboot        = 10 // a reboot pending, or not established for a lasting cause
 	PenaltyUptime        = 10 // up LongUptime or more without automatic updates, or either not established
 	PenaltyNoPassword    = 5  // a user account becomes root without a password, or may
 	PenaltyEmptyPassword = 10 // an account has an empty password
@@ -184,7 +185,7 @@ const (
 	KindSecondRoot                 // an account other than root has uid 0 (USERS_UID0)
 	KindSSHUnchecked               // whether the firewall lets SSH through not established (FIREWALL_SSH_UNCHECKED)
 	KindUpdatesOpen                // Auto Updates Partial with a fact left open (UPDATES_APT_VALUE_UNKNOWN, UPDATES_SCHEDULE_UNKNOWN)
-	KindReboot                     // a reboot pending, or not established
+	KindReboot                     // a reboot pending, or not established for a lasting cause
 	KindUptime                     // up long without automatic updates, or either not established
 	KindNoPassword                 // a user account becomes root without a password (USERS_NOPASSWD), or may (USERS_RULE_NOT_READ)
 	KindPasswordBypass             // anyone can log in with a long password (SSH_PASSWORD_BYPASS): Level.Bypass forces Critical
@@ -205,14 +206,16 @@ func (k Kind) String() string {
 	return fmt.Sprintf("kind(%d)", uint8(k))
 }
 
-// Factor is one line under a status row of the main menu, or the host
-// block's reboot line: what the row's state does not show of why the
-// level is what it is (the maintainer, 2026-10-21; risk.md §6).
+// Factor is one line under a status row of the main menu, or the pending
+// reboot's (the host block's line, or the main menu's warning): what the
+// row's state does not show of why the level is what it is (the
+// maintainer, 2026-10-21; risk.md §6).
 type Factor struct {
 	Kind Kind
 	// Control is the row the line is drawn under: the row whose finding
 	// it is, the Unknown row itself, Auto Updates for the uptime; "" for
-	// the pending reboot, which the host block draws (RebootFactor).
+	// the pending reboot, which the host block or the main menu's warning
+	// draws (RebootFactor).
 	Control string
 	// Detail is the line, in sentence case (risk.md §6, the maintainer's
 	// words of 2026-10-21).
@@ -445,21 +448,34 @@ func sshdFix(r engine.Report, ok bool) (Factor, bool) {
 	return f, true
 }
 
+// The pending-reboot factor's details (the maintainer, 2026-10-21 and
+// 2026-12-14).
+const (
+	DetailRebootPending = "Reboot pending"
+	DetailRebootUnknown = "Pending reboot status unknown"
+)
+
 // RebootFactor is the pending-reboot factor of r, and whether there is
-// one: Yes costs PenaltyReboot, established; so does Unknown, by the rule
-// for Unknown, not established, except where the header read the kernel
-// as the host's (header.Reboot.HostKernel: a container of a distribution
-// its reboot check reads): there only a package's request counts. It has
-// no row: Assess counts it, and pkg/output draws the host block's reboot
-// line from it, so the line and the cost are one rule (risk.md §6.2).
+// one: Yes costs PenaltyReboot, established; so does a lasting Unknown
+// (header.UnknownKind.Lasting: the plugin missing, no check for the
+// distribution, a source not read), by the rule for Unknown, not
+// established; a passing Unknown (another dnf holding dnf's lock, a read
+// cut short) has none: it is simply not known this pass (the maintainer,
+// 2026-12-14). Where the header read the kernel as the host's
+// (header.Reboot.HostKernel: a container of a distribution its reboot
+// check reads) only a package's request counts. It has no row: Assess
+// counts it; pkg/output draws the host block's reboot line from it, the
+// line for Yes alone, and the main menu's warning for a lasting Unknown
+// (output.RebootAlertOf), so the screen and the cost are one rule (risk.md
+// §6.2).
 func RebootFactor(r header.Reboot) (Factor, bool) {
 	switch {
 	case r.Pending == detect.Yes:
-		return Factor{Kind: KindReboot, Detail: "Reboot pending", Established: true, Penalty: PenaltyReboot}, true
-	case r.Pending == detect.No, r.HostKernel:
+		return Factor{Kind: KindReboot, Detail: DetailRebootPending, Established: true, Penalty: PenaltyReboot}, true
+	case r.Pending == detect.No, r.HostKernel, !r.Unknown.Lasting():
 		return Factor{}, false
 	}
-	return Factor{Kind: KindReboot, Detail: "Can't tell if reboot pending", Penalty: PenaltyReboot}, true
+	return Factor{Kind: KindReboot, Detail: DetailRebootUnknown, Penalty: PenaltyReboot}, true
 }
 
 // upgrades is whether the host upgrades its packages by itself, as the

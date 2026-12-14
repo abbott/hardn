@@ -1,0 +1,112 @@
+# Golden file of TestCVEGolden, written by pkg/ui/uitest. Do not edit: regenerate with make golden-update.
+# One section per cell: "=== <cell>: <env>", then the output as written through term.Env.Writer.
+# Control characters are Unicode Control Pictures (ESC is ␛) and every line ends with $.
+
+=== truecolor-dark-unicode-80: width 80, height 24, profile truecolor, dark, glyphs unicode
+  ␛[1;38;2;129;134;156mcve fixes-reboot-only␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
+$
+␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mNote␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mProposed: no Figma frame. Debian 13, Auto Updates off: only␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mthe fixed kernel, installed but not running; nothing to␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156minstall, so the closing line says to reboot.␛[m$
+$
+␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mSecurity Fixes␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
+$
+  ␛[1;38;2;129;134;156mlinux␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
+$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mInstalled␛[m            ␛[38;2;129;134;156m6.12.41-1␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mUpdate␛[m               ␛[38;2;129;134;156m6.12.57-1␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mPackages␛[m             ␛[38;2;129;134;156mlinux-image-amd64␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mCVEs␛[m                 ␛[38;2;129;134;156mCVE-2026-0003, CVE-2026-0004␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mReboot␛[m               ␛[38;2;129;134;156mNeeded␛[m$
+$
+  ␛[38;2;129;134;156mReboot to use the installed kernel.␛[m$
+$
+   ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
+$
+    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0 or q]:␛[m$
+$
+$
+
+=== plain-80: width 80, height 24, profile notty, dark, glyphs ascii, plain
+  cve fixes-reboot-only ----------------------------------------$
+$
+# Note$
+# Proposed: no Figma frame. Debian 13, Auto Updates off: only$
+# the fixed kernel, installed but not running; nothing to$
+# install, so the closing line says to reboot.$
+$
+# Security Fixes ###############################################$
+$
+  linux --------------------------------------------------------$
+$
+   -  Installed            6.12.41-1$
+   -  Update               6.12.57-1$
+   -  Packages             linux-image-amd64$
+   -  CVEs                 CVE-2026-0003, CVE-2026-0004$
+   -  Reboot               Needed$
+$
+  Reboot to use the installed kernel.$
+$
+   0) Return$
+$
+    > Option [0 or q]:$
+$
+$
+
+=== truecolor-dark-unicode-60: width 60, height 24, profile truecolor, dark, glyphs unicode
+  ␛[1;38;2;129;134;156mcve fixes-reboot-only␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
+$
+␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mNote␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mProposed: no Figma frame. Debian 13, Auto Updates off:␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156monly the fixed kernel, installed but not running; nothing␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mto install, so the closing line says to reboot.␛[m$
+$
+␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mSecurity Fixes␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
+$
+  ␛[1;38;2;129;134;156mlinux␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
+$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mInstalled␛[m$
+      ␛[38;2;129;134;156m6.12.41-1␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mUpdate␛[m$
+      ␛[38;2;129;134;156m6.12.57-1␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mPackages␛[m$
+      ␛[38;2;129;134;156mlinux-image-amd64␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mCVEs␛[m$
+      ␛[38;2;129;134;156mCVE-2026-0003, CVE-2026-0004␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mReboot␛[m$
+      ␛[38;2;129;134;156mNeeded␛[m$
+$
+  ␛[38;2;129;134;156mReboot to use the installed kernel.␛[m$
+$
+   ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
+$
+    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0 or q]:␛[m$
+$
+$
+
+=== truecolor-dark-ascii-80: width 80, height 24, profile truecolor, dark, glyphs ascii
+  ␛[1;38;2;129;134;156mcve fixes-reboot-only␛[m ␛[38;2;22;24;29m----------------------------------------␛[m$
+$
+␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mNote␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mProposed: no Figma frame. Debian 13, Auto Updates off: only␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mthe fixed kernel, installed but not running; nothing to␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156minstall, so the closing line says to reboot.␛[m$
+$
+␛[38;2;43;47;59m#␛[m ␛[1;38;2;192;196;216mSecurity Fixes␛[m ␛[38;2;43;47;59m###############################################␛[m$
+$
+  ␛[1;38;2;129;134;156mlinux␛[m ␛[38;2;22;24;29m--------------------------------------------------------␛[m$
+$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mInstalled␛[m            ␛[38;2;129;134;156m6.12.41-1␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mUpdate␛[m               ␛[38;2;129;134;156m6.12.57-1␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mPackages␛[m             ␛[38;2;129;134;156mlinux-image-amd64␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mCVEs␛[m                 ␛[38;2;129;134;156mCVE-2026-0003, CVE-2026-0004␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mReboot␛[m               ␛[38;2;129;134;156mNeeded␛[m$
+$
+  ␛[38;2;129;134;156mReboot to use the installed kernel.␛[m$
+$
+   ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
+$
+    ␛[1;38;2;129;134;156m>␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0 or q]:␛[m$
+$
+$

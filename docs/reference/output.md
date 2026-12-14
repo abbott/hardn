@@ -227,7 +227,7 @@ A document with two differences, its `check`:
 | `risk.band` | string | the main menu's level: `critical`, `high`, `moderate`, `low`, `minimal`, `unknown` (open) |
 | `risk.score` | number | the points the host earns of 100, in whole points, rounded down |
 | `risk.forced`, `risk.bypass` | bool | what makes the band `critical` whatever the score: a firewall that refuses SSH, and anyone able to log in with a long password |
-| `risk.factors` | array | what explains the level, in the main menu's order: `kind` (open: `lockout-at-start`, `unknown`, `second-root`, `ssh-unchecked`, `updates-open`, `reboot`, `uptime`, `no-password`, `password-bypass`, `sshd-unfixed`, `fix-unknown`, `sshd-unfixed-latent`, `empty-password`), `control` (the row it is under; `""` for the pending reboot), `detail` (the main menu's line, which may change: match on `kind`), `established` (a fact hardn established, not one it couldn't) |
+| `risk.factors` | array | what explains the level, in the main menu's order: `kind` (open: `lockout-at-start`, `unknown`, `second-root`, `ssh-unchecked`, `updates-open`, `reboot`, `uptime`, `no-password`, `password-bypass`, `sshd-unfixed`, `fix-unknown`, `sshd-unfixed-latent`, `empty-password`), `control` (the row it is under; `""` for the pending reboot), `detail` (the main menu's line, which may change: match on `kind`; for the pending reboot, `Reboot pending`, or `Pending reboot status unknown` for a reboot status hardn can't read on every start; one it can't read once has no factor), `established` (a fact hardn established, not one it couldn't) |
 | `config.path` | string | the hardn.yml read; the file `-f` or `HARDN_CONFIG` names where it isn't there; `""` with none |
 | `config.found` | string | how it was found, as `hardn config` says it: `-f`, `HARDN_CONFIG`, `search path`; `not found` where `-f` or `HARDN_CONFIG` names a file that isn't there; `none` where no file is on the search path. With the last two, hardn uses its defaults |
 | `config.values` | object | each key hardn reads, as hardn.yml names it, with the value hardn uses: the keys `hardn config` lists, not those it lists as not used (and, while DNS support is off, not `configureDns` or `nameservers`). Keys are sorted |
@@ -585,6 +585,8 @@ The *Exit* column is the status an error of the code gives a run (§3).
 | `WRITE_NOT_DURABLE` | 1 | replaced, but the directory could not be synced |
 | `LOCKED` | 1 | locked by another process |
 | `COMMAND_NOT_FOUND` | 1 | command not found |
+| `COMMAND_OUTPUT_TOO_LARGE` | 1 | output past the cap |
+| `QUIET_RUN_UNSUPPORTED` | 1 | no quiet run on this host |
 | `UNKNOWN_USER` | 1 | unknown user |
 | `UNKNOWN_GROUP` | 1 | unknown group |
 | `COMMAND_FAILED` | 1 | a command hardn ran exited with a status other than 0 |

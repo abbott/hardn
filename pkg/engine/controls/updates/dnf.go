@@ -177,7 +177,7 @@ func (c Auto) planDnfOn(ctx context.Context, sys host.System, r Reading) ([]engi
 		}
 		p, err := packages.PlanInstall(ctx, sys, packages.Dnf, dnfauto.Package)
 		if err != nil {
-			return nil, dnfInstallWords(err)
+			return nil, dnfInstallWords(dnfauto.Package, err)
 		}
 		entry.Packages = p.Adds
 		cs = append(cs, dnfInstallChange(p))
@@ -237,8 +237,20 @@ func confSettable(ctx context.Context, sys host.System) error {
 // dependency on rocky10-test-110 (probe 5), its timers left disabled by
 // the preset.
 func dnfInstallChange(p packages.Plan) engine.Change {
-	return engine.Change{ID: ChangeInstall, Summary: "Install dnf-automatic", Title: "Install dnf-automatic", Target: dnfauto.Package,
-		StateBefore: "not installed", StateAfter: "installed", Commands: []string{host.FormatArgv(p.Argv)},
+	return dnfPackageChange(ChangeInstall, p)
+}
+
+// dnfPackageChange is p's install through dnf, its change id id: one
+// change with RiskPackageInstall, its state after naming the other new
+// packages the simulation lists (as steps.PlanPackage's), its undo dnf's
+// removal of the package alone, journaled.
+func dnfPackageChange(id string, p packages.Plan) engine.Change {
+	title, after := "Install "+p.Name, "installed"
+	if also := slices.DeleteFunc(slices.Clone(p.Adds), func(n string) bool { return n == p.Name }); len(also) > 0 {
+		after += ", with " + strings.Join(also, ", ")
+	}
+	return engine.Change{ID: id, Summary: title, Title: title, Target: p.Name,
+		StateBefore: "not installed", StateAfter: after, Commands: []string{host.FormatArgv(p.Argv)},
 		Risk: engine.RiskPackageInstall, Stage: engine.StagePackages, Resources: []string{ID},
 		Rollback: engine.Undo{Steps: []revert.Step{{Op: revert.OpRun, Argv: slices.Clone(p.Undo), Why: ID}}},
 		Apply: func(ctx context.Context, sys host.System, _ engine.Run) (engine.Ran, error) {
@@ -247,7 +259,7 @@ func dnfInstallChange(p packages.Plan) engine.Change {
 			if len(rep.Undo) == 0 {
 				u = engine.Undo{}
 			}
-			return engine.Ran{Rollback: &u, Detail: "dnf-automatic: installed"}, err
+			return engine.Ran{Rollback: &u, Detail: p.Name + ": installed"}, err
 		}}
 }
 
@@ -318,23 +330,24 @@ func timerChange(enable, start bool, after []string) engine.Change {
 		}}
 }
 
-// dnfInstallWords are packages.PlanInstall's refusals there.
-func dnfInstallWords(err error) error {
+// dnfInstallWords are packages.PlanInstall's refusals of package name
+// there: dnf-automatic, dnf-plugins-core.
+func dnfInstallWords(name string, err error) error {
 	var other *packages.OtherPackagesError
 	var kernel *packages.KernelError
 	switch {
 	case errors.Is(err, packages.ErrNoRepos):
-		return refuse(codeNoRepos, packages.ErrNoRepos, err, "hardn can't install dnf-automatic: dnf has no enabled repositories",
+		return refuse(codeNoRepos, packages.ErrNoRepos, err, "hardn can't install "+name+": dnf has no enabled repositories",
 			"register the host (RHEL: subscription-manager or rhc) or enable a repository, then try again")
 	case errors.Is(err, packages.ErrNotInRepos):
-		return refuse(codeNotInRepos, ErrNotInRepos, err, "hardn can't find dnf-automatic in dnf's repositories", "check the network and the repositories (dnf repolist), then try again")
+		return refuse(codeNotInRepos, ErrNotInRepos, err, "hardn can't find "+name+" in dnf's repositories", "check the network and the repositories (dnf repolist), then try again")
 	case errors.As(err, &other):
 		if names := upgradedNames(other.Changes); names != nil {
-			return refuse(codeOtherPackages, ErrOtherPackages, err, "Installing dnf-automatic would upgrade other packages: "+strings.Join(names, ", "), "update the host (`dnf upgrade`), then try again")
+			return refuse(codeOtherPackages, ErrOtherPackages, err, "Installing "+name+" would upgrade other packages: "+strings.Join(names, ", "), "update the host (`dnf upgrade`), then try again")
 		}
-		return refuse(codeOtherPackages, ErrOtherPackages, err, "Installing dnf-automatic would also change other packages: "+strings.Join(other.Changes, ", "), "install it by hand, then try again")
+		return refuse(codeOtherPackages, ErrOtherPackages, err, "Installing "+name+" would also change other packages: "+strings.Join(other.Changes, ", "), "install it by hand, then try again")
 	case errors.As(err, &kernel):
-		return refuse(codeKernel, packages.ErrKernel, err, "Installing dnf-automatic would also install a new kernel ("+strings.Join(kernel.Packages, ", ")+")", "run dnf upgrade and restart, then try again")
+		return refuse(codeKernel, packages.ErrKernel, err, "Installing "+name+" would also install a new kernel ("+strings.Join(kernel.Packages, ", ")+")", "run dnf upgrade and restart, then try again")
 	case errors.Is(err, packages.ErrLocked):
 		return refuse(codeLocked, packages.ErrLocked, err, "another dnf is running", "wait for it to finish, then try again")
 	}

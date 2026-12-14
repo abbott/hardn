@@ -33,7 +33,7 @@ Generated 2026-10-20 12:30 UTC by hardn 0.4.0.
 - Kernel: Counted as not configured
 - Auto Updates: Counted as not configured
 - AppArmor: Counted as not configured
-- Host: Can't tell if reboot pending
+- Host: Pending reboot status unknown
 - Auto Updates: Uptime unknown
 
 ## Status

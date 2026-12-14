@@ -1,0 +1,37 @@
+Loaded plugins: builddep, changelog, config-manager, copr, debug, debuginfo-install, download, generate_completion_cache, groups-manager, needs-restarting, playground, repoclosure, repodiff, repograph, repomanage, reposync, system-upgrade
+DNF version: 4.14.0
+cachedir: /var/cache/dnf
+Last metadata expiration check: 0:29:51 ago on Mon 14 Dec 2026 01:27:52 AM UTC.
+Repo-id            : ol9_UEKR8
+Repo-name          : Oracle Linux 9 UEK Release 8 (x86_64)
+Repo-revision      : 1796645169
+Repo-updated       : Mon 07 Dec 2026 12:06:16 PM UTC
+Repo-pkgs          : 1,538
+Repo-available-pkgs: 1,538
+Repo-size          : 32 G
+Repo-baseurl       : https://yum.oracle.com/repo/OracleLinux/OL9/UEKR8/x86_64/
+Repo-expire        : 172,800 second(s) (last: Mon 14 Dec 2026 01:27:52 AM UTC)
+Repo-filename      : /etc/yum.repos.d/uek-ol9.repo
+
+Repo-id            : ol9_appstream
+Repo-name          : Oracle Linux 9 Application Stream Packages (x86_64)
+Repo-revision      : 1797029591
+Repo-updated       : Fri 11 Dec 2026 11:10:28 PM UTC
+Repo-pkgs          : 51,466
+Repo-available-pkgs: 47,919
+Repo-size          : 501 G
+Repo-baseurl       : https://yum.oracle.com/repo/OracleLinux/OL9/appstream/x86_64/
+Repo-expire        : 172,800 second(s) (last: Mon 14 Dec 2026 01:27:51 AM UTC)
+Repo-filename      : /etc/yum.repos.d/oracle-linux-ol9.repo
+
+Repo-id            : ol9_baseos_latest
+Repo-name          : Oracle Linux 9 BaseOS Latest (x86_64)
+Repo-revision      : 1797030083
+Repo-updated       : Fri 11 Dec 2026 11:01:31 PM UTC
+Repo-pkgs          : 21,744
+Repo-available-pkgs: 21,744
+Repo-size          : 135 G
+Repo-baseurl       : https://yum.oracle.com/repo/OracleLinux/OL9/baseos/latest/x86_64/
+Repo-expire        : 172,800 second(s) (last: Mon 14 Dec 2026 01:27:51 AM UTC)
+Repo-filename      : /etc/yum.repos.d/oracle-linux-ol9.repo
+Total packages: 74,748

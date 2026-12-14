@@ -1,0 +1,388 @@
+<oval_definitions xmlns="http://oval.mitre.org/XMLSchema/oval-definitions-5" xmlns:ind-def="http://oval.mitre.org/XMLSchema/oval-definitions-5#independent" xmlns:oval="http://oval.mitre.org/XMLSchema/oval-common-5" xmlns:unix-def="http://oval.mitre.org/XMLSchema/oval-definitions-5#unix" xmlns:linux-def="http://oval.mitre.org/XMLSchema/oval-definitions-5#linux" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://oval.mitre.org/XMLSchema/oval-common-5 oval-common-schema.xsd   http://oval.mitre.org/XMLSchema/oval-definitions-5 oval-definitions-schema.xsd   http://oval.mitre.org/XMLSchema/oval-definitions-5#independent independent-definitions-schema.xsd   http://oval.mitre.org/XMLSchema/oval-definitions-5#unix unix-definitions-schema.xsd  http://oval.mitre.org/XMLSchema/oval-definitions-5#linux linux-definitions-schema.xsd">
+  <generator>
+    <oval:product_name>Canonical OVAL Generator</oval:product_name>
+    <oval:product_version>2</oval:product_version>
+    <oval:schema_version>5.11.1</oval:schema_version>
+    <oval:timestamp>2026-12-11T11:32:04</oval:timestamp>
+  </generator>
+  <definitions>
+    <definition id="oval:com.ubuntu.resolute:def:100" class="inventory" version="1">
+      <metadata>
+        <title>Check that Ubuntu 26.04 LTS (resolute) is installed.</title>
+        <description />
+      </metadata>
+      <criteria>
+        <criterion test_ref="oval:com.ubuntu.resolute:tst:100" comment="The host is part of the unix family." />
+        <criterion test_ref="oval:com.ubuntu.resolute:tst:101" comment="The host is running Ubuntu 26.04 LTS (resolute)." />
+      </criteria>
+    </definition>
+    <definition id="oval:com.ubuntu.resolute:def:100000" class="vulnerability" version="1">
+      <metadata>
+        <title>7zip</title>
+        <reference source="Package" ref_id="7zip" ref_url="https://launchpad.net/ubuntu/+source/7zip" />
+        <description />
+        <affected family="unix">
+          <platform>Ubuntu 26.04 LTS</platform>
+        </affected>
+        <advisory>
+          <rights>Copyright (C) 2026 Canonical Ltd.</rights>
+          <component />
+          <current_version>26.00+dfsg-1ubuntu0.1~esm1</current_version>
+          <cve href="https://ubuntu.com/security/CVE-2026-14266" priority="medium" public="20260729" cvss_score="7.0" cvss_vector="CVSS:3.0/AV:L/AC:H/PR:N/UI:R/S:U/C:H/I:H/A:H" cvss_severity="high" usns="9534-1" test_ref="oval:com.ubuntu.resolute:tst:100000">CVE-2026-14266</cve>
+          <cve href="https://ubuntu.com/security/CVE-2026-125742" priority="medium" public="20261110" cvss_score="7.8" cvss_vector="CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H" cvss_severity="high" usns="9534-1" test_ref="oval:com.ubuntu.resolute:tst:100000">CVE-2026-125742</cve>
+        </advisory>
+      </metadata>
+      <criteria>
+        <extend_definition applicability_check="true" definition_ref="oval:com.ubuntu.resolute:def:100" comment="Ubuntu Ubuntu 26.04 LTS is installed." />
+        <criteria operator="OR">
+          <criterion test_ref="oval:com.ubuntu.resolute:tst:100000" comment="(CVE-2026-14266) 7zip package in resolute was vulnerable but has been fixed (note: '26.00+dfsg-1ubuntu0.1~esm1')." />
+          <criterion test_ref="oval:com.ubuntu.resolute:tst:100000" comment="(CVE-2026-125742) 7zip package in resolute was vulnerable but has been fixed (note: '26.00+dfsg-1ubuntu0.1~esm1')." />
+        </criteria>
+      </criteria>
+    </definition>
+    <definition id="oval:com.ubuntu.resolute:def:200000" class="vulnerability" version="1">
+      <metadata>
+        <title>accountsservice</title>
+        <reference source="Package" ref_id="accountsservice" ref_url="https://launchpad.net/ubuntu/+source/accountsservice" />
+        <description />
+        <affected family="unix">
+          <platform>Ubuntu 26.04 LTS</platform>
+        </affected>
+        <advisory>
+          <rights>Copyright (C) 2026 Canonical Ltd.</rights>
+          <component />
+          <current_version />
+          <cve href="https://ubuntu.com/security/CVE-2026-61897" priority="high" public="20260721" cvss_score="7.8" cvss_vector="CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H" cvss_severity="high" usns="8580-1,8580-2" test_ref="oval:com.ubuntu.resolute:tst:200000">CVE-2026-61897</cve>
+          <cve href="https://ubuntu.com/security/CVE-2026-61898" priority="high" public="20260721" cvss_score="7.8" cvss_vector="CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H" cvss_severity="high" usns="8580-1,8580-2" test_ref="oval:com.ubuntu.resolute:tst:200000">CVE-2026-61898</cve>
+        </advisory>
+      </metadata>
+      <criteria>
+        <extend_definition applicability_check="true" definition_ref="oval:com.ubuntu.resolute:def:100" comment="Ubuntu Ubuntu 26.04 LTS is installed." />
+        <criteria operator="OR">
+          <criterion test_ref="oval:com.ubuntu.resolute:tst:200000" comment="(CVE-2026-61897) accountsservice package in resolute was vulnerable but has been fixed (note: '23.13.9-8ubuntu5.2')." />
+          <criterion test_ref="oval:com.ubuntu.resolute:tst:200000" comment="(CVE-2026-61898) accountsservice package in resolute was vulnerable but has been fixed (note: '23.13.9-8ubuntu5.2')." />
+        </criteria>
+      </criteria>
+    </definition>
+    <definition id="oval:com.ubuntu.resolute:def:3900000" class="vulnerability" version="1">
+      <metadata>
+        <title>cfitsio</title>
+        <reference source="Package" ref_id="cfitsio" ref_url="https://launchpad.net/ubuntu/+source/cfitsio" />
+        <description />
+        <affected family="unix">
+          <platform>Ubuntu 26.04 LTS</platform>
+        </affected>
+        <advisory>
+          <rights>Copyright (C) 2026 Canonical Ltd.</rights>
+          <component />
+          <current_version>4.6.3-1ubuntu0.1~esm1</current_version>
+          <cve href="https://ubuntu.com/security/CVE-2026-111125" priority="medium" public="20261015" cvss_score="6.1" cvss_vector="CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:L/I:N/A:H" cvss_severity="medium" usns="9302-1" test_ref="oval:com.ubuntu.resolute:tst:3900000">CVE-2026-111125</cve>
+          <cve href="https://ubuntu.com/security/CVE-2026-115504" priority="medium" public="20261022" cvss_score="7.8" cvss_vector="CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H" cvss_severity="high" usns="9302-1" test_ref="oval:com.ubuntu.resolute:tst:3900000">CVE-2026-115504</cve>
+        </advisory>
+      </metadata>
+      <criteria>
+        <extend_definition applicability_check="true" definition_ref="oval:com.ubuntu.resolute:def:100" comment="Ubuntu Ubuntu 26.04 LTS is installed." />
+        <criteria operator="OR">
+          <criterion test_ref="oval:com.ubuntu.resolute:tst:3900000" comment="(CVE-2026-111125) cfitsio package in resolute was vulnerable but has been fixed (note: '4.6.3-1ubuntu0.1~esm1')." />
+          <criterion test_ref="oval:com.ubuntu.resolute:tst:3900010" comment="(CVE-2026-111125) cfitsio package in resolute was vulnerable but has been fixed (note: '4.6.3-1ubuntu0.1~esm1')." />
+          <criterion test_ref="oval:com.ubuntu.resolute:tst:3900000" comment="(CVE-2026-115504) cfitsio package in resolute was vulnerable but has been fixed (note: '4.6.3-1ubuntu0.1~esm1')." />
+          <criterion test_ref="oval:com.ubuntu.resolute:tst:3900010" comment="(CVE-2026-115504) cfitsio package in resolute was vulnerable but has been fixed (note: '4.6.3-1ubuntu0.1~esm1')." />
+        </criteria>
+      </criteria>
+    </definition>
+    <definition id="oval:com.ubuntu.resolute:def:24200000" class="vulnerability" version="1">
+      <metadata>
+        <title>linux-vmware</title>
+        <reference source="Package" ref_id="linux-vmware" ref_url="https://launchpad.net/ubuntu/+source/linux-vmware" />
+        <description />
+        <affected family="unix">
+          <platform>Ubuntu 26.04 LTS</platform>
+        </affected>
+        <advisory>
+          <rights>Copyright (C) 2026 Canonical Ltd.</rights>
+          <component />
+          <current_version />
+          <cve href="https://ubuntu.com/security/CVE-2026-99082" priority="medium" public="20261023" cvss_score="4.6" cvss_vector="CVSS:4.0/AV:L/AC:L/AT:N/PR:H/UI:N/VC:N/VI:L/VA:L/SC:N/SI:N/SA:N" cvss_severity="medium" usns="9168-1,9167-1,9169-1,9166-1,9173-1,9168-2,9167-2,9169-2,9173-2,9168-3,9168-4,9173-3,9190-1,9167-3,9191-1,9190-2,9769-1" test_ref="oval:com.ubuntu.resolute:tst:23000010">CVE-2026-99082</cve>
+          <cve href="https://ubuntu.com/security/CVE-2026-99083" priority="high" public="20261023" cvss_score="8.7" cvss_vector="CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N" cvss_severity="high" usns="9168-1,9167-1,9169-1,9166-1,9173-1,9168-2,9167-2,9169-2,9173-2,9168-3,9168-4,9173-3,9190-1,9167-3,9191-1,9190-2,9769-1" test_ref="oval:com.ubuntu.resolute:tst:23000010">CVE-2026-99083</cve>
+        </advisory>
+      </metadata>
+      <criteria>
+        <extend_definition applicability_check="true" definition_ref="oval:com.ubuntu.resolute:def:100" comment="Ubuntu Ubuntu 26.04 LTS is installed." />
+        <criteria operator="OR">
+          <criteria operator="AND">
+            <criterion test_ref="oval:com.ubuntu.resolute:tst:24200000" comment="Is kernel 'linux-vmware' running?" />
+            <criterion test_ref="oval:com.ubuntu.resolute:tst:23000010" comment="'linux-vmware' kernel in resolute was vulnerable but has been fixed (note: '7.0.0-1007.7')." />
+          </criteria>
+        </criteria>
+      </criteria>
+    </definition>
+    <definition id="oval:com.ubuntu.resolute:def:24600000" class="vulnerability" version="1">
+      <metadata>
+        <title>lxc</title>
+        <reference source="Package" ref_id="lxc" ref_url="https://launchpad.net/ubuntu/+source/lxc" />
+        <description />
+        <affected family="unix">
+          <platform>Ubuntu 26.04 LTS</platform>
+        </affected>
+        <advisory>
+          <rights>Copyright (C) 2026 Canonical Ltd.</rights>
+          <component />
+          <current_version>1:6.0.6-1ubuntu1+esm1</current_version>
+          <cve href="https://ubuntu.com/security/CVE-2026-39402" priority="medium" public="20260505" cvss_score="4.3" cvss_vector="CVSS:4.0/AV:L/AC:L/AT:P/PR:L/UI:N/VC:N/VI:N/VA:N/SC:N/SI:N/SA:H" cvss_severity="medium" usns="8826-1" test_ref="oval:com.ubuntu.resolute:tst:24600000">CVE-2026-39402</cve>
+        </advisory>
+      </metadata>
+      <criteria>
+        <extend_definition applicability_check="true" definition_ref="oval:com.ubuntu.resolute:def:100" comment="Ubuntu Ubuntu 26.04 LTS is installed." />
+        <criterion test_ref="oval:com.ubuntu.resolute:tst:24600000" comment="(CVE-2026-39402) lxc package in resolute was vulnerable but has been fixed (note: '1:6.0.6-1ubuntu1+esm1')." />
+      </criteria>
+    </definition>
+    <definition id="oval:com.ubuntu.resolute:def:44100000" class="vulnerability" version="1">
+      <metadata>
+        <title>tomcat11</title>
+        <reference source="Package" ref_id="tomcat11" ref_url="https://launchpad.net/ubuntu/+source/tomcat11" />
+        <description />
+        <affected family="unix">
+          <platform>Ubuntu 26.04 LTS</platform>
+        </affected>
+        <advisory>
+          <rights>Copyright (C) 2026 Canonical Ltd.</rights>
+          <component />
+          <current_version>11.0.27~us1-0ubuntu1~26.04.1</current_version>
+          <cve href="https://ubuntu.com/security/CVE-2026-41284" priority="medium" public="20260512" cvss_score="7.5" cvss_vector="CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H" cvss_severity="high" usns="8417-1,8450-1,9186-1" test_ref="oval:com.ubuntu.resolute:tst:44100000">CVE-2026-41284</cve>
+          <cve href="https://ubuntu.com/security/CVE-2026-41284" priority="medium" public="20260512" cvss_score="7.5" cvss_vector="CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H" cvss_severity="high" usns="8417-1,8450-1,9186-1" test_ref="oval:com.ubuntu.resolute:tst:44100010">CVE-2026-41284</cve>
+        </advisory>
+      </metadata>
+      <criteria>
+        <extend_definition applicability_check="true" definition_ref="oval:com.ubuntu.resolute:def:100" comment="Ubuntu Ubuntu 26.04 LTS is installed." />
+        <criteria operator="OR">
+          <criterion test_ref="oval:com.ubuntu.resolute:tst:44100000" comment="(CVE-2026-41284) tomcat11 package in resolute was vulnerable but has been fixed (note: '11.0.27~us1-0ubuntu1~26.04.1')." />
+          <criterion test_ref="oval:com.ubuntu.resolute:tst:44100010" comment="(CVE-2026-41284) tomcat11 package in resolute was vulnerable but has been fixed (note: '11.0.18-1ubuntu0.1~esm1')." />
+        </criteria>
+      </criteria>
+    </definition>
+    <definition id="oval:com.ubuntu.resolute:def:47700000" class="vulnerability" version="1">
+      <metadata>
+        <title>znc</title>
+        <reference source="Package" ref_id="znc" ref_url="https://launchpad.net/ubuntu/+source/znc" />
+        <description />
+        <affected family="unix">
+          <platform>Ubuntu 26.04 LTS</platform>
+        </affected>
+        <advisory>
+          <rights>Copyright (C) 2026 Canonical Ltd.</rights>
+          <component />
+          <current_version>1.10.1-1ubuntu0.1~esm1</current_version>
+          <cve href="https://ubuntu.com/security/CVE-2026-82373" priority="medium" public="20260917" usns="9290-1" test_ref="oval:com.ubuntu.resolute:tst:47700000">CVE-2026-82373</cve>
+          <cve href="https://ubuntu.com/security/CVE-2026-82374" priority="medium" public="20260917" usns="9290-1" test_ref="oval:com.ubuntu.resolute:tst:47700000">CVE-2026-82374</cve>
+        </advisory>
+      </metadata>
+      <criteria>
+        <extend_definition applicability_check="true" definition_ref="oval:com.ubuntu.resolute:def:100" comment="Ubuntu Ubuntu 26.04 LTS is installed." />
+        <criteria operator="OR">
+          <criterion test_ref="oval:com.ubuntu.resolute:tst:47700000" comment="(CVE-2026-82373) znc package in resolute was vulnerable but has been fixed (note: '1.10.1-1ubuntu0.1~esm1')." />
+          <criterion test_ref="oval:com.ubuntu.resolute:tst:47700010" comment="(CVE-2026-82373) znc package in resolute was vulnerable but has been fixed (note: '1.10.1-1ubuntu0.1~esm1')." />
+          <criterion test_ref="oval:com.ubuntu.resolute:tst:47700020" comment="(CVE-2026-82373) znc package in resolute was vulnerable but has been fixed (note: '1.10.1-1ubuntu0.1~esm1')." />
+          <criterion test_ref="oval:com.ubuntu.resolute:tst:47700000" comment="(CVE-2026-82374) znc package in resolute was vulnerable but has been fixed (note: '1.10.1-1ubuntu0.1~esm1')." />
+          <criterion test_ref="oval:com.ubuntu.resolute:tst:47700010" comment="(CVE-2026-82374) znc package in resolute was vulnerable but has been fixed (note: '1.10.1-1ubuntu0.1~esm1')." />
+          <criterion test_ref="oval:com.ubuntu.resolute:tst:47700020" comment="(CVE-2026-82374) znc package in resolute was vulnerable but has been fixed (note: '1.10.1-1ubuntu0.1~esm1')." />
+        </criteria>
+      </criteria>
+    </definition>
+  </definitions>
+  <tests>
+    <ind-def:family_test id="oval:com.ubuntu.resolute:tst:100" version="1" check="at least one" check_existence="at_least_one_exists" comment="Is the host part of the unix family?">
+      <ind-def:object object_ref="oval:com.ubuntu.resolute:obj:100" />
+      <ind-def:state state_ref="oval:com.ubuntu.resolute:ste:100" />
+    </ind-def:family_test>
+    <ind-def:textfilecontent54_test id="oval:com.ubuntu.resolute:tst:101" version="1" check="at least one" check_existence="at_least_one_exists" comment="Is the host running Ubuntu trusty?">
+      <ind-def:object object_ref="oval:com.ubuntu.resolute:obj:101" />
+      <ind-def:state state_ref="oval:com.ubuntu.resolute:ste:101" />
+    </ind-def:textfilecontent54_test>
+    <linux-def:dpkginfo_test id="oval:com.ubuntu.resolute:tst:100000" version="1" check="at least one" check_existence="at_least_one_exists" comment="Does the '7zip' package exist?">
+      <linux-def:object object_ref="oval:com.ubuntu.resolute:obj:100000" />
+      <linux-def:state state_ref="oval:com.ubuntu.resolute:ste:100000" />
+    </linux-def:dpkginfo_test>
+    <linux-def:dpkginfo_test id="oval:com.ubuntu.resolute:tst:200000" version="1" check="at least one" check_existence="at_least_one_exists" comment="Does the 'accountsservice' package exist?">
+      <linux-def:object object_ref="oval:com.ubuntu.resolute:obj:200000" />
+      <linux-def:state state_ref="oval:com.ubuntu.resolute:ste:200000" />
+    </linux-def:dpkginfo_test>
+    <linux-def:dpkginfo_test id="oval:com.ubuntu.resolute:tst:3900000" version="1" check="at least one" check_existence="at_least_one_exists" comment="Does the 'cfitsio' package exist?">
+      <linux-def:object object_ref="oval:com.ubuntu.resolute:obj:3900000" />
+      <linux-def:state state_ref="oval:com.ubuntu.resolute:ste:3900000" />
+    </linux-def:dpkginfo_test>
+    <linux-def:dpkginfo_test id="oval:com.ubuntu.resolute:tst:3900010" version="1" check="at least one" check_existence="at_least_one_exists" comment="Does the 'cfitsio' package exist?">
+      <linux-def:object object_ref="oval:com.ubuntu.resolute:obj:3900010" />
+      <linux-def:state state_ref="oval:com.ubuntu.resolute:ste:3900010" />
+    </linux-def:dpkginfo_test>
+    <ind-def:variable_test id="oval:com.ubuntu.resolute:tst:23000010" version="1" check="all" check_existence="all_exist" comment="kernel 'linux-azure' version comparison">
+      <ind-def:object object_ref="oval:com.ubuntu.resolute:obj:210" />
+      <ind-def:state state_ref="oval:com.ubuntu.resolute:ste:23000010" />
+    </ind-def:variable_test>
+    <unix-def:uname_test id="oval:com.ubuntu.resolute:tst:24200000" version="1" check="at least one" check_existence="at_least_one_exists" comment="Is kernel 'linux-vmware' running?">
+      <unix-def:object object_ref="oval:com.ubuntu.resolute:obj:200" />
+      <unix-def:state state_ref="oval:com.ubuntu.resolute:ste:24200000" />
+    </unix-def:uname_test>
+    <linux-def:dpkginfo_test id="oval:com.ubuntu.resolute:tst:24600000" version="1" check="at least one" check_existence="at_least_one_exists" comment="Does the 'lxc' package exist?">
+      <linux-def:object object_ref="oval:com.ubuntu.resolute:obj:24600000" />
+      <linux-def:state state_ref="oval:com.ubuntu.resolute:ste:24600000" />
+    </linux-def:dpkginfo_test>
+    <linux-def:dpkginfo_test id="oval:com.ubuntu.resolute:tst:44100000" version="1" check="at least one" check_existence="at_least_one_exists" comment="Does the 'tomcat11' package exist?">
+      <linux-def:object object_ref="oval:com.ubuntu.resolute:obj:44100000" />
+      <linux-def:state state_ref="oval:com.ubuntu.resolute:ste:44100000" />
+    </linux-def:dpkginfo_test>
+    <linux-def:dpkginfo_test id="oval:com.ubuntu.resolute:tst:44100010" version="1" check="at least one" check_existence="at_least_one_exists" comment="Does the 'tomcat11' package exist?">
+      <linux-def:object object_ref="oval:com.ubuntu.resolute:obj:44100000" />
+      <linux-def:state state_ref="oval:com.ubuntu.resolute:ste:44100010" />
+    </linux-def:dpkginfo_test>
+    <linux-def:dpkginfo_test id="oval:com.ubuntu.resolute:tst:47700000" version="1" check="at least one" check_existence="at_least_one_exists" comment="Does the 'znc' package exist?">
+      <linux-def:object object_ref="oval:com.ubuntu.resolute:obj:47700000" />
+      <linux-def:state state_ref="oval:com.ubuntu.resolute:ste:47700000" />
+    </linux-def:dpkginfo_test>
+    <linux-def:dpkginfo_test id="oval:com.ubuntu.resolute:tst:47700010" version="1" check="at least one" check_existence="at_least_one_exists" comment="Does the 'znc' package exist?">
+      <linux-def:object object_ref="oval:com.ubuntu.resolute:obj:47700010" />
+      <linux-def:state state_ref="oval:com.ubuntu.resolute:ste:47700010" />
+    </linux-def:dpkginfo_test>
+    <linux-def:dpkginfo_test id="oval:com.ubuntu.resolute:tst:47700020" version="1" check="at least one" check_existence="at_least_one_exists" comment="Does the 'znc' package exist?">
+      <linux-def:object object_ref="oval:com.ubuntu.resolute:obj:47700020" />
+      <linux-def:state state_ref="oval:com.ubuntu.resolute:ste:47700020" />
+    </linux-def:dpkginfo_test>
+  </tests>
+  <objects>
+    <ind-def:family_object id="oval:com.ubuntu.resolute:obj:100" version="1" comment="The singleton family object" />
+    <ind-def:textfilecontent54_object id="oval:com.ubuntu.resolute:obj:101" version="1">
+      <ind-def:filepath datatype="string">/etc/lsb-release</ind-def:filepath>
+      <ind-def:pattern operation="pattern match">^[\s\S]*DISTRIB_CODENAME=([a-z]+)$</ind-def:pattern>
+      <ind-def:instance datatype="int">1</ind-def:instance>
+    </ind-def:textfilecontent54_object>
+    <unix-def:uname_object id="oval:com.ubuntu.resolute:obj:200" version="1" />
+    <ind-def:variable_object id="oval:com.ubuntu.resolute:obj:210" version="1">
+      <ind-def:var_ref>oval:com.ubuntu.resolute:var:200</ind-def:var_ref>
+    </ind-def:variable_object>
+    <linux-def:dpkginfo_object id="oval:com.ubuntu.resolute:obj:100000" version="1" comment="The '7zip' package binaries">
+      <linux-def:name var_ref="oval:com.ubuntu.resolute:var:100000" var_check="at least one" />
+    </linux-def:dpkginfo_object>
+    <linux-def:dpkginfo_object id="oval:com.ubuntu.resolute:obj:200000" version="1" comment="The 'accountsservice' package binaries">
+      <linux-def:name var_ref="oval:com.ubuntu.resolute:var:200000" var_check="at least one" />
+    </linux-def:dpkginfo_object>
+    <linux-def:dpkginfo_object id="oval:com.ubuntu.resolute:obj:3900000" version="1" comment="The 'cfitsio' package binaries">
+      <linux-def:name var_ref="oval:com.ubuntu.resolute:var:3900000" var_check="at least one" />
+    </linux-def:dpkginfo_object>
+    <linux-def:dpkginfo_object id="oval:com.ubuntu.resolute:obj:3900010" version="1" comment="The 'cfitsio' package binaries">
+      <linux-def:name var_ref="oval:com.ubuntu.resolute:var:3900010" var_check="at least one" />
+    </linux-def:dpkginfo_object>
+    <linux-def:dpkginfo_object id="oval:com.ubuntu.resolute:obj:24600000" version="1" comment="The 'lxc' package binaries">
+      <linux-def:name var_ref="oval:com.ubuntu.resolute:var:24600000" var_check="at least one" />
+    </linux-def:dpkginfo_object>
+    <linux-def:dpkginfo_object id="oval:com.ubuntu.resolute:obj:44100000" version="1" comment="The 'tomcat11' package binaries">
+      <linux-def:name var_ref="oval:com.ubuntu.resolute:var:44100000" var_check="at least one" />
+    </linux-def:dpkginfo_object>
+    <linux-def:dpkginfo_object id="oval:com.ubuntu.resolute:obj:47700000" version="1" comment="The 'znc' package binaries">
+      <linux-def:name var_ref="oval:com.ubuntu.resolute:var:47700000" var_check="at least one" />
+    </linux-def:dpkginfo_object>
+    <linux-def:dpkginfo_object id="oval:com.ubuntu.resolute:obj:47700010" version="1" comment="The 'znc' package binaries">
+      <linux-def:name var_ref="oval:com.ubuntu.resolute:var:47700010" var_check="at least one" />
+    </linux-def:dpkginfo_object>
+    <linux-def:dpkginfo_object id="oval:com.ubuntu.resolute:obj:47700020" version="1" comment="The 'znc' package binaries">
+      <linux-def:name var_ref="oval:com.ubuntu.resolute:var:47700020" var_check="at least one" />
+    </linux-def:dpkginfo_object>
+  </objects>
+  <states>
+    <ind-def:family_state id="oval:com.ubuntu.resolute:ste:100" version="1" comment="The singleton family state">
+      <ind-def:family>unix</ind-def:family>
+    </ind-def:family_state>
+    <ind-def:textfilecontent54_state id="oval:com.ubuntu.resolute:ste:101" version="1" comment="Ubuntu 26.04 LTS">
+      <ind-def:subexpression datatype="string" operation="equals">resolute</ind-def:subexpression>
+    </ind-def:textfilecontent54_state>
+    <linux-def:dpkginfo_state id="oval:com.ubuntu.resolute:ste:100000" version="1" comment="The binary package version is less than '26.00+dfsg-1ubuntu0.1~esm1'">
+      <linux-def:evr datatype="debian_evr_string" operation="less than">26.00+dfsg-1ubuntu0.1~esm1</linux-def:evr>
+    </linux-def:dpkginfo_state>
+    <linux-def:dpkginfo_state id="oval:com.ubuntu.resolute:ste:200000" version="1" comment="The binary package version is less than '23.13.9-8ubuntu5.2'">
+      <linux-def:evr datatype="debian_evr_string" operation="less than">23.13.9-8ubuntu5.2</linux-def:evr>
+    </linux-def:dpkginfo_state>
+    <linux-def:dpkginfo_state id="oval:com.ubuntu.resolute:ste:3900000" version="1" comment="The binary package version is less than '4.22+cfitsio4.6.3-1ubuntu0.1~esm1'">
+      <linux-def:evr datatype="debian_evr_string" operation="less than">4.22+cfitsio4.6.3-1ubuntu0.1~esm1</linux-def:evr>
+    </linux-def:dpkginfo_state>
+    <linux-def:dpkginfo_state id="oval:com.ubuntu.resolute:ste:3900010" version="1" comment="The binary package version is less than '4.6.3-1ubuntu0.1~esm1'">
+      <linux-def:evr datatype="debian_evr_string" operation="less than">4.6.3-1ubuntu0.1~esm1</linux-def:evr>
+    </linux-def:dpkginfo_state>
+    <ind-def:variable_state id="oval:com.ubuntu.resolute:ste:23000010" version="1" comment="'linux-azure' kernel version">
+      <ind-def:value datatype="debian_evr_string" operation="less than">0:7.0.0-1007</ind-def:value>
+    </ind-def:variable_state>
+    <unix-def:uname_state id="oval:com.ubuntu.resolute:ste:24200000" version="1">
+      <unix-def:os_release operation="pattern match">7\.0\.0\-\d+(\-vmware)</unix-def:os_release>
+    </unix-def:uname_state>
+    <linux-def:dpkginfo_state id="oval:com.ubuntu.resolute:ste:24600000" version="1" comment="The binary package version is less than '1:6.0.6-1ubuntu1+esm1'">
+      <linux-def:evr datatype="debian_evr_string" operation="less than">1:6.0.6-1ubuntu1+esm1</linux-def:evr>
+    </linux-def:dpkginfo_state>
+    <linux-def:dpkginfo_state id="oval:com.ubuntu.resolute:ste:44100000" version="1" comment="The binary package version is less than '11.0.27~us1-0ubuntu1~26.04.1'">
+      <linux-def:evr datatype="debian_evr_string" operation="less than">11.0.27~us1-0ubuntu1~26.04.1</linux-def:evr>
+    </linux-def:dpkginfo_state>
+    <linux-def:dpkginfo_state id="oval:com.ubuntu.resolute:ste:44100010" version="1" comment="The binary package version is less than '11.0.18-1ubuntu0.1~esm1'">
+      <linux-def:evr datatype="debian_evr_string" operation="less than">11.0.18-1ubuntu0.1~esm1</linux-def:evr>
+    </linux-def:dpkginfo_state>
+    <linux-def:dpkginfo_state id="oval:com.ubuntu.resolute:ste:47700000" version="1" comment="The binary package version is less than '1.10.1-1ubuntu0.1~esm1'">
+      <linux-def:evr datatype="debian_evr_string" operation="less than">1.10.1-1ubuntu0.1~esm1</linux-def:evr>
+    </linux-def:dpkginfo_state>
+    <linux-def:dpkginfo_state id="oval:com.ubuntu.resolute:ste:47700010" version="1" comment="The binary package version is less than '0.20180824+1.10.1-1ubuntu0.1~esm1'">
+      <linux-def:evr datatype="debian_evr_string" operation="less than">0.20180824+1.10.1-1ubuntu0.1~esm1</linux-def:evr>
+    </linux-def:dpkginfo_state>
+    <linux-def:dpkginfo_state id="oval:com.ubuntu.resolute:ste:47700020" version="1" comment="The binary package version is less than '1.0.0+git20190521.78d0385+1.10.1-1ubuntu0.1~esm1'">
+      <linux-def:evr datatype="debian_evr_string" operation="less than">1.0.0+git20190521.78d0385+1.10.1-1ubuntu0.1~esm1</linux-def:evr>
+    </linux-def:dpkginfo_state>
+  </states>
+  <variables>
+    <local_variable id="oval:com.ubuntu.resolute:var:200" version="1" datatype="debian_evr_string" comment="kernel version in evr format">
+      <concat>
+        <literal_component>0:</literal_component>
+        <regex_capture pattern="^([\d|\.]+-\d+)[-|\w]+$">
+          <object_component object_ref="oval:com.ubuntu.resolute:obj:200" item_field="os_release" />
+        </regex_capture>
+      </concat>
+    </local_variable>
+    <constant_variable id="oval:com.ubuntu.resolute:var:100000" version="1" datatype="string" comment="The '7zip' package binaries">
+      <value>7zip</value>
+      <value>7zip-standalone</value>
+    </constant_variable>
+    <constant_variable id="oval:com.ubuntu.resolute:var:200000" version="1" datatype="string" comment="The 'accountsservice' package binaries">
+      <value>accountsservice</value>
+      <value>gir1.2-accountsservice-1.0</value>
+      <value>libaccountsservice0</value>
+    </constant_variable>
+    <constant_variable id="oval:com.ubuntu.resolute:var:3900000" version="1" datatype="string" comment="The 'cfitsio' package binaries">
+      <value>fitsverify</value>
+    </constant_variable>
+    <constant_variable id="oval:com.ubuntu.resolute:var:3900010" version="1" datatype="string" comment="The 'cfitsio' package binaries">
+      <value>libcfitsio-bin</value>
+      <value>libcfitsio10t64</value>
+    </constant_variable>
+    <constant_variable id="oval:com.ubuntu.resolute:var:24600000" version="1" datatype="string" comment="The 'lxc' package binaries">
+      <value>liblxc-common</value>
+      <value>liblxc1t64</value>
+      <value>libpam-cgfs</value>
+      <value>lxc</value>
+      <value>lxc-tests</value>
+    </constant_variable>
+    <constant_variable id="oval:com.ubuntu.resolute:var:44100000" version="1" datatype="string" comment="The 'tomcat11' package binaries">
+      <value>libtomcat11-embed-java</value>
+      <value>libtomcat11-java</value>
+      <value>tomcat11</value>
+      <value>tomcat11-admin</value>
+      <value>tomcat11-common</value>
+      <value>tomcat11-docs</value>
+      <value>tomcat11-examples</value>
+      <value>tomcat11-user</value>
+    </constant_variable>
+    <constant_variable id="oval:com.ubuntu.resolute:var:47700000" version="1" datatype="string" comment="The 'znc' package binaries">
+      <value>znc</value>
+      <value>znc-perl</value>
+      <value>znc-python</value>
+      <value>znc-tcl</value>
+    </constant_variable>
+    <constant_variable id="oval:com.ubuntu.resolute:var:47700010" version="1" datatype="string" comment="The 'znc' package binaries">
+      <value>znc-backlog</value>
+    </constant_variable>
+    <constant_variable id="oval:com.ubuntu.resolute:var:47700020" version="1" datatype="string" comment="The 'znc' package binaries">
+      <value>znc-push</value>
+    </constant_variable>
+  </variables>
+</oval_definitions>

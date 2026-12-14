@@ -1,0 +1,108 @@
+# Golden file of TestRebootGolden, written by pkg/ui/uitest. Do not edit: regenerate with make golden-update.
+# One section per cell: "=== <cell>: <env>", then the output as written through term.Env.Writer.
+# Control characters are Unicode Control Pictures (ESC is ␛) and every line ends with $.
+
+=== truecolor-dark-unicode-80: width 80, height 24, profile truecolor, dark, glyphs unicode
+  ␛[1;38;2;129;134;156mreboot plan␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
+$
+␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mNote␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mProposed: no Figma frame. Reboot check chosen: the review, the␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mplan (dnf's install, its dependency named) and the question,␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156my/N. Its undo, dnf's removal of the package alone, is␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mjournaled. Plan only stops at the plan.␛[m$
+$
+␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mReboot check␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
+$
+  ␛[1;38;2;129;134;156mUpdate Configuration␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
+$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mdnf-plugins-core␛[m     ␛[38;2;129;134;156mInstalled␛[m$
+$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mInstall dnf-plugins-core␛[m$
+      ␛[38;2;129;134;156mdnf-plugins-core␛[m$
+      ␛[38;2;231;70;105m-not installed␛[m$
+      ␛[38;2;112;212;127m+installed, with python3-dnf-plugins-core␛[m$
+      ␛[38;2;129;134;156m$ dnf install -y --setopt=install_weak_deps=False␛[m$
+      ␛[38;2;129;134;156m↪ --setopt=exit_on_lock=True dnf-plugins-core␛[m$
+$
+  ␛[38;2;192;196;216mInstall dnf-plugins-core?␛[m ␛[38;2;192;196;216m[y/N, 0 or q]:␛[m $
+$
+$
+
+=== plain-80: width 80, height 24, profile notty, dark, glyphs ascii, plain
+  reboot plan --------------------------------------------------$
+$
+# Note$
+# Proposed: no Figma frame. Reboot check chosen: the review, the$
+# plan (dnf's install, its dependency named) and the question,$
+# y/N. Its undo, dnf's removal of the package alone, is$
+# journaled. Plan only stops at the plan.$
+$
+# Reboot check #################################################$
+$
+  Update Configuration -----------------------------------------$
+$
+   -  dnf-plugins-core     Installed$
+$
+   -  Install dnf-plugins-core$
+      dnf-plugins-core$
+      -not installed$
+      +installed, with python3-dnf-plugins-core$
+      $ dnf install -y --setopt=install_weak_deps=False$
+      | --setopt=exit_on_lock=True dnf-plugins-core$
+$
+  Install dnf-plugins-core? [y/N, 0 or q]: $
+$
+$
+
+=== truecolor-dark-unicode-60: width 60, height 24, profile truecolor, dark, glyphs unicode
+  ␛[1;38;2;129;134;156mreboot plan␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
+$
+␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mNote␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mProposed: no Figma frame. Reboot check chosen: the review,␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mthe plan (dnf's install, its dependency named) and the␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mquestion, y/N. Its undo, dnf's removal of the package␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156malone, is journaled. Plan only stops at the plan.␛[m$
+$
+␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mReboot check␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
+$
+  ␛[1;38;2;129;134;156mUpdate Configuration␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
+$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mdnf-plugins-core␛[m$
+      ␛[38;2;129;134;156mInstalled␛[m$
+$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mInstall dnf-plugins-core␛[m$
+      ␛[38;2;129;134;156mdnf-plugins-core␛[m$
+      ␛[38;2;231;70;105m-not installed␛[m$
+      ␛[38;2;112;212;127m+installed, with python3-dnf-plugins-core␛[m$
+      ␛[38;2;129;134;156m$ dnf install -y --setopt=install_weak_deps=False␛[m$
+      ␛[38;2;129;134;156m↪ --setopt=exit_on_lock=True dnf-plugins-core␛[m$
+$
+  ␛[38;2;192;196;216mInstall dnf-plugins-core?␛[m ␛[38;2;192;196;216m[y/N, 0 or q]:␛[m $
+$
+$
+
+=== truecolor-dark-ascii-80: width 80, height 24, profile truecolor, dark, glyphs ascii
+  ␛[1;38;2;129;134;156mreboot plan␛[m ␛[38;2;22;24;29m--------------------------------------------------␛[m$
+$
+␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mNote␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mProposed: no Figma frame. Reboot check chosen: the review, the␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mplan (dnf's install, its dependency named) and the question,␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156my/N. Its undo, dnf's removal of the package alone, is␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mjournaled. Plan only stops at the plan.␛[m$
+$
+␛[38;2;43;47;59m#␛[m ␛[1;38;2;192;196;216mReboot check␛[m ␛[38;2;43;47;59m#################################################␛[m$
+$
+  ␛[1;38;2;129;134;156mUpdate Configuration␛[m ␛[38;2;22;24;29m-----------------------------------------␛[m$
+$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mdnf-plugins-core␛[m     ␛[38;2;129;134;156mInstalled␛[m$
+$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mInstall dnf-plugins-core␛[m$
+      ␛[38;2;129;134;156mdnf-plugins-core␛[m$
+      ␛[38;2;231;70;105m-not installed␛[m$
+      ␛[38;2;112;212;127m+installed, with python3-dnf-plugins-core␛[m$
+      ␛[38;2;129;134;156m$ dnf install -y --setopt=install_weak_deps=False␛[m$
+      ␛[38;2;129;134;156m| --setopt=exit_on_lock=True dnf-plugins-core␛[m$
+$
+  ␛[38;2;192;196;216mInstall dnf-plugins-core?␛[m ␛[38;2;192;196;216m[y/N, 0 or q]:␛[m $
+$
+$

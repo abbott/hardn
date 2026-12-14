@@ -118,6 +118,9 @@ type site struct {
 	// restarting is needs-restarting -r's answer (Rocky, AlmaLinux); nil
 	// leaves it unscripted.
 	restarting *hostfake.Response
+	// plugin is rpm -q dnf-plugins-core's answer; nil leaves it
+	// unscripted.
+	plugin *hostfake.Response
 }
 
 // with returns s with path's content set.
@@ -159,6 +162,18 @@ func (s site) restartingAnswer(r hostfake.Response) site {
 	return s
 }
 
+// pluginAnswer returns s with rpm -q dnf-plugins-core's answer set.
+func (s site) pluginAnswer(r hostfake.Response) site {
+	s.plugin = &r
+	return s
+}
+
+// rpm -q dnf-plugins-core's answers, in the forms rpmInstalled reads.
+var (
+	pluginInstalled = hostfake.Response{Stdout: "dnf-plugins-core-4.7.0-9.el10.noarch\n"}
+	pluginAbsent    = hostfake.Response{Stdout: "package dnf-plugins-core is not installed\n", ExitCode: 1}
+)
+
 func (s site) denying(paths ...string) site {
 	s.deny = append(slices.Clone(s.deny), paths...)
 	return s
@@ -180,6 +195,9 @@ func (s site) build() (host.System, *hostfake.System) {
 	}
 	if s.restarting != nil {
 		f.Respond(*s.restarting, header.NeedsRestarting[0], header.NeedsRestarting[1:]...)
+	}
+	if s.plugin != nil {
+		f.Respond(*s.plugin, "rpm", "-q", header.PluginPackage)
 	}
 	return denied{System: f, paths: s.deny}, f
 }
@@ -333,8 +351,8 @@ func (d denied) ReadDir(ctx context.Context, name string) ([]fs.DirEntry, error)
 }
 
 // readOnly fails the test for any call that is not a read, or a run of
-// anything but ip -4 addr show dev <interface> and dpkg-query --show of a
-// kernel's package.
+// anything but ip -4 addr show dev <interface>, dpkg-query --show of a
+// kernel's package, needs-restarting -r and rpm -q dnf-plugins-core.
 func readOnly(t *testing.T, f *hostfake.System) {
 	t.Helper()
 	for _, c := range f.Calls() {
@@ -345,7 +363,8 @@ func readOnly(t *testing.T, f *hostfake.System) {
 			dpkg := len(c.Argv) == 4 && c.Argv[0] == "dpkg-query" && c.Argv[1] == "--show" && c.Argv[2] == dpkgFormat &&
 				strings.HasPrefix(c.Argv[3], "linux-image-")
 			restarting := slices.Equal(c.Argv, header.NeedsRestarting)
-			if !ip && !dpkg && !restarting {
+			plugin := slices.Equal(c.Argv, []string{"rpm", "-q", header.PluginPackage})
+			if !ip && !dpkg && !restarting && !plugin {
 				t.Errorf("ran %q", strings.Join(c.Argv, " "))
 			}
 		default:
@@ -721,6 +740,7 @@ func TestReboot(t *testing.T) {
 	unknownContainer.facts.Container = detect.Container{Err: detect.ErrNoSignal}
 	newer := "/boot/vmlinuz-6.12.48+deb13-amd64"
 	rebuilt := "dpkg-query --show " + debianPackage
+	noCommand := rocky.restartingAnswer(hostfake.Response{ExitCode: 1, Stderr: noSuchCommand})
 	modules := func(dirs ...string) site { // alp with /lib/modules holding these directories alone
 		s := alp.without("/lib/modules")
 		for _, d := range dirs {
@@ -818,10 +838,14 @@ func TestReboot(t *testing.T) {
 		{name: "rocky102: no dnf", site: rocky.restartingAnswer(hostfake.Response{Err: fmt.Errorf("host: dnf: %w", host.ErrNotFound)}),
 			pending: detect.Unknown, err: "DETECT_NO_SIGNAL"},
 		// dnf 4.14's and 4.20's words with the plugin disabled, read on
-		// alma9-test-111 and alma10-test-112.
-		{name: "rocky102: dnf without needs-restarting", site: rocky.restartingAnswer(hostfake.Response{ExitCode: 1,
-			Stderr: "No such command: needs-restarting. Please use /usr/bin/dnf --help\nIt could be a DNF plugin command, try: \"dnf install 'dnf-command(needs-restarting)'\"\n"}),
+		// alma9-test-111 and alma10-test-112; dnf-plugins-core installed or
+		// not, as rpm -q says.
+		{name: "rocky102: dnf without needs-restarting, dnf-plugins-core not installed", site: noCommand.pluginAnswer(pluginAbsent),
 			pending: detect.Unknown, err: "DETECT_NO_SIGNAL"},
+		{name: "rocky102: dnf without needs-restarting, dnf-plugins-core installed", site: noCommand.pluginAnswer(pluginInstalled),
+			pending: detect.Unknown, err: "DETECT_NO_SIGNAL"},
+		{name: "rocky102: dnf without needs-restarting, rpm's answer in no form known", site: noCommand.pluginAnswer(hostfake.Response{Stderr: "error: rpmdb open failed\n", ExitCode: 1}),
+			pending: detect.Unknown, err: "DETECT_UNRECOGNISED"},
 		{name: "rocky102: reboot-required is not Rocky's", site: rocky.with(requiredFile, ""), pending: detect.No},
 		{name: "rocky102: a newer kernel in /boot is needs-restarting's to say", site: rocky.with("/boot/vmlinuz-6.12.0-230.1.1.el10_2.x86_64", ""), pending: detect.No},
 		{name: "AlmaLinux: needs-restarting exit 1", site: alma.restartingAnswer(hostfake.Response{Stdout: rebootLines, ExitCode: 1}), pending: detect.Yes,

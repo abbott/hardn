@@ -33,6 +33,7 @@ import (
 	"github.com/abbott/hardn/pkg/output"
 	"github.com/abbott/hardn/pkg/screens/screenkit"
 	"github.com/abbott/hardn/pkg/ui/nav"
+	"github.com/abbott/hardn/pkg/ui/screen"
 )
 
 // Options is what the Auto Updates screen runs with: what cmd/hardn has
@@ -78,6 +79,13 @@ type Options struct {
 	// Records are the control's record's directory and clock
 	// (updates.Auto.Records); zero in hardn: /var/lib/hardn, time.Now.
 	Records revert.Options
+	// Fixes, where set, reads the CVE check's saved result on each draw,
+	// as cve.View decides it on Facts at Now (pkg/screens/cvefixes'
+	// Updates): the Security Fixes row and, with a list, the Security
+	// Fixes screen, autoUpdates picking its closing line. It never runs the
+	// check. Nil, as with hardn.yml's checkCVEs off: nothing is read, and
+	// the screen has no Security Fixes row or option.
+	Fixes func(ctx context.Context, facts detect.Facts, now time.Time, autoUpdates bool) (*screen.Fixes, *screen.SecurityFixes)
 }
 
 // Run shows the Auto Updates screen and runs its item until the user goes

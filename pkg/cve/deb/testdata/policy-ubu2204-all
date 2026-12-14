@@ -1,0 +1,36 @@
+distro-info:
+  Installed: 1.1ubuntu0.2
+  Candidate: 1.1ubuntu0.3
+  Version table:
+     1.1ubuntu0.3 500
+        500 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 Packages
+ *** 1.1ubuntu0.2 100
+        100 /var/lib/dpkg/status
+     1.1build1 500
+        500 http://archive.ubuntu.com/ubuntu jammy/main amd64 Packages
+landscape-common:
+  Installed: 23.02-0ubuntu1~22.04.7
+  Candidate: 26.02.2-0ubuntu1~22.04.1
+  Version table:
+     26.02.2-0ubuntu1~22.04.1 500 (phased 90%)
+        500 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 Packages
+ *** 23.02-0ubuntu1~22.04.7 100
+        100 /var/lib/dpkg/status
+     19.12-0ubuntu13 500
+        500 http://archive.ubuntu.com/ubuntu jammy/main amd64 Packages
+linux-image-5.15.0-204-generic:
+  Installed: (none)
+  Candidate: 5.15.0-204.214
+  Version table:
+     5.15.0-204.214 500
+        500 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 Packages
+        500 http://security.ubuntu.com/ubuntu jammy-security/main amd64 Packages
+        100 /var/lib/dpkg/status
+linux-image-5.15.0-208-generic:
+  Installed: 5.15.0-208.218
+  Candidate: 5.15.0-208.218
+  Version table:
+ *** 5.15.0-208.218 500
+        500 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 Packages
+        500 http://security.ubuntu.com/ubuntu jammy-security/main amd64 Packages
+        100 /var/lib/dpkg/status

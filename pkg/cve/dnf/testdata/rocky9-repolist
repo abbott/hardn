@@ -1,0 +1,43 @@
+Loaded plugins: builddep, changelog, config-manager, copr, debug, debuginfo-install, download, generate_completion_cache, groups-manager, needs-restarting, playground, repoclosure, repodiff, repograph, repomanage, reposync, system-upgrade
+DNF version: 4.14.0
+cachedir: /var/cache/dnf
+Last metadata expiration check: 4:05:29 ago on Sun 13 Dec 2026 09:51:27 PM UTC.
+Repo-id            : appstream
+Repo-name          : Rocky Linux 9 - AppStream
+Repo-revision      : 9.9
+Repo-distro-tags      : [cpe:/o:rocky:rocky:9.9]:  ,  , ., 9, 9, L, R, c, i, k, n, o, u, x, y
+Repo-updated       : Sat 12 Dec 2026 01:23:56 PM UTC
+Repo-pkgs          : 7,617
+Repo-available-pkgs: 6,768
+Repo-size          : 18 G
+Repo-mirrors       : https://mirrors.rockylinux.org/mirrorlist?arch=x86_64&repo=AppStream-9
+Repo-baseurl       : http://mirrors.gigenet.com/rocky/9.9/AppStream/x86_64/os/ (34 more)
+Repo-expire        : 21,600 second(s) (last: Sun 13 Dec 2026 09:51:27 PM UTC)
+Repo-filename      : /etc/yum.repos.d/rocky.repo
+
+Repo-id            : baseos
+Repo-name          : Rocky Linux 9 - BaseOS
+Repo-revision      : 9.9
+Repo-distro-tags      : [cpe:/o:rocky:rocky:9.9]:  ,  , ., 9, 9, L, R, c, i, k, n, o, u, x, y
+Repo-updated       : Sat 12 Dec 2026 01:23:28 PM UTC
+Repo-pkgs          : 1,611
+Repo-available-pkgs: 1,611
+Repo-size          : 5.4 G
+Repo-mirrors       : https://mirrors.rockylinux.org/mirrorlist?arch=x86_64&repo=BaseOS-9
+Repo-baseurl       : https://rocky-linux-us-west4.production.gcp.mirrors.ctrliq.cloud/pub/rocky//9.9/BaseOS/x86_64/os/ (34 more)
+Repo-expire        : 21,600 second(s) (last: Sun 13 Dec 2026 09:51:26 PM UTC)
+Repo-filename      : /etc/yum.repos.d/rocky.repo
+
+Repo-id            : extras
+Repo-name          : Rocky Linux 9 - Extras
+Repo-revision      : 9.9
+Repo-distro-tags      : [cpe:/o:rocky:rocky:9.9]:  ,  , ., 9, 9, L, R, c, i, k, n, o, u, x, y
+Repo-updated       : Fri 11 Dec 2026 08:08:53 PM UTC
+Repo-pkgs          : 62
+Repo-available-pkgs: 62
+Repo-size          : 3.5 M
+Repo-mirrors       : https://mirrors.rockylinux.org/mirrorlist?arch=x86_64&repo=extras-9
+Repo-baseurl       : https://rocky-linux-us-central1.production.gcp.mirrors.ctrliq.cloud/pub/rocky//9.9/extras/x86_64/os/ (34 more)
+Repo-expire        : 21,600 second(s) (last: Sun 13 Dec 2026 09:51:27 PM UTC)
+Repo-filename      : /etc/yum.repos.d/rocky-extras.repo
+Total packages: 9,290

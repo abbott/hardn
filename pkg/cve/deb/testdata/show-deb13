@@ -1,0 +1,26 @@
+Package: openssl
+Version: 3.5.10-1~deb13u1
+
+Package: openssl
+Version: 3.5.9-1~deb13u1
+
+Package: openssh-server
+Source: openssh
+Version: 1:10.6p2-1~bpo13+1
+
+Package: openssh-server
+Source: openssh
+Version: 1:10.0p1-7+deb13u4
+
+Package: openssh-server
+Source: openssh
+Version: 1:10.0p1-7+deb13u2
+
+Package: libc6
+Source: glibc
+Version: 2.41-12+deb13u6
+
+Package: libc6
+Source: glibc
+Version: 2.41-12+deb13u5
+

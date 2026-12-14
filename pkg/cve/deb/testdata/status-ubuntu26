@@ -1,0 +1,132 @@
+Package: 3cpio
+Status: install ok installed
+Priority: optional
+Section: utils
+Installed-Size: 713
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Source: rust-threecpio
+Version: 0.14.0-1ubuntu1
+Depends: libc6 (>= 2.39), libgcc-s1 (>= 4.2)
+Recommends: zstd
+Suggests: bzip2, lz4, lzop, xz-utils
+Description: Manage initrd cpio archives
+ 3cpio is a tool to manage initramfs cpio files for the Linux kernel. The Linux
+ kernel's initramfs buffer format is based around the newc or crc cpio formats.
+ Multiple cpio archives can be concatenated and the last archive can be
+ compressed. Different compression algorithms can be used depending on what
+ support was compiled into the Linux kernel. 3cpio is tailored to initramfs
+ cpio files and will not gain support for other cpio formats.
+ .
+ 3cpio supports creating, examining, listing, and extracting the content of
+ the initramfs cpio.
+Static-Built-Using: rust-defaults (= 1.88.0ubuntu3)
+Homepage: https://github.com/bdrung/3cpio
+Original-Maintainer: Debian Rust Maintainers <pkg-rust-maintainers@alioth-lists.debian.net>
+
+Package: bpftool
+Status: install ok installed
+Priority: optional
+Section: devel
+Installed-Size: 2795
+Maintainer: Ubuntu Kernel Team <kernel-team@lists.ubuntu.com>
+Architecture: amd64
+Source: linux (7.0.0-48.48)
+Version: 7.7.0+7.0.0-48.48
+Replaces: linux-tools-common (<< 6.14.0-8~)
+Depends: libc6 (>= 2.38), libcap2 (>= 1:2.10), libelf1t64 (>= 0.144), libssl3t64 (>= 3.0.0), zlib1g (>= 1:1.2.3.4)
+Breaks: linux-tools-common (<< 6.14.0-8~)
+Description: Inspection and simple manipulation of BPF programs and maps
+ The bpftool command allows for inspection and simple modification of
+ Berkeley Packet Filter (BPF) objects on the system.
+
+Package: dpkg
+Essential: yes
+Status: install ok installed
+Priority: required
+Section: admin
+Installed-Size: 6206
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Multi-Arch: foreign
+Version: 1.23.7ubuntu1
+Depends: tar (>= 1.28-1)
+Pre-Depends: libbz2-1.0, libc6 (>= 2.38), liblzma5 (>= 5.4.0), libmd0 (>= 0.0.0), libselinux1 (>= 3.1~), libzstd1 (>= 1.5.5), zlib1g (>= 1:1.1.4)
+Suggests: apt, debsig-verify
+Breaks: libapt-pkg5.0 (<< 1.7~b), lsb-base (<< 10.2019031300)
+Conffiles:
+ /etc/alternatives/README 7be88b21f7e386c8d5a8790c2461c92b
+ /etc/cron.daily/dpkg 94bb6c1363245e46256908a5d52ba4fb
+ /etc/dpkg/dpkg.cfg f4413ffb515f8f753624ae3bb365b81b
+ /etc/logrotate.d/alternatives 5fe0af6ce1505fefdc158d9e5dbf6286
+ /etc/logrotate.d/dpkg 9e25c8505966b5829785f34a548ae11f
+Description: Debian package management system
+ This package provides the low-level infrastructure for handling the
+ installation and removal of Debian software packages.
+ .
+ For Debian package development tools, install dpkg-dev.
+Homepage: https://wiki.debian.org/Teams/Dpkg
+Original-Maintainer: Dpkg Developers <debian-dpkg@lists.debian.org>
+
+Package: libc6
+Status: install ok installed
+Priority: required
+Section: libs
+Installed-Size: 5800
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Architecture: amd64
+Multi-Arch: same
+Source: glibc
+Version: 2.43-2ubuntu2.8
+Replaces: libc6-amd64
+Depends: libgcc-s1, libc-gconv-modules-extra (= 2.43-2ubuntu2.8)
+Recommends: libidn2-0 (>= 2.0.5~)
+Suggests: glibc-doc, debconf | debconf-2.0, locales, libnss-nis, libnss-nisplus
+Breaks: base-files (<< 13.3~), dhcpcd (<< 1:10.1.0-7~), libamdhip64-5 (<< 5.7.1-5+b1), libhiprtc-builtins5 (<< 5.7.1-5+b1), librccl1 (<< 5.4.3-3build1), libswupdate0.1 (<< 2024.12.1+dfsg-1+b3), locales (<< 2.43), locales-all (<< 2.43), lua-swupdate (<< 2024.12.1+dfsg-1+b3), nscd (<< 2.43), pd-scaf (<< 1:0.14.1+darcs20180201-6build5), postgresql-15-pllua (<< 1:2.0.12-4), postgresql-17-pllua (<< 1:2.0.12-3+b2), python3-mrgingham (<< 1.25-1), python3-onnxruntime (<< 1.20.1+dfsg-2~), sysvinit (<< 3.09-2~), sysvinit-core (<< 3.09-2~), uwsgi-plugin-pypy3 (<< 0.0.2+b1)
+Conffiles:
+ /etc/ld.so.conf.d/x86_64-linux-gnu.conf cadc57d8e0387642c3de4bb1edff3f02
+Description: GNU C Library: Shared libraries
+ Contains the standard libraries that are used by nearly all programs on
+ the system. This package includes shared versions of the standard C library
+ and the standard math library, as well as many others.
+Original-Maintainer: GNU Libc Maintainers <debian-glibc@lists.debian.org>
+Homepage: https://www.gnu.org/software/libc/libc.html
+Original-Vcs-Browser: https://salsa.debian.org/glibc-team/glibc
+Original-Vcs-Git: https://salsa.debian.org/glibc-team/glibc.git
+
+Package: linux-headers-7.0.0-48
+Status: install ok installed
+Priority: optional
+Section: devel
+Installed-Size: 92900
+Maintainer: Ubuntu Kernel Team <kernel-team@lists.ubuntu.com>
+Architecture: all
+Multi-Arch: foreign
+Source: linux
+Version: 7.0.0-48.48
+Depends: coreutils
+Description: Header files related to Linux kernel version 7.0.0
+ This package provides kernel header files for version 7.0.0, for sites
+ that want the latest kernel headers. Please read
+ /usr/share/doc/linux-headers-7.0.0-48/debian.README.gz for details
+
+Package: linux-image-7.0.0-44-generic
+Status: deinstall ok config-files
+Priority: optional
+Section: kernel
+Installed-Size: 16972
+Maintainer: Canonical Kernel Team <kernel-team@lists.ubuntu.com>
+Architecture: amd64
+Source: linux-signed
+Version: 7.0.0-44.44
+Config-Version: 7.0.0-44.44
+Provides: fuse-module, ivtv-modules, kvm-api-4, linux-image, redhat-cluster-modules, virtualbox-guest-modules
+Depends: kmod, linux-base (>= 4.5ubuntu1~16.04.1), linux-modules-7.0.0-44-generic
+Recommends: grub-pc | grub-efi-amd64 | grub-efi-ia32 | grub | lilo, dracut | linux-initramfs-tool
+Suggests: bpftool, linux-perf, linux-tools, linux-headers-7.0.0-44-generic
+Conflicts: linux-image-unsigned-7.0.0-44-generic
+Description: Signed kernel image generic
+ A kernel image for generic.  This version of it is signed with
+ Canonical's signing key.
+Built-Using: linux (= 7.0.0-44.44)
+

@@ -237,6 +237,35 @@ type LegacySystem interface {
 	WriteFileInPlace(ctx context.Context, name string, data []byte, perm fs.FileMode) error
 }
 
+// QuietRunner is a System that can run a read whose output is too large for
+// the run log: dnf's package lists, hundreds of kilobytes each start. Real
+// and the fake are QuietRunners; a System that wraps another is one only
+// where it says so, and RunQuietBounded refuses one that is not
+// (ErrNotQuiet), rather than log the output in full. It is not in System on
+// purpose: a System that is not a QuietRunner is refused, never run unlogged,
+// so a wrapper need not pass it through.
+//
+// The trap: a struct that embeds a concrete *Real or *hostfake.System, rather
+// than the System interface, promotes RunQuiet, so it is a QuietRunner
+// whether it means to be or not. A wrapper that filters or refuses Run must
+// then define RunQuiet too, or RunQuiet goes round the filter.
+type QuietRunner interface {
+	// RunQuiet is Run, stdin empty, for a read-only command whose output the
+	// run log records as byte counts, stdout's and stderr's, never as
+	// lines; the argv and the exit are logged as Run logs them, so no
+	// command runs unrecorded. A command that never started (not found,
+	// ctx already done, a bad cap) gets no byte counts, only the line that
+	// says it did not run. Result holds the whole output. maxOutput caps
+	// stdout and stderr together: the command that writes past it is
+	// killed, Result holds the output up to the cap, and the error wraps
+	// ErrOutputLimit, whatever the exit, as a cut output is never whole.
+	// After such an overrun Result.ExitCode means nothing (the kill may or
+	// may not have won), and the byte counts in the log are of the bytes
+	// kept, at most maxOutput together, not of what the command wrote. A
+	// maxOutput of 0 or less runs nothing: fs.ErrInvalid.
+	RunQuiet(ctx context.Context, maxOutput int, name string, args ...string) (Result, error)
+}
+
 // Result is what a command did. Run fills it in whether or not it returns an
 // error.
 type Result struct {
@@ -385,6 +414,12 @@ var (
 	// ErrLocked: Lock found the file locked by another open of it; so did
 	// RotateFile, for all of its wait.
 	ErrLocked = errors.New("locked by another process")
+	// ErrOutputLimit: RunQuiet's command wrote past its cap, and was killed;
+	// its output is cut.
+	ErrOutputLimit = errors.New("output past the cap")
+	// ErrNotQuiet: RunQuietBounded was given a System that is not a
+	// QuietRunner; nothing ran.
+	ErrNotQuiet = errors.New("no quiet run on this host")
 	// ErrUnknownUser: no such user account.
 	ErrUnknownUser = errors.New("unknown user")
 	// ErrUnknownGroup: no such group.
@@ -414,8 +449,9 @@ func (e *ExitError) Unwrap() error { return e.Err }
 
 // Options configure Real and the fake.
 type Options struct {
-	// RunLog receives every command's argv, output and exit status; nil
-	// discards them. Its path and rotation are p3-output's business.
+	// RunLog receives every command's argv, output and exit status (a
+	// RunQuiet's output as byte counts); nil discards them. Its path and
+	// rotation are p3-output's business.
 	RunLog io.Writer
 	// TailLines is how many lines Result.Tail keeps; 0 means
 	// DefaultTailLines, a negative value none.

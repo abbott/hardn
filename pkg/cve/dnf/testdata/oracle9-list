@@ -1,0 +1,8 @@
+ELSA-2026-60226-0 Moderate/Sec.  attr-2.6.0-1.el9_8.x86_64
+ELSA-2026-500450  Important/Sec. ca-certificates-2025.2.80_v9.0.305-91.0.1.el9.noarch
+ELSA-2026-88459   Critical/Sec.  ca-certificates-2026.2.92_v9.0.319-90.3.el9_8.noarch
+ELBA-2026-39332   Unknown/Sec.   kernel-tools-5.14.0-687.26.1.el9_8.x86_64
+ELSA-2026-77689   Important/Sec. kernel-tools-5.14.0-687.56.1.el9_8.x86_64
+ELSA-2026-76739   Important/Sec. kernel-tools-5.14.0-687.56.1.el9_8.x86_64
+ELSA-2026-500399  Important/Sec. kernel-uek-core-6.12.0-207.111.5.4.el9uek.x86_64
+ELSA-2026-60226-0 Moderate/Sec.  libattr-2.6.0-1.el9_8.x86_64

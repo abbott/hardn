@@ -19,6 +19,8 @@ _The hardn status for **AppArmor** only displays current state, nothing more._
 
 From 90 days before a release's vendor support ends, the main menu says so, and every plan carries a warning. It changes nothing hardn does. The dates: [platforms.md](platforms.md#end-of-support).
 
+"Warning: Pending reboot status unknown" means hardn can't tell, on every start, whether the host needs a reboot. The line under it says why: "Install dnf-plugins-core." (Rocky, Alma, RHEL, CentOS Stream, Oracle, where it is not installed; Auto Updates installs it), "Not supported on" the distribution, or "See /var/log/hardn.log." It costs the risk level 10 points. A check that fails once, such as while another dnf runs, shows nothing and costs nothing. The host block shows only a pending reboot.
+
 ## The status rows
 
 ```
@@ -57,7 +59,7 @@ The line above the rows, such as `Moderate ≈ medium security`, is a score of 1
 
 - A row earns its points when configured, half when Partial, and none when it needs review or hardn can't read it. A Partial row that protects nothing yet, such as a firewall that allows incoming, earns none.
 - A row that doesn't apply, such as AppArmor in a container, is left out, and the others make up the 100.
-- Some findings cost points of their own, each shown as a line under its row, or in the host block for a reboot: a pending reboot, 30 days up without automatic updates, a second root account, an empty password, sudo without a password, ufw rules that may block SSH after a restart, an unpatched sshd.
+- Some findings cost points of their own, each shown as a line under its row, in the host block for a pending reboot, or as the warning for a reboot status unknown: a pending reboot or its status unknown, 30 days up without automatic updates, a second root account, an empty password, sudo without a password, ufw rules that may block SSH after a restart, an unpatched sshd.
 - A firewall that blocks SSH, or an sshd that lets anyone log in, makes it Critical whatever the score.
 
 | Score | Level |

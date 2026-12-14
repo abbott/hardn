@@ -1,0 +1,53 @@
+openssl:
+  Installed: 3.0.2-0ubuntu1.31
+  Candidate: 3.0.2-0ubuntu1.31
+  Version table:
+ *** 3.0.2-0ubuntu1.31 500
+        500 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 Packages
+        500 http://security.ubuntu.com/ubuntu jammy-security/main amd64 Packages
+        100 /var/lib/dpkg/status
+     3.0.2-0ubuntu1 500
+        500 http://archive.ubuntu.com/ubuntu jammy/main amd64 Packages
+openssh-server:
+  Installed: 1:8.9p1-3ubuntu0.18
+  Candidate: 1:8.9p1-3ubuntu0.18
+  Version table:
+ *** 1:8.9p1-3ubuntu0.18 500
+        500 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 Packages
+        500 http://security.ubuntu.com/ubuntu jammy-security/main amd64 Packages
+        100 /var/lib/dpkg/status
+     1:8.9p1-3 500
+        500 http://archive.ubuntu.com/ubuntu jammy/main amd64 Packages
+libc6:
+  Installed: 2.35-0ubuntu3.19
+  Candidate: 2.35-0ubuntu3.19
+  Version table:
+ *** 2.35-0ubuntu3.19 500
+        500 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 Packages
+        500 http://security.ubuntu.com/ubuntu jammy-security/main amd64 Packages
+        100 /var/lib/dpkg/status
+     2.35-0ubuntu3 500
+        500 http://archive.ubuntu.com/ubuntu jammy/main amd64 Packages
+linux-image-amd64:
+  Installed: (none)
+  Candidate: (none)
+  Version table:
+linux-image-generic:
+  Installed: (none)
+  Candidate: 5.15.0.208.180
+  Version table:
+     5.15.0.208.180 500
+        500 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 Packages
+        500 http://security.ubuntu.com/ubuntu jammy-security/main amd64 Packages
+     5.15.0.25.27 500
+        500 http://archive.ubuntu.com/ubuntu jammy/main amd64 Packages
+bash:
+  Installed: 5.1-6ubuntu1.1
+  Candidate: 5.1-6ubuntu1.1
+  Version table:
+ *** 5.1-6ubuntu1.1 500
+        500 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 Packages
+        500 http://security.ubuntu.com/ubuntu jammy-security/main amd64 Packages
+        100 /var/lib/dpkg/status
+     5.1-6ubuntu1 500
+        500 http://archive.ubuntu.com/ubuntu jammy/main amd64 Packages

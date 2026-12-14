@@ -1,0 +1,20 @@
+base-files:
+  Installed: 14ubuntu6.2
+  Candidate: 14ubuntu6.3
+  Version table:
+     14ubuntu6.3 500
+        500 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 Packages
+ *** 14ubuntu6.2 100
+        100 /var/lib/dpkg/status
+     14ubuntu6 500
+        500 http://archive.ubuntu.com/ubuntu resolute/main amd64 Packages
+fwupd:
+  Installed: 2.1.1-1ubuntu3.1
+  Candidate: 2.1.6-3ubuntu4~26.04.1
+  Version table:
+     2.1.6-3ubuntu4~26.04.1 500
+        500 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 Packages
+ *** 2.1.1-1ubuntu3.1 100
+        100 /var/lib/dpkg/status
+     2.1.1-1ubuntu3 500
+        500 http://archive.ubuntu.com/ubuntu resolute/main amd64 Packages

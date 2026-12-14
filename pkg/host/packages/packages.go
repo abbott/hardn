@@ -111,13 +111,10 @@ func ToolFor(f detect.Facts) (Tool, error) {
 	return 0, fmt.Errorf("packages: distribution %q: %w", f.Platform.Distro, ErrNoTool)
 }
 
-// dnfNoWeak keeps dnf from installing weak dependencies; dnfNoWait makes it
-// exit 200 where another dnf holds its lock (ErrLocked) rather than wait
-// for it (exit_on_lock, default False: dnf.conf(5)).
-const (
-	dnfNoWeak = "--setopt=install_weak_deps=False"
-	dnfNoWait = "--setopt=exit_on_lock=True"
-)
+// dnfNoWeak keeps dnf from installing weak dependencies; DnfNoWait
+// (dnflock.go) makes it exit 200 where another dnf holds its lock
+// (ErrLocked) rather than wait for it.
+const dnfNoWeak = "--setopt=install_weak_deps=False"
 
 // validName is a package name hardn passes on. It cannot start with "-", so
 // neither tool can read it as an option.
@@ -144,9 +141,9 @@ func commands(t Tool, name string) (install, undo, simulate []string, err error)
 		// removes the package and leaves its dependencies, as apt-get
 		// remove does (dnf(8): it sets clean_requirements_on_remove to
 		// False).
-		return []string{"dnf", "install", "-y", dnfNoWeak, dnfNoWait, name},
-			[]string{"dnf", "remove", "-y", "--noautoremove", dnfNoWait, name},
-			[]string{"dnf", "install", "--assumeno", dnfNoWeak, dnfNoWait, name}, nil
+		return []string{"dnf", "install", "-y", dnfNoWeak, DnfNoWait, name},
+			[]string{"dnf", "remove", "-y", "--noautoremove", DnfNoWait, name},
+			[]string{"dnf", "install", "--assumeno", dnfNoWeak, DnfNoWait, name}, nil
 	}
 	return nil, nil, nil, fmt.Errorf("packages: tool %d: %w", t, fs.ErrInvalid)
 }

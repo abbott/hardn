@@ -34,6 +34,11 @@ const (
 	// AutoOff undoes what the record says hardn did, saves
 	// enableAutoUpdates false and deletes the record.
 	AutoOff
+	// AutoPlugin installs dnf-plugins-core (PluginPackage), whose
+	// needs-restarting the pending-reboot check runs: the Auto Updates
+	// screen's Reboot check, on dnf's family alone (plugin.go). No record:
+	// the engine's journal holds its undo. Not Run All's.
+	AutoPlugin
 )
 
 // What hardn writes and reads.
@@ -166,6 +171,7 @@ const (
 	ChangeCrondStop = ID + "/crond-stop"
 	ChangeCrondBoot = ID + "/crond-boot"
 	ChangeSave      = ID + "/save"
+	ChangePlugin    = ID + "/plugin"
 )
 
 // Plan reads the host (Read) and plans the direction Action asks: nothing
@@ -176,6 +182,8 @@ func (c Auto) Plan(ctx context.Context, sys host.System, in engine.Input) ([]eng
 	switch c.Action {
 	case AutoNone:
 		return nil, engine.ErrNotMigrated
+	case AutoPlugin:
+		return planPlugin(ctx, sys, in.Facts)
 	case AutoOn, AutoOff:
 	default:
 		return nil, fmt.Errorf("updates: action %d: %w", c.Action, fs.ErrInvalid)

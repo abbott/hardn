@@ -131,6 +131,22 @@ func TestMenuOptions(t *testing.T) {
 	if status.Now == nil {
 		t.Error("the status has no clock: the end-of-support notice counts from the engine's (revertNow)")
 	}
+	// checkCVEs off (runAllYML has no checkCVEs): no CVE reader, so the
+	// screens are as without the check.
+	if c.CheckCVEs || status.Fixes != nil || updates.Fixes != nil {
+		t.Errorf("checkCVEs %t: the status's CVE reader set %t, Auto Updates' %t", c.CheckCVEs, status.Fixes != nil, updates.Fixes != nil)
+	}
+	c.CheckCVEs = true
+	if _, err := o.Status(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if err := o.Updates(); err != nil {
+		t.Fatal(err)
+	}
+	c.CheckCVEs = false
+	if status.Fixes == nil || updates.Fixes == nil {
+		t.Errorf("checkCVEs on: the status's CVE reader set %t, Auto Updates' %t", status.Fixes != nil, updates.Fixes != nil)
+	}
 	for name, ok := range map[string]bool{
 		"User Management": o.Users != nil, "SSH Login": o.SSH != nil, "Kernel": o.Kernel != nil, "Firewall": o.Firewall != nil, "the Firewall item's description": o.FirewallPVE != nil, "the Firewall item's description on Rocky Linux and AlmaLinux": o.FirewallEL != nil,
 		"Backup": o.Backup != nil, "Auto Updates": o.Updates != nil, "Run All": o.RunAll != nil,
