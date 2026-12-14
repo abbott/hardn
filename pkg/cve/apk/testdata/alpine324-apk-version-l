@@ -1,0 +1,21 @@
+Installed:                                Available:
+apk-tools-3.0.9-r0                      < 3.0.11-r0 
+busybox-1.37.0-r31                      < 1.37.0-r32 
+busybox-binsh-1.37.0-r31                < 1.37.0-r32 
+busybox-mdev-openrc-1.37.0-r31          < 1.37.0-r32 
+busybox-openrc-1.37.0-r31               < 1.37.0-r32 
+busybox-suid-1.37.0-r31                 < 1.37.0-r32 
+libapk-3.0.9-r0                         < 3.0.11-r0 
+libcrypto3-3.5.9-r0                     < 3.5.10-r0 
+libexpat-2.10.0-r0                      < 2.11.0-r0 
+libffi-3.5.2-r1                         < 3.8.3-r0 
+libssl3-3.5.9-r0                        < 3.5.10-r0 
+pyc-3.14.10-r1                          < 3.14.11-r0 
+python3-3.14.10-r1                      < 3.14.11-r0 
+python3-pyc-3.14.10-r1                  < 3.14.11-r0 
+python3-pycache-pyc0-3.14.10-r1         < 3.14.11-r0 
+shadow-4.18.0-r1                        < 4.20.4-r0 
+sqlite-libs-3.53.4-r0                   < 3.54.1-r0 
+ssl_client-1.37.0-r31                   < 1.37.0-r32 
+xz-libs-5.8.4-r0                        < 5.8.5-r0 
+zstd-libs-1.5.7-r2                      < 1.6.0-r1 

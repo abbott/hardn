@@ -551,6 +551,8 @@ var errorCodes = []Entry{
 	is("WRITE_NOT_DURABLE", host.ErrNotDurable),
 	is("LOCKED", host.ErrLocked),
 	is("COMMAND_NOT_FOUND", host.ErrNotFound),
+	is("COMMAND_OUTPUT_TOO_LARGE", host.ErrOutputLimit),
+	is("QUIET_RUN_UNSUPPORTED", host.ErrNotQuiet),
 	is("UNKNOWN_USER", host.ErrUnknownUser),
 	is("UNKNOWN_GROUP", host.ErrUnknownGroup),
 	typed("COMMAND_FAILED", "a command hardn ran exited with a status other than 0",

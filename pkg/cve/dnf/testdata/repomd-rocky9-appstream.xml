@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<repomd xmlns="http://linux.duke.edu/metadata/repo" xmlns:rpm="http://linux.duke.edu/metadata/rpm">
+  <revision>9.9</revision>
+  <tags>
+    <distro cpeid="cpe:/o:rocky:rocky:9.9">Rocky Linux 9.9</distro>
+  </tags>
+  <data type="primary">
+    <checksum type="sha256">1caa2db7286ac8acc6fd02e7e95e6caed832d37d5604b4f168bcc2147c1b71f6</checksum>
+    <open-checksum type="sha256">26486e6cc483fc4499ef6be9d8ceb84dc0d08496435bbb334d9df5da5c932551</open-checksum>
+    <location href="repodata/1caa2db7286ac8acc6fd02e7e95e6caed832d37d5604b4f168bcc2147c1b71f6-primary.xml.gz"/>
+    <timestamp>1797081806</timestamp>
+    <size>2102288</size>
+    <open-size>21749273</open-size>
+  </data>
+  <data type="updateinfo">
+    <checksum type="sha256">bdbd21330ab1e3f08d2404ffab9a8cc380c5104d57ebcf38de08c55473c47a7e</checksum>
+    <open-checksum type="sha256">cd394f12984b2031e1c2f8ccaa2de159e428a0bfc518a700ec4738be9985549b</open-checksum>
+    <location href="repodata/bdbd21330ab1e3f08d2404ffab9a8cc380c5104d57ebcf38de08c55473c47a7e-updateinfo.xml.gz"/>
+    <timestamp>1797081836</timestamp>
+    <size>2531823</size>
+    <open-size>20565148</open-size>
+  </data>
+</repomd>

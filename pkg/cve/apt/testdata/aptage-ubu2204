@@ -1,0 +1,18 @@
+=====stat
+2026-12-13 03:30:00.140730892 +0000 /var/lib/apt/periodic/update-stamp
+2026-12-13 03:29:51.528648437 +0000 /var/lib/apt/periodic/update-success-stamp
+2026-12-13 03:29:51.528648437 +0000 /var/lib/apt/lists
+2026-12-13 03:29:51.528648437 +0000 /var/lib/apt/lists/partial
+=====inrelease
+/var/lib/apt/lists/archive.ubuntu.com_ubuntu_dists_jammy-backports_InRelease
+  mtime 2026-12-12 23:57:00.000000000 +0000
+  Date: Sat, 12 Dec 2026 23:56:55 UTC
+/var/lib/apt/lists/archive.ubuntu.com_ubuntu_dists_jammy-updates_InRelease
+  mtime 2026-12-13 02:14:54.000000000 +0000
+  Date: Sun, 13 Dec 2026  2:12:37 UTC
+/var/lib/apt/lists/archive.ubuntu.com_ubuntu_dists_jammy_InRelease
+  mtime 2022-04-21 17:16:39.000000000 +0000
+  Date: Thu, 21 Apr 2022 17:16:08 UTC
+/var/lib/apt/lists/security.ubuntu.com_ubuntu_dists_jammy-security_InRelease
+  mtime 2026-12-12 23:52:26.000000000 +0000
+  Date: Sat, 12 Dec 2026 23:49:20 UTC

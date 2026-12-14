@@ -1,0 +1,146 @@
+# Golden file of TestCVEGolden, written by pkg/ui/uitest. Do not edit: regenerate with make golden-update.
+# One section per cell: "=== <cell>: <env>", then the output as written through term.Env.Writer.
+# Control characters are Unicode Control Pictures (ESC is ␛) and every line ends with $.
+
+=== truecolor-dark-unicode-80: width 80, height 24, profile truecolor, dark, glyphs unicode
+  ␛[1;38;2;129;134;156mcve fixes-not-checked␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
+$
+␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mNote␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mProposed: no Figma frame. Debian 13, Auto Updates off: one␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mfix, then the Not checked section, a row per package and why.␛[m$
+$
+␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mSecurity Fixes␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
+$
+  ␛[1;38;2;129;134;156mopenssl␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
+$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mInstalled␛[m            ␛[38;2;129;134;156m3.5.1-1␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mUpdate␛[m               ␛[38;2;129;134;156m3.5.4-1~deb13u1␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mPackages␛[m             ␛[38;2;129;134;156mlibssl3t64, openssl␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mCVEs␛[m                 ␛[38;2;129;134;156mCVE-2026-0001, CVE-2026-0002␛[m$
+$
+  ␛[1;38;2;129;134;156mNot checked␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
+$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mzoom␛[m                 ␛[38;2;129;134;156mNot from Debian␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mlibfoo1␛[m              ␛[38;2;129;134;156mVersion not read␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mkernel␛[m               ␛[38;2;129;134;156mKernel not recognized␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mcurl␛[m                 ␛[38;2;129;134;156mFix newer than the data␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mlibbar2␛[m              ␛[38;2;129;134;156mInstall not finished␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mpython3.13␛[m           ␛[38;2;129;134;156mNot read␛[m$
+$
+  ␛[38;2;129;134;156mInstall with apt upgrade, or turn on Auto Updates.␛[m$
+$
+   ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
+$
+    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0 or q]:␛[m$
+$
+$
+
+=== plain-80: width 80, height 24, profile notty, dark, glyphs ascii, plain
+  cve fixes-not-checked ----------------------------------------$
+$
+# Note$
+# Proposed: no Figma frame. Debian 13, Auto Updates off: one$
+# fix, then the Not checked section, a row per package and why.$
+$
+# Security Fixes ###############################################$
+$
+  openssl ------------------------------------------------------$
+$
+   -  Installed            3.5.1-1$
+   -  Update               3.5.4-1~deb13u1$
+   -  Packages             libssl3t64, openssl$
+   -  CVEs                 CVE-2026-0001, CVE-2026-0002$
+$
+  Not checked --------------------------------------------------$
+$
+   -  zoom                 Not from Debian$
+   -  libfoo1              Version not read$
+   -  kernel               Kernel not recognized$
+   -  curl                 Fix newer than the data$
+   -  libbar2              Install not finished$
+   -  python3.13           Not read$
+$
+  Install with apt upgrade, or turn on Auto Updates.$
+$
+   0) Return$
+$
+    > Option [0 or q]:$
+$
+$
+
+=== truecolor-dark-unicode-60: width 60, height 24, profile truecolor, dark, glyphs unicode
+  ␛[1;38;2;129;134;156mcve fixes-not-checked␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
+$
+␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mNote␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mProposed: no Figma frame. Debian 13, Auto Updates off: one␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mfix, then the Not checked section, a row per package and␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mwhy.␛[m$
+$
+␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mSecurity Fixes␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
+$
+  ␛[1;38;2;129;134;156mopenssl␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
+$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mInstalled␛[m$
+      ␛[38;2;129;134;156m3.5.1-1␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mUpdate␛[m$
+      ␛[38;2;129;134;156m3.5.4-1~deb13u1␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mPackages␛[m$
+      ␛[38;2;129;134;156mlibssl3t64, openssl␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mCVEs␛[m$
+      ␛[38;2;129;134;156mCVE-2026-0001, CVE-2026-0002␛[m$
+$
+  ␛[1;38;2;129;134;156mNot checked␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
+$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mzoom␛[m$
+      ␛[38;2;129;134;156mNot from Debian␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mlibfoo1␛[m$
+      ␛[38;2;129;134;156mVersion not read␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mkernel␛[m$
+      ␛[38;2;129;134;156mKernel not recognized␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mcurl␛[m$
+      ␛[38;2;129;134;156mFix newer than the data␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mlibbar2␛[m$
+      ␛[38;2;129;134;156mInstall not finished␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mpython3.13␛[m$
+      ␛[38;2;129;134;156mNot read␛[m$
+$
+  ␛[38;2;129;134;156mInstall with apt upgrade, or turn on Auto Updates.␛[m$
+$
+   ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
+$
+    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0 or q]:␛[m$
+$
+$
+
+=== truecolor-dark-ascii-80: width 80, height 24, profile truecolor, dark, glyphs ascii
+  ␛[1;38;2;129;134;156mcve fixes-not-checked␛[m ␛[38;2;22;24;29m----------------------------------------␛[m$
+$
+␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mNote␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mProposed: no Figma frame. Debian 13, Auto Updates off: one␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mfix, then the Not checked section, a row per package and why.␛[m$
+$
+␛[38;2;43;47;59m#␛[m ␛[1;38;2;192;196;216mSecurity Fixes␛[m ␛[38;2;43;47;59m###############################################␛[m$
+$
+  ␛[1;38;2;129;134;156mopenssl␛[m ␛[38;2;22;24;29m------------------------------------------------------␛[m$
+$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mInstalled␛[m            ␛[38;2;129;134;156m3.5.1-1␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mUpdate␛[m               ␛[38;2;129;134;156m3.5.4-1~deb13u1␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mPackages␛[m             ␛[38;2;129;134;156mlibssl3t64, openssl␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mCVEs␛[m                 ␛[38;2;129;134;156mCVE-2026-0001, CVE-2026-0002␛[m$
+$
+  ␛[1;38;2;129;134;156mNot checked␛[m ␛[38;2;22;24;29m--------------------------------------------------␛[m$
+$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mzoom␛[m                 ␛[38;2;129;134;156mNot from Debian␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mlibfoo1␛[m              ␛[38;2;129;134;156mVersion not read␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mkernel␛[m               ␛[38;2;129;134;156mKernel not recognized␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mcurl␛[m                 ␛[38;2;129;134;156mFix newer than the data␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mlibbar2␛[m              ␛[38;2;129;134;156mInstall not finished␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mpython3.13␛[m           ␛[38;2;129;134;156mNot read␛[m$
+$
+  ␛[38;2;129;134;156mInstall with apt upgrade, or turn on Auto Updates.␛[m$
+$
+   ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
+$
+    ␛[1;38;2;129;134;156m>␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0 or q]:␛[m$
+$
+$

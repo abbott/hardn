@@ -176,6 +176,7 @@
     "found": "search path",
     "values": {
       "backupPath": "/var/backups/hardn",
+      "checkCVEs": false,
       "checkReleases": false,
       "confirmTimeout": "3m",
       "dryRun": false,

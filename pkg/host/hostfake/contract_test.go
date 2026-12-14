@@ -3,14 +3,19 @@ package hostfake_test
 import (
 	"context"
 	"errors"
+	"fmt"
 	"io"
 	"io/fs"
 	"os"
 	"path/filepath"
 	"reflect"
+	"regexp"
+	"strconv"
 	"strings"
+	"sync"
 	"syscall"
 	"testing"
+	"time"
 
 	"github.com/abbott/hardn/pkg/host"
 	"github.com/abbott/hardn/pkg/host/hostfake"
@@ -625,6 +630,263 @@ func TestContract(t *testing.T) {
 			t.Run(c.name+"/"+mk.name, func(t *testing.T) { c.run(t, mk.new(t)) })
 		}
 	}
+}
+
+// quietWorld is one System under test for RunQuiet, its run log, and how to
+// make argv answer as a real /bin/sh would: on the fake, scripted; on
+// host.Real, /bin/sh itself.
+type quietWorld struct {
+	sys    host.System
+	log    *syncBuffer
+	answer func(r hostfake.Response, argv ...string)
+	// hang makes argv not end, until the test is over: on the fake, a
+	// Handler that waits; on host.Real, a sleep(1) it is given.
+	hang func(argv ...string)
+}
+
+func realQuiet(*testing.T) quietWorld {
+	log := &syncBuffer{}
+	return quietWorld{
+		sys:    host.NewReal(host.Options{RunLog: log}),
+		log:    log,
+		answer: func(hostfake.Response, ...string) {},
+		hang:   func(...string) {},
+	}
+}
+
+func fakeQuiet(t *testing.T) quietWorld {
+	log := &syncBuffer{}
+	f := hostfake.New(host.Options{RunLog: log})
+	release := make(chan struct{})
+	t.Cleanup(func() { close(release) })
+	return quietWorld{
+		sys:    f,
+		log:    log,
+		answer: func(r hostfake.Response, argv ...string) { f.Respond(r, argv[0], argv[1:]...) },
+		hang: func(argv ...string) {
+			f.Handler = func(got []string, _ []byte) hostfake.Response {
+				if reflect.DeepEqual(got, argv) {
+					<-release
+				}
+				return hostfake.Response{}
+			}
+		},
+	}
+}
+
+// syncBuffer is a run log's writer that a test may read while a command it
+// left behind may still write.
+type syncBuffer struct {
+	mu sync.Mutex
+	b  strings.Builder
+}
+
+func (s *syncBuffer) Write(p []byte) (int, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.b.Write(p)
+}
+
+func (s *syncBuffer) String() string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.b.String()
+}
+
+// TestQuietContract runs RunQuiet, through RunQuietBounded, against host.Real,
+// a real /bin/sh, and against the fake scripted as that sh answers: the run log
+// holds the command line, the byte counts and the exit, and none of the
+// output; output past the cap is cut and an error, whatever the exit; a run
+// past its time ends at the bound.
+func TestQuietContract(t *testing.T) {
+	ctx := context.Background()
+	// The output, "sec-ret\n" and "err-out\n", is in no argv, so it can be
+	// looked for in the log.
+	loud := []string{"/bin/sh", "-c", `printf '%s-%s\n' sec ret; printf '%s-%s\n' err out >&2; exit 3`}
+	cases := []struct {
+		name string
+		run  func(t *testing.T, w quietWorld)
+	}{
+		{"the output in Result, its byte counts in the log, the exit", func(t *testing.T, w quietWorld) {
+			w.answer(hostfake.Response{Stdout: "sec-ret\n", Stderr: "err-out\n", ExitCode: 3}, loud...)
+			res, err := host.RunQuietBounded(ctx, w.sys, time.Minute, time.Second, 1024, loud[0], loud[1:]...)
+			var xe *host.ExitError
+			if !errors.As(err, &xe) || xe.ExitCode != 3 || res.ExitCode != 3 {
+				t.Fatalf("err = %v, exit %d; want *ExitError, exit 3", err, res.ExitCode)
+			}
+			if string(res.Stdout) != "sec-ret\n" || string(res.Stderr) != "err-out\n" || len(res.Combined) != 16 {
+				t.Errorf("Result = %q, %q, %q", res.Stdout, res.Stderr, res.Combined)
+			}
+			argv := host.FormatArgv(loud)
+			want := "run 1: $ " + argv + "\n" +
+				"run 1: stdout: 8 bytes, stderr: 8 bytes (not logged)\n" +
+				"run 1: exit 3 (host: " + argv + ": exit status 3)\n"
+			if got := w.log.String(); got != want {
+				t.Errorf("run log:\n%s\nwant:\n%s", got, want)
+			}
+		}},
+		{"output at the cap is whole", func(t *testing.T, w quietWorld) {
+			w.answer(hostfake.Response{Stdout: "sec-ret\n", Stderr: "err-out\n", ExitCode: 3}, loud...)
+			if _, err := host.RunQuietBounded(ctx, w.sys, time.Minute, time.Second, 16, loud[0], loud[1:]...); errors.Is(err, host.ErrOutputLimit) || !exited(err) {
+				t.Errorf("err = %v, want the exit alone", err)
+			}
+		}},
+		// After an overrun the exit code means nothing (host.QuietRunner),
+		// so it is never looked at; the log has the past-the-cap line, and
+		// counts of the bytes kept, not of the bytes written.
+		{"output past the cap is cut and an error, whatever the exit", func(t *testing.T, w quietWorld) {
+			quiet := []string{"/bin/sh", "-c", `printf '%s-%s\n' sec ret`}
+			w.answer(hostfake.Response{Stdout: "sec-ret\n", Stderr: "err-out\n", ExitCode: 3}, loud...)
+			w.answer(hostfake.Response{Stdout: "sec-ret\n"}, quiet...)
+			for i, argv := range [][]string{loud, quiet} {
+				res, err := host.RunQuietBounded(ctx, w.sys, time.Minute, time.Second, 5, argv[0], argv[1:]...)
+				if !errors.Is(err, host.ErrOutputLimit) || exited(err) {
+					t.Errorf("%d: err = %v, want ErrOutputLimit", i, err)
+				}
+				if len(res.Combined) > 5 || len(res.Stdout)+len(res.Stderr) > 5 {
+					t.Errorf("%d: Result holds %q, %q, %q; want 5 bytes at most", i, res.Stdout, res.Stderr, res.Combined)
+				}
+			}
+			log := w.log.String()
+			for _, line := range strings.Split(strings.TrimSuffix(log, "\n"), "\n") {
+				if strings.Contains(line, ": | ") {
+					t.Errorf("an output line in the run log: %q", line)
+				}
+			}
+			if strings.Contains(log, "sec-") || strings.Contains(log, "err-") ||
+				!strings.Contains(log, "run 1: $ "+host.FormatArgv(loud)+"\n") ||
+				!strings.Contains(log, "run 2: stdout: 5 bytes, stderr: 0 bytes (not logged)\n") {
+				t.Errorf("run log:\n%s", log)
+			}
+			for id := 1; id <= 2; id++ {
+				p := fmt.Sprintf("run %d: ", id)
+				if !strings.Contains(log, p+"not run or not finished: host: run /bin/sh -c ") ||
+					!regexp.MustCompile(regexp.QuoteMeta(p)+`not run or not finished: .*: cap 5 bytes: output past the cap\n`).MatchString(log) {
+					t.Errorf("run %d: no past-the-cap line in the run log:\n%s", id, log)
+				}
+				// loud's two streams race to the cap; together they keep 5.
+				m := regexp.MustCompile(regexp.QuoteMeta(p) + `stdout: (\d+) bytes, stderr: (\d+) bytes \(not logged\)\n`).FindStringSubmatch(log)
+				if m == nil {
+					t.Errorf("run %d: no byte counts in the run log:\n%s", id, log)
+					continue
+				}
+				out, _ := strconv.Atoi(m[1])
+				errOut, _ := strconv.Atoi(m[2])
+				if out+errOut != 5 {
+					t.Errorf("run %d: counts %d and %d; want the 5 bytes kept", id, out, errOut)
+				}
+			}
+		}},
+		{"a run that never started logs no byte counts", func(t *testing.T, w quietWorld) {
+			// The fake has no executables: scripted as host.Real answers.
+			missing := []string{"hardn-no-such-command", "repoquery"}
+			w.answer(hostfake.Response{Err: fmt.Errorf("host: %q: not in %s: %w", missing[0], host.SearchPath, host.ErrNotFound)}, missing...)
+			if _, err := host.RunQuietBounded(ctx, w.sys, time.Minute, time.Second, 1024, missing[0], missing[1:]...); !errors.Is(err, host.ErrNotFound) {
+				t.Errorf("not found: err = %v, want ErrNotFound", err)
+			}
+			if _, err := host.RunQuietBounded(ctx, w.sys, time.Minute, time.Second, 0, loud[0], loud[1:]...); !errors.Is(err, fs.ErrInvalid) {
+				t.Errorf("cap 0: err = %v, want fs.ErrInvalid", err)
+			}
+			want := "run 1: $ hardn-no-such-command repoquery\n" +
+				`run 1: not run or not finished: host: "hardn-no-such-command": not in ` + host.SearchPath + ": command not found\n" +
+				"run 2: $ " + host.FormatArgv(loud) + "\n" +
+				"run 2: not run or not finished: host: run " + host.FormatArgv(loud) + ": output cap 0: invalid argument\n"
+			if got := w.log.String(); got != want {
+				t.Errorf("run log:\n%s\nwant:\n%s", got, want)
+			}
+		}},
+		{"a run past its time ends at the bound", func(t *testing.T, w quietWorld) {
+			w.hang("sleep", "30")
+			start := time.Now()
+			_, err := host.RunQuietBounded(ctx, w.sys, 100*time.Millisecond, time.Second, 1024, "sleep", "30")
+			if !errors.Is(err, context.DeadlineExceeded) {
+				t.Errorf("err = %v, want DeadlineExceeded", err)
+			}
+			if took := time.Since(start); took > 10*time.Second {
+				t.Errorf("took %v", took)
+			}
+			if log := w.log.String(); !strings.HasPrefix(log, "run 1: $ sleep 30\n") {
+				t.Errorf("run log:\n%s", log)
+			}
+		}},
+	}
+	for _, c := range cases {
+		for _, mk := range []struct {
+			name string
+			new  func(*testing.T) quietWorld
+		}{{"real", realQuiet}, {"fake", fakeQuiet}} {
+			t.Run(c.name+"/"+mk.name, func(t *testing.T) { c.run(t, mk.new(t)) })
+		}
+	}
+}
+
+// TestRunQuietBoundedNeedsAQuietRunner: a System that is not one, a wrapper
+// that does not pass RunQuiet through, runs nothing and logs nothing.
+func TestRunQuietBoundedNeedsAQuietRunner(t *testing.T) {
+	log := &syncBuffer{}
+	f := hostfake.New(host.Options{RunLog: log})
+	f.Respond(hostfake.Response{Stdout: "sec-ret\n"}, "dnf", "repoquery")
+	_, err := host.RunQuietBounded(context.Background(), wrapped{f}, time.Minute, time.Second, 1024, "dnf", "repoquery")
+	if !errors.Is(err, host.ErrNotQuiet) || len(f.Calls()) != 0 || log.String() != "" {
+		t.Errorf("err = %v, calls %v, log %q", err, f.Calls(), log.String())
+	}
+}
+
+// wrapped is a System over another that does not pass RunQuiet through.
+type wrapped struct{ host.System }
+
+// TestEmbeddedConcreteSystemPromotesRunQuiet pins the trap host.QuietRunner
+// names: a wrapper that embeds a concrete *hostfake.System (or *host.Real)
+// and filters Run alone is still a QuietRunner, and its RunQuiet goes round
+// the filter; one that defines RunQuiet as well is refused as it means to be.
+func TestEmbeddedConcreteSystemPromotesRunQuiet(t *testing.T) {
+	f := hostfake.New(host.Options{})
+	f.Respond(hostfake.Response{Stdout: "sec-ret\n"}, "dnf", "repoquery")
+	if _, err := host.RunQuietBounded(context.Background(), runOnlyFilter{f}, time.Minute, time.Second, 1024, "dnf", "repoquery"); err != nil || len(f.Runs()) != 1 {
+		t.Errorf("Run alone filtered: err = %v, runs %v; want the run round the filter", err, f.Runs())
+	}
+	f.ResetCalls()
+	if _, err := host.RunQuietBounded(context.Background(), bothFilter{runOnlyFilter{f}}, time.Minute, time.Second, 1024, "dnf", "repoquery"); !errors.Is(err, errFiltered) || len(f.Runs()) != 0 {
+		t.Errorf("RunQuiet filtered too: err = %v, runs %v; want errFiltered, nothing run", err, f.Runs())
+	}
+}
+
+var errFiltered = errors.New("filtered")
+
+// runOnlyFilter refuses every Run, and nothing else: it embeds the concrete
+// fake, so the fake's RunQuiet is promoted unfiltered.
+type runOnlyFilter struct{ *hostfake.System }
+
+func (runOnlyFilter) Run(context.Context, string, ...string) (host.Result, error) {
+	return host.Result{ExitCode: -1}, errFiltered
+}
+
+// bothFilter is runOnlyFilter that refuses RunQuiet too.
+type bothFilter struct{ runOnlyFilter }
+
+func (bothFilter) RunQuiet(context.Context, int, string, ...string) (host.Result, error) {
+	return host.Result{ExitCode: -1}, errFiltered
+}
+
+// TestRunQuietRecorded: the fake records a RunQuiet as a run, its cap set.
+func TestRunQuietRecorded(t *testing.T) {
+	f := hostfake.New(host.Options{})
+	f.Respond(hostfake.Response{Stdout: "sec-ret\n"}, "dnf", "repoquery")
+	if _, err := f.RunQuiet(context.Background(), 1024, "dnf", "repoquery"); err != nil {
+		t.Fatal(err)
+	}
+	calls := f.Calls()
+	if len(calls) != 1 || calls[0].Op != "run" || calls[0].Quiet != 1024 || !reflect.DeepEqual(f.Runs(), [][]string{{"dnf", "repoquery"}}) {
+		t.Fatalf("calls = %v", calls)
+	}
+	if got := calls[0].String(); got != "run dnf repoquery <quiet, cap 1024 bytes>: exit 0" {
+		t.Errorf("Call.String = %q", got)
+	}
+}
+
+func exited(err error) bool {
+	var xe *host.ExitError
+	return errors.As(err, &xe)
 }
 
 func wantFile(t *testing.T, w world, rel, data string, perm fs.FileMode) {

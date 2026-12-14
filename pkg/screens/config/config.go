@@ -209,6 +209,7 @@ func texts(cfg *config.Config) map[string]string {
 		"kernel":            strconv.FormatBool(cfg.KernelSettings),
 		"enableBackups":     strconv.FormatBool(cfg.EnableBackups), "backupPath": cfg.BackupPath,
 		"dryRun": strconv.FormatBool(cfg.FileDryRun()), "confirmTimeout": timeout, "checkReleases": strconv.FormatBool(cfg.CheckReleases),
+		"checkCVEs":           strconv.FormatBool(cfg.CheckCVEs),
 		config.StatusGroupKey: statusGroup(cfg),
 	}
 	if !config.DNSSupport { // no row for them: the file's are under Not used

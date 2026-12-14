@@ -123,6 +123,8 @@ var sentinels = map[string]error{
 	"host.ErrLocked":                    host.ErrLocked,
 	"host.ErrNotDurable":                host.ErrNotDurable,
 	"host.ErrNotFound":                  host.ErrNotFound,
+	"host.ErrNotQuiet":                  host.ErrNotQuiet,
+	"host.ErrOutputLimit":               host.ErrOutputLimit,
 	"host.ErrSymlink":                   host.ErrSymlink,
 	"host.ErrSymlinkParent":             host.ErrSymlinkParent,
 	"host.ErrUnknownGroup":              host.ErrUnknownGroup,

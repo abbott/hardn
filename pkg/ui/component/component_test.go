@@ -246,8 +246,8 @@ func TestLayout(t *testing.T) {
 			"  Unknown                  Unknown\n                           Unknown"},
 		{"host: a pending reboot under the uptime", HostBlock{Hostname: "web-01", Address: "192.0.2.10", Uptime: "41 days", Reboot: RebootPending}, from, true,
 			"  [web-01]                 192.0.2.10\n                           41 days\n                             ~ Reboot pending"},
-		{"host: a reboot not established", HostBlock{Hostname: "web-01", Address: "192.0.2.10", Uptime: "41 days", Reboot: RebootUnknown}, from, false,
-			"  [web-01]                 192.0.2.10\n                           41 days\n                             ~ Can't tell if reboot pending"},
+		{"host: no line for a reboot not established", HostBlock{Hostname: "web-01", Address: "192.0.2.10", Uptime: "41 days", Reboot: RebootUnknown}, from, false,
+			"  [web-01]                 192.0.2.10\n                           41 days"},
 		{"host: the reboot line stacked", HostBlock{Hostname: "web-01", Uptime: "41 days", Reboot: RebootPending}, below, false,
 			"  [web-01]\n      Unknown\n      41 days\n        ~ Reboot pending"},
 		{"host: no reboot line for a value outside the three", HostBlock{Hostname: "web-01", Address: "192.0.2.10", Uptime: "41 days", Reboot: RebootLine(9)}, from, false,
@@ -925,9 +925,9 @@ func TestStatusStates(t *testing.T) {
 // TestLineStyles checks that a line under a status row takes its colour,
 // mark and text alike: Status.LineWarn for a cost hardn established,
 // Status.Line otherwise; and that the host block's reboot line takes
-// Host.Reboot when a reboot is pending and Host.Unknown when that is not
-// established, each after LineMark, never a state's glyph (the
-// maintainer, 2026-10-21; the mark, 2026-11-15).
+// Host.Reboot when a reboot is pending, after LineMark, never a state's
+// glyph (the maintainer, 2026-10-21; the mark, 2026-11-15). A reboot not
+// established draws no line (2026-12-14).
 func TestLineStyles(t *testing.T) {
 	for _, unicode := range []bool{true, false} {
 		c := NewCtx(term.Fixed(80, colorprofile.TrueColor, unicode, true))
@@ -943,14 +943,13 @@ func TestLineStyles(t *testing.T) {
 			{"muted line", StatusRow{Label: "User", Lines: []StatusLine{{Text: "Counted as not configured"}}}, in + st.Line.Render(m+"Counted as not configured")},
 			{"an info row's problem", StatusRow{Label: "Syslog", Info: true, Detail: "x", Lines: []StatusLine{{Text: "Unreachable", Warn: true}}}, in + st.LineWarn.Render(m+"Unreachable")},
 			{"reboot pending", HostBlock{Reboot: RebootPending}, in + h.Reboot.Render(m+"Reboot pending")},
-			{"reboot not established", HostBlock{Reboot: RebootUnknown}, in + h.Unknown.Render(m+"Can't tell if reboot pending")},
 		}
 		for _, tt := range tests {
 			if got := tt.vm.Render(c); !strings.Contains(got, "\n"+strings.Repeat(" ", theme.ValueCol)+tt.want) {
 				t.Errorf("%s, unicode %t: got %q, want a line at the value column of %q", tt.name, unicode, got, tt.want)
 			}
 		}
-		if st.Line.GetForeground() == st.LineWarn.GetForeground() || h.Reboot.GetForeground() == h.Unknown.GetForeground() {
+		if st.Line.GetForeground() == st.LineWarn.GetForeground() {
 			t.Errorf("unicode %t: the two colours of a line are one", unicode)
 		}
 	}

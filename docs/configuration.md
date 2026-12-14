@@ -61,7 +61,7 @@ If you decline, hardn goes on with its defaults and writes no hardn.yml. A live 
 
 `8) Configuration`, then `1) hardn.yml`, then `1) Edit a setting` changes one key at a time. hardn checks what you type and asks again if it can't be used, shows the lines that would change, and asks before saving. The rest of the file and its comments stay, and the file is backed up first.
 
-- **It edits** `users`, `sshPort`, `permitRootLogin`, `enableUfwSshPolicy`, `syslogServers`, `ntpServers`, `kernel`, `confirmTimeout`, `checkReleases` and `enableAutoUpdates`.
+- **It edits** `users`, `sshPort`, `permitRootLogin`, `enableUfwSshPolicy`, `syslogServers`, `ntpServers`, `kernel`, `confirmTimeout`, `checkReleases`, `checkCVEs` and `enableAutoUpdates`.
 - **`permitRootLogin` is typed:** `no`, `prohibit-password`, `forced-commands-only` or `yes`.
 - **Lists take one entry a save:** Add or Remove. A syslog server asks its address, protocol, port and, for TLS, its CA file.
 - **`users` has Add user, Remove user, Add key and Remove key.** A name's form is checked as Create User checks it, and it can't be `root` or listed twice. A key is added to one user, and shown by type, comment and fingerprint. `adminNoPassword` is edited by hand.
@@ -172,6 +172,7 @@ For a complete list of configuration options, see the example configuration file
 | `confirmTimeout` | [Safeguards](safeguards.md#yml) |
 | `dryRun` | [Dry run](help.md#dry-run) |
 | `checkReleases` | [below](#checkreleases-new-releases) |
+| `checkCVEs` | [CVEs that updates fix](cve.md#cves-that-updates-fix) |
 | `statusGroup` | [hardn status](help.md#hardn-status): the group that reads `hardn status --save`'s file |
 
 **Keys nothing reads are warned.** `dmzSubnet`, the package lists (`linuxCorePackages`, `linuxDmzPackages`, `linuxLabPackages`, `pythonPackages`, `nonWslPythonPackages`, `pythonPipPackages`, `alpineCorePackages`, `alpineDmzPackages`, `alpineLabPackages`, `alpinePythonPackages`), the repository keys (`debianRepos`, `proxmoxSrcRepos`, `proxmoxCephRepo`, `proxmoxEnterpriseRepo`, `proxmoxPackagePatterns`, `alpineTestingRepo`), `useUvPackageManager`, `lang`, `language`, `lcAll`, `tz` and `pythonUnbuffered` are still accepted. Where hardn.yml sets one to other than its default, hardn warns, such as "hardn.yml's dmzSubnet isn't used".

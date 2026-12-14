@@ -1,6 +1,9 @@
 package screen
 
 import (
+	"slices"
+	"strconv"
+
 	"github.com/abbott/hardn/pkg/ui/component"
 	"github.com/abbott/hardn/pkg/ui/flow"
 )
@@ -98,6 +101,16 @@ type Updates struct {
 	// (R1: updates.Reading.Blocked); "" for nothing. An unavailable item
 	// keeps its own description.
 	Blocked string
+	// Fixes is the CVE check's result, its Security Fixes row at the end
+	// of the section and, while it has a list, the Security fixes option;
+	// nil while checkCVEs is off (fixes.go).
+	Fixes *Fixes
+	// NoPlugin: dnf has no needs-restarting command, so whether a reboot
+	// is pending is not read (reboot.go). The screen then has the
+	// dnf-plugins-core row, after the section's rows and before Security
+	// Fixes, the warning routed to the Reboot check option, and that
+	// option, last, so the others keep their numbers.
+	NoPlugin bool
 }
 
 // Off reports whether the item turns updates off.
@@ -137,14 +150,53 @@ func (u Updates) MenuItem() component.MenuItem {
 // section; the item; Return; "Select an option"; "Option". Every
 // section at every height (Firewall's decision 9).
 func (u Updates) SubMenu() SubMenu {
+	rows, items := slices.Clip(u.Rows), []component.MenuItem{u.MenuItem()}
+	if u.NoPlugin {
+		rows = append(rows, pluginRow())
+	}
+	if u.Fixes != nil {
+		rows = append(rows, u.Fixes.Row())
+		if u.Fixes.Listed() {
+			items = append(items, fixesItem(u.FixesItemKey()))
+		}
+	}
+	var alert *Alert
+	if u.NoPlugin {
+		items = append(items, rebootCheckItem(u.RebootCheckKey()))
+		alert = &Alert{Title: RebootUnknownTitle, Fix: rebootFixPlugin, Item: RebootCheckLabel}
+	}
 	return SubMenu{
 		Title:    trail(updatesTitle),
 		Status:   u.Status,
-		Sections: []Section{{Header: component.SectionHeader{Title: updatesSection}, Rows: component.BulletList{Items: u.Rows}}},
+		Alert:    alert,
+		Sections: []Section{{Header: component.SectionHeader{Title: updatesSection}, Rows: component.BulletList{Items: rows}}},
 		Heading:  fixtureHeading,
-		Menu:     component.Menu{Items: []component.MenuItem{u.MenuItem()}, Exit: returnItem()},
+		Menu:     component.Menu{Items: items, Exit: returnItem()},
 		Prompt:   menuPrompt,
 	}
+}
+
+// FixesItemKey is the Security fixes option's key: the next free number,
+// 1 where the screen has no other option, else 2.
+func (u Updates) FixesItemKey() string {
+	if u.MenuItem().Shown() {
+		return "2"
+	}
+	return UpdatesItemKey
+}
+
+// RebootCheckKey is the Reboot check option's key, with NoPlugin: the
+// next free number, after the item and Security fixes where they are
+// shown.
+func (u Updates) RebootCheckKey() string {
+	n := 1
+	if u.MenuItem().Shown() {
+		n++
+	}
+	if u.Fixes != nil && u.Fixes.Listed() {
+		n++
+	}
+	return strconv.Itoa(n)
 }
 
 // UpdatesChange is the item's change: the title bar over its flow, its

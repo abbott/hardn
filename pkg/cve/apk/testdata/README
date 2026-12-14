@@ -1,0 +1,32 @@
+Fixtures for pkg/cve/apk, recorded on 2026-12-13. Excerpts, trimmed; never
+executed.
+
+secdb-v3.23-main.json, secdb-v3.23-community.json
+  https://secdb.alpinelinux.org/v3.23/main.json and community.json as
+  fetched on 2026-12-13, top-level fields as served, packages[] cut to a few
+  origins (main: busybox, c-ares, expat, musl, openssh, openssl,
+  postgresql17, sqlite, xen, zlib; community: prosody, quickjs, tailscale)
+  and some origins' secfixes cut to a few keys (busybox, openssh, openssl,
+  postgresql17, xen, prosody). Each kept entry is as served.
+
+alpine323-*  alpine323-vm: Alpine 3.23.6, apk-tools 3.0.8-r0, x86_64
+alpine324-*  alpine324-test-116: Alpine 3.24.4, apk-tools 3.0.9-r0, x86_64
+  -installed            cat /lib/apk/db/installed, cut to the records of
+                        the origins above; the zlib record whole, the others
+                        to their C:, P:, V:, A:, o: and t: lines
+  -repositories         the cat /etc/apk/repositories part of
+                        'apk --version; cat /etc/apk/repositories; uname -r'
+  -apk-version-l        apk version -l '<' 2>&1 (whole, no names)
+  -apk-version-l-named  apk version -l '<' openssl openssh-server busybox musl 2>&1
+
+apk-compare
+  the "=====apk-compare" section, whole (82 lines), of
+  /tmp/hardn-cve/c2/alpine323-vm.out and alpine324-test-116.out, recorded
+  on 2026-12-13, identical on both hosts: per line
+  "<a> <b> <relation> [<exit>]" from
+  r=$(apk version -t "$a" "$b" 2>&1); echo "$a $b $r [$?]".
+  The relation is empty, exit 1, where apk found a version invalid.
+
+The cached index names and times in apk_test.go are from
+ls -la --full-time /var/cache/apk/ on alpine323-vm; its /etc/apk/arch,
+"x86_64", from the "=====arch" section of the same recordings.

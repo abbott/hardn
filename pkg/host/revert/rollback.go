@@ -13,6 +13,7 @@ import (
 	"github.com/abbott/hardn/pkg/host"
 	"github.com/abbott/hardn/pkg/host/backup"
 	"github.com/abbott/hardn/pkg/host/detect"
+	"github.com/abbott/hardn/pkg/host/packages"
 	"github.com/abbott/hardn/pkg/host/reload"
 	"github.com/abbott/hardn/pkg/host/sshd"
 )
@@ -363,8 +364,8 @@ func restoredDropIns(ctx context.Context, sys host.System, r Reload, b *Backups)
 func runStep(ctx context.Context, sys host.System, s Step, plans map[string]PlanRollback) StepResult {
 	r := StepResult{Step: s}
 	switch s.Op {
-	case OpRun:
-		r.Result, r.Err = sys.Run(ctx, s.Argv[0], s.Argv[1:]...)
+	case OpRun: // a dnf undo waits for hardn's own dnf commands, and counts as a package change (packages.RunChange)
+		r.Result, r.Err = packages.RunChange(ctx, ctx, sys, s.Argv)
 		return r
 	case OpPlan:
 		if fn := plans[s.Unit]; fn == nil {

@@ -12,6 +12,7 @@ import (
 
 	"github.com/abbott/hardn/pkg/config"
 	"github.com/abbott/hardn/pkg/output"
+	"github.com/abbott/hardn/pkg/screens/cvefixes"
 	"github.com/abbott/hardn/pkg/screens/mainmenu"
 	updatesscreen "github.com/abbott/hardn/pkg/screens/updates"
 	"github.com/abbott/hardn/pkg/ui/component"
@@ -44,7 +45,8 @@ var updatesRun = updatesscreen.Run
 // chosen, every change then stopping at its plan. The control's record
 // carries version, hardn's, and is kept where hardn keeps its records
 // (Records zero: /var/lib/hardn, time.Now). Each change's run is a record
-// of the audit log (Options.Ran, auditRan). Each change's apply, and nothing else, runs under engineSignals,
+// of the audit log (Options.Ran, auditRan). With checkCVEs on, each draw
+// reads the CVE check's saved result (Options.Fixes: savedCVEs, cvefixes.Updates). Each change's apply, and nothing else, runs under engineSignals,
 // hardn ending after a hangup (screenApplyContext; runDNSScreen says why).
 func runUpdatesScreen(ctx context.Context, c *config.Config, version string) error {
 	sys := engineHost()
@@ -65,5 +67,6 @@ func runUpdatesScreen(ctx context.Context, c *config.Config, version string) err
 		Now:          revertNow,
 		Ran:          auditRan(sys, c),
 		Version:      version,
+		Fixes:        cvefixes.Updates(savedCVEs(c)),
 	})
 }

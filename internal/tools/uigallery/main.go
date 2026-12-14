@@ -21,6 +21,8 @@
 //	go run ./internal/tools/uigallery config [flags] [mock | all]...
 //	go run ./internal/tools/uigallery changedfiles [flags] [mock | all]...
 //	go run ./internal/tools/uigallery eol [flags] [mock | all]...
+//	go run ./internal/tools/uigallery cve [flags] [mock | all]...
+//	go run ./internal/tools/uigallery reboot [flags] [mock | all]...
 //	go run ./internal/tools/uigallery release-check [flags] [mock | all]...
 //	go run ./internal/tools/uigallery release-notice [flags] [mock | all]...
 //	go run ./internal/tools/uigallery menu-layout [flags] [mock | all]...
@@ -201,6 +203,14 @@
 // _internal/docs/engineering/engine/gallery-eol.md), with the same flags, each drawn through the
 // mapping hardn's main menu uses (output.NoticeOf). play has none of them:
 // its hosts have no clock.
+// "cve" lists the mocks of the CVE check (cve.go,
+// _internal/docs/engineering/engine/gallery-cve.md), with the same flags: the Auto Updates
+// screen's Security Fixes row, the Security Fixes screen and the main menu's
+// warning, mock data only.
+// "reboot" lists the mocks of a pending reboot hardn cannot read (reboot.go,
+// _internal/docs/engineering/engine/gallery-reboot.md), with the same flags:
+// the main menu's warning for each lasting cause, the Auto Updates screen's
+// Reboot check and its plan, mock data only.
 // "release-check" lists the mocks of the release check's one line on the main
 // menu (release.go, _internal/docs/engineering/engine/gallery-release-check.md), with the same flags:
 // each read by hardn's own check from the mock's cache; none makes a request.
@@ -686,6 +696,12 @@ func run(args []string, stdin func() *prompt.Reader, size sizer, stdout, stderr 
 	if len(args) > 0 && args[0] == noticePrefix {
 		return noticeListing.run(args[1:], size, stdout, stderr)
 	}
+	if len(args) > 0 && args[0] == cvePrefix {
+		return cveListing.run(args[1:], size, stdout, stderr)
+	}
+	if len(args) > 0 && args[0] == rebootPrefix {
+		return rebootListing.run(args[1:], size, stdout, stderr)
+	}
 	if len(args) > 0 && args[0] == urPrefix {
 		return urListing.run(args[1:], size, stdout, stderr)
 	}
@@ -729,6 +745,8 @@ func run(args []string, stdin func() *prompt.Reader, size sizer, stdout, stderr 
 		fmt.Fprintln(stderr, "       "+strings.TrimPrefix(configUsage, "usage: "))
 		fmt.Fprintln(stderr, "       "+strings.TrimPrefix(cfUsage, "usage: "))
 		fmt.Fprintln(stderr, "       "+strings.TrimPrefix(eolUsage, "usage: "))
+		fmt.Fprintln(stderr, "       "+strings.TrimPrefix(cveUsage, "usage: "))
+		fmt.Fprintln(stderr, "       "+strings.TrimPrefix(rebootUsage, "usage: "))
 		fmt.Fprintln(stderr, "       "+strings.TrimPrefix(releaseUsage, "usage: "))
 		fmt.Fprintln(stderr, "       "+strings.TrimPrefix(accountsUsage, "usage: "))
 		fmt.Fprintln(stderr, "       "+strings.TrimPrefix(keysUsage, "usage: "))

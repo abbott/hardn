@@ -179,7 +179,7 @@ What differs on Alpine, on Rocky, Alma, RHEL, CentOS Stream and Oracle, on Proxm
 
 ## Security
 
-- **No telemetry.** `hardn` makes no network request but the release check, which it asks about, yes by default, or which `checkReleases` sets. It asks GitHub for the latest release's tag once a day and sends nothing about the host. No account or cloud service required.
+- **No telemetry.** `hardn` asks GitHub for its latest tag once a day, if you allow it. With `checkCVEs` on, it fetches your release's vulnerability file from its vendor once a day, which shows the vendor your IP and release and nothing about your packages; on Rocky, Alma, Oracle and RHEL it reads the package cache and makes no request. No account or cloud service required.
 - **Privacy.** The network requests hardn can make, the files it writes on the host, and how your messages are handled: [privacy.md](docs/privacy.md).
 - **Releases.** Each binary has [SLSA](https://slsa.dev) Build Level 3 provenance and a [Sigstore](https://www.sigstore.dev/) signature, and a rebuild of a tag is byte-identical: [verify.md](docs/verify.md).
 - **CVEs.** hardn checks for the vendor's fix to a CVE that makes one of its changes unsafe, today one on Alpine: [cve.md](docs/cve.md).
@@ -275,7 +275,7 @@ Yes. Off a terminal hardn never asks: `--yes` applies a change that can't lock y
 <details>
 <summary>Does it send data anywhere?</summary>
 
-No: hardn makes no network request. With an optional (default: off) release check, once a day, hardn compares the host's hardn version with GitHub.com.  [configuration.md](docs/configuration.md#checkreleases-new-releases)
+No: hardn makes no network request unless you turn one on. Two checks are optional (default: off). Once a day, the release check compares the host's hardn version with GitHub.com: [configuration.md](docs/configuration.md#checkreleases-new-releases). And `checkCVEs` fetches your release's vulnerability data from its vendor: [cve.md](docs/cve.md#cves-that-updates-fix).
 
 </details>
 

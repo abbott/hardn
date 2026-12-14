@@ -1,8 +1,11 @@
-// Package github asks GitHub for hardn's latest release: the one network
-// request hardn makes, and only where hardn.yml's checkReleases turns the
-// release check on (version.Checker, whose Latest this is; proposal P-15;
-// _internal/docs/engineering/engine/screen-release-check.md). Nothing else in hardn imports
-// net/http.
+// Package github asks GitHub for hardn's latest release, and only where
+// hardn.yml's checkReleases turns the release check on (version.Checker,
+// whose Latest this is; proposal P-15;
+// _internal/docs/engineering/engine/screen-release-check.md). It is one of
+// hardn's two network requests: the other is pkg/cve/fetch's, only where
+// checkCVEs turns the CVE check on. Nothing else in hardn imports net/http
+// but cmd/hardn, which gives their transport: .golangci.yml's depguard rule
+// http-importers, and pkg/cve/fetch's TestHTTPImporters.
 package github
 
 import (

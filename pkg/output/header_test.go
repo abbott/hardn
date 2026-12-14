@@ -168,8 +168,8 @@ func TestHeaderAddress(t *testing.T) {
 }
 
 // TestHeaderViewOfZero: a Header Read did not fill shows every fact as
-// not established, the version and the link alone, and the reboot line
-// says it could not tell, as the risk level counts it.
+// not established, the version and the link alone, and the reboot state
+// not established, as the risk level counts it, which draws no line.
 func TestHeaderViewOfZero(t *testing.T) {
 	want := output.HeaderView{Header: component.Header{Version: "v0.4.0", URL: output.SiteURL},
 		Host: component.HostBlock{Reboot: component.RebootUnknown}}
@@ -179,10 +179,11 @@ func TestHeaderViewOfZero(t *testing.T) {
 }
 
 // TestRebootLine: the host block's reboot line and the risk level's
-// reboot factor are one rule, for every header.Reboot: a line exactly
-// where the level counts the reboot, the warning's where it is
-// established, and the factor's words on it; the factor drawn nowhere
-// else (StatusViewOf has no row for it).
+// reboot factor are one rule, for every header.Reboot: a state exactly
+// where the level counts the reboot; a line, the factor's words, only
+// where it is established, none where it is not (the maintainer,
+// 2026-12-14); the factor drawn nowhere else (StatusViewOf has no row
+// for it).
 func TestRebootLine(t *testing.T) {
 	c := component.NewCtx(plain80(t))
 	for _, p := range []detect.Tri{detect.Unknown, detect.Yes, detect.No, detect.Tri(9)} {
@@ -198,13 +199,18 @@ func TestRebootLine(t *testing.T) {
 			}
 			host := output.HeaderViewOf("", header.Header{Reboot: r}).Host
 			want := component.RebootNone
-			if len(counted) == 1 {
-				want = component.RebootUnknown
-				if counted[0].Established {
-					want = component.RebootPending
-				}
-				if out := host.Render(c); !strings.Contains(out, component.LineMark+" "+counted[0].Detail+"\n") && !strings.HasSuffix(out, component.LineMark+" "+counted[0].Detail) {
+			out := host.Render(c)
+			switch {
+			case len(counted) == 1 && counted[0].Established:
+				want = component.RebootPending
+				if !strings.Contains(out, component.LineMark+" "+counted[0].Detail+"\n") && !strings.HasSuffix(out, component.LineMark+" "+counted[0].Detail) {
 					t.Errorf("%s: the host block\n%s\ndoes not say %q", name, out, counted[0].Detail)
+				}
+			case len(counted) == 1:
+				// Not established: no line (the maintainer, 2026-12-14).
+				want = component.RebootUnknown
+				if strings.Contains(out, component.LineMark) || strings.Contains(out, counted[0].Detail) {
+					t.Errorf("%s: the host block\n%s\ndraws a reboot line, want none", name, out)
 				}
 			}
 			if host.Reboot != want || len(counted) > 1 {

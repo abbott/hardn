@@ -1,0 +1,60 @@
+openssl:
+  Installed: 3.5.5-1ubuntu3.8
+  Candidate: 3.5.5-1ubuntu3.8
+  Version table:
+ *** 3.5.5-1ubuntu3.8 500
+        500 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 Packages
+        500 http://security.ubuntu.com/ubuntu resolute-security/main amd64 Packages
+        100 /var/lib/dpkg/status
+     3.5.5-1ubuntu3 500
+        500 http://archive.ubuntu.com/ubuntu resolute/main amd64 Packages
+openssh-server:
+  Installed: 1:10.2p1-2ubuntu3.8
+  Candidate: 1:10.2p1-2ubuntu3.8
+  Version table:
+ *** 1:10.2p1-2ubuntu3.8 500
+        500 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 Packages
+        500 http://security.ubuntu.com/ubuntu resolute-security/main amd64 Packages
+        100 /var/lib/dpkg/status
+     1:10.2p1-2ubuntu3 500
+        500 http://archive.ubuntu.com/ubuntu resolute/main amd64 Packages
+libc6:
+  Installed: 2.43-2ubuntu2.8
+  Candidate: 2.43-2ubuntu2.8
+  Version table:
+ *** 2.43-2ubuntu2.8 500
+        500 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 Packages
+        500 http://security.ubuntu.com/ubuntu resolute-security/main amd64 Packages
+        100 /var/lib/dpkg/status
+     2.43-2ubuntu2 500
+        500 http://archive.ubuntu.com/ubuntu resolute/main amd64 Packages
+linux-image-amd64:
+  Installed: (none)
+  Candidate: (none)
+  Version table:
+linux-image-generic:
+  Installed: (none)
+  Candidate: 7.0.0-48.48
+  Version table:
+     7.0.0-48.48 500
+        500 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 Packages
+        500 http://security.ubuntu.com/ubuntu resolute-security/main amd64 Packages
+     7.0.0-14.14 500
+        500 http://archive.ubuntu.com/ubuntu resolute/main amd64 Packages
+linux-image-virtual:
+  Installed: 7.0.0-48.48
+  Candidate: 7.0.0-48.48
+  Version table:
+ *** 7.0.0-48.48 500
+        500 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 Packages
+        500 http://security.ubuntu.com/ubuntu resolute-security/main amd64 Packages
+        100 /var/lib/dpkg/status
+     7.0.0-14.14 500
+        500 http://archive.ubuntu.com/ubuntu resolute/main amd64 Packages
+bash:
+  Installed: 5.3-2ubuntu1
+  Candidate: 5.3-2ubuntu1
+  Version table:
+ *** 5.3-2ubuntu1 500
+        500 http://archive.ubuntu.com/ubuntu resolute/main amd64 Packages
+        100 /var/lib/dpkg/status

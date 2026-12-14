@@ -1,0 +1,12 @@
+Package files:
+ 100 /var/lib/dpkg/status
+     release a=now
+ 500 mirror+file:/etc/apt/mirrors/debian-security.list trixie-security/main amd64 Packages
+     release v=13,o=Debian,a=stable-security,n=trixie-security,l=Debian-Security,c=main,b=amd64
+ 100 mirror+file:/etc/apt/mirrors/debian.list trixie-backports/main amd64 Packages
+     release o=Debian Backports,a=stable-backports,n=trixie-backports,l=Debian Backports,c=main,b=amd64
+ 500 mirror+file:/etc/apt/mirrors/debian.list trixie-updates/main amd64 Packages
+     release v=13-updates,o=Debian,a=stable-updates,n=trixie-updates,l=Debian,c=main,b=amd64
+ 500 mirror+file:/etc/apt/mirrors/debian.list trixie/main amd64 Packages
+     release v=13.8,o=Debian,a=stable,n=trixie,l=Debian,c=main,b=amd64
+Pinned packages:

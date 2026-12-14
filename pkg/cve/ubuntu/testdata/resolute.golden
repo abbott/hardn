@@ -1,0 +1,46 @@
+series resolute
+generated 2026-12-11T11:32:04Z
+entries 13
+source 7zip why=none
+  binaries 7zip 7zip-standalone
+  CVE-2026-14266 priority="medium" why=none
+    below 26.00+dfsg-1ubuntu0.1~esm1 note 26.00+dfsg-1ubuntu0.1~esm1: 7zip 7zip-standalone
+  CVE-2026-125742 priority="medium" why=none
+    below 26.00+dfsg-1ubuntu0.1~esm1 note 26.00+dfsg-1ubuntu0.1~esm1: 7zip 7zip-standalone
+source accountsservice why=none
+  binaries accountsservice gir1.2-accountsservice-1.0 libaccountsservice0
+  CVE-2026-61897 priority="high" why=none
+    below 23.13.9-8ubuntu5.2 note 23.13.9-8ubuntu5.2: accountsservice gir1.2-accountsservice-1.0 libaccountsservice0
+  CVE-2026-61898 priority="high" why=none
+    below 23.13.9-8ubuntu5.2 note 23.13.9-8ubuntu5.2: accountsservice gir1.2-accountsservice-1.0 libaccountsservice0
+source cfitsio why=none
+  binaries fitsverify libcfitsio-bin libcfitsio10t64
+  CVE-2026-111125 priority="medium" why=none
+    below 4.22+cfitsio4.6.3-1ubuntu0.1~esm1 note 4.6.3-1ubuntu0.1~esm1: fitsverify
+    below 4.6.3-1ubuntu0.1~esm1 note 4.6.3-1ubuntu0.1~esm1: libcfitsio-bin libcfitsio10t64
+  CVE-2026-115504 priority="medium" why=none
+    below 4.22+cfitsio4.6.3-1ubuntu0.1~esm1 note 4.6.3-1ubuntu0.1~esm1: fitsverify
+    below 4.6.3-1ubuntu0.1~esm1 note 4.6.3-1ubuntu0.1~esm1: libcfitsio-bin libcfitsio10t64
+source lxc why=none
+  binaries liblxc-common liblxc1t64 libpam-cgfs lxc lxc-tests
+  CVE-2026-39402 priority="medium" why=none
+    below 1:6.0.6-1ubuntu1+esm1 note 1:6.0.6-1ubuntu1+esm1: liblxc-common liblxc1t64 libpam-cgfs lxc lxc-tests
+source tomcat11 why=none
+  binaries libtomcat11-embed-java libtomcat11-java tomcat11 tomcat11-admin tomcat11-common tomcat11-docs tomcat11-examples tomcat11-user
+  CVE-2026-41284 priority="medium" why=none
+    below 11.0.27~us1-0ubuntu1~26.04.1 note 11.0.27~us1-0ubuntu1~26.04.1: libtomcat11-embed-java libtomcat11-java tomcat11 tomcat11-admin tomcat11-common tomcat11-docs tomcat11-examples tomcat11-user
+    below 11.0.18-1ubuntu0.1~esm1 note 11.0.18-1ubuntu0.1~esm1: libtomcat11-embed-java libtomcat11-java tomcat11 tomcat11-admin tomcat11-common tomcat11-docs tomcat11-examples tomcat11-user
+source znc why=none
+  binaries znc znc-backlog znc-perl znc-push znc-python znc-tcl
+  CVE-2026-82373 priority="medium" why=none
+    below 1.10.1-1ubuntu0.1~esm1 note 1.10.1-1ubuntu0.1~esm1: znc znc-perl znc-python znc-tcl
+    below 0.20180824+1.10.1-1ubuntu0.1~esm1 note 1.10.1-1ubuntu0.1~esm1: znc-backlog
+    below 1.0.0+git20190521.78d0385+1.10.1-1ubuntu0.1~esm1 note 1.10.1-1ubuntu0.1~esm1: znc-push
+  CVE-2026-82374 priority="medium" why=none
+    below 1.10.1-1ubuntu0.1~esm1 note 1.10.1-1ubuntu0.1~esm1: znc znc-perl znc-python znc-tcl
+    below 0.20180824+1.10.1-1ubuntu0.1~esm1 note 1.10.1-1ubuntu0.1~esm1: znc-backlog
+    below 1.0.0+git20190521.78d0385+1.10.1-1ubuntu0.1~esm1 note 1.10.1-1ubuntu0.1~esm1: znc-push
+kernel linux-vmware why=none
+  running 7\.0\.0\-\d+(\-vmware)
+  CVE-2026-99082 priority="medium" fixed=7.0.0-1007.7 abi=0:7.0.0-1007 why=none
+  CVE-2026-99083 priority="high" fixed=7.0.0-1007.7 abi=0:7.0.0-1007 why=none

@@ -11,9 +11,12 @@ package main
 
 import (
 	"context"
+	"sync"
 
 	"github.com/abbott/hardn/pkg/config"
 	"github.com/abbott/hardn/pkg/host"
+	"github.com/abbott/hardn/pkg/output"
+	"github.com/abbott/hardn/pkg/screens/cvefixes"
 	"github.com/abbott/hardn/pkg/screens/mainmenu"
 	"github.com/abbott/hardn/pkg/ui/screen"
 )
@@ -31,10 +34,11 @@ var statusHost = func() host.System { return host.NewReal(host.Options{}) }
 // (mainmenu.Options.Status), drawn on stdout's terminal, as stdoutEnv
 // detects it on each pass (mainmenu.Options.Terminal). A main menu drawn
 // without either panics, so both are set here, on the one main menu
-// hardn builds.
+// hardn builds. Its passes share one rebootLog.
 func withStatus(m mainmenu.Options, c *config.Config, version string) mainmenu.Options {
+	log := &rebootLog{}
 	m.Status = func(ctx context.Context) (screen.MainMenu, error) {
-		return readStatus(ctx, c, version)
+		return readStatus(ctx, c, version, log.write)
 	}
 	m.Terminal = stdoutEnv
 	return m
@@ -49,17 +53,41 @@ var menuStatus = mainmenu.Status
 // DNS screen adopts each list it saves into c), the main menu's
 // view-model with its header, host block, risk level and rows filled, and
 // the release's end-of-support notice on the day of the clock every engine
-// run takes (revertNow).
+// run takes (revertNow), and with checkCVEs on the CVE check's warning
+// from its saved result (savedCVEs, cvefixes.Alert), the line of a pending
+// reboot not read given to log (mainmenu.StatusOptions.Log).
 // Nothing is registered for Ctrl-C: it ends hardn by Go's default for
 // SIGINT, as during origin/main's checks (pkg/screens/mainmenu).
-func readStatus(ctx context.Context, c *config.Config, version string) (screen.MainMenu, error) {
+func readStatus(ctx context.Context, c *config.Config, version string, log func(string)) (screen.MainMenu, error) {
 	return menuStatus(ctx, mainmenu.StatusOptions{
 		System:  statusHost(),
 		Detect:  engineDetect,
 		Config:  c,
 		Version: headerVersion(version),
 		Now:     revertNow,
+		Fixes:   cvefixes.Alert(savedCVEs(c)),
+		Log:     log,
 	})
+}
+
+// rebootLog writes the main menu's line of a pending reboot not read to
+// hardn's log as a warning, where it differs from the last one written:
+// a cause that lasts is one line, not one a pass. Where the log is stderr
+// (logOnStderr) it writes nothing, as the line would land on the main
+// menu's screen.
+type rebootLog struct {
+	mu   sync.Mutex
+	last string
+}
+
+func (l *rebootLog) write(line string) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if line == l.last || logOnStderr {
+		return
+	}
+	l.last = line
+	hardnLog.Printf(output.LogWarning, "%s", line)
 }
 
 // headerVersion is hardn's version as the main menu's header shows it,

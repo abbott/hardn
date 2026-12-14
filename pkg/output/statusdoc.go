@@ -266,6 +266,7 @@ var configValueOf = map[string]func(c *config.Config) any{
 		return strings.TrimSuffix(revert.DefaultTimeout.String(), "0s") // "3m", as the screen says it
 	},
 	"checkReleases":       func(c *config.Config) any { return c.CheckReleases },
+	"checkCVEs":           func(c *config.Config) any { return c.CheckCVEs },
 	config.StatusGroupKey: func(c *config.Config) any { return c.StatusGroup },
 }
 

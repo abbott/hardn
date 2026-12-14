@@ -58,6 +58,7 @@ type Call struct {
 	Op       string   // run, start-detached, run-interactive, read, read-nofollow, scan-lines, scan-tail, read-at, stat, lstat, readdir, mkdir, remove, removeall, rename, readlink, resolve-symlink, chmod, chown, write-atomic, write-in-place, append, rotate, lock, unlock, lookup-user, lookup-group
 	Argv     []string // run, start-detached, run-interactive
 	Stdin    []byte   // run: nil for Run, the input for RunInput
+	Quiet    int      // run: RunQuiet's output cap; 0 for Run and RunInput
 	Env      []string // run-interactive: the whole environment (host.InteractiveEnv)
 	ExitCode int      // run, run-interactive
 	PID      int      // start-detached
@@ -78,6 +79,9 @@ func (c Call) String() string {
 		b.WriteString(host.FormatArgv(c.Argv))
 		if c.Stdin != nil {
 			fmt.Fprintf(&b, " <stdin %d bytes>", len(c.Stdin))
+		}
+		if c.Quiet != 0 {
+			fmt.Fprintf(&b, " <quiet, cap %d bytes>", c.Quiet)
 		}
 	case "run-interactive":
 		b.WriteString(host.FormatArgv(c.Argv))
@@ -225,26 +229,83 @@ func (s *System) run(ctx context.Context, stdin []byte, name string, args []stri
 		stdinLen = len(stdin)
 	}
 	id := s.log.Begin(argv, stdinLen)
-	res, err := s.answer(ctx, argv, bytes.Clone(stdin))
+	res, err := s.answer(ctx, argv, bytes.Clone(stdin), 0)
 	s.log.End(id, res, err)
 	s.record(Call{Op: "run", Argv: argv, Stdin: bytes.Clone(stdin), ExitCode: res.ExitCode, Err: err})
 	return res, err
 }
 
-func (s *System) answer(ctx context.Context, argv []string, stdin []byte) (host.Result, error) {
+var _ host.QuietRunner = (*System)(nil)
+
+// RunQuiet answers as Run does, stdin nil, logged as host.Real logs it, the
+// output as byte counts, and recorded as a run with Quiet set to maxOutput.
+// Output past maxOutput, stdout's then stderr's (the fake's Combined order),
+// is cut there, ExitCode -1 as for a command killed, and the error wraps
+// host.ErrOutputLimit, as host.Real's; a maxOutput of 0 or less runs nothing
+// (fs.ErrInvalid). A run that never started, as host.Real counts it, is
+// logged with no byte counts (host.RunLog.EndNotStarted): one refused before
+// an answer (ctx done, a bad cap or name, unscripted), or answered with an
+// Err that wraps host.ErrNotFound, host.Real's "nothing runs". See
+// host.QuietRunner.
+func (s *System) RunQuiet(ctx context.Context, maxOutput int, name string, args ...string) (host.Result, error) {
+	argv := append([]string{name}, args...)
+	id := s.log.Begin(argv, -1)
+	var res host.Result
+	var err error
+	started := false
+	if maxOutput <= 0 && ctx.Err() == nil {
+		res = host.Result{Argv: argv, ExitCode: -1}
+		err = fmt.Errorf("host: run %s: output cap %d: %w", host.FormatArgv(argv), maxOutput, fs.ErrInvalid)
+	} else {
+		res, started, err = s.answerStarted(ctx, argv, nil, maxOutput)
+	}
+	if started && !errors.Is(err, host.ErrNotFound) {
+		s.log.EndQuiet(id, res, err)
+	} else {
+		s.log.EndNotStarted(id, err)
+	}
+	s.record(Call{Op: "run", Argv: argv, Quiet: maxOutput, ExitCode: res.ExitCode, Err: err})
+	return res, err
+}
+
+// answer is the scripted outcome of argv. A maxOutput above 0 caps the output,
+// as RunQuiet does.
+func (s *System) answer(ctx context.Context, argv []string, stdin []byte, maxOutput int) (host.Result, error) {
+	res, _, err := s.answerStarted(ctx, argv, stdin, maxOutput)
+	return res, err
+}
+
+// answerStarted is answer, and whether a Response was found to answer with:
+// false when argv was refused before (ctx done, a bad name, unscripted).
+func (s *System) answerStarted(ctx context.Context, argv []string, stdin []byte, maxOutput int) (host.Result, bool, error) {
 	res := host.Result{Argv: argv, ExitCode: -1}
 	if err := ctx.Err(); err != nil {
-		return res, fmt.Errorf("host: run %s: %w", host.FormatArgv(argv), err)
+		return res, false, fmt.Errorf("host: run %s: %w", host.FormatArgv(argv), err)
 	}
 	if err := checkName(argv[0]); err != nil {
-		return res, err
+		return res, false, err
 	}
 	r, ok := s.next(argv)
 	switch {
 	case !ok && s.Handler == nil:
-		return res, fmt.Errorf("hostfake: %s: %w", host.FormatArgv(argv), ErrUnscripted)
+		return res, false, fmt.Errorf("hostfake: %s: %w", host.FormatArgv(argv), ErrUnscripted)
 	case !ok:
 		r = s.Handler(append([]string(nil), argv...), stdin)
+	}
+	res, err := s.respond(argv, r, maxOutput)
+	return res, true, err
+}
+
+// respond is the outcome of argv answered with r; see answer.
+func (s *System) respond(argv []string, r Response, maxOutput int) (host.Result, error) {
+	res := host.Result{Argv: argv, ExitCode: -1}
+	if maxOutput > 0 && len(r.Stdout)+len(r.Stderr) > maxOutput {
+		out := r.Stdout + r.Stderr
+		res.Stdout = []byte(out[:min(len(r.Stdout), maxOutput)])
+		res.Stderr = []byte(out[len(res.Stdout):maxOutput])
+		res.Combined = []byte(out[:maxOutput])
+		res.Tail = host.TailLines(res.Combined, s.tail)
+		return res, fmt.Errorf("host: run %s: cap %d bytes: %w", host.FormatArgv(argv), maxOutput, host.ErrOutputLimit)
 	}
 	res.Stdout, res.Stderr = []byte(r.Stdout), []byte(r.Stderr)
 	res.Combined = []byte(r.Stdout + r.Stderr)
@@ -346,7 +407,7 @@ func (s *System) detach(ctx context.Context, argv []string) (int, error) {
 func (s *System) RunInteractive(ctx context.Context, env []string, name string, args ...string) error {
 	argv := append([]string{name}, args...)
 	id := s.log.Begin(argv, -1)
-	res, err := s.answer(ctx, argv, nil)
+	res, err := s.answer(ctx, argv, nil, 0)
 	s.log.End(id, res, err)
 	s.record(Call{Op: "run-interactive", Argv: argv, Env: host.InteractiveEnv(env), ExitCode: res.ExitCode, Err: err})
 	return err

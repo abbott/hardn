@@ -113,8 +113,7 @@ type HostStyles struct {
 	Address lipgloss.Style // the IP address
 	Uptime  lipgloss.Style
 	Reboot  lipgloss.Style // "~ Reboot pending", mark and text (proposal P-04)
-	// Unknown is "Unknown", for a value hardn could not read, and "~ Can't
-	// tell if reboot pending", mark and text.
+	// Unknown is "Unknown", for a value hardn could not read.
 	Unknown lipgloss.Style
 }
 

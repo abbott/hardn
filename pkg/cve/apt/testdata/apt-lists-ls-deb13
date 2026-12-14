@@ -1,0 +1,22 @@
+total 167276
+drwxr-xr-x 4 root root     4096 2026-12-13 07:42:04.993163519 +0000 .
+drwxr-xr-x 5 root root     4096 2026-12-11 20:53:34.751510870 +0000 ..
+-rw-r--r-- 1 root root    43409 2026-12-12 15:52:41.000000000 +0000 _etc_apt_mirrors_debian-security.list_dists_trixie-security_InRelease
+-rw-r--r-- 1 root root  2349533 2026-12-12 09:50:21.000000000 +0000 _etc_apt_mirrors_debian-security.list_dists_trixie-security_main_binary-amd64_Packages
+-rw-r--r-- 1 root root  1435255 2026-12-10 22:29:52.000000000 +0000 _etc_apt_mirrors_debian-security.list_dists_trixie-security_main_i18n_Translation-en
+-rw-r--r-- 1 root root  7648473 2026-12-12 09:50:35.000000000 +0000 _etc_apt_mirrors_debian-security.list_dists_trixie-security_main_source_Sources
+-rw-r--r-- 1 root root    53962 2026-12-13 02:08:33.000000000 +0000 _etc_apt_mirrors_debian.list_dists_trixie-backports_InRelease
+-rw-r--r-- 1 root root  2360664 2026-12-12 20:23:45.000000000 +0000 _etc_apt_mirrors_debian.list_dists_trixie-backports_main_binary-amd64_Packages
+-rw-r--r-- 1 root root  1617138 2026-12-12 20:23:44.000000000 +0000 _etc_apt_mirrors_debian.list_dists_trixie-backports_main_i18n_Translation-en
+-rw-r--r-- 1 root root  6584497 2026-12-12 20:24:18.000000000 +0000 _etc_apt_mirrors_debian.list_dists_trixie-backports_main_source_Sources
+-rw-r--r-- 1 root root    47340 2026-12-13 02:08:37.000000000 +0000 _etc_apt_mirrors_debian.list_dists_trixie-updates_InRelease
+-rw-r--r-- 1 root root     2351 2026-11-05 14:06:39.000000000 +0000 _etc_apt_mirrors_debian.list_dists_trixie-updates_main_binary-amd64_Packages
+-rw-r--r-- 1 root root     2028 2026-10-30 14:08:18.000000000 +0000 _etc_apt_mirrors_debian.list_dists_trixie-updates_main_i18n_Translation-en
+-rw-r--r-- 1 root root     3163 2026-11-05 14:06:40.000000000 +0000 _etc_apt_mirrors_debian.list_dists_trixie-updates_main_source_Sources
+-rw-r--r-- 1 root root   140420 2026-11-21 09:19:34.000000000 +0000 _etc_apt_mirrors_debian.list_dists_trixie_InRelease
+-rw-r--r-- 1 root root 56634892 2026-11-21 08:41:32.000000000 +0000 _etc_apt_mirrors_debian.list_dists_trixie_main_binary-amd64_Packages
+-rw-r--r-- 1 root root 34891003 2026-11-21 08:41:30.000000000 +0000 _etc_apt_mirrors_debian.list_dists_trixie_main_i18n_Translation-en
+-rw-r--r-- 1 root root 57421616 2026-11-21 08:40:55.000000000 +0000 _etc_apt_mirrors_debian.list_dists_trixie_main_source_Sources
+drwxr-xr-x 2 _apt root     4096 2026-12-13 07:42:04.069154046 +0000 auxfiles
+-rw-r----- 1 root root        0 2026-10-19 04:42:12.232000000 +0000 lock
+drwx------ 2 _apt root     4096 2026-12-13 07:42:04.993163519 +0000 partial

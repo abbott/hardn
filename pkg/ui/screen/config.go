@@ -58,7 +58,7 @@ var configGroups = []struct {
 	{"NTP", []string{"ntpServers"}},
 	{"Kernel", []string{"kernel"}},
 	{"Backup", []string{"enableBackups", "backupPath"}},
-	{"General", []string{"dryRun", "confirmTimeout", "checkReleases", "statusGroup"}},
+	{"General", []string{"dryRun", "confirmTimeout", "checkReleases", "checkCVEs", "statusGroup"}},
 }
 
 // configLists are the keys whose value is a list of servers or users, which

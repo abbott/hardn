@@ -114,6 +114,13 @@ func pending(p detect.Tri, fs ...engine.Finding) header.Header {
 	return h
 }
 
+// unknownOf is quiet with the pending reboot not established, of kind k.
+func unknownOf(k header.UnknownKind) header.Header {
+	h := quiet
+	h.Reboot = header.Reboot{Pending: detect.Unknown, Unknown: k}
+	return h
+}
+
 var newerKernel = engine.Finding{Code: header.CodeNewerKernel, Detail: header.DetailNewerKernel, Source: "/boot/vmlinuz-6.12.48+deb13-amd64"}
 
 // unread is an Unknown row's factor.
@@ -288,14 +295,30 @@ func TestAssess(t *testing.T) {
 
 		// The pending reboot.
 		{"reboot pending", hardened(), pending(detect.Yes, newerKernel), want{band: risk.Low, score: 90, factors: []string{"Reboot pending"}}},
-		{"reboot not established", hardened(), pending(detect.Unknown), want{band: risk.Low, score: 90, factors: []string{"Can't tell if reboot pending"}}},
+		{"reboot not established", hardened(), pending(detect.Unknown), want{band: risk.Low, score: 90, factors: []string{"Pending reboot status unknown"}}},
 		{"container: a package's request counts", with(rep(idAA, engine.NotApplicable, apparmor.DetailByHost)), inContainer(detect.Yes),
 			want{band: risk.Low, score: 90, factors: []string{"Reboot pending"}}},
 		{"container: no source is not counted", with(rep(idAA, engine.NotApplicable, apparmor.DetailByHost)), inContainer(detect.Unknown),
 			want{band: risk.Minimal, score: 100}},
-		{"the zero header establishes nothing", hardened(), header.Header{}, want{band: risk.Low, score: 90, factors: []string{"Can't tell if reboot pending"}}},
+		// Not established: a lasting cause costs, with its line; a passing
+		// one is simply not known this pass (the maintainer, 2026-12-14).
+		{"reboot unknown: dnf-plugins-core missing", hardened(), unknownOf(header.UnknownNoPlugin),
+			want{band: risk.Low, score: 90, factors: []string{"Pending reboot status unknown"}}},
+		{"reboot unknown: no check for the distribution", hardened(), unknownOf(header.UnknownNoCheck),
+			want{band: risk.Low, score: 90, factors: []string{"Pending reboot status unknown"}}},
+		{"reboot unknown: not read", hardened(), unknownOf(header.UnknownUnread),
+			want{band: risk.Low, score: 90, factors: []string{"Pending reboot status unknown"}}},
+		{"reboot unknown: passing", hardened(), unknownOf(header.UnknownPassing), want{band: risk.Minimal, score: 100}},
+		{"container: the plugin missing is not counted", with(rep(idAA, engine.NotApplicable, apparmor.DetailByHost)),
+			func() header.Header {
+				h := inContainer(detect.Unknown)
+				h.Reboot.Unknown = header.UnknownNoPlugin
+				return h
+			}(),
+			want{band: risk.Minimal, score: 100}},
+		{"the zero header establishes nothing", hardened(), header.Header{}, want{band: risk.Low, score: 90, factors: []string{"Pending reboot status unknown"}}},
 		{"the zero header, no auto updates", figma(), header.Header{}, want{band: risk.Moderate, score: 55,
-			factors: []string{"Can't tell if reboot pending", "Uptime unknown"}}},
+			factors: []string{"Pending reboot status unknown", "Uptime unknown"}}},
 
 		// The long uptime without automatic updates.
 		{"up 30 days, no updates", with(rep(idUpdate, engine.NotConfigured, updates.DetailTimerOff)), uptimeOf(30 * day),
@@ -765,7 +788,7 @@ func TestFactorLines(t *testing.T) {
 		"Can't tell if it blocks SSH":        false,
 		"Can't tell if fully on":             false,
 		"Reboot pending":                     true,
-		"Can't tell if reboot pending":       false,
+		"Pending reboot status unknown":      false,
 		"Up 9999 days, no updates":           true,
 		"Up 9999 days, Proxmox not upgraded": true,
 		"Up 9999 days":                       false,
@@ -930,5 +953,39 @@ func TestBandWords(t *testing.T) {
 	// The kinds before CVE-2026-123158's keep their numbers.
 	if risk.KindNoPassword != 7 || risk.KindPasswordBypass != 8 || risk.KindSSHDUnfixed != 9 || risk.KindFixUnknown != 10 || risk.KindUnfixedLatent != 11 || risk.KindEmptyPassword != 12 {
 		t.Error("kinds renumbered")
+	}
+}
+
+// TestRebootFactor: the pending reboot's factor by state and kind (the
+// maintainer, 2026-12-14): pending costs, established; a lasting unknown
+// (the plugin missing, no check, not read) costs, not established, with
+// its words; a passing one, none pending, and inside a container any
+// unknown, have none.
+func TestRebootFactor(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		r      header.Reboot
+		detail string // "" for no factor
+		est    bool
+	}{
+		{"pending", header.Reboot{Pending: detect.Yes}, "Reboot pending", true},
+		{"pending, a source not read", header.Reboot{Pending: detect.Yes, Unknown: header.UnknownUnread}, "Reboot pending", true},
+		{"none pending", header.Reboot{Pending: detect.No}, "", false},
+		{"unknown: dnf-plugins-core missing", header.Reboot{Pending: detect.Unknown, Unknown: header.UnknownNoPlugin}, "Pending reboot status unknown", false},
+		{"unknown: no check", header.Reboot{Pending: detect.Unknown, Unknown: header.UnknownNoCheck}, "Pending reboot status unknown", false},
+		{"unknown: not read", header.Reboot{Pending: detect.Unknown, Unknown: header.UnknownUnread}, "Pending reboot status unknown", false},
+		{"unknown: passing", header.Reboot{Pending: detect.Unknown, Unknown: header.UnknownPassing}, "", false},
+		{"the zero Reboot", header.Reboot{}, "Pending reboot status unknown", false},
+		{"container: pending", header.Reboot{Pending: detect.Yes, HostKernel: true}, "Reboot pending", true},
+		{"container: the plugin missing", header.Reboot{Pending: detect.Unknown, Unknown: header.UnknownNoPlugin, HostKernel: true}, "", false},
+		{"container: not read", header.Reboot{Pending: detect.Unknown, HostKernel: true}, "", false},
+	} {
+		f, ok := risk.RebootFactor(tc.r)
+		switch {
+		case ok != (tc.detail != ""):
+			t.Errorf("%s: factor %v, want %q", tc.name, ok, tc.detail)
+		case ok && (f.Detail != tc.detail || f.Established != tc.est || f.Penalty != risk.PenaltyReboot || f.Kind != risk.KindReboot || f.Control != ""):
+			t.Errorf("%s: %+v, want %q established %t, %d points", tc.name, f, tc.detail, tc.est, risk.PenaltyReboot)
+		}
 	}
 }

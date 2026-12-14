@@ -1,0 +1,20 @@
+bpftool:
+  Installed: 7.7.0+7.0.0-48.48
+  Candidate: 7.7.0+7.0.0-48.48
+  Version table:
+ *** 7.7.0+7.0.0-48.48 500
+        500 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 Packages
+        500 http://security.ubuntu.com/ubuntu resolute-security/main amd64 Packages
+        100 /var/lib/dpkg/status
+     7.7.0+7.0.0-14.14 500
+        500 http://archive.ubuntu.com/ubuntu resolute/main amd64 Packages
+linux-image-virtual:
+  Installed: 7.0.0-48.48
+  Candidate: 7.0.0-48.48
+  Version table:
+ *** 7.0.0-48.48 500
+        500 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 Packages
+        500 http://security.ubuntu.com/ubuntu resolute-security/main amd64 Packages
+        100 /var/lib/dpkg/status
+     7.0.0-14.14 500
+        500 http://archive.ubuntu.com/ubuntu resolute/main amd64 Packages

@@ -47,7 +47,7 @@ func PlanInstall(ctx context.Context, sys host.System, t Tool, name string) (Pla
 	case tri == detect.Yes:
 		return Plan{Tool: t, Name: name}, nil
 	}
-	res, err := sys.Run(ctx, simulate[0], simulate[1:]...)
+	res, err := RunLocked(ctx, ctx, sys, simulate)
 	if err != nil && !(t == Dnf && aborted(res, err)) {
 		var exit *host.ExitError
 		switch {
@@ -279,7 +279,8 @@ const InstallTimeout = 30 * time.Minute
 // (fs.ErrInvalid), runs nothing. Once started, the install runs under its
 // own bound (InstallTimeout), not ctx: a Ctrl-C or a dropped session would
 // kill the tool in the middle of its transaction (host.Real kills a
-// cancelled command), leaving the package database half done.
+// cancelled command), leaving the package database half done. A dnf
+// install counts as a package change once it has run (RunChange).
 func Execute(ctx context.Context, sys host.System, p Plan) (Report, error) {
 	var rep Report
 	if err := ctx.Err(); err != nil {
@@ -289,9 +290,14 @@ func Execute(ctx context.Context, sys host.System, p Plan) (Report, error) {
 		return rep, err
 	}
 	if !p.Empty() {
+		// hardn's own dnf lock is waited for with ctx: a ctx done while
+		// another of hardn's dnf commands runs runs nothing, and has no undo.
 		ictx, cancel := context.WithTimeout(context.WithoutCancel(ctx), InstallTimeout)
-		_, err := sys.Run(ictx, p.Argv[0], p.Argv[1:]...)
+		_, ran, err := runChange(ctx, ictx, sys, p.Argv)
 		cancel()
+		if !ran {
+			return rep, fmt.Errorf("packages: %w", err)
+		}
 		if !errors.Is(err, host.ErrNotFound) {
 			rep.Undo = p.Undo
 		}

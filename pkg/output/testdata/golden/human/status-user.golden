@@ -5,7 +5,6 @@
 === truecolor-dark-unicode-80: width 80, height 24, profile truecolor, dark, glyphs unicode
   ␛[1;38;2;223;223;223;48;2;12;42;192m web-01 ␛[m                 ␛[38;2;129;134;156mUnknown␛[m$
                            ␛[38;2;86;91;107m3 days␛[m$
-                             ␛[38;2;129;134;156m~ Can't tell if reboot pending␛[m$
 $
    ␛[38;2;129;134;156m⛬␛[m  ␛[1;38;2;192;196;216mRisk Level␛[m           ␛[38;2;129;134;156mUnknown␛[m$
 $
@@ -26,7 +25,6 @@ $
 === plain-80: width 80, height 24, profile notty, dark, glyphs ascii, plain
   [web-01]                 Unknown$
                            3 days$
-                             ~ Can't tell if reboot pending$
 $
   [*] Risk Level           Unknown$
 $
@@ -48,7 +46,6 @@ $
   ␛[1;38;2;223;223;223;48;2;12;42;192m web-01 ␛[m$
       ␛[38;2;129;134;156mUnknown␛[m$
       ␛[38;2;86;91;107m3 days␛[m$
-        ␛[38;2;129;134;156m~ Can't tell if reboot pending␛[m$
 $
    ␛[38;2;129;134;156m⛬␛[m  ␛[1;38;2;192;196;216mRisk Level␛[m$
       ␛[38;2;129;134;156mUnknown␛[m$

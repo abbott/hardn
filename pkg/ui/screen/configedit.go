@@ -64,11 +64,13 @@ const (
 // (decision 1 (a)): the keys no other screen saves, checkReleases, and
 // enableAutoUpdates, which Auto Updates saves only as it changes the host;
 // then sshListenAddress (_internal/docs/engineering/engine/design-ssh-listen-address.md §4),
-// last, so that each item before it keeps its number.
+// and checkCVEs, edited as checkReleases is
+// (_internal/docs/engineering/engine/design-cve.md), each last when added,
+// so that each item before it keeps its number.
 var configEditKeys = []string{
 	"users", "sshPort", "permitRootLogin", "enableUfwSshPolicy", "configureDns",
 	"syslogServers", "ntpServers", "kernel", "confirmTimeout", "checkReleases", "enableAutoUpdates",
-	"sshListenAddress",
+	"sshListenAddress", "checkCVEs",
 }
 
 // configListWords are a list key's words: its section, its rows' key, and

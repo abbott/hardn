@@ -17,6 +17,7 @@ import (
 	"github.com/abbott/hardn/pkg/host/backup"
 	"github.com/abbott/hardn/pkg/host/detect"
 	"github.com/abbott/hardn/pkg/host/hostfake"
+	"github.com/abbott/hardn/pkg/host/packages"
 	"github.com/abbott/hardn/pkg/host/reload"
 )
 
@@ -357,6 +358,14 @@ func TestRunStep(t *testing.T) {
 	}
 	if r := runStep(ctx, f, Step{Op: OpPlan, Unit: "alpine", Plan: json.RawMessage(`{}`)}, plans); !errors.Is(r.Err, ErrNoPlanRollback) {
 		t.Errorf("unregistered plan: %v", r.Err)
+	}
+	// A dnf undo counts as a package change, so the reboot check's last
+	// answer is not given again; any other command does not.
+	undo := []string{"dnf", "remove", "-y", "--noautoremove", packages.DnfNoWait, "firewalld"}
+	f.Respond(hostfake.Response{}, undo[0], undo[1:]...)
+	before := packages.DnfChanges()
+	if r := runStep(ctx, f, Step{Op: OpRun, Argv: undo}, plans); r.Err != nil || packages.DnfChanges() != before+1 {
+		t.Errorf("dnf undo: %v, %d package changes counted, want 1", r.Err, packages.DnfChanges()-before)
 	}
 	if e, _ := f.Entry("/home/alice/.ssh"); e.Mode.Perm() != 0o700 {
 		t.Errorf("chmod: %v", e.Mode)

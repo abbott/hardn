@@ -69,6 +69,10 @@ type SubMenu struct {
 	// Note is a note after the sections, such as why the Allowed Users
 	// screen offers no change here; nil for none.
 	Note *component.Callout
+	// Foot is a line of prose after the sections and the note, in muted
+	// text, such as Security Fixes' route ("Install with apt upgrade.");
+	// empty shows none.
+	Foot string
 	// Heading is the menu heading's title, such as "Select an option",
 	// with no mode beside it; empty shows none.
 	Heading string
@@ -112,6 +116,7 @@ func (vm SubMenu) above(c component.Ctx, withTrail bool) string {
 	if vm.Note != nil {
 		blocks = append(blocks, vm.Note.Render(c))
 	}
+	blocks = append(blocks, component.Message{Text: vm.Foot}.Render(c))
 	blocks = append(blocks, component.MenuHeading{Title: vm.Heading}.Render(c))
 	return join(blocks...)
 }
@@ -134,6 +139,10 @@ type Section struct {
 	// Bare draws the rows alone, with no header, as a screen's one line
 	// saying it has nothing to list (Changed Files' "No files yet").
 	Bare bool
+	// Foot is a line of prose after the rows and the code, in muted text,
+	// such as Security Fixes' route for Alpine's openssh ("Use Upgrade
+	// openssh on SSH."); empty shows none.
+	Foot string
 }
 
 // Render renders the section for c. A section with no badge, row or code
@@ -141,7 +150,7 @@ type Section struct {
 // rather than show a header over nothing. A line of code is something though
 // it is blank: a block of one blank line keeps its header and its empty row.
 func (s Section) Render(c component.Ctx) string {
-	body := join(s.Badge.Render(c), s.Rows.Render(c), s.Code.Render(c))
+	body := join(s.Badge.Render(c), s.Rows.Render(c), s.Code.Render(c), component.Message{Text: s.Foot}.Render(c))
 	switch {
 	case s.Bare:
 		return body

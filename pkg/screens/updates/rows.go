@@ -103,7 +103,8 @@ func statusRow(h reading, hd header.Header) component.StatusList {
 // mainView is h as the screen draws it: the item Enable or Disable by
 // ByHardn, On and Unread, as the mock's; none on Proxmox VE or where the
 // system turned updates on; its description Blocked where something is in
-// the way (R1).
+// the way (R1); and, on dnf's family, the Reboot check while
+// dnf-plugins-core is missing (noPlugin).
 func mainView(h reading) screen.Updates {
 	v := screen.Updates{Status: statusRow(h, h.header), Rows: sectionRows(h), Apk: h.Apk, Dnf: h.Dnf, Install: !h.Apk && h.Package == detect.No}
 	switch {
@@ -118,7 +119,21 @@ func mainView(h reading) screen.Updates {
 	if h.err != nil {
 		v.Blocked = cantRead
 	}
+	v.NoPlugin = noPlugin(h)
 	return v
+}
+
+// noPlugin reports whether the header read on a dnf host has no
+// needs-restarting command and rpm says dnf-plugins-core is not installed,
+// so whether a reboot is pending is not read, on every start, and its
+// install has something to do (header.UnknownNoPlugin; installed, the
+// plugin disabled, is not this): where risk.RebootFactor costs it,
+// the rule the main menu's warning follows (output.RebootAlertOf), so
+// that inside a container, where the kernel is the host's, nothing
+// changes.
+func noPlugin(h reading) bool {
+	f, ok := risk.RebootFactor(h.header.Reboot)
+	return h.Dnf && ok && !f.Established && h.header.Reboot.Unknown == header.UnknownNoPlugin
 }
 
 // sectionRows are the Update Configuration section: what the host has,

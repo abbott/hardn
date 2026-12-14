@@ -1,0 +1,41 @@
+Package: linux-image-6.12.116+deb13-cloud-amd64
+Status: install ok installed
+Priority: optional
+Section: kernel
+Installed-Size: 34875
+Maintainer: Debian Kernel Team <debian-kernel@lists.debian.org>
+Architecture: amd64
+Source: linux-signed-amd64 (6.12.116+1)
+Version: 6.12.116-1
+Replaces: linux-image-6.12.116+deb13-cloud-amd64-unsigned
+Depends: kmod, initramfs-tools (>= 0.120+deb8u2) | linux-initramfs-tool
+Pre-Depends: linux-base (>= 4.12~)
+Recommends: apparmor
+Suggests: firmware-linux-free, linux-doc-6.12, debian-kernel-handbook, grub-pc | grub-efi-amd64 | extlinux
+Breaks: fwupdate (<< 12-7), initramfs-tools (<< 0.120+deb8u2), wireless-regdb (<< 2019.06.03-1~)
+Conflicts: linux-image-6.12.116+deb13-cloud-amd64-unsigned
+Description: Linux 6.12 for x86-64 cloud (signed)
+ The Linux kernel 6.12 and modules for use on cloud platforms including
+ Amazon EC2, Microsoft Azure, and Google Compute Engine.
+ .
+ The kernel image is signed for use with Secure Boot.
+Built-Using: linux (= 6.12.116-1)
+Homepage: https://www.kernel.org/
+
+Package: linux-image-cloud-amd64
+Status: install ok installed
+Priority: optional
+Section: kernel
+Installed-Size: 13
+Maintainer: Debian Kernel Team <debian-kernel@lists.debian.org>
+Architecture: amd64
+Source: linux-signed-amd64 (6.12.121+1)
+Version: 6.12.121-1
+Provides: linux-latest-modules-6.12.121+deb13-cloud-amd64, virtualbox-guest-modules, wireguard-modules (= 1.0.0)
+Depends: linux-image-6.12.121+deb13-cloud-amd64 (= 6.12.121-1)
+Description: Linux for x86-64 cloud (meta-package)
+ This package depends on the latest Linux kernel and modules for use on
+ cloud platforms including Amazon EC2, Microsoft Azure, and Google Compute
+ Engine.
+Homepage: https://www.kernel.org/
+

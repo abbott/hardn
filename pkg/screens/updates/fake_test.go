@@ -72,6 +72,9 @@ var clock = func() time.Time { return time.Date(2026, 11, 3, 9, 30, 0, 0, time.U
 // version is the hardn version the records carry.
 const version = "v0.4.0"
 
+// pluginPkg is the package that brings dnf's needs-restarting.
+const pluginPkg = "dnf-plugins-core"
+
 // The platforms, as detect establishes them.
 func debian13() detect.Facts {
 	return detect.Facts{
@@ -128,6 +131,13 @@ type model struct {
 	// Rocky Linux: dnf-automatic installed; dnf has no enabled repository
 	// (an unregistered RHEL host)
 	dnfAuto, noRepos bool
+	// Rocky Linux: dnf-plugins-core not installed, so dnf has no
+	// needs-restarting command; its install would also upgrade dnf
+	pluginMissing, pluginUpgrades bool
+	// Rocky Linux: dnf has no needs-restarting command though
+	// dnf-plugins-core is installed (the plugin disabled), or rpm -q
+	// answers it in no form known
+	pluginDisabled, pluginUnread bool
 	// Alpine
 	apkCron, crond bool
 	// The last runs (gallery-last-run.md §4): systemctl show's
@@ -302,6 +312,9 @@ func (m *model) answer(argv []string, _ []byte) hostfake.Response {
 		return hostfake.Response{Stdout: "ActiveState=inactive\nExecMainStartTimestamp=" + at + "\n"}
 	case len(argv) == 9 && argv[0] == "journalctl" && strings.HasPrefix(argv[8], "UNIT="):
 		return hostfake.Response{Stdout: m.journal[strings.TrimPrefix(argv[8], "UNIT=")]}
+	case cmd == "dnf --setopt=exit_on_lock=True needs-restarting -r" && (m.pluginMissing || m.pluginDisabled || m.pluginUnread): // dnf 4.20's words (alma10-test-112)
+		return hostfake.Response{ExitCode: 1, Stderr: "No such command: needs-restarting. Please use /usr/bin/dnf --help\n" +
+			"It could be a DNF plugin command, try: \"dnf install 'dnf-command(needs-restarting)'\"\n"}
 	case cmd == "dnf --setopt=exit_on_lock=True needs-restarting -r": // no core package updated since boot (header's reboot on Rocky Linux)
 		return hostfake.Response{Stdout: "No core libraries or services have been updated since boot-up.\nReboot should not be necessary.\n"}
 	case argv[0] == "rpm" || argv[0] == "dnf" || argv[0] == "systemctl" && len(argv) == 3:
@@ -740,6 +753,25 @@ func (m *model) dnf(ctx context.Context, argv []string) hostfake.Response {
 			Stderr: "Operation aborted.\n", ExitCode: 1}
 	}
 	switch cmd {
+	case "rpm -q " + pluginPkg:
+		if m.pluginUnread {
+			return hostfake.Response{Stderr: "error: rpmdb open failed\n", ExitCode: 1}
+		}
+		if !m.pluginMissing {
+			return hostfake.Response{Stdout: "dnf-plugins-core-4.7.0-9.el10.noarch\n"}
+		}
+		return hostfake.Response{Stdout: "package dnf-plugins-core is not installed\n", ExitCode: 1}
+	case "dnf install --assumeno --setopt=install_weak_deps=False --setopt=exit_on_lock=True " + pluginPkg:
+		out := "Dependencies resolved.\n" + strings.Repeat("=", 80) + "\n Package  Arch  Version  Repository  Size\n" + strings.Repeat("=", 80) +
+			"\nInstalling:\n dnf-plugins-core          noarch   4.7.0-9.el10        baseos   37 k\n" +
+			"Installing dependencies:\n python3-dnf-plugins-core  noarch   4.7.0-9.el10        baseos  311 k\n"
+		if m.pluginUpgrades {
+			out += "Upgrading:\n dnf                       noarch   4.20.0-22.el10      baseos  480 k\n"
+		}
+		return hostfake.Response{Stdout: out + "\nTransaction Summary\n" + strings.Repeat("=", 80) + "\nInstall  2 Packages\n", Stderr: "Operation aborted.\n", ExitCode: 1}
+	case "dnf install -y --setopt=install_weak_deps=False --setopt=exit_on_lock=True " + pluginPkg:
+		m.pluginMissing = false
+		return hostfake.Response{}
 	case "rpm -q " + dnfauto.Package:
 		if m.dnfAuto {
 			return hostfake.Response{Stdout: "dnf-automatic-4.20.0-22.el10_2.rocky.0.1.noarch\n"}

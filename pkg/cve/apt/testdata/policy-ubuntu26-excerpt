@@ -1,0 +1,18 @@
+hardn:
+  Installed: 0.12.1-1
+  Candidate: 0.14.0-1
+  Version table:
+     0.14.0-1 500
+        500 https://pkg.hardn.sh/apt stable/main amd64 Packages
+     0.13.0-1 500
+        500 https://pkg.hardn.sh/apt stable/main amd64 Packages
+ *** 0.12.1-1 500
+        500 https://pkg.hardn.sh/apt stable/main amd64 Packages
+        100 /var/lib/dpkg/status
+hdparm:
+  Installed: 9.65+ds-1.1build1
+  Candidate: 9.65+ds-1.1build1
+  Version table:
+ *** 9.65+ds-1.1build1 500
+        500 http://archive.ubuntu.com/ubuntu resolute/main amd64 Packages
+        100 /var/lib/dpkg/status
