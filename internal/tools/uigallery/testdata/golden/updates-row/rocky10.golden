@@ -7,7 +7,7 @@
 $
 ␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mNote␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mProposed: no Figma frame. web-01.example.net runs Rocky Linux␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156m10. Turned on by hardn: dnf-automatic's rows as they are, for␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156m10. On by hardn: dnf-automatic's rows as they are, for␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mcomparison. The same on AlmaLinux and RHEL.␛[m$
 $
 ␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mAuto Updates␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
@@ -19,12 +19,10 @@ $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mdnf-automatic␛[m        ␛[38;2;129;134;156mInstalled␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mInstall Timer␛[m        ␛[38;2;129;134;156mOn␛[m ␛[38;2;129;134;156mdnf-automatic-install.timer␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mUpdates␛[m              ␛[38;2;129;134;156mSecurity only␛[m ␛[38;2;129;134;156mby automatic.conf␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mTurned on by␛[m         ␛[38;2;129;134;156mhardn␛[m ␛[38;2;129;134;156mrecord of 2026-11-05␛[m$
 $
   ␛[4;38;2;129;134;156;4mS␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4ml␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4mc␛[m␛[4;38;2;129;134;156;4mt␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4ma␛[m␛[4;38;2;129;134;156;4mn␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mp␛[m␛[4;38;2;129;134;156;4mt␛[m␛[4;38;2;129;134;156;4mi␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mn␛[m$
 $
-   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mDisable automatic updates␛[m$
-      ␛[38;2;129;134;156mUndo hardn's changes␛[m$
+   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mDisable updates␛[m      ␛[38;2;129;134;156mDaily security updates, by dnf-autom…␛[m$
 $
    ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
 $
@@ -37,7 +35,7 @@ $
 $
 # Note$
 # Proposed: no Figma frame. web-01.example.net runs Rocky Linux$
-# 10. Turned on by hardn: dnf-automatic's rows as they are, for$
+# 10. On by hardn: dnf-automatic's rows as they are, for$
 # comparison. The same on AlmaLinux and RHEL.$
 $
 # Auto Updates #################################################$
@@ -49,12 +47,10 @@ $
    -  dnf-automatic        Installed$
    -  Install Timer        On dnf-automatic-install.timer$
    -  Updates              Security only by automatic.conf$
-   -  Turned on by         hardn record of 2026-11-05$
 $
   Select an option$
 $
-   1) Disable automatic updates$
-      Undo hardn's changes$
+   1) Disable updates      Daily security updates, by dnf-aut...$
 $
    0) Return$
 $
@@ -67,8 +63,8 @@ $
 $
 ␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mNote␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mProposed: no Figma frame. web-01.example.net runs Rocky␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mLinux 10. Turned on by hardn: dnf-automatic's rows as they␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mare, for comparison. The same on AlmaLinux and RHEL.␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mLinux 10. On by hardn: dnf-automatic's rows as they are,␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mfor comparison. The same on AlmaLinux and RHEL.␛[m$
 $
 ␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mAuto Updates␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
 $
@@ -83,13 +79,11 @@ $
       ␛[38;2;129;134;156mOn␛[m ␛[38;2;129;134;156mdnf-automatic-install.timer␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mUpdates␛[m$
       ␛[38;2;129;134;156mSecurity only␛[m ␛[38;2;129;134;156mby automatic.conf␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mTurned on by␛[m$
-      ␛[38;2;129;134;156mhardn␛[m ␛[38;2;129;134;156mrecord of 2026-11-05␛[m$
 $
   ␛[4;38;2;129;134;156;4mS␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4ml␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4mc␛[m␛[4;38;2;129;134;156;4mt␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4ma␛[m␛[4;38;2;129;134;156;4mn␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mp␛[m␛[4;38;2;129;134;156;4mt␛[m␛[4;38;2;129;134;156;4mi␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mn␛[m$
 $
-   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mDisable automatic updates␛[m$
-      ␛[38;2;129;134;156mUndo hardn's changes␛[m$
+   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mDisable updates␛[m$
+      ␛[38;2;129;134;156mDaily security updates, by dnf-automatic␛[m$
 $
    ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
 $
@@ -102,7 +96,7 @@ $
 $
 ␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mNote␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mProposed: no Figma frame. web-01.example.net runs Rocky Linux␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156m10. Turned on by hardn: dnf-automatic's rows as they are, for␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156m10. On by hardn: dnf-automatic's rows as they are, for␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mcomparison. The same on AlmaLinux and RHEL.␛[m$
 $
 ␛[38;2;43;47;59m#␛[m ␛[1;38;2;192;196;216mAuto Updates␛[m ␛[38;2;43;47;59m#################################################␛[m$
@@ -114,12 +108,10 @@ $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mdnf-automatic␛[m        ␛[38;2;129;134;156mInstalled␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mInstall Timer␛[m        ␛[38;2;129;134;156mOn␛[m ␛[38;2;129;134;156mdnf-automatic-install.timer␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mUpdates␛[m              ␛[38;2;129;134;156mSecurity only␛[m ␛[38;2;129;134;156mby automatic.conf␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mTurned on by␛[m         ␛[38;2;129;134;156mhardn␛[m ␛[38;2;129;134;156mrecord of 2026-11-05␛[m$
 $
   ␛[4;38;2;129;134;156;4mS␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4ml␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4mc␛[m␛[4;38;2;129;134;156;4mt␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4ma␛[m␛[4;38;2;129;134;156;4mn␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mp␛[m␛[4;38;2;129;134;156;4mt␛[m␛[4;38;2;129;134;156;4mi␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mn␛[m$
 $
-   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mDisable automatic updates␛[m$
-      ␛[38;2;129;134;156mUndo hardn's changes␛[m$
+   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mDisable updates␛[m      ␛[38;2;129;134;156mDaily security updates, by dnf-aut...␛[m$
 $
    ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
 $

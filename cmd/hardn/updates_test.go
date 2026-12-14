@@ -145,8 +145,8 @@ func TestUpdatesHook(t *testing.T) {
 	if first, _, _ := strings.Cut(out, "Option ["); !strings.Contains(first, "apk-cron") || !strings.Contains(first, "crond") {
 		t.Errorf("the first screen does not draw Alpine's rows from the facts detected:\n%s", first)
 	}
-	if w := inOrder(out, "Auto Updates", "Enable automatic updates", "Turn automatic updates on?", "Operation Successful",
-		"Disable automatic updates", "Turn automatic updates off?", "Operation Successful"); w != "" {
+	if w := inOrder(out, "Auto Updates", "Enable updates", "Turn automatic updates on?", "Operation Successful",
+		"Disable updates", "Turn automatic updates off?", "Operation Successful"); w != "" {
 		t.Errorf("the screen lacks %q:\n%s", w, out)
 	}
 	if h.apkCron || h.crond {

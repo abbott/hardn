@@ -42,9 +42,7 @@ const (
 	urInstalled = "Installed"
 	urDaily     = "Daily"
 	urOn        = "On"
-	urHardn     = "hardn"
-	urNotHardn  = "Not hardn"
-	urRecordOf  = "record of 2026-11-05"
+	urSystem    = "System"
 	urBy        = "by "
 	urHardnFile = "52hardn-auto-upgrades"
 	urAutoFile  = "20auto-upgrades"
@@ -71,7 +69,7 @@ func urUpdates(value string) component.KeyValue { return urKV(screen.UpdatesType
 
 // urApt are apt's rows with unattended-upgrades on, both APT::Periodic
 // values set by file, and the new row after the timers (where dnf has it,
-// after Install Timer); then extra, then Turned on by, where by is not "".
+// after Install Timer); then extra, then Owner, where by is not "".
 func urApt(file, value string, extra []component.KeyValue, by ...string) []component.KeyValue {
 	rows := []component.KeyValue{
 		urKV(screen.UpdatesPackageKey, urInstalled, ""),
@@ -88,9 +86,6 @@ func urApt(file, value string, extra []component.KeyValue, by ...string) []compo
 	return rows
 }
 
-// urByHardn is Turned on by: hardn's record.
-var urByHardn = []string{urHardn, urRecordOf}
-
 // urConfigured is the row of a host whose updates run.
 func urConfigured(detail string) component.StatusList {
 	return urStatus(engine.Status{State: engine.Configured, Detail: detail})
@@ -99,12 +94,13 @@ func urConfigured(detail string) component.StatusList {
 // urDebian is Debian 13 turned on by hardn, as the maintainer's screenshot
 // (2026-11-18), what its origins install being value.
 func urDebian(value string) screen.Updates {
-	return screen.Updates{Status: urConfigured(updates.DetailUnattended), Rows: urApt(urHardnFile, value, nil, urByHardn...), Item: screen.UpdatesDisable}
+	return screen.Updates{Status: urConfigured(updates.DetailUnattended), Rows: urApt(urHardnFile, value, nil), Item: screen.UpdatesDisable}
 }
 
-// urUbuntu is Ubuntu 26.04 as the VM, on by the package.
+// urUbuntu is Ubuntu 26.04 as the VM, on by the package: the system's, so
+// no item, and the Owner row says so.
 func urUbuntu(value string) screen.Updates {
-	return screen.Updates{Status: urConfigured(updates.DetailUnattended), Rows: urApt(urAutoFile, value, nil, urNotHardn, ""), Item: screen.UpdatesOutside}
+	return screen.Updates{Status: urConfigured(updates.DetailUnattended), Rows: urApt(urAutoFile, value, nil, urSystem, ""), Item: screen.UpdatesOutside}
 }
 
 // urPVE is a Proxmox VE 9 node whose administrator installed
@@ -123,7 +119,6 @@ func urAlpine() screen.Updates {
 		urKV(screen.UpdatesScriptKey, "In place", "/etc/periodic/daily/apk"),
 		urKV(screen.UpdatesCrondKey, "Running", "starts at boot"),
 		urUpdates(urAll),
-		urKV(screen.UpdatesByKey, urHardn, urRecordOf),
 	}}
 }
 
@@ -133,7 +128,6 @@ func urRocky() screen.Updates {
 		urKV(screen.UpdatesDnfAutoKey, urInstalled, ""),
 		urKV(screen.UpdatesInTimerKey, urOn, "dnf-automatic-install.timer"),
 		urKV(screen.UpdatesTypeKey, urSecurity, urBy+"automatic.conf"),
-		urKV(screen.UpdatesByKey, urHardn, urRecordOf),
 	}}
 }
 
@@ -161,7 +155,7 @@ func urScreens() []urMock {
 		ubu = hostFQDN + " runs Ubuntu 26.04. "
 	)
 	return []urMock{
-		{"debian13", deb + "As the maintainer's screenshot: turned on by hardn, Debian's stock origins, which hardn keeps. Security fixes and the point releases, which carry Debian's minor security fixes. The row comes after the timers, as dnf's after Install Timer.",
+		{"debian13", deb + "As the maintainer's screenshot: on by hardn, so no Owner row, Debian's stock origins, which hardn keeps. Security fixes and the point releases, which carry Debian's minor security fixes. The row comes after the timers, as dnf's after Install Timer.",
 			func() screen.Updates { return urDebian(urPoint) }},
 		{"ubuntu2604", ubu + "As the VM: on by the package, Ubuntu's stock origins, the release and -security pockets (and ESM's, where enabled). The release pocket gets nothing after release, so security only.",
 			func() screen.Updates { return urUbuntu(urSecurity) }},
@@ -169,9 +163,9 @@ func urScreens() []urMock {
 			func() screen.Updates { return urUbuntu(urAll) }},
 		{"pve9", deb + "A Proxmox VE 9 node with unattended-upgrades installed by its administrator, Debian's stock origins: the row, then Proxmox VE's own, updated by hand. As installed, a node has no unattended-upgrades, and so no row.",
 			urPVE},
-		{"alpine323", hostFQDN + " runs Alpine 3.23 (OpenRC). Turned on by hardn: apk-cron's daily script runs apk -U upgrade, every update. The row comes after crond, which runs it.",
+		{"alpine323", hostFQDN + " runs Alpine 3.23 (OpenRC). On by hardn: apk-cron's daily script runs apk -U upgrade, every update. The row comes after crond, which runs it.",
 			urAlpine},
-		{"rocky10", hostFQDN + " runs Rocky Linux 10. Turned on by hardn: dnf-automatic's rows as they are, for comparison. The same on AlmaLinux and RHEL.",
+		{"rocky10", hostFQDN + " runs Rocky Linux 10. On by hardn: dnf-automatic's rows as they are, for comparison. The same on AlmaLinux and RHEL.",
 			urRocky},
 		{"custom", deb + "debian13 with an origin hardn doesn't recognise also allowed, such as trixie-backports or a third-party repository: Custom.",
 			func() screen.Updates { return urDebian(urCustom) }},

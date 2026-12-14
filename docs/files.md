@@ -18,7 +18,7 @@ hardn's own files in the host's configuration directories:
 | `~<user>/.ssh/authorized_keys` | `1) User`: Create User, Add SSH key, Remove SSH key | every distribution | nothing |
 | `/etc/ufw/applications.d/hardn` | `3) Firewall`: Apply profiles | Debian, Ubuntu, Alpine | nothing |
 | `/etc/sysctl.d/90-hardn.conf` | `4) Kernel`: Apply settings | every distribution | Remove settings |
-| `/etc/apt/apt.conf.d/52hardn-auto-upgrades` | `5) Auto Updates`: Enable automatic updates | Debian, Ubuntu | Disable automatic updates |
+| `/etc/apt/apt.conf.d/52hardn-auto-upgrades` | `5) Auto Updates`: Enable updates | Debian, Ubuntu | Disable updates |
 | `/etc/chrony/sources.d/hardn.sources` | NTP Settings: Set servers | chrony that reads `sources.d`: Ubuntu 26.04, Debian, Proxmox | Remove servers |
 | `/etc/systemd/timesyncd.conf.d/60-hardn.conf` | NTP Settings: Set servers | systemd-timesyncd: Debian, Ubuntu 24.04 and 22.04 | Remove servers |
 | `/etc/rsyslog.d/60-hardn-forward.conf` | Syslog Settings: Set servers | every distribution but Alpine | Stop forwarding |
@@ -42,7 +42,7 @@ hardn's own files in the host's configuration directories:
 | `/var/lib/hardn/pending.json`, `rollback.json`, `confirmed.json`, `reverted.json` | the change being applied or waiting for `hardn confirm`, a rollback under way, the last change confirmed, the last one the timer rolled back |
 | `/var/lib/hardn/abandoned-<id>.json` | a rollback given up with `hardn rollback --abandon` |
 | `/var/lib/hardn/journal.lock` | the lock on the files above |
-| `/var/lib/hardn/controls/updates.auto.json` | what Enable automatic updates changed, so that Disable undoes only that. Deleted by Disable |
+| `/var/lib/hardn/controls/updates.auto.json` | what Enable updates changed, so that Disable undoes only that. Deleted by Disable |
 | `/var/lib/hardn/files.json` | each file hardn created or edited, what Configuration's Changed Files lists. Backed up with each change, so a rollback puts it back |
 | `/var/lib/hardn/baseline.json` | the baseline `hardn check --accept` saves |
 | `/var/lib/hardn/release.json`, `release-ask.json` | the release check's last answer, and your answer to its question |
@@ -62,7 +62,7 @@ hardn changes only the lines named here, and keeps each file's mode and owner:
 | `/etc/chrony/sources.d/ubuntu-ntp-pools.sources` | NTP Settings: Set servers | Ubuntu 26.04 | its pools switched off behind `#hardn: ` | Remove servers |
 | `/etc/conf.d/ntpd` | NTP Settings: Set servers | Alpine | the `-p` words of `NTPD_OPTS` | Remove servers |
 | `/etc/conf.d/syslog` | Syslog Settings: Set servers | Alpine | `-R` and `-L` added to `SYSLOGD_OPTS` | Stop forwarding |
-| `/etc/dnf/automatic.conf` | `5) Auto Updates`: Enable automatic updates | Rocky, Alma, RHEL, CentOS Stream, Oracle | `upgrade_type = security` | Disable automatic updates |
+| `/etc/dnf/automatic.conf` | `5) Auto Updates`: Enable updates | Rocky, Alma, RHEL, CentOS Stream, Oracle | `upgrade_type = security` | Disable updates |
 
 What each distribution gets: [platforms.md](platforms.md).
 
@@ -76,7 +76,7 @@ Files an earlier hardn wrote, and what hardn does with each now.
 | `/etc/ssh/sshd_config.d/hardn.conf` | unreleased builds after v0.3.2 | the same |
 | `/etc/systemd/system/ssh.socket.d/listen.conf` | v0.3.x | Move old settings removes it, and where `ssh.socket` listens moves its port into `00-hardn.conf` first. It stays where `ssh.socket` takes its port from it |
 | `/etc/ssh/sshd_config`, written whole | v0.3.x and the unreleased builds, on Alpine | Move old settings restores Alpine's stock layout, with hardn's lines in `00-hardn.conf`. Left where it has an `Include` now |
-| `/etc/periodic/daily/apk-upgrade` | v0.3.x, on Alpine | Enable automatic updates removes it: apk-cron's script replaces it. Until then the screen shows it as "Old Script" |
+| `/etc/periodic/daily/apk-upgrade` | v0.3.x, on Alpine | Enable updates removes it: apk-cron's script replaces it. Until then the screen shows it as "Old Script" |
 | `~<user>/.ssh_<user>/authorized_keys` | v0.3.x | still read by sshd: Move old settings keeps the `AuthorizedKeysFile` line that names it. hardn adds keys to `~/.ssh/authorized_keys` only |
 | `/etc/sudoers.d/<user>` | v0.3.x | read, and named in the review of a change to that user's admin rights. Not changed, not removed |
 | `/etc/sudoers.d/hardn-env-<user>` | v0.4.0 to v0.8.0 (the Environment screen, `-e`) | read and kept: it still keeps `HARDN_CONFIG` under sudo. No longer written. Delete it by hand |
