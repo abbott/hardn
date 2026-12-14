@@ -104,7 +104,7 @@ func systemDetailsCmd(run func(SystemDetailsForm, error)) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "system-details",
 		Short: "Display detailed system summary",
-		Long:  `Print the host's report: OS and kernel, host and IPs, users, CPU and load, disk, memory, last login. Save it with > file. --output json prints it as hardn's JSON document. --output markdown prints a report to hand over: the host, its risk level, each control's status and the findings.`,
+		Long:  `Print the host's report: OS and kernel, host and IPs, users, CPU and load, disk, memory, last login, and the tools fail2ban, AIDE and auditd. Save it with > file. --output json prints it as hardn's JSON document. --output markdown prints a report to hand over: the host, its risk level, each control's status and the findings.`,
 		Run: func(cmd *cobra.Command, _ []string) {
 			run(f.form(cmd.Flags().Changed))
 		},

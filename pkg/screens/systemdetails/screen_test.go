@@ -69,6 +69,9 @@ type model struct {
 	// where it does not list them (no ss, a failure).
 	tcp, udp string
 	ss       *hostfake.Response
+	// cmds are other commands' answers, by the command line: the Tools
+	// section's and the time rows' (toolsHost).
+	cmds map[string]hostfake.Response
 }
 
 // noTool is the answer of a host without the tool.
@@ -170,6 +173,9 @@ func on(release string) *testHost {
 func (h *testHost) answer(argv []string, _ []byte) hostfake.Response {
 	m := h.m
 	cmd := strings.Join(argv, " ")
+	if r, ok := m.cmds[cmd]; ok {
+		return r
+	}
 	switch {
 	case cmd == "ip -o addr show scope global":
 		return hostfake.Response{Stdout: m.addrs}
@@ -326,7 +332,7 @@ func assertOnlyReads(t *testing.T, name string, h *testHost) {
 		switch c.Op {
 		case "read", "read-nofollow", "scan-lines", "read-at", "stat", "lstat", "readdir", "readlink", "resolve-symlink", "lookup-user", "lookup-group":
 		case "run":
-			if !slices.Contains([]string{"ip", "df", "zpool", "zfs", "visudo", "doas", "lslogins", "ss"}, path.Base(c.Argv[0])) {
+			if !slices.Contains([]string{"ip", "df", "zpool", "zfs", "visudo", "doas", "lslogins", "ss"}, path.Base(c.Argv[0])) && !toolsRead(c.Argv) {
 				t.Errorf("%s: ran %s", name, c)
 			}
 		default:
@@ -361,21 +367,22 @@ func TestScreenHosts(t *testing.T) {
 		lines int
 		want  []string
 	}{
-		{"debian13", 51, []string{"OS                   Debian 13 (Trixie)", "[?] Time service         Not known", "[?] Clock                Not known", "Kernel               6.12.113+deb13-cloud-amd64", "Uptime               3 days, 5 hours, 12 minutes",
+		{"debian13", 57, []string{"OS                   Debian 13 (Trixie)", "[?] Time service         Not known", "[?] Clock                Not known", "Kernel               6.12.113+deb13-cloud-amd64", "Uptime               3 days, 5 hours, 12 minutes",
 			"Hostname             web-01", "eth0                 192.0.2.20/24", "alice                sudo", "Model                " + vmCPU, "CPUs                 4, 1 socket",
 			"Load (1, 5, 15 min)  0.12, 0.08, 0.03", "/                    /dev/vda1 ext4", "Used                 4.2 of 38.6 GiB (11%)", "Used                 1.2 of 3.8 GiB (30%)",
 			"root                 None recorded", "alice                " + session,
-			"  Listening Ports ---", "22/tcp               0.0.0.0 sshd", "22/tcp               [::] sshd"}},
-		{"ubuntu2604", 51, []string{"OS                   Ubuntu 26.04 (Resolute)", "Kernel               7.0.0-38-generic", "alice                sudo", "alice                " + session}},
-		{"alpine323", 49, []string{"OS                   Alpine 3.23.6", "alice                doas", "Logins               Not known: lslogins isn't installed",
+			"  Listening Ports ---", "22/tcp               0.0.0.0 sshd", "22/tcp               [::] sshd",
+			"[?] fail2ban             Not known", "[?] AIDE                 Not known", "[?] auditd               Not known"}},
+		{"ubuntu2604", 57, []string{"OS                   Ubuntu 26.04 (Resolute)", "Kernel               7.0.0-38-generic", "alice                sudo", "alice                " + session}},
+		{"alpine323", 55, []string{"OS                   Alpine 3.23.6", "alice                doas", "Logins               Not known: lslogins isn't installed",
 			"  Listening Ports ---", "[?] Listening ports      ss not installed"}},
-		{"pve9", 51, []string{"OS                   Proxmox VE 9.0.10 (Trixie)", "None but root", "/                    " + pveDataset + " zfs", "Used                 50.0 of 450.0 GiB (11%)",
+		{"pve9", 57, []string{"OS                   Proxmox VE 9.0.10 (Trixie)", "None but root", "/                    " + pveDataset + " zfs", "Used                 50.0 of 450.0 GiB (11%)",
 			"[+] Pool rpool           ONLINE", "CPUs                 48, 2 sockets", "root                 " + session, "Used                 33.3 of 125.0 GiB (27%)"}},
-		{"zfs-degraded", 51, []string{"[ ] Pool rpool           DEGRADED"}},
-		{"unreadable", 51, []string{"Can't read /proc/meminfo", "alice                " + session, "Used                 4.2 of 38.6 GiB (11%)"}},
-		{"no-logins", 51, []string{"root                 None recorded", "alice                None recorded"}},
-		{"login-console", 51, []string{"alice                Oct 20 11:42 on tty1"}},
-		{"many", 85, []string{"2001:db8:0:3::20/128", "peggy                No sudo", "bob                  sudo", "bob                  Oct 19 08:01 from 192.0.2.11", "peggy                None recorded"}},
+		{"zfs-degraded", 57, []string{"[ ] Pool rpool           DEGRADED"}},
+		{"unreadable", 57, []string{"Can't read /proc/meminfo", "alice                " + session, "Used                 4.2 of 38.6 GiB (11%)"}},
+		{"no-logins", 57, []string{"root                 None recorded", "alice                None recorded"}},
+		{"login-console", 57, []string{"alice                Oct 20 11:42 on tty1"}},
+		{"many", 91, []string{"2001:db8:0:3::20/128", "peggy                No sudo", "bob                  sudo", "bob                  Oct 19 08:01 from 192.0.2.11", "peggy                None recorded"}},
 	} {
 		h := hosts[tt.host]()
 		p := play(h, "0")
@@ -391,7 +398,7 @@ func TestScreenHosts(t *testing.T) {
 				t.Errorf("%s: no %q in:\n%s", tt.host, w, p.out)
 			}
 		}
-		for _, w := range []string{"# System Details ###", "  OS and Kernel ---", "  Host and IPs ---", "  Users ---", "  CPU and Load ---", "  Disk ---", "  Memory ---", "  Last Login ---",
+		for _, w := range []string{"# System Details ###", "  OS and Kernel ---", "  Host and IPs ---", "  Users ---", "  CPU and Load ---", "  Disk ---", "  Memory ---", "  Last Login ---", "  Tools ---",
 			"  Select an option", "   1) Refresh              Read the host again", "   0) Return"} {
 			if !strings.Contains(p.out, w) {
 				t.Errorf("%s: no %q in:\n%s", tt.host, w, p.out)
@@ -685,6 +692,8 @@ func rowsOf(r details.Report, section string) []component.KeyValue {
 		return v.Memory
 	case "Ports":
 		return v.Ports
+	case "Tools":
+		return v.Tools
 	}
 	return v.Logins
 }

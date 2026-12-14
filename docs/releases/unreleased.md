@@ -5,6 +5,7 @@
 ## Added
 
 - **Security fixes.** With `checkCVEs: true`, Auto Updates lists the CVEs that waiting updates fix, and the main menu warns when there are any.
+- **System Details shows fail2ban, AIDE and auditd** in a new Tools section, with the Markdown report and `details.tools` in the JSON document.
 
 ## Changed
 

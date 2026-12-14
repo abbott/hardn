@@ -90,3 +90,9 @@ Not read
 ## Last login
 
 Not read
+
+## Tools
+
+- fail2ban: Running
+- AIDE: Installed
+- auditd: Not installed

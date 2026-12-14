@@ -350,6 +350,10 @@ var readCommands = []string{
 	"rc-service ntpd status",
 	"rc-service chronyd status",
 	"busybox adjtimex",
+	// The Tools section's reads (pkg/host/tools), which origin/main has not.
+	host.FormatArgv([]string{"dpkg-query", "--show", "--showformat=${Status}\\t${Version}\\n", "fail2ban"}),
+	host.FormatArgv([]string{"dpkg-query", "--show", "--showformat=${Status}\\t${Version}\\n", "aide"}),
+	host.FormatArgv([]string{"dpkg-query", "--show", "--showformat=${Status}\\t${Version}\\n", "auditd"}),
 }
 
 func lslogins(names string) string {
@@ -1168,7 +1172,7 @@ func table() []tie {
 		every(reportAll, rowDiskUsed, d2+"; "+w6+", Used", "none, Volume in its own words; now the row's, Volume the fact it draws"),
 		every(reportAll, rowMemoryUsed, d2+"; "+w6+", Used", "none, Memory in its own words; now the row's, Memory the fact it draws"),
 		every(renders, "Processor", made+", A value too long for its row", "whole, past a 50-wide box (defect 4); now cut on a terminal, whole off one, which Print holds"),
-		every(slices.Concat(reportAll, []string{"sd-error"}), rowSections, d2+"; "+w6+", System Details sections", "no headings, blank lines alone part the report; now P-17's seven, and Listening Ports (gallery-ports.md, adopted 2026-11-13)"),
+		every(slices.Concat(reportAll, []string{"sd-error"}), rowSections, d2+"; "+w6+", System Details sections", "no headings, blank lines alone part the report; now P-17's seven, Listening Ports (gallery-ports.md, adopted 2026-11-13) and Tools last (approved 2026-12-14)"),
 		every(screenRuns, rowItems, d5+"; "+w6+", Items", "Refresh Information and Export Information; now Refresh alone, in fewer words, no Export item"),
 		every([]string{"sd-error"}, rowItems, w6+", Items", "Refresh Information, in its words; now Refresh, as on every draw"),
 		every(screenRuns, rowPrompt, d5+"; "+p29, "Enter selection, 0-2, with Export; now Option, 0-1, no Export item"),

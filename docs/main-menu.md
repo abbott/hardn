@@ -12,7 +12,7 @@
 | [6) Run All](run-all.md) | what `hardn.yml` would change | one plan for the user, root login, the firewall, kernel settings, automatic updates, log forwarding and time servers. Where the firewall and root login both change, root login waits for the next Run All |
 | [7) Backup](backup.md) | backups on or off, the backup path, past backup runs | automatic backup of modified configuration files, changes the path |
 | [8) Configuration](configuration.md) | a menu of four screens | time servers and log forwarding |
-| [9) System Details](system-details.md) | OS, kernel, the time service and the clock, addresses, listening ports, users, CPU, disk, memory, last logins | nothing |
+| [9) System Details](system-details.md) | OS, kernel, the time service and the clock, addresses, listening ports, users, CPU, disk, memory, last logins, and whether fail2ban, AIDE and auditd are at work | nothing |
 | [10) Logs](logs.md) | `/var/log/hardn.log` | nothing |
 
 _The hardn status for **AppArmor** only displays current state, nothing more._

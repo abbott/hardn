@@ -39,10 +39,11 @@ import (
 // (vm-runs/s1), but ZFS's, no VM having it, and inet6, none having a global address.
 //
 // "uigallery system-details" lists the non-interactive forms: hardn system-details'
-// through the real Print (cli-terminal, cli-pipe, cli-pipe-cut, cli-not-root). The
-// listing's other mocks were retired with the screen and, cli-json, cli-json-unreadable
-// and cli-flags, once unit (d) built them: git keeps them (next/s1-parity, next/s1-screen),
-// and gallery-system-details.md records what each showed.
+// through the real Print (cli-terminal, cli-pipe, cli-pipe-cut, cli-not-root), and
+// the Tools section's (sdtools.go). The listing's other mocks were retired with the
+// screen and, cli-json, cli-json-unreadable and cli-flags, once unit (d) built them:
+// git keeps them (next/s1-parity, next/s1-screen), and gallery-system-details.md
+// records what each showed.
 
 // sdPrefix names the forms and hosts: "system-details <mock>" in the listing,
 // "system-details" and "system-details/<host>" in play.
@@ -610,9 +611,9 @@ func printEnv(c component.Ctx, terminal bool) term.Env {
 }
 
 // sdMocks are the listing's forms, in order: hardn system-details through the real
-// Print.
+// Print, then the Tools section's (toolsMocks).
 func sdMocks() []listMock {
-	return []listMock{
+	return append([]listMock{
 		{name: "cli-terminal", note: "hardn system-details to a terminal: the report, no menu and no prompt. It reads the same as the screen.",
 			draw: sdPrinted("debian13", true)},
 		{name: "cli-pipe", wide: theme.ContentWidth, note: "hardn system-details not to a terminal: plain mode, no colour, ASCII, whatever the terminal around it. As a user other than root, see cli-not-root.",
@@ -624,7 +625,7 @@ func sdMocks() []listMock {
 				report, err := printDetails(ctx, userHost(debian13Platform), printEnv(c, true))
 				return apart(component.CodeBlock{Lines: []component.CodeLine{{Text: mainOpenLine}, {Text: mainExampleLine}}}.Render(c), report), err
 			}},
-	}
+	}, toolsMocks()...)
 }
 
 // listMock is one mock a listing shows: its name, its note, its drawing,

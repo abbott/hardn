@@ -142,6 +142,7 @@ The goldens are the reference, each a whole document: `pkg/output/testdata/json/
 | `memory` | object or null | `totalBytes`, and `usedBytes`, what `MemAvailable` leaves; null on a kernel with no `MemAvailable` |
 | `logins` | array or null | root, then each listed user, as `lslogins` reports them: hardn reads `/var/log/wtmp` itself where it can, from its end, and one `lslogins` call the rest. `user`, `when` (as `lslogins` prints it), `tty`, `from`, each `""` for none recorded; `unknown: true`, there only then, where nothing is known of the account: `lslogins` had no line for it, or a blank where a source refuses or none holds records. `null` where `lslogins` failed or is not installed, never "no login" |
 | `time` | object | the time service and the clock, as the NTP Settings screen reads them: `service` (`chrony`, `systemd-timesyncd`, `busybox ntpd` or `none`; null where hardn could not tell), `running` (null with none, or not read), `clock` (`in sync` or `not in sync`; null where not read), `syncedTo` (the server followed; null for none, and where the service does not say) |
+| `tools` | object | fail2ban, AIDE and auditd, which hardn reads and never installs or configures: `fail2ban` (`installed`, `running`, `jails` in fail2ban's order), `aide` (`installed`, `database`, `scheduled`), `auditd` (`installed`, `running`, `rules`, a count); null where not known, and `jails`, `database` and `rules` null without root |
 
 `host.hostname` and `host.os` hold the rest of what the screen shows, but its Listening Ports section, which the JSON form does not carry. A blank `when` with no `unknown` says "none recorded", which sees only logins with a terminal: `ssh host cmd` moves nothing.
 
@@ -883,6 +884,7 @@ What it reads, and so what it holds beyond `--output json`'s document: the main 
 | Findings | `findings[]` (§1.7): code, detail, source, control; `No findings.` for none |
 | Errors | `errors[]` (§1.8), only when a check failed; its row is Unknown |
 | Addresses, Users, CPU and load, Disk, Memory, Last login | `details` (§1.10); `Not read` for a section that is `null` |
+| Tools | `details.tools` (§1.10), in the System Details screen's words: `Running, 1 jail: sshd`, `No database`, `Not installed` |
 
 **The exit status is 0** once the document is written, whatever the checks found: it reports and gates nothing. 1 for a hardn.yml that does not load or a failed write; 2 for a refused flag.
 

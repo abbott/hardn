@@ -169,6 +169,9 @@ func newHost(t *testing.T) *fakeHost {
 	h.cmd["df -kP /"] = hostfake.Response{Stdout: dfDebian}
 	h.cmd["visudo -c"] = hostfake.Response{Stdout: "/etc/sudoers: parsed OK\n"}
 	h.cmd[strings.Join(lsloginsArgv("root,alice"), " ")] = hostfake.Response{Stdout: blankRoot + loginAlice}
+	for _, p := range []string{"fail2ban", "aide", "auditd"} {
+		h.cmd[dpkgShow(p)] = hostfake.Response{Stderr: "dpkg-query: no packages found matching " + p + "\n", ExitCode: 1} // Debian 13, before the install (2026-12-14)
+	}
 	f.Handler = func(argv []string, _ []byte) hostfake.Response {
 		if r, ok := h.cmd[strings.Join(argv, " ")]; ok {
 			return r
@@ -176,6 +179,37 @@ func newHost(t *testing.T) *fakeHost {
 		return hostfake.Response{Err: fmt.Errorf("%s: %w", argv[0], hostfake.ErrUnscripted)}
 	}
 	return h
+}
+
+// dpkgShow is dpkg-query's call for pkg, as detect.DpkgInstalled makes it.
+func dpkgShow(pkg string) string {
+	return "dpkg-query --show --showformat=${Status}\\t${Version}\\n " + pkg
+}
+
+// systemdFacts are debianFacts with systemd running the host, which the
+// tools' services are read through.
+func systemdFacts() detect.Facts {
+	f := debianFacts()
+	f.Init = detect.Init{Kind: detect.Systemd, Running: detect.Yes, Source: "/run/systemd/system"}
+	return f
+}
+
+// withTools has h's fail2ban, AIDE and auditd installed and at work, as
+// Debian 13 showed them on 2026-12-14 (pkg/host/tools' tests have each
+// output): fail2ban running sshd's jail, AIDE's timer enabled and its
+// database there, auditd running with one rule. Read them with
+// systemdFacts.
+func withTools(h *fakeHost) {
+	h.cmd[dpkgShow("fail2ban")] = hostfake.Response{Stdout: "install ok installed\t1.1.0-8\n"}
+	h.cmd[dpkgShow("aide")] = hostfake.Response{Stdout: "install ok installed\t0.19.1-2+deb13u6\n"}
+	h.cmd[dpkgShow("auditd")] = hostfake.Response{Stdout: "install ok installed\t1:4.0.2-2+deb13u1\n"}
+	h.cmd["systemctl is-active fail2ban"] = hostfake.Response{Stdout: "active\n"}
+	h.cmd["systemctl is-active auditd"] = hostfake.Response{Stdout: "active\n"}
+	h.cmd["fail2ban-client status"] = hostfake.Response{Stdout: "Status\n|- Number of jail:\t1\n`- Jail list:\tsshd\n"}
+	h.cmd["systemctl is-enabled dailyaidecheck.timer"] = hostfake.Response{Stdout: "enabled\n"}
+	h.cmd["auditctl -l"] = hostfake.Response{Stdout: "-w /etc/hostname -p wa -k ht-probe\n"}
+	h.add("/etc/aide/aide.conf", "database_in=file:/var/lib/aide/aide.db\n")
+	h.add("/var/lib/aide/aide.db", "")
 }
 
 // add adds a file, or replaces one.
@@ -258,6 +292,19 @@ func unreadOf(r details.Report) map[string][]string {
 	add("disk", r.Disk.Unread)
 	add("memory", r.Memory.Unread)
 	add("logins", r.Logins.Unread)
+	// Tools has no Unread: each tool keeps its reasons in its own Err
+	// fields, listed here by the tool's name.
+	t := r.Tools
+	for name, errs := range map[string][]error{
+		"fail2ban": {t.Fail2ban.Err, t.Fail2ban.JailsErr},
+		"aide":     {t.AIDE.Err, t.AIDE.DatabaseErr, t.AIDE.ScheduledErr},
+		"auditd":   {t.Auditd.Err, t.Auditd.RulesErr},
+	} {
+		if slices.ContainsFunc(errs, func(err error) bool { return err != nil }) {
+			out["tools"] = append(out["tools"], name)
+		}
+	}
+	slices.Sort(out["tools"])
 	return out
 }
 
@@ -312,6 +359,44 @@ func TestRead(t *testing.T) {
 		{User: "alice", State: details.LoginAt, When: "2026-10-20T11:42:05+00:00", TTY: "pts/0", From: "192.0.2.10", At: at}}
 	if r.Logins.State != details.LoginsRead || !reflect.DeepEqual(r.Logins.List, wantLogins) {
 		t.Errorf("Logins = %+v", r.Logins)
+	}
+	if tl := r.Tools; tl.Root != detect.Yes || tl.Fail2ban.Installed != detect.No || tl.AIDE.Installed != detect.No || tl.Auditd.Installed != detect.No {
+		t.Errorf("Tools = %+v", r.Tools)
+	}
+}
+
+// TestTools: the tools' facts, read with the root fact the Users section
+// read: as root the jails, AIDE's database and auditd's rules; as another
+// user none of them, and none of their commands run.
+func TestTools(t *testing.T) {
+	ctx := context.Background()
+	h := newHost(t)
+	withTools(h)
+	r := details.Read(ctx, h, systemdFacts())
+	wholeWith(t, r, map[string][]string{})
+	f, a, d := r.Tools.Fail2ban, r.Tools.AIDE, r.Tools.Auditd
+	if r.Tools.Root != detect.Yes || f.Running != detect.Yes || !slices.Equal(f.Jails, []string{"sshd"}) || !f.JailsRead {
+		t.Errorf("fail2ban = %+v", f)
+	}
+	if a.Installed != detect.Yes || a.Database != detect.Yes || a.Scheduled != detect.Yes {
+		t.Errorf("AIDE = %+v", a)
+	}
+	if d.Running != detect.Yes || d.Rules != 1 || !d.RulesRead {
+		t.Errorf("auditd = %+v", d)
+	}
+
+	h = newHost(t)
+	withTools(h)
+	h.add(statusFile, "Name:\thardn\nUid:\t1000\t1000\t1000\t1000\n")
+	r = details.Read(ctx, h, systemdFacts())
+	f, a, d = r.Tools.Fail2ban, r.Tools.AIDE, r.Tools.Auditd
+	if r.Tools.Root != detect.No || f.Running != detect.Yes || f.JailsRead || a.Database != detect.Unknown || d.Running != detect.Yes || d.RulesRead {
+		t.Errorf("Tools, as alice = %+v", r.Tools)
+	}
+	for _, run := range h.runs() {
+		if run == "fail2ban-client status" || run == "auditctl -l" {
+			t.Errorf("ran %s as another user", run)
+		}
 	}
 }
 
@@ -380,6 +465,17 @@ func TestOneSectionLeavesTheRest(t *testing.T) {
 		{"lslogins fails", func(h *fakeHost) {
 			h.cmd[strings.Join(lsloginsArgv("root,alice"), " ")] = failed
 		}, map[string][]string{"logins": {details.SourceLslogins}}, nil},
+		{"dpkg-query missing", func(h *fakeHost) { h.cmd[dpkgShow("aide")] = notFound }, map[string][]string{}, func(t *testing.T, r details.Report) {
+			// A host without dpkg-query has no dpkg package (detect.DpkgInstalled).
+			if r.Tools.AIDE.Installed != detect.No {
+				t.Errorf("AIDE = %+v", r.Tools.AIDE)
+			}
+		}},
+		{"a tool's package fails", func(h *fakeHost) { h.cmd[dpkgShow("aide")] = hostfake.Response{Stderr: "failed\n", ExitCode: 2} }, map[string][]string{"tools": {"aide"}}, func(t *testing.T, r details.Report) {
+			if r.Tools.Fail2ban.Installed != detect.No || r.Tools.Auditd.Installed != detect.No || r.Tools.AIDE.Installed != detect.Unknown {
+				t.Errorf("Tools = %+v", r.Tools)
+			}
+		}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			h := newHost(t)
@@ -1201,9 +1297,11 @@ func TestBounds(t *testing.T) {
 	h.add(mountsFile, "rpool/ROOT/os / zfs rw 0 0\n")
 	h.cmd["zpool list -H -o health rpool"] = hostfake.Response{Stdout: "ONLINE\n"}
 	h.cmd["zfs get -Hp -o value used,available rpool/ROOT/os"] = hostfake.Response{Stderr: "failed\n", ExitCode: 1}
+	withTools(h)
 	d := &deadlines{fakeHost: h, left: map[string]time.Duration{}}
-	details.Read(context.Background(), d, debianFacts())
-	for name, limit := range map[string]time.Duration{"ip": details.Bounds.Command, "df": details.Bounds.Command, "zpool": details.Bounds.Command, "zfs": details.Bounds.Command, "visudo": details.Bounds.Command, "lslogins": details.Bounds.Lslogins} {
+	details.Read(context.Background(), d, systemdFacts())
+	for name, limit := range map[string]time.Duration{"ip": details.Bounds.Command, "df": details.Bounds.Command, "zpool": details.Bounds.Command, "zfs": details.Bounds.Command, "visudo": details.Bounds.Command, "lslogins": details.Bounds.Lslogins,
+		"dpkg-query": details.Bounds.Command, "systemctl": details.Bounds.Command, "fail2ban-client": details.Bounds.Command, "auditctl": details.Bounds.Command} {
 		left, ran := d.left[name]
 		if !ran || left <= 0 || left > limit || left < limit-time.Second {
 			t.Errorf("%s ran %v with %v left, bound %v", name, ran, left, limit)
@@ -1334,6 +1432,8 @@ func TestReadWritesNothing(t *testing.T) {
 		"ss":       true, // -Htlnp, -Hulnp
 		// The time rows' reads (pkg/host/timesync).
 		"dpkg-query": true, "systemctl": true, "timedatectl": true, "chronyc": true,
+		// The tools' reads (pkg/host/tools), dpkg-query and systemctl too.
+		"fail2ban-client": true, "auditctl": true,
 	}
 	wantArgs := map[string]func([]string) bool{
 		"ip":     func(a []string) bool { return a[0] == "-o" && a[1] == "addr" },
@@ -1347,9 +1447,12 @@ func TestReadWritesNothing(t *testing.T) {
 		},
 		"lslogins":    func(a []string) bool { return strings.HasPrefix(a[0], "--time-format") },
 		"dpkg-query":  func(a []string) bool { return a[0] == "--show" },
-		"systemctl":   func(a []string) bool { return a[0] == "is-active" },
+		"systemctl":   func(a []string) bool { return a[0] == "is-active" || a[0] == "is-enabled" },
 		"timedatectl": func(a []string) bool { return a[0] == "show" || a[0] == "show-timesync" },
 		"chronyc":     func(a []string) bool { return slices.Equal(a, []string{"-N", "tracking"}) },
+		// Never auditctl -s, which blocked for minutes on Alpine.
+		"fail2ban-client": func(a []string) bool { return slices.Equal(a, []string{"status"}) },
+		"auditctl":        func(a []string) bool { return slices.Equal(a, []string{"-l"}) },
 	}
 	for _, zfs := range []bool{false, true} {
 		var runLog bytes.Buffer
@@ -1366,6 +1469,18 @@ func TestReadWritesNothing(t *testing.T) {
 		h.add(wtmpFile, rec)
 		h.add(lastlogFile, "\x01")
 		h.cmd[strings.Join(lsloginsNoWtmpArgv("root,alice"), " ")] = hostfake.Response{Stdout: blankRoot + loginAlice}
+		// The tools at work, and every source of AIDE's schedule read: its
+		// timer disabled, so that the daily job, the crontabs and root's
+		// are read in turn and none names aide.
+		withTools(h)
+		h.cmd["systemctl is-enabled dailyaidecheck.timer"] = hostfake.Response{Stdout: "disabled\n", ExitCode: 1}
+		h.cmd["systemctl is-enabled aide-check.timer"] = hostfake.Response{Stdout: "not-found\n", ExitCode: 4}
+		h.cmd["systemctl is-enabled aidecheck.timer"] = hostfake.Response{Stdout: "not-found\n", ExitCode: 4}
+		h.AddFile("/etc/cron.daily/dailyaidecheck", []byte("#!/bin/sh\nif [ -d /run/systemd/system ]; then\n\texit 0\nfi\n"), 0o755, 0, 0)
+		h.add("/etc/default/aide", "CRON_DAILY_RUN=yes\n")
+		h.add("/etc/crontab", "17 * * * * root cd / && run-parts --report /etc/cron.hourly\n")
+		h.add("/etc/cron.d/e2scrub_all", "30 3 * * 0 root test -e /run/systemd/system || SERVICE_MODE=1 /usr/lib/x86_64-linux-gnu/e2fsprogs/e2scrub_all_cron\n")
+		h.add("/var/spool/cron/crontabs/root", "# no jobs\n")
 		// A default route, which the header probe would run its ip for: the report
 		// has no use for it, nor for the reboot facts' dpkg-query.
 		h.add("/proc/net/route", "Iface\tDestination\tGateway\tFlags\tRefCnt\tUse\tMetric\tMask\tMTU\tWindow\tIRTT\neth0\t00000000\t010200C0\t0003\t0\t0\t100\t00000000\t0\t0\t0\n")
@@ -1380,9 +1495,17 @@ func TestReadWritesNothing(t *testing.T) {
 		}
 		ctx := context.Background()
 		before := len(f.Calls())
-		details.Read(ctx, h, debianFacts())
+		r := details.Read(ctx, h, systemdFacts())
 		if !slices.ContainsFunc(f.Calls()[before:], func(c hostfake.Call) bool { return c.Op == "read-at" }) {
 			t.Error("wtmp not read by hardn")
+		}
+		if tl := r.Tools; !tl.Fail2ban.JailsRead || tl.AIDE.Database != detect.Yes || tl.AIDE.Scheduled != detect.No || !tl.Auditd.RulesRead {
+			t.Errorf("a tools branch not taken: %+v", r.Tools)
+		}
+		for _, p := range []string{"/etc/cron.daily/dailyaidecheck", "/etc/crontab", "/etc/cron.d/e2scrub_all", "/var/spool/cron/crontabs/root"} {
+			if countReads(f.Calls()[before:], p) == 0 {
+				t.Errorf("%s not read", p)
+			}
 		}
 		for _, c := range f.Calls()[before:] {
 			switch {
@@ -1437,6 +1560,11 @@ func TestDoneContext(t *testing.T) {
 	for _, c := range h.Calls() {
 		if c.Err == nil {
 			t.Errorf("%s went through under a done ctx", c)
+		}
+	}
+	for name, err := range map[string]error{"fail2ban": r.Tools.Fail2ban.Err, "aide": r.Tools.AIDE.Err, "auditd": r.Tools.Auditd.Err} {
+		if !errors.Is(err, context.Canceled) {
+			t.Errorf("tools: %s: %v", name, err)
 		}
 	}
 	for name, us := range map[string][]details.Unread{"os": r.OS.Unread, "host": r.Host.Unread, "users": r.Users.Unread, "cpu": r.CPU.Unread, "disk": r.Disk.Unread, "memory": r.Memory.Unread, "logins": r.Logins.Unread} {

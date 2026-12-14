@@ -101,6 +101,7 @@ func statusUser() output.StatusRun {
 		Disk:   details.Disk{Unread: unread("df")},
 		Memory: details.Memory{Total: 2 << 30, Available: 1 << 30, AvailableKnown: true},
 		Time:   timesync.Reading{Err: fs.ErrPermission},
+		Tools:  toolsNotRoot(),
 		Logins: details.Logins{Unread: unread("lslogins")},
 	})
 	r.Reports = []engine.Report{{Control: "ssh.port", Title: "SSH Port", Err: errors.New("sshd -T: permission denied")}}

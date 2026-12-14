@@ -49,6 +49,14 @@ What NTP Settings (main menu 8, then 2) does differs by the host's time service.
 - The clock is read with `chronyc -N tracking` for chrony, `timedatectl show` under systemd, and `busybox adjtimex` on Alpine.
 - Not verified on a host yet: everything on this list. The files are as each distribution's package source has them; the commands' output is as their source code prints it. What a package upgrade does with a main file hardn edited (ucf on Debian and Ubuntu, rpm elsewhere) is not known.
 
+## Tools
+
+System Details' Tools section reads fail2ban, AIDE and auditd as each distribution ships them:
+
+- AIDE is not in Alpine's repositories.
+- On Rocky, Alma, RHEL, CentOS Stream and Oracle, fail2ban comes from EPEL.
+- On the RHEL 10 family, auditd's rules are counted only with `audit-rules` installed.
+
 ## Kernel
 
 What Kernel Settings (main menu 4) writes to `/etc/sysctl.d/90-hardn.conf` differs by the host's `sysctl`:

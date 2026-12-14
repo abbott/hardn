@@ -8,7 +8,10 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/charmbracelet/colorprofile"
+
 	"github.com/abbott/hardn/pkg/engine/details"
+	"github.com/abbott/hardn/pkg/host"
 	"github.com/abbott/hardn/pkg/host/detect"
 	"github.com/abbott/hardn/pkg/ui/prompt"
 	"github.com/abbott/hardn/pkg/ui/term"
@@ -269,6 +272,14 @@ func TestSystemDetailsUsage(t *testing.T) {
 // those reads knows: they read and change nothing.
 var readOnly = []string{"ip", "df", "zpool", "zfs", "lslogins"}
 
+// toolsReads says whether argv is one of the Tools section's two commands
+// that reads does not know: fail2ban-client status and auditctl -l, and no
+// other form of either (auditctl -s blocked for minutes on Alpine).
+func toolsReads(argv []string) bool {
+	cmd := strings.Join(argv, " ")
+	return cmd == "fail2ban-client status" || cmd == "auditctl -l"
+}
+
 // assertOnlyReads fails t for anything h did but read: a file or directory
 // changed, a command not known to read, or one the model does not answer.
 func assertOnlyReads(t *testing.T, name string, h *fakeHost) {
@@ -281,7 +292,7 @@ func assertOnlyReads(t *testing.T, name string, h *fakeHost) {
 		if lessCheck {
 			continue
 		}
-		if (c.Op == "run" || c.Op == "start-detached") && !reads(c.Argv) && !slices.Contains(readOnly, path.Base(c.Argv[0])) {
+		if (c.Op == "run" || c.Op == "start-detached") && !reads(c.Argv) && !slices.Contains(readOnly, path.Base(c.Argv[0])) && !toolsReads(c.Argv) {
 			t.Errorf("%s: ran %s", name, c)
 		}
 		if c.Op == "start-detached" || c.Op == "run-interactive" || (c.Op == "run" && slices.Contains([]string{"less", "more", "most", "sh"}, path.Base(c.Argv[0]))) {
@@ -310,6 +321,31 @@ func TestSystemDetailsWritesNothing(t *testing.T) {
 				t.Errorf("%s, plan only %t: exit %d, %d engines, the hold taken %d times:\n%s", sh.name, dryRun, code, len(s.engineRuns), s.holds, out)
 			}
 			assertOnlyReads(t, sh.name, h)
+		}
+	}
+}
+
+// TestSDToolsReadOnly: the Tools forms' hosts, as root and as alice, are
+// read and nothing more; as alice neither fail2ban-client nor auditctl
+// runs, as only root's answer is read.
+func TestSDToolsReadOnly(t *testing.T) {
+	for name, mk := range toolsHosts {
+		for _, asUser := range []bool{false, true} {
+			h := mk()
+			var sys host.System = h.sys()
+			if asUser {
+				h.f.AddFile(details.SelfStatusFile, []byte(userStatus), 0o444, 0, 0)
+				sys = asUserSys{h.sys()}
+			}
+			if _, err := printDetails(context.Background(), sys, term.Fixed(80, colorprofile.NoTTY, false, false)); err != nil {
+				t.Fatalf("%s: %v", name, err)
+			}
+			assertOnlyReads(t, name, h)
+			for _, c := range h.f.Calls() {
+				if asUser && c.Op == "run" && (c.Argv[0] == "fail2ban-client" || c.Argv[0] == "auditctl") {
+					t.Errorf("%s, as alice: ran %s", name, c)
+				}
+			}
 		}
 	}
 }

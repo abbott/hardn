@@ -152,7 +152,7 @@ func read(ctx context.Context, sys host.System, facts detect.Facts, now func() t
 func viewOf(r details.Report, now time.Time) screen.SystemDetails {
 	return screen.SystemDetails{
 		OS: safeRows(osRows(r)), Host: safeRows(hostRows(r)), Ports: PortRows(r.Ports), Users: safeRows(userRows(r)), CPU: safeRows(cpuRows(r)),
-		Disk: safeRows(diskRows(r)), Memory: safeRows(memoryRows(r)), Logins: safeRows(loginRows(r, now)),
+		Disk: safeRows(diskRows(r)), Memory: safeRows(memoryRows(r)), Logins: safeRows(loginRows(r, now)), Tools: safeRows(toolRows(r)),
 	}
 }
 
@@ -420,6 +420,24 @@ func memoryRows(r details.Report) []component.KeyValue {
 		}
 	}
 	return append(rows, cantReadRows(r.Memory.Unread)...)
+}
+
+// toolsNotRoot is the Tools section's last line where hardn is established
+// not to run as root and a tool is installed: what only root reads is not
+// shown. It is the Listening Ports line's shape, without hardn's name.
+const toolsNotRoot = "Run as root to see jails, the database and rules."
+
+// toolRows are the Tools section's rows: fail2ban, AIDE and auditd, in the
+// words the Markdown report shares (output.ToolRows), and the not-root line.
+// Where root is not established either way, as not root, without the line.
+func toolRows(r details.Report) []component.KeyValue {
+	rows := output.ToolRows(output.DetailToolsOf(r.Tools))
+	t := r.Tools
+	installed := t.Fail2ban.Installed == detect.Yes || t.AIDE.Installed == detect.Yes || t.Auditd.Installed == detect.Yes
+	if t.Root == detect.No && installed {
+		rows = append(rows, component.KeyValue{Key: toolsNotRoot, State: component.ValueNone})
+	}
+	return rows
 }
 
 // usedOf says how much of total is used: "4.2 of 38.6 GiB (11%)" (output.FormatUsed).

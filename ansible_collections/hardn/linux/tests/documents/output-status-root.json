@@ -292,6 +292,25 @@
       "running": true,
       "clock": "in sync",
       "syncedTo": "2.ntp.ubuntu.com"
+    },
+    "tools": {
+      "fail2ban": {
+        "installed": true,
+        "running": true,
+        "jails": [
+          "sshd"
+        ]
+      },
+      "aide": {
+        "installed": true,
+        "database": true,
+        "scheduled": true
+      },
+      "auditd": {
+        "installed": true,
+        "running": true,
+        "rules": 12
+      }
     }
   },
   "check": {

@@ -26,6 +26,8 @@ var sdDebian = SystemDetails{
 	Disk:   []component.KeyValue{{Key: "/", Value: "/dev/vda1 ext4"}, {Key: "Used", Value: "4.2 of 38.6 GiB (11%)"}},
 	Memory: []component.KeyValue{{Key: "Used", Value: "1.2 of 3.8 GiB (30%)"}},
 	Logins: []component.KeyValue{{Key: "root", Value: "None recorded", State: component.ValueNone}, {Key: "alice", Value: "Oct 20 11:42 from 192.0.2.10"}},
+	Tools: []component.KeyValue{{Key: "fail2ban", Value: "Not installed", State: component.ValueNone}, {Key: "AIDE", Value: "Not installed", State: component.ValueNone},
+		{Key: "auditd", Value: "Not installed", State: component.ValueNone}},
 }
 
 // logLines are n lines of the shape hardn writes, each under the row's width.
@@ -47,13 +49,13 @@ func plainAt(rows int, unicode bool) component.Ctx {
 // drawn is a drawing in plain text, line by line.
 func drawn(s string) []string { return strings.Split(ansi.Strip(s), "\n") }
 
-// TestSystemDetailsScreen: the report's seven sections in P-17's order, in the
-// decided words; item 1 Refresh; Return; the decided heading and prompt; one form
-// at every height, 44 lines on Debian 13, its top scrolling off, the prompt last
+// TestSystemDetailsScreen: the report's seven sections in P-17's order, then
+// Tools, in the decided words; item 1 Refresh; Return; the decided heading and
+// prompt; one form at every height, 50 lines on Debian 13, its top scrolling off, the prompt last
 // (decision 4 (a)); no menu and no prompt in the report; Screen draws what Render
 // renders.
 func TestSystemDetailsScreen(t *testing.T) {
-	titles := []string{"OS and Kernel", "Host and IPs", "Users", "CPU and Load", "Disk", "Memory", "Last Login"}
+	titles := []string{"OS and Kernel", "Host and IPs", "Users", "CPU and Load", "Disk", "Memory", "Last Login", "Tools"}
 	sub := sdDebian.SubMenu()
 	var got []string
 	for _, s := range sub.Sections {
@@ -70,11 +72,11 @@ func TestSystemDetailsScreen(t *testing.T) {
 		for _, unicode := range []bool{true, false} {
 			c := plainAt(rows, unicode)
 			lines := drawn(sub.Render(c))
-			if len(lines) != 44 || !strings.HasSuffix(lines[43], " or q]:") {
+			if len(lines) != 50 || !strings.HasSuffix(lines[49], " or q]:") {
 				t.Errorf("80x%d, unicode %t: %d lines, the last %q", rows, unicode, len(lines), lines[len(lines)-1])
 			}
 			report := sdDebian.Report(c)
-			if l := drawn(report); len(l) != 36 || strings.Contains(report, "Refresh") || strings.Contains(report, "Option [") {
+			if l := drawn(report); len(l) != 42 || strings.Contains(report, "Refresh") || strings.Contains(report, "Option [") {
 				t.Errorf("80x%d, unicode %t: the report, %d lines:\n%s", rows, unicode, len(l), ansi.Strip(report))
 			}
 		}

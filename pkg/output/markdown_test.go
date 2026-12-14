@@ -55,6 +55,7 @@ func TestMarkdownDocuments(t *testing.T) {
 		Disk:   details.Disk{Unread: unread("df")},
 		Memory: details.Memory{Unread: unread("/proc/meminfo")},
 		Time:   timesync.Reading{Err: fs.ErrPermission},
+		Tools:  toolsNotRoot(),
 		Logins: details.Logins{Unread: unread("lslogins")},
 	})
 	none.Hostname, none.Facts = "", &detect.Facts{}
