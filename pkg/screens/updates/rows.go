@@ -199,7 +199,8 @@ func timerRow(key string, t updatesctl.Timer) component.KeyValue {
 
 // aptRows are Debian's, Ubuntu's and Proxmox VE's rows: the package, each
 // APT::Periodic value and the file that sets it (aptconf), the timers,
-// what the origins allow (aptUpdates).
+// what the origins allow (aptUpdates), and unattended-upgrade's restarts
+// where it restarts the host and is installed (not on Proxmox VE).
 func aptRows(h reading) []component.KeyValue {
 	if h.AptErr != nil {
 		rows := []component.KeyValue{{Key: screen.UpdatesUpgradesKey, Value: cantRead, State: component.ValueUnknown},
@@ -238,6 +239,9 @@ func aptRows(h reading) []component.KeyValue {
 	rows = append(rows, timerRow(screen.UpdatesUpTimerKey, h.Upgrade), timerRow(screen.UpdatesLsTimerKey, h.Lists))
 	if kv, ok := aptUpdates(h); ok {
 		rows = append(rows, kv)
+	}
+	if v := h.AptRestarts(); v != "" && h.Package == detect.Yes { // as dnf's, where the package is installed
+		rows = append(rows, component.KeyValue{Key: screen.UpdatesRebootKey, Value: v, State: component.ValueWarn, Note: updatesctl.NoteByUnattended})
 	}
 	if kv, ok := lastRunRow(h.Run); ok {
 		rows = append(rows, kv)

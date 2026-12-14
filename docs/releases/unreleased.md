@@ -6,3 +6,6 @@
 
 - **The Ansible `report` playbook reads `hardn status`.** Each host's file now holds the document as `hardn_status`, where it held `hardn_details`: the risk level, each control's state and hardn.yml's values, beside System Details (`hardn_status.details`). Hosts need hardn v0.13.0 or later.
 - **The help page shows a systemd timer for `hardn status --save`**, beside the cron line, for a host with no cron.
+- **hardn check compares every account's SSH keys**, not only those of admins and accounts with uid 0: a key on any account is a way in. Against an earlier baseline, the other accounts' keys show as added until you run `--accept`.
+- **hardn check compares the preloaded libraries** in `/etc/ld.so.preload`, which every program loads. A baseline saved before doesn't have them: the result says so, and `--accept` adds them.
+- **Auto Updates shows whether Debian and Ubuntu restart after an update**, as unattended-upgrades sets it, such as "Restarts: At 02:00"; hardn does not change it.

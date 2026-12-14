@@ -177,7 +177,7 @@ The facts. A value's text and an item's form are part of the baseline's format: 
 |---|---|---|
 | `users.admins` | set | each account a tool (`sudo`, `doas`) lets run every command as root, by name; `<name> (not established)` where a rule hardn does not read may |
 | `users.uid0` | set | each account with uid 0 |
-| `users.keys` | set | `<account> <key type> <fingerprint>` for each key of an admin or uid-0 account in the files sshd reads; `<account> <file> (not established)` for a file that is there and not read |
+| `users.keys` | set | `<account> <key type> <fingerprint>` for each key of every account in the files sshd reads; `<account> <file> (not established)` for a file that is there and not read |
 | `users.emptyPasswords` | set | each account whose password field is empty |
 | `ssh.rootLogin` | value | `yes`, `no`, `prohibit-password`, `forced-commands-only` |
 | `ssh.passwordLogin` | value | `yes`, `no`: whether a password logs in, as the SSH screen reads it |
@@ -191,6 +191,7 @@ The facts. A value's text and an item's form are part of the baseline's format: 
 | `updates.auto` | value | `on`, `off`, `not applicable` (Proxmox VE) |
 | `logs.servers` | set | `<address>:<port> <UDP, TCP or TLS>` for each syslog server the host forwards to, hardn's or not (`192.0.2.51:514 TCP`); none on a host with journald alone. Connections are not compared |
 | `time.servers` | set | each NTP server the time service uses, as NTP Settings words it: its name, then where it is set but for the service's own files (`2.debian.pool.ntp.org`, `192.0.2.10 by hardn`, `192.0.2.1 from DHCP`, `ntp.ubuntu.com built in`, `192.0.2.20 in site.sources`); none with no time service, or in a container. The clock's state is not compared |
+| `system.preload` | set | each library `/etc/ld.so.preload` names, which every program loads first; none with no file |
 
 **A fact not compared** is a finding, `CHECK_NOT_COMPARED`, `source` the fact's id, `detail` why: the listening ports on a host with no `ss` (`ss is not installed`), or on one that has it against a baseline saved without (`the baseline was saved without ss`; `--accept` saves one with them); or a fact the baseline does not have, saved before hardn read it (`not in the baseline yet; hardn check --accept adds it`). It is no difference and changes no exit status.
 

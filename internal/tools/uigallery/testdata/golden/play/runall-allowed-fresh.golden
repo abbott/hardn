@@ -145,6 +145,9 @@ $
       ␛[38;2;129;134;156m$ apt-config dump APT::Periodic␛[m$
       ␛[38;2;129;134;156m↪ Unattended-Upgrade::Origins-Pattern␛[m$
       ␛[38;2;129;134;156m↪ Unattended-Upgrade::Allowed-Origins␛[m$
+      ␛[38;2;129;134;156m↪ Unattended-Upgrade::Automatic-Reboot␛[m$
+      ␛[38;2;129;134;156m↪ Unattended-Upgrade::Automatic-Reboot-Time␛[m$
+      ␛[38;2;129;134;156m↪ Unattended-Upgrade::Automatic-Reboot-WithUsers␛[m$
       ␛[38;2;129;134;156m$ apt-config dump APT::Periodic␛[m$
       ␛[38;2;129;134;156m↪ Unattended-Upgrade::Origins-Pattern␛[m$
       ␛[38;2;129;134;156m↪ Unattended-Upgrade::Allowed-Origins␛[m$
@@ -155,6 +158,9 @@ $
       ␛[38;2;129;134;156m$ apt-config dump APT::Periodic␛[m$
       ␛[38;2;129;134;156m↪ Unattended-Upgrade::Origins-Pattern␛[m$
       ␛[38;2;129;134;156m↪ Unattended-Upgrade::Allowed-Origins␛[m$
+      ␛[38;2;129;134;156m↪ Unattended-Upgrade::Automatic-Reboot␛[m$
+      ␛[38;2;129;134;156m↪ Unattended-Upgrade::Automatic-Reboot-Time␛[m$
+      ␛[38;2;129;134;156m↪ Unattended-Upgrade::Automatic-Reboot-WithUsers␛[m$
       ␛[38;2;129;134;156m$ apt-config dump APT::Periodic␛[m$
       ␛[38;2;129;134;156m↪ Unattended-Upgrade::Origins-Pattern␛[m$
       ␛[38;2;129;134;156m↪ Unattended-Upgrade::Allowed-Origins␛[m$
@@ -328,6 +334,9 @@ $
       $ apt-config dump APT::Periodic$
       | Unattended-Upgrade::Origins-Pattern$
       | Unattended-Upgrade::Allowed-Origins$
+      | Unattended-Upgrade::Automatic-Reboot$
+      | Unattended-Upgrade::Automatic-Reboot-Time$
+      | Unattended-Upgrade::Automatic-Reboot-WithUsers$
       $ apt-config dump APT::Periodic$
       | Unattended-Upgrade::Origins-Pattern$
       | Unattended-Upgrade::Allowed-Origins$
@@ -338,6 +347,9 @@ $
       $ apt-config dump APT::Periodic$
       | Unattended-Upgrade::Origins-Pattern$
       | Unattended-Upgrade::Allowed-Origins$
+      | Unattended-Upgrade::Automatic-Reboot$
+      | Unattended-Upgrade::Automatic-Reboot-Time$
+      | Unattended-Upgrade::Automatic-Reboot-WithUsers$
       $ apt-config dump APT::Periodic$
       | Unattended-Upgrade::Origins-Pattern$
       | Unattended-Upgrade::Allowed-Origins$
@@ -542,6 +554,9 @@ $
       ␛[38;2;129;134;156m$ apt-config dump APT::Periodic␛[m$
       ␛[38;2;129;134;156m↪ Unattended-Upgrade::Origins-Pattern␛[m$
       ␛[38;2;129;134;156m↪ Unattended-Upgrade::Allowed-Origins␛[m$
+      ␛[38;2;129;134;156m↪ Unattended-Upgrade::Automatic-Reboot␛[m$
+      ␛[38;2;129;134;156m↪ Unattended-Upgrade::Automatic-Reboot-Time␛[m$
+      ␛[38;2;129;134;156m↪ Unattended-Upgrade::Automatic-Reboot-WithUsers␛[m$
       ␛[38;2;129;134;156m$ apt-config dump APT::Periodic␛[m$
       ␛[38;2;129;134;156m↪ Unattended-Upgrade::Origins-Pattern␛[m$
       ␛[38;2;129;134;156m↪ Unattended-Upgrade::Allowed-Origins␛[m$
@@ -552,6 +567,9 @@ $
       ␛[38;2;129;134;156m$ apt-config dump APT::Periodic␛[m$
       ␛[38;2;129;134;156m↪ Unattended-Upgrade::Origins-Pattern␛[m$
       ␛[38;2;129;134;156m↪ Unattended-Upgrade::Allowed-Origins␛[m$
+      ␛[38;2;129;134;156m↪ Unattended-Upgrade::Automatic-Reboot␛[m$
+      ␛[38;2;129;134;156m↪ Unattended-Upgrade::Automatic-Reboot-Time␛[m$
+      ␛[38;2;129;134;156m↪ Unattended-Upgrade::Automatic-Reboot-WithUsers␛[m$
       ␛[38;2;129;134;156m$ apt-config dump APT::Periodic␛[m$
       ␛[38;2;129;134;156m↪ Unattended-Upgrade::Origins-Pattern␛[m$
       ␛[38;2;129;134;156m↪ Unattended-Upgrade::Allowed-Origins␛[m$

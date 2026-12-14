@@ -51,7 +51,7 @@ func TestHosts(t *testing.T) {
 		"rocky102": {"no dnf-automatic", enable}, "rocky-timers-off": {"install timer off", enable}, "by-hardn-rocky": {"dnf-automatic, security", disable},
 		"rocky-all-updates": {"dnf-automatic, all updates", readOnly}, "rocky-masked": {"install timer off", enable},
 		"rocky-plain-timer": {"dnf-automatic, all updates", readOnly}, "rocky-reboot": {"install timer off", enable},
-		"edited-alpine": {"apk-cron", disable}, "enable-off": {"upgrades off", enable}, "own-file": {"unattended-upgrades", disable},
+		"debian-restarts": {"unattended-upgrades", readOnly}, "edited-alpine": {"apk-cron", disable}, "enable-off": {"upgrades off", enable}, "own-file": {"unattended-upgrades", disable},
 		"masked": {"upgrades off", enable}, "missing": {"upgrades off", enable}, "no-origin": {"upgrades off", enable},
 		"extra-packages": {"no unattended-upgrades", enable}, "later-file": {"upgrades off", enable}, "no-record": {"unattended-upgrades", disable},
 		"corrupt-record": {"apk-cron", disable}, "purge-extra": {"unattended-upgrades", disable}, "apk-del-extra": {"apk-cron", disable},
@@ -443,7 +443,7 @@ func TestHeights(t *testing.T) {
 		"by-hardn-alpine": 21, "debian-installer": 20, "debian-off": 22, "timer-off": 22, "crond-shared": 22, "config-files": 20, "lists-stale": 23,
 		"by-hardn-debian": 23, "debian13": 24, "ubuntu2604": 24, "edited": 24, "pve9": 22,
 		"rocky102": 16, "rocky-timers-off": 19, "rocky-masked": 19, "by-hardn-rocky": 20, "rocky-all-updates": 21, "rocky-plain-timer": 21,
-		"rocky-reboot": 20,
+		"rocky-reboot": 20, "debian-restarts": 25,
 	}
 	for _, rows := range []int{24, 40} {
 		for _, unicode := range []bool{true, false} {

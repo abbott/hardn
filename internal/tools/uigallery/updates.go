@@ -184,6 +184,12 @@ func updVariants() []updHost {
 		{name: "pve9-unattended", note: "pve9 with unattended-upgrades installed by its administrator, Debian's origins.", host: func() *fakeHost {
 			return updApt(pve9Platform, autoOn)
 		}},
+		// unattended-upgrade's restarts, which hardn shows and leaves.
+		{name: "debian-restarts", note: "debian13 with 60restart: Automatic-Reboot \"true\", Automatic-Reboot-Time \"02:00\". The Restarts row says so; hardn leaves it.", host: func() *fakeHost {
+			h := updDebian13()
+			h.f.AddFile(aptConfDir+"/60restart", []byte("Unattended-Upgrade::Automatic-Reboot \"true\";\nUnattended-Upgrade::Automatic-Reboot-Time \"02:00\";\n"), 0o644, 0, 0)
+			return h
+		}},
 		// The Last Run row's mocks' hosts (lastrun.go): by-hardn-debian
 		// with another last run.
 		{name: "last-failed", note: "by-hardn-debian whose run yesterday failed: upgrade-stamp from the day before, left as it was.", host: func() *fakeHost {

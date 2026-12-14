@@ -323,7 +323,11 @@ func aptDump(ctx context.Context, sys host.System, roots []string) (string, erro
 		if len(under) == 0 {
 			continue
 		}
-		fmt.Fprintf(&b, "%s \"\";\n", root)
+		value := "" // a root that is itself set, such as Automatic-Reboot, prints its value
+		if n, ok := nodes[r]; ok {
+			value = n.value
+		}
+		fmt.Fprintf(&b, "%s %q;\n", root, value)
 		for _, k := range under {
 			n := nodes[k]
 			if k == r {

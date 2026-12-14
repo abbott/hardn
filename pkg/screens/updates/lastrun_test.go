@@ -63,6 +63,7 @@ func TestLastRunRow(t *testing.T) {
 		}, "Never", "Updates", "Turned on by"},
 		{"Rocky", func(t *testing.T) *model { return newHost(t, "by-hardn-rocky") }, "Today", "Updates", "Turned on by"},
 		{"Rocky, restarts", func(t *testing.T) *model { return newHost(t, "rocky-reboot").ran(morning) }, "Today", "Restarts", ""},
+		{"Debian, restarts", func(t *testing.T) *model { return newHost(t, "debian-restarts") }, "Today", "Restarts", "Turned on by"},
 		{"no unattended-upgrades", func(t *testing.T) *model { return newHost(t, "debian-installer") }, "", "", ""},
 		{"Proxmox VE as installed", func(t *testing.T) *model { return newHost(t, "pve9") }, "", "", ""},
 		{"no apk-cron", func(t *testing.T) *model { return newHost(t, "alpine323") }, "", "", ""},

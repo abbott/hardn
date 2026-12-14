@@ -47,7 +47,7 @@ func checkFixtures() []struct {
 	none := output.CheckRun{HardnVersion: fixtureVersion, Hostname: fixtureHost, Facts: &facts, Path: drift.Path,
 		Err: fmt.Errorf("drift: %w", drift.ErrNoBaseline)}
 	older := run
-	older.Notes = []drift.Note{{Fact: drift.TimeServers, Title: "NTP servers", Why: drift.NotInBaseline}}
+	older.Notes = []drift.Note{{Fact: drift.Preload, Title: "Preloaded libraries", Why: drift.NotInBaseline}}
 	return []struct {
 		name string
 		run  output.CheckRun
