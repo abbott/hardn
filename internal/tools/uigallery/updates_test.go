@@ -21,7 +21,7 @@ import (
 
 // TestPlayUpdatesGolden plays each flow end to end and pins the
 // transcript: each direction planned, asked y/N and applied on the real
-// engine; refusals before asking; the read-only item; plan only; the hosts'
+// engine; refusals before asking; no item where the system turned updates on; plan only; the hosts'
 // menu; the main menu's 5.
 func TestPlayUpdatesGolden(t *testing.T) {
 	tests := []struct {

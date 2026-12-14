@@ -87,9 +87,9 @@ func updHosts() []updHost {
 	)
 	return []updHost{
 		{name: "debian13", label: "Debian 13", about: "The VM's shape", host: updDebian13,
-			note: deb + "As the cloud image: unattended-upgrades 2.12 installed and on by the package, 20auto-upgrades the only APT::Periodic file, both timers on. Not hardn's: the item is read-only."},
+			note: deb + "As the cloud image: unattended-upgrades 2.12 installed and on by the package, 20auto-upgrades the only APT::Periodic file, both timers on. The system's: no item, and Owner is System."},
 		{name: "ubuntu2604", label: "Ubuntu 26.04", about: "The VM's shape", host: updUbuntu,
-			note: ubu + "As the VM: unattended-upgrades on by the package, 10periodic and 20auto-upgrades, Allowed-Origins, both timers on. Not hardn's: the item is read-only."},
+			note: ubu + "As the VM: unattended-upgrades on by the package, 10periodic and 20auto-upgrades, Allowed-Origins, both timers on. The system's: no item, and Owner is System."},
 		{name: "alpine323", label: "Alpine 3.23", about: "The VM's shape", host: updAlpine,
 			note: alp + "As the VM: apk-cron not installed, /etc/periodic empty, root's stock crontab, crond in no runlevel and stopped. Enable plans the install, the runlevel and the start."},
 		{name: "debian-installer", label: "Debian installer", about: "No package", host: updInstaller,
@@ -115,7 +115,7 @@ func updHosts() []updHost {
 		{name: "legacy-alpine", label: "origin/main's script", about: "apk-upgrade", host: updLegacyAlpine,
 			note: alp + "origin/main's /etc/periodic/daily/apk-upgrade, which crond never ran. Enable also removes it (§3.20)."},
 		{name: "pve9", label: "Proxmox VE 9", about: "Not offered", host: updPVE,
-			note: deb + "A Proxmox VE 9 node, with no unattended-upgrades. The row is Not Applicable (decision 7); the item is unavailable."},
+			note: deb + "A Proxmox VE 9 node, with no unattended-upgrades. The row is Not Applicable (decision 7); no item."},
 		{name: "not-read", label: "Not read", about: "apt-config fails", host: updNotRead,
 			note: deb + "A file in apt.conf.d with a syntax error: apt-config dump fails, so the row is Unknown; the item is offered, saying so, and refuses."},
 	}

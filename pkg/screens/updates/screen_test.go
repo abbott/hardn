@@ -26,13 +26,13 @@ import (
 // The flow's words the tests look for.
 const (
 	planned = "No actual changes were made"
-	enable  = "Enable automatic updates"
-	disable = "Disable automatic updates"
+	enable  = "Enable updates"
+	disable = "Disable updates"
 	askOn   = "Turn automatic updates on?"
 	askOff  = "Turn automatic updates off?"
 )
 
-// readOnly is an item shown as unavailable (P-22).
+// readOnly is no item: hardn makes no change there, so none is listed.
 const readOnly = "read-only"
 
 // TestHosts: on every host, both modes, the screen draws the row the
@@ -78,14 +78,9 @@ func TestHosts(t *testing.T) {
 			if !strings.Contains(row, "Auto Updates") || !strings.HasSuffix(strings.TrimSpace(row), w.detail) {
 				t.Errorf("%s: the row %q, want %q", name, row, w.detail)
 			}
-			item := w.item
-			if item == readOnly {
-				item = disable
-				if name == "pve9" {
-					item = enable
-				}
-			}
-			if !strings.Contains(p.out, "1) "+item) || strings.Contains(p.out, "Unavailable") != (w.item == readOnly) {
+			// An option that cannot be chosen is not listed (the maintainer,
+			// 2026-12-13): a read-only host's menu is Return alone.
+			if has := strings.Contains(p.out, "\n   1) "); has != (w.item != readOnly) || has && !strings.Contains(p.out, "1) "+w.item) || strings.Contains(p.out, "Unavailable") {
 				t.Errorf("%s: the item, want %s:\n%s", name, w.item, p.out)
 			}
 			if wr := writes(m, n); len(wr) > 0 {
@@ -95,10 +90,21 @@ func TestHosts(t *testing.T) {
 	}
 }
 
+// itemLine reports whether out draws item 1 with description desc beside its
+// label, on one line.
+func itemLine(out, desc string) bool {
+	for _, l := range strings.Split(out, "\n") {
+		if strings.HasPrefix(l, "   1) ") && strings.HasSuffix(l, " "+desc) {
+			return true
+		}
+	}
+	return false
+}
+
 // TestRefusals: every refusal of gallery-updates.md §5 the screen can
 // reach is the control's, said before anything is asked, in both modes,
 // the item still offered with what is in the way (R1), writing nothing;
-// the unavailable item (P-22) runs no engine.
+// a host with no item takes no "1" and runs no engine.
 func TestRefusals(t *testing.T) {
 	for _, tt := range []struct {
 		host, words, item string
@@ -115,8 +121,8 @@ func TestRefusals(t *testing.T) {
 		{"no-record", "Updates stay on without hardn's file: 20auto-upgrades turns them on, and hardn has no record that it installed unattended-upgrades. Turn them off by hand.",
 			"20auto-upgrades keeps updates on"},
 		{"corrupt-record", "hardn can't read its record of what it changed", "Can't read hardn's record"},
-		{"purge-extra", "would also change other packages", "Undo hardn's changes"},
-		{"apk-del-extra", "would also change other packages", "Undo hardn's changes"},
+		{"purge-extra", "would also change other packages", "Daily, by unattended-upgrades"},
+		{"apk-del-extra", "would also change other packages", "Daily, by apk-cron"},
 		{"rocky-masked", dnfauto.InstallTimer + " is masked, and hardn leaves a mask it didn't make", "Install timer is masked"},
 	} {
 		for _, dryRun := range []bool{false, true} {
@@ -126,7 +132,7 @@ func TestRefusals(t *testing.T) {
 			if p.err != nil || !shows(p.out, tt.words) || asked(p.out) || p.engines != 1 || len(p.runs) != 0 {
 				t.Errorf("%s, plan only %v: Run = %v, %d engines; want %q before asking:\n%s", tt.host, dryRun, p.err, p.engines, tt.words, p.out)
 			}
-			if !strings.Contains(p.out, "\n      "+tt.item+"\n") {
+			if !itemLine(p.out, tt.item) {
 				t.Errorf("%s: the item's description, want %q:\n%s", tt.host, tt.item, p.out)
 			}
 			if wr := writes(m, n); len(wr) > 0 {
@@ -138,7 +144,7 @@ func TestRefusals(t *testing.T) {
 		m := newHost(t, host)
 		n := len(m.f.Calls())
 		p := play(m, false, "1", "0")
-		if p.err != nil || p.engines != 0 || asked(p.out) || !strings.Contains(p.out[strings.Index(p.out, "Option ["):], "is unavailable.") {
+		if p.err != nil || p.engines != 0 || asked(p.out) || strings.Contains(p.out, "\n   1) ") || !strings.Contains(p.out[strings.Index(p.out, "Option ["):], "Invalid option") {
 			t.Errorf("%s: Run = %v, %d engines:\n%s", host, p.err, p.engines, p.out)
 		}
 		if wr := writes(m, n); len(wr) > 0 {
@@ -410,7 +416,7 @@ func TestCutShort(t *testing.T) {
 		cancel()
 		row := strings.SplitN(out.String(), "\n", 4)[2] // the title bar, a gap, the row
 		if err != nil || !strings.Contains(row, "Unknown") || !strings.Contains(out.String(), "Upgrades             Can't read\n") ||
-			!strings.Contains(out.String(), enable+"\n      Can't read\n") {
+			!itemLine(out.String(), "Can't read") {
 			t.Errorf("mid-read %v: Run = %v:\n%s", mid, err, out.String())
 		}
 	}
@@ -435,15 +441,16 @@ func (c cutAt) ReadFileNoFollow(ctx context.Context, name string) ([]byte, fs.Fi
 // is as many lines at 80x24 as at 80x40, Unicode and ASCII, no line over 80
 // cells: every section in full at every height. The lines are §3's, the
 // Updates row (gallery-updates-row.md) and the Last Run row
-// (gallery-last-run.md) where the package is installed: debian13, ubuntu2604
-// and edited fill the 24.
+// (gallery-last-run.md) where the package is installed. An item is one line,
+// a host with nothing to choose has none, and a by-hardn host has no Owner
+// row (the maintainer, 2026-12-13).
 func TestHeights(t *testing.T) {
 	want := map[string]int{
-		"alpine323": 17, "dormant-jobs": 18, "legacy-alpine": 18, "not-read": 20,
-		"by-hardn-alpine": 21, "debian-installer": 20, "debian-off": 22, "timer-off": 22, "crond-shared": 22, "config-files": 20, "lists-stale": 23,
-		"by-hardn-debian": 23, "debian13": 24, "ubuntu2604": 24, "edited": 24, "pve9": 22,
-		"rocky102": 16, "rocky-timers-off": 19, "rocky-masked": 19, "by-hardn-rocky": 20, "rocky-all-updates": 21, "rocky-plain-timer": 21,
-		"rocky-reboot": 20, "debian-restarts": 25,
+		"alpine323": 16, "dormant-jobs": 17, "legacy-alpine": 17, "not-read": 19,
+		"by-hardn-alpine": 19, "debian-installer": 19, "debian-off": 21, "timer-off": 21, "crond-shared": 20, "config-files": 19, "lists-stale": 22,
+		"by-hardn-debian": 21, "debian13": 20, "ubuntu2604": 20, "edited": 22, "pve9": 18,
+		"rocky102": 15, "rocky-timers-off": 18, "rocky-masked": 18, "by-hardn-rocky": 18, "rocky-all-updates": 17, "rocky-plain-timer": 17,
+		"rocky-reboot": 19, "debian-restarts": 21,
 	}
 	for _, rows := range []int{24, 40} {
 		for _, unicode := range []bool{true, false} {

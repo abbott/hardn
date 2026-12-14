@@ -5,7 +5,6 @@ import (
 	"path"
 	"slices"
 	"strings"
-	"time"
 
 	"github.com/abbott/hardn/pkg/engine"
 	updatesctl "github.com/abbott/hardn/pkg/engine/controls/updates"
@@ -39,8 +38,7 @@ const (
 	stopped      = "Stopped"
 	originMain   = "origin/main's"
 	byHand       = "Updates by hand"
-	hardn        = "hardn"
-	notHardn     = "Not hardn"
+	system       = "System"
 	// The Updates row: Rocky Linux's and AlmaLinux's (el-updates.md §1.4),
 	// then every family's (gallery-updates-row.md, adopted 2026-11-18)
 	securityOnly  = "Security only"
@@ -62,8 +60,6 @@ const (
 	noteNoBoot    = "not at boot"
 	noteUseCrond  = "use crond"
 	noteFullUp    = "apt full-upgrade"
-	noteRecordOf  = "record of "
-	noteRecord    = "hardn's record"
 	keyEnable     = "APT::Periodic::Enable"
 	keyUpgrade    = "APT::Periodic::Unattended-Upgrade"
 	keyLists      = "APT::Periodic::Update-Package-Lists"
@@ -105,8 +101,8 @@ func statusRow(h reading, hd header.Header) component.StatusList {
 }
 
 // mainView is h as the screen draws it: the item Enable or Disable by
-// ByHardn, On and Unread, as the mock's; Unavailable on Proxmox VE and
-// while on not by hardn; its description Blocked where something is in
+// ByHardn, On and Unread, as the mock's; none on Proxmox VE or where the
+// system turned updates on; its description Blocked where something is in
 // the way (R1).
 func mainView(h reading) screen.Updates {
 	v := screen.Updates{Status: statusRow(h, h.header), Rows: sectionRows(h), Apk: h.Apk, Dnf: h.Dnf, Install: !h.Apk && h.Package == detect.No}
@@ -144,15 +140,10 @@ func sectionRows(h reading) []component.KeyValue {
 	default:
 		rows = aptRows(h)
 	}
-	switch {
-	case h.Record != nil && len(h.Record.Entries) > 0:
-		rows = append(rows, component.KeyValue{Key: screen.UpdatesByKey, Value: hardn, Note: noteRecordOf + h.Record.Entries[len(h.Record.Entries)-1].Time.Format(time.DateOnly)})
-	case h.Record != nil, h.Own:
-		rows = append(rows, component.KeyValue{Key: screen.UpdatesByKey, Value: hardn, Note: path.Base(updatesctl.HardnFile)})
-	case h.RecordErr != nil:
-		rows = append(rows, component.KeyValue{Key: screen.UpdatesByKey, Value: cantRead, State: component.ValueUnknown, Note: noteRecord})
-	case h.On():
-		rows = append(rows, component.KeyValue{Key: screen.UpdatesByKey, Value: notHardn})
+	// The Owner row is the system's alone (the maintainer, 2026-12-13): where
+	// hardn turned updates on, the Disable item says so.
+	if !h.ByHardn() && h.On() {
+		rows = append(rows, component.KeyValue{Key: screen.UpdatesByKey, Value: system})
 	}
 	return rows
 }

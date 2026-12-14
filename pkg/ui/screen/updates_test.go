@@ -19,17 +19,17 @@ var (
 	updTestApt = []component.KeyValue{{Key: UpdatesPackageKey, Value: "Installed"}, {Key: UpdatesUpgradesKey, Value: "Daily", Note: "by 20auto-upgrades"},
 		{Key: UpdatesListsKey, Value: "Daily", Note: "by 20auto-upgrades"}, {Key: UpdatesUpTimerKey, Value: "On", Note: "apt-daily-upgrade.timer"},
 		{Key: UpdatesLsTimerKey, Value: "On", Note: "apt-daily.timer"}}
-	updTestDebian13 = Updates{Status: updTestOn, Rows: append(updTestApt[:5:5], component.KeyValue{Key: UpdatesByKey, Value: "Not hardn"}), Item: UpdatesOutside}
+	updTestDebian13 = Updates{Status: updTestOn, Rows: append(updTestApt[:5:5], component.KeyValue{Key: UpdatesByKey, Value: "System"}), Item: UpdatesOutside}
 	updTestEdited   = Updates{Status: component.StatusList{Rows: []component.StatusRow{{Label: "Auto Updates", State: component.StatusConfigured, Detail: "unattended-upgrades",
 		Lines: []component.StatusLine{{Text: "changed since hardn", Warn: true}}}}},
-		Rows: append(updTestApt[:5:5], component.KeyValue{Key: UpdatesByKey, Value: "hardn", Note: "record of 2026-10-20"}), Item: UpdatesDisable, Blocked: "52hardn-auto-upgrades changed"}
+		Rows: updTestApt[:5:5], Item: UpdatesDisable, Blocked: "52hardn-auto-upgrades changed"}
 	updTestPVE = Updates{Status: component.StatusList{Rows: []component.StatusRow{{Label: "Auto Updates", State: component.StatusNotApplicable, Detail: "updated by hand"}}},
 		Rows: append(updTestApt[:5:5], component.KeyValue{Key: UpdatesPVEKey, Value: "Updates by hand", Note: "apt full-upgrade"}), Item: UpdatesPVE, Install: true}
 	updTestAlpine = Updates{Status: component.StatusList{Rows: []component.StatusRow{{Label: "Auto Updates", State: component.StatusNotConfigured, Detail: "no apk-cron"}}},
 		Rows: []component.KeyValue{{Key: UpdatesApkCronKey, Value: "Not installed", State: component.ValueBad}, {Key: UpdatesCrondKey, Value: "Stopped", State: component.ValueBad, Note: "not at boot"}}, Apk: true}
 	updTestRocky = Updates{Status: component.StatusList{Rows: []component.StatusRow{{Label: "Auto Updates", State: component.StatusConfigured, Detail: "dnf-automatic, security"}}},
 		Rows: []component.KeyValue{{Key: UpdatesDnfAutoKey, Value: "Installed"}, {Key: UpdatesInTimerKey, Value: "On", Note: "dnf-automatic-install.timer"},
-			{Key: UpdatesTypeKey, Value: "Security only", Note: "by automatic.conf"}, {Key: UpdatesByKey, Value: "hardn", Note: "record of 2026-11-03"}},
+			{Key: UpdatesTypeKey, Value: "Security only", Note: "by automatic.conf"}},
 		Item: UpdatesDisable, Dnf: true}
 	updTestRockyNone = Updates{Status: component.StatusList{Rows: []component.StatusRow{{Label: "Auto Updates", State: component.StatusNotConfigured, Detail: "no dnf-automatic"}}},
 		Rows: []component.KeyValue{{Key: UpdatesDnfAutoKey, Value: "Not installed", State: component.ValueBad}}, Dnf: true, Install: true}
@@ -49,9 +49,9 @@ func TestUpdatesHeights(t *testing.T) {
 		vm    SubMenu
 		lines int
 	}{
-		"debian13": {updTestDebian13.SubMenu(), 22}, "edited": {updTestEdited.SubMenu(), 22}, "pve9": {updTestPVE.SubMenu(), 22},
-		"alpine323": {updTestAlpine.SubMenu(), 17}, "not read": {updTestNotRead.SubMenu(), 18},
-		"by-hardn-rocky": {updTestRocky.SubMenu(), 19}, "rocky102": {updTestRockyNone.SubMenu(), 16},
+		"debian13": {updTestDebian13.SubMenu(), 18}, "edited": {updTestEdited.SubMenu(), 20}, "pve9": {updTestPVE.SubMenu(), 18},
+		"alpine323": {updTestAlpine.SubMenu(), 16}, "not read": {updTestNotRead.SubMenu(), 17},
+		"by-hardn-rocky": {updTestRocky.SubMenu(), 17}, "rocky102": {updTestRockyNone.SubMenu(), 15},
 	}
 	for name, d := range draws {
 		for _, rows := range []int{24, 40} {
@@ -72,28 +72,30 @@ func TestUpdatesHeights(t *testing.T) {
 	}
 }
 
-// TestUpdatesItem: the one item named by its result, Unavailable (P-22) on
-// Proxmox VE and where on but not by hardn, its description what is in the
-// way where it is offered (R1).
+// TestUpdatesItem: the one item named by its result, none (the zero item,
+// not shown) on Proxmox VE and where the system turned updates on, its
+// description what is in the way where it is offered (R1).
 func TestUpdatesItem(t *testing.T) {
 	for _, tt := range []struct {
 		name string
 		u    Updates
 		want string
 	}{
-		{"off", Updates{}, "1 Enable automatic updates: Daily, by unattended-upgrades"},
-		{"no package", Updates{Install: true}, "1 Enable automatic updates: Install unattended-upgrades"},
-		{"alpine", Updates{Apk: true}, "1 Enable automatic updates: Daily, by apk-cron"},
-		{"rocky", Updates{Dnf: true}, "1 Enable automatic updates: Daily security updates, by dnf-automatic"},
-		{"rocky, no package", updTestRockyNone, "1 Enable automatic updates: Install dnf-automatic"},
-		{"rocky, masked", Updates{Dnf: true, Blocked: "Install timer is masked"}, "1 Enable automatic updates: Install timer is masked"},
-		{"rocky, by hardn", updTestRocky, "1 Disable automatic updates: Undo hardn's changes"},
-		{"by hardn", Updates{Item: UpdatesDisable}, "1 Disable automatic updates: Undo hardn's changes"},
-		{"outside", updTestDebian13, "1 Disable automatic updates: Turned on outside hardn, unavailable"},
-		{"outside, blocked", Updates{Item: UpdatesOutside, Blocked: "Can't read"}, "1 Disable automatic updates: Turned on outside hardn, unavailable"},
-		{"pve9", updTestPVE, "1 Enable automatic updates: Not on Proxmox VE, unavailable"},
-		{"edited", updTestEdited, "1 Disable automatic updates: 52hardn-auto-upgrades changed"},
-		{"not read", updTestNotRead, "1 Enable automatic updates: Can't read apt's settings"},
+		{"off", Updates{}, "1 Enable updates: Daily, by unattended-upgrades"},
+		{"no package", Updates{Install: true}, "1 Enable updates: Install unattended-upgrades"},
+		{"alpine", Updates{Apk: true}, "1 Enable updates: Daily, by apk-cron"},
+		{"rocky", Updates{Dnf: true}, "1 Enable updates: Daily security updates, by dnf-automatic"},
+		{"rocky, no package", updTestRockyNone, "1 Enable updates: Install dnf-automatic"},
+		{"rocky, masked", Updates{Dnf: true, Blocked: "Install timer is masked"}, "1 Enable updates: Install timer is masked"},
+		{"rocky, by hardn", updTestRocky, "1 Disable updates: Daily security updates, by dnf-automatic"},
+		{"by hardn", Updates{Item: UpdatesDisable}, "1 Disable updates: Daily, by unattended-upgrades"},
+		{"by hardn, alpine", Updates{Item: UpdatesDisable, Apk: true}, "1 Disable updates: Daily, by apk-cron"},
+		{"by hardn, never an install", Updates{Item: UpdatesDisable, Install: true}, "1 Disable updates: Daily, by unattended-upgrades"},
+		{"outside", updTestDebian13, " : "},
+		{"outside, blocked", Updates{Item: UpdatesOutside, Blocked: "Can't read"}, " : "},
+		{"pve9", updTestPVE, " : "},
+		{"edited", updTestEdited, "1 Disable updates: 52hardn-auto-upgrades changed"},
+		{"not read", updTestNotRead, "1 Enable updates: Can't read apt's settings"},
 	} {
 		it := tt.u.MenuItem()
 		got := it.Key + " " + it.Label + ": " + it.Description
@@ -114,8 +116,8 @@ func TestUpdatesChange(t *testing.T) {
 		u                     Updates
 		title, question, item string
 	}{
-		{Updates{}, "Enable automatic updates", "Turn automatic updates on?", "Auto Updates On"},
-		{Updates{Item: UpdatesDisable}, "Disable automatic updates", "Turn automatic updates off?", "Auto Updates Off"},
+		{Updates{}, "Enable updates", "Turn automatic updates on?", "Auto Updates On"},
+		{Updates{Item: UpdatesDisable}, "Disable updates", "Turn automatic updates off?", "Auto Updates Off"},
 	} {
 		c := tt.u.Change(notes)
 		r := c.Review
