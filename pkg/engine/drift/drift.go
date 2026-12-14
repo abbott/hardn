@@ -34,6 +34,7 @@ const (
 	AutoUpdates    = "updates.auto"
 	SyslogServers  = "logs.servers"
 	TimeServers    = "time.servers"
+	Preload        = "system.preload"
 )
 
 // Spec is one fact hardn check reads: its id, the words a difference's line
@@ -73,6 +74,7 @@ var Specs = []Spec{
 	{AutoUpdates, "Auto updates", "", ""},
 	{SyslogServers, "Syslog servers", "Syslog server", ""},
 	{TimeServers, "NTP servers", "NTP server", ""},
+	{Preload, "Preloaded libraries", "Preloaded library", ""},
 }
 
 // Fact is one fact as read. A fact that could not be established has Known

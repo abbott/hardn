@@ -69,6 +69,8 @@ What Kernel Settings (main menu 4) writes to `/etc/sysctl.d/90-hardn.conf` diffe
 
 Auto Updates keeps the distribution's own origins: on Debian, security updates and point releases, which carry Debian's minor security fixes; on Ubuntu, security updates only.
 
+Where unattended-upgrades restarts the host after an update that needs it, Auto Updates shows when, in a Restarts row; hardn does not change it. To set it, put `Unattended-Upgrade::Automatic-Reboot "true";` and `Unattended-Upgrade::Automatic-Reboot-Time "02:00";` in a file under `/etc/apt/apt.conf.d/`.
+
 ## Alpine
 
 - On Alpine, `ufw` and `sudo` come from the community repository. On Alpine 3.22 and 3.23, the vendor supports only the main repository.

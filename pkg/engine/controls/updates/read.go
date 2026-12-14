@@ -44,7 +44,7 @@ type Reading struct {
 	Apk       bool // Alpine: apk-cron, not apt
 	Dnf       bool // Rocky Linux, AlmaLinux: dnf-automatic, not apt
 	// apt: each value and the file that sets it (aptconf.Read over the
-	// check's roots), or AptErr; the package; the timers; the origins'
+	// check's roots and unattended-upgrade's restarts), or AptErr; the package; the timers; the origins'
 	// entries, Allowed-Origins' and Origins-Pattern's, and whether one is
 	// allowed (the check's own reading), or OriginsErr; hardn's own file
 	// holding bytes hardn writes (Own); the package's files there while it
@@ -118,7 +118,7 @@ func (c Auto) read(ctx context.Context, sys host.System, f detect.Facts, cfg *co
 		r.Changed = changedFile(ctx, sys, r.Record, dnfauto.Conf)
 		r.PackageGone = r.Record != nil && installedBy(r.Record) && r.DnfUpdates.Package == detect.No
 	} else {
-		r.Apt, r.AptErr = aptconf.Read(ctx, sys, dumpArgs[1:]...)
+		r.Apt, r.AptErr = aptconf.Read(ctx, sys, readRoots...)
 		r.Package, r.PackageErr = detect.DpkgInstalled(ctx, sys, Package)
 		r.Upgrade = readTimer(ctx, sys, upgradeTimer, upgradeSvc)
 		r.Lists = readTimer(ctx, sys, listsTimer, listsSvc)
@@ -305,7 +305,8 @@ func (r Reading) stayOnWithout() string {
 // onNotes are Enable's review lines beyond the change: on Alpine the jobs
 // a stopped crond also starts (decision 6); on apt, the package's files
 // there before its install, which it keeps (R2); on Rocky Linux and
-// AlmaLinux, the restarts automatic.conf asks for, which hardn leaves.
+// AlmaLinux, the restarts automatic.conf asks for, and on Debian and
+// Ubuntu unattended-upgrade's, which hardn leaves.
 func (r Reading) onNotes() []Note {
 	var out []Note
 	switch {
@@ -319,12 +320,27 @@ func (r Reading) onNotes() []Note {
 			names = append(names, j.Name)
 		}
 		out = append(out, Note{Key: "Also starts", Value: strings.Join(names, ", ")})
-	case !r.Apk && r.Package == detect.No:
-		for _, p := range r.Present {
-			out = append(out, Note{Key: path.Base(p), Value: "Kept", Note: "there before hardn"})
+	case !r.Apk:
+		if r.Package == detect.No {
+			for _, p := range r.Present {
+				out = append(out, Note{Key: path.Base(p), Value: "Kept", Note: "there before hardn"})
+			}
+		}
+		if v := r.AptRestarts(); v != "" {
+			out = append(out, Note{Key: KeyRestarts, Value: v, Note: NoteByUnattended, Warn: true})
 		}
 	}
 	return out
+}
+
+// AptRestarts is AptRebootValue of apt's configuration on Debian and
+// Ubuntu: "" where it is not read, and on Proxmox VE, whose screen is read
+// only, as for no restarts.
+func (r Reading) AptRestarts() string {
+	if r.Apk || r.Dnf || r.PVE || r.AptErr != nil {
+		return ""
+	}
+	return AptRebootValue(r.Apt)
 }
 
 // RecordPath is the control's record under c.Records' state directory:

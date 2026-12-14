@@ -553,7 +553,7 @@ func writes(m *model, n int) []string {
 // the refusals' hosts.
 var hosts = []string{"debian13", "ubuntu2604", "alpine323", "debian-installer", "debian-off", "lists-stale", "timer-off", "by-hardn-debian",
 	"by-hardn-alpine", "edited", "crond-shared", "dormant-jobs", "config-files", "legacy-alpine", "pve9", "not-read",
-	"rocky102", "rocky-timers-off", "by-hardn-rocky", "rocky-all-updates", "rocky-masked", "rocky-plain-timer", "rocky-reboot"}
+	"rocky102", "rocky-timers-off", "by-hardn-rocky", "rocky-all-updates", "rocky-masked", "rocky-plain-timer", "rocky-reboot", "debian-restarts"}
 
 var variants = []string{"edited-alpine", "enable-off", "own-file", "masked", "missing", "no-origin", "extra-packages", "later-file", "no-record",
 	"corrupt-record", "purge-extra", "apk-del-extra"}
@@ -635,6 +635,10 @@ func newHost(t *testing.T, name string) *model {
 	case "rocky-reboot": // automatic.conf restarts the host where an update needs it
 		m := dnfHost(t, true)
 		m.file(dnfauto.Conf, strings.Replace(dnfConf, "reboot = never", "reboot = when-needed", 1))
+		return m
+	case "debian-restarts": // unattended-upgrade restarts the host at 02:00, which hardn leaves
+		m := aptHost(t, debian13(), autoOn).ran(morning)
+		m.file(confDir+"/60restart", "Unattended-Upgrade::Automatic-Reboot \"true\";\nUnattended-Upgrade::Automatic-Reboot-Time \"02:00\";\n")
 		return m
 	case "edited-alpine":
 		m := newHost(t, "by-hardn-alpine")
