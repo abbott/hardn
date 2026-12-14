@@ -55,6 +55,12 @@ $
 $
    -  root                 Oct 20 11:42 from 192.0.2.10$
 $
+  Tools --------------------------------------------------------$
+$
+   -  fail2ban             Not installed$
+   -  AIDE                 Not installed$
+   -  auditd               Not installed$
+$
 $
 
 === plain-80: width 80, height 24, profile notty, dark, glyphs ascii, plain
@@ -110,6 +116,12 @@ $
 $
    -  root                 Oct 20 11:42 from 192.0.2.10$
 $
+  Tools --------------------------------------------------------$
+$
+   -  fail2ban             Not installed$
+   -  AIDE                 Not installed$
+   -  auditd               Not installed$
+$
 $
 
 === truecolor-dark-ascii-80: width 80, height 24, profile truecolor, dark, glyphs ascii
@@ -164,5 +176,11 @@ $
   Last Login ---------------------------------------------------$
 $
    -  root                 Oct 20 11:42 from 192.0.2.10$
+$
+  Tools --------------------------------------------------------$
+$
+   -  fail2ban             Not installed$
+   -  AIDE                 Not installed$
+   -  auditd               Not installed$
 $
 $

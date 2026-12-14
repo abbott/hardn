@@ -457,6 +457,27 @@ linters:
               desc: the DNS unit makes no network calls; net/netip only parses (_internal/docs/engineering/safety/dns.md §2)
             - pkg: plugin
               desc: the DNS unit loads no code (_internal/docs/engineering/safety/dns.md §2)
+        # next/tools-report: System Details' Tools section reads fail2ban,
+        # AIDE and auditd only through host.System: their packages, their
+        # services, fail2ban-client status, auditctl -l, AIDE's files.
+        tools-through-host:
+          list-mode: lax
+          files:
+            - "${base-path}/pkg/host/tools/**"
+            - "!$test"
+          deny:
+            - pkg: os
+              desc: the tools reader reads and runs only through host.System
+            - pkg: io/ioutil
+              desc: the tools reader reads only through host.System
+            - pkg: golang.org/x/sys
+              desc: the tools reader makes no system calls of its own
+            - pkg: syscall
+              desc: the tools reader makes no system calls of its own
+            - pkg: net
+              desc: the tools reader makes no network calls
+            - pkg: plugin
+              desc: the tools reader loads no code
         # next/p3-engine: the plan/apply engine reaches the host only through
         # host.System, as the Phase 2 units do, and renders nothing: its
         # plans and results are data that pkg/ui's components render.

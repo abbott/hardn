@@ -91,7 +91,10 @@ func TestPortsSections(t *testing.T) {
 	if got := sectionTitles(SystemDetails{}.SubMenu()); !slices.Equal(got, seven) {
 		t.Errorf("System Details, no ports: %v", got)
 	}
-	if got := sectionTitles(SystemDetails{Ports: rows}.SubMenu()); !slices.Equal(got, slices.Insert(seven, 2, "Listening Ports")) {
+	if got := sectionTitles(SystemDetails{Ports: rows}.SubMenu()); !slices.Equal(got, slices.Insert(slices.Clone(seven), 2, "Listening Ports")) {
 		t.Errorf("System Details: %v", got)
+	}
+	if got := sectionTitles(SystemDetails{Tools: sdDebian.Tools}.SubMenu()); !slices.Equal(got, append(slices.Clone(seven), "Tools")) {
+		t.Errorf("System Details with tools: %v", got)
 	}
 }

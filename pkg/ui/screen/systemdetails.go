@@ -16,6 +16,7 @@ import "github.com/abbott/hardn/pkg/ui/component"
 // reads what they say.
 const (
 	sdTitle        = "System Details"
+	toolsSection   = "Tools"
 	sdRefresh      = "Refresh"
 	sdRefreshAbout = "Read the host again"
 )
@@ -30,10 +31,14 @@ type SystemDetails struct {
 	// Ports are the section Listening Ports' rows (Listeners.Rows), after
 	// Host and IPs; none, no section (_internal/docs/engineering/engine/screen-ports.md).
 	Ports []component.KeyValue
+	// Tools are the section Tools' rows, last: fail2ban, AIDE and auditd,
+	// read only, never installed or configured. None, no section, as a
+	// report filled by hand has none.
+	Tools []component.KeyValue
 }
 
-// sections are the report's seven sections, and Listening Ports after Host and
-// IPs where it has a row.
+// sections are the report's seven sections, Listening Ports after Host and
+// IPs where it has a row, and Tools last where it has one.
 func (d SystemDetails) sections() []Section {
 	var out []Section
 	for _, s := range []struct {
@@ -41,9 +46,9 @@ func (d SystemDetails) sections() []Section {
 		rows  []component.KeyValue
 	}{
 		{"OS and Kernel", d.OS}, {"Host and IPs", d.Host}, {listenersSection, d.Ports}, {"Users", d.Users}, {"CPU and Load", d.CPU},
-		{"Disk", d.Disk}, {"Memory", d.Memory}, {"Last Login", d.Logins},
+		{"Disk", d.Disk}, {"Memory", d.Memory}, {"Last Login", d.Logins}, {toolsSection, d.Tools},
 	} {
-		if s.title == listenersSection && len(s.rows) == 0 {
+		if (s.title == listenersSection || s.title == toolsSection) && len(s.rows) == 0 {
 			continue
 		}
 		out = append(out, Section{Header: component.SectionHeader{Title: s.title}, Rows: component.BulletList{Items: s.rows}})

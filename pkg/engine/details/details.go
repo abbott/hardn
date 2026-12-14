@@ -16,7 +16,11 @@
 //     dataset mounted there and its pool (`zpool list`, `zfs get`);
 //   - Memory: /proc/meminfo's MemTotal and MemAvailable;
 //   - Last Login: root and each listed user, in one `lslogins` call, wtmp
-//     read by hardn where it can be, with its blank guarded (logins.go).
+//     read by hardn where it can be, with its blank guarded (logins.go);
+//   - Tools, after Last Login: whether fail2ban, AIDE and auditd are
+//     installed and doing their work, as pkg/host/tools reads them: the
+//     package manager, the service manager, and as root alone
+//     `fail2ban-client status`, AIDE's database and `auditctl -l`.
 //
 // Each section keeps what it read when another fails, and a fact keeps its
 // section's others: what could not be read is in the section's Unread, by
@@ -35,6 +39,7 @@ import (
 	"github.com/abbott/hardn/pkg/host"
 	"github.com/abbott/hardn/pkg/host/detect"
 	"github.com/abbott/hardn/pkg/host/timesync"
+	"github.com/abbott/hardn/pkg/host/tools"
 )
 
 // Report is what Read read of the host, in P-17's order.
@@ -52,6 +57,10 @@ type Report struct {
 	// reads them (gallery-timesync.md, decision 10 (a)): drawn with OS and
 	// Kernel, its servers left to that screen.
 	Time timesync.Reading
+	// Tools are fail2ban, AIDE and auditd, drawn last. Each fact not
+	// established keeps its reason in the tool's own Err fields, as Time's
+	// do: the section has no Unread.
+	Tools tools.Reading
 }
 
 // Unread says what of a section could not be read: its source, a file or a
@@ -107,6 +116,7 @@ func read(ctx context.Context, sys host.System, f detect.Facts, b bounds) Report
 		Memory: readMemory(ctx, sys),
 		Logins: readLogins(ctx, sys, users.List, b),
 		Time:   timesync.Read(ctx, sys, f),
+		Tools:  tools.Read(ctx, sys, f, users.Root),
 	}
 }
 

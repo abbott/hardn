@@ -107,6 +107,23 @@
       "running": false,
       "clock": "not in sync",
       "syncedTo": null
+    },
+    "tools": {
+      "fail2ban": {
+        "installed": true,
+        "running": null,
+        "jails": null
+      },
+      "aide": {
+        "installed": null,
+        "database": null,
+        "scheduled": null
+      },
+      "auditd": {
+        "installed": true,
+        "running": true,
+        "rules": null
+      }
     }
   }
 }

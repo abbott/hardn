@@ -91,3 +91,9 @@ Generated 2026-10-20 12:30 UTC by hardn 0.4.0.
 | `root` | None recorded |  |
 | `alice` | 2026-10-20T11:42:05+00:00 | `192.0.2.10` |
 | `svc` | Not known |  |
+
+## Tools
+
+- fail2ban: Running, 1 jail: sshd
+- AIDE: Database present, scheduled
+- auditd: Running, 12 rules

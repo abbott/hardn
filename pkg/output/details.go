@@ -29,6 +29,7 @@ type Details struct {
 	Memory    *DetailMemory   `json:"memory"`
 	Logins    []DetailLogin   `json:"logins"`
 	Time      DetailTime      `json:"time"`
+	Tools     DetailTools     `json:"tools"`
 }
 
 // DetailTime is the host's time service and clock (gallery-timesync.md,
@@ -156,6 +157,7 @@ func detailsOf(r details.Report) (*Details, []Finding) {
 	}
 	d.CPU = detailCPU(r.CPU)
 	d.Time = detailTime(r.Time)
+	d.Tools = DetailToolsOf(r.Tools)
 	d.Disk = detailDisk(r.Disk)
 	if m := r.Memory; m.Total > 0 {
 		d.Memory = &DetailMemory{Total: m.Total}

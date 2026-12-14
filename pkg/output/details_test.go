@@ -15,6 +15,7 @@ import (
 	"github.com/abbott/hardn/pkg/host"
 	"github.com/abbott/hardn/pkg/host/detect"
 	"github.com/abbott/hardn/pkg/host/timesync"
+	"github.com/abbott/hardn/pkg/host/tools"
 	"github.com/abbott/hardn/pkg/output"
 )
 
@@ -43,12 +44,32 @@ func wholeReport() details.Report {
 		Disk:   details.Disk{Source: "/dev/vda1", Type: "ext4", Used: 4518241280, Total: 41442029568, Known: true},
 		Memory: details.Memory{Total: 4080218931, Available: 2791728742, AvailableKnown: true},
 		Time:   timesync.Reading{Service: timesync.Chrony, Running: detect.Yes, Clock: timesync.InSync, Synced: "2.ntp.ubuntu.com"},
+		Tools:  toolsWorking(),
 		Logins: details.Logins{State: details.LoginsRead, List: []details.Login{
 			{User: "root", State: details.LoginNone},
 			{User: "alice", State: details.LoginAt, When: "2026-10-20T11:42:05+00:00", TTY: "pts/0", From: "192.0.2.10", At: at},
 			{User: "svc"},
 		}},
 	}
+}
+
+// toolsWorking are fail2ban, AIDE and auditd each at work, read as root:
+// sshd's jail, AIDE's database there and its check scheduled, 12 rules.
+func toolsWorking() tools.Reading {
+	return tools.Reading{Root: detect.Yes,
+		Fail2ban: tools.Fail2ban{Installed: detect.Yes, Running: detect.Yes, Jails: []string{"sshd"}, JailsRead: true},
+		AIDE:     tools.AIDE{Installed: detect.Yes, Database: detect.Yes, DatabasePath: "/var/lib/aide/aide.db", Scheduled: detect.Yes},
+		Auditd:   tools.Auditd{Installed: detect.Yes, Running: detect.Yes, Rules: 12, RulesRead: true}}
+}
+
+// toolsNotRoot are fail2ban running, AIDE installed and scheduled, and
+// auditd not installed, as another user reads them: no jails, database or
+// rules.
+func toolsNotRoot() tools.Reading {
+	return tools.Reading{Root: detect.No,
+		Fail2ban: tools.Fail2ban{Installed: detect.Yes, Running: detect.Yes},
+		AIDE:     tools.AIDE{Installed: detect.Yes, Scheduled: detect.Yes},
+		Auditd:   tools.Auditd{Installed: detect.No}}
 }
 
 func detailsRun(r details.Report) output.Run {
@@ -70,6 +91,12 @@ func TestDetailsDocuments(t *testing.T) {
 			Disk:   details.Disk{Unread: []details.Unread{{Source: "/proc/self/mounts", Err: refused}, {Source: "df", Err: refused}}},
 			Memory: details.Memory{Unread: unread("/proc/meminfo")},
 			Time:   timesync.Reading{Service: timesync.Timesyncd, Running: detect.No, Clock: timesync.NotInSync},
+			// Each tool's state not established: whether fail2ban runs, whether
+			// AIDE is installed, auditd's rules (Not known, Not known, Running).
+			Tools: tools.Reading{Root: detect.Yes,
+				Fail2ban: tools.Fail2ban{Installed: detect.Yes, Err: refused},
+				AIDE:     tools.AIDE{Err: refused},
+				Auditd:   tools.Auditd{Installed: detect.Yes, Running: detect.Yes, RulesErr: refused}},
 			Logins: details.Logins{Unread: unread("lslogins")},
 		},
 	} {

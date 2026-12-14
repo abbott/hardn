@@ -277,7 +277,8 @@ func mdFindings(b *strings.Builder, d Document, titles map[string]string) {
 }
 
 // mdDetails is the System Details report's sections, the host block's rows
-// aside (mdHost): a section not read says so, as its finding does.
+// aside (mdHost): a section not read says so, as its finding does. Tools
+// is last, in the screen's words (ToolRows).
 func mdDetails(b *strings.Builder, d Details) {
 	b.WriteString("\n## Addresses\n\n")
 	switch {
@@ -359,13 +360,22 @@ func mdDetails(b *strings.Builder, d Details) {
 	default:
 		mdItem(b, "Used", FormatUsed(*m.Used, m.Total))
 	}
+	mdLogins(b, d.Logins)
+	b.WriteString("\n## Tools\n\n")
+	for _, row := range ToolRows(d.Tools) {
+		mdItem(b, row.Key, mdText(row.Value))
+	}
+}
+
+// mdLogins is the Last login section: each account's newest login.
+func mdLogins(b *strings.Builder, logins []DetailLogin) {
 	b.WriteString("\n## Last login\n\n")
-	if d.Logins == nil {
+	if logins == nil {
 		b.WriteString(mdNotRead + "\n")
 		return
 	}
 	mdTable(b, "User", "When", "From")
-	for _, l := range d.Logins {
+	for _, l := range logins {
 		when, from := mdNoLogin, ""
 		switch {
 		case l.Unknown:
