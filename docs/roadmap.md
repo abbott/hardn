@@ -22,9 +22,3 @@ Features hardn plans for the next year, to the end of 2027. None has a release o
 ## Backup
 
 - **Restore a backup run.** Backup (7) lists past runs and their files, and only reads. A rollback already puts back the files of the change it undoes. Restoring a run you choose would go through the same steps as any change: shown first, asked, and confirm-or-revert where it restores SSH or firewall files.
-
-## Checks
-
-Off by default: a request only where you turn it on in hardn.yml.
-
-- **Check for new applicable CVEs.** hardn knows one CVE today: Alpine's sshd password bypass (CVE-2026-123158). It reads openssh-server's installed version against each Alpine branch's first fixed release, warns on the main menu, raises the risk level to Critical, and offers Upgrade openssh. This check would read every installed package (apk, dpkg, rpm) against vulnerability data and list the CVEs an available update fixes, with the update that fixes them. OSV.dev's format covers Debian, Ubuntu, Alpine, Rocky Linux, AlmaLinux and Red Hat, keyed by source package, so installed packages would be mapped to their source first. Proxmox VE's own packages and Arch aren't covered there.

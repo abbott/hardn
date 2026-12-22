@@ -52,6 +52,6 @@ hardn.sh counts its visits with [Umami](https://umami.is), open source analytics
 
 ## Local-only processing
 
-hardn is a program you run. Reading a host, planning a change and applying it all happen on that host. The release check is opt-in and apart from that work: it uses nothing hardn read from the host. The project doesn't host hardn, can't reach the hosts it runs on, and processes no data on anyone's behalf. Whoever runs a host stays responsible for its data, under the laws that apply to them.
+hardn is a program you run. Reading a host, planning a change and applying it all happen on that host. The release check and the CVE check are opt-in and apart from that work. The release check uses nothing hardn read from the host; the CVE check sends only the host's release, to fetch that release's data, and compares it with the packages on the host. The project doesn't host hardn, can't reach the hosts it runs on, and processes no data on anyone's behalf. Whoever runs a host stays responsible for its data, under the laws that apply to them.
 
 hardn comes with no warranty: see sections 15 and 16 of the [LICENSE](../LICENSE).
