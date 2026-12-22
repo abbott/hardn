@@ -92,6 +92,9 @@ var (
 	ErrOldConnection  = errors.New("this SSH connection was open before the change was applied")
 	ErrLocalConn      = errors.New("this SSH connection comes from the host itself")
 	ErrSessionUnknown = errors.New("this session's SSH connection is not established")
+	// ErrNoLogin: nobody is logged in to this run (Session.NoLogin), so
+	// nobody can confirm a change that could lock them out.
+	ErrNoLogin        = errors.New("nobody is logged in to confirm the change")
 	ErrWrongListener  = errors.New("this connection did not reach a listener the change added")
 	ErrApplied        = errors.New("the change is applied already")
 	ErrNoTimer        = errors.New("no revert timer for this init system")

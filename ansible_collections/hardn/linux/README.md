@@ -49,7 +49,7 @@ Each control is one call: `hardn <flag> --dry-run=false --yes --output json`. No
 
 - **`dns`**: "no report from hardn (exit 2): DNS support is off." hardn refuses `-g` and changes nothing.
 - **A change that could lock you out** (`PLAN_REFUSED`): "lockout risk: run it on a terminal". Turning root login off, enabling the firewall, and Run All's SSH and firewall rows stay manual: set those up at a terminal first.
-- **A Run All row skipped**: failed, the rows named, never ok.
+- **A Run All row skipped**, or left to the next run: failed, the rows named, never ok.
 - **A change waiting for `hardn confirm`**, a rollback, or a plan that moved: failed. Run it again once it is resolved.
 - **A report of another `schemaVersion`**: failed, never guessed.
 

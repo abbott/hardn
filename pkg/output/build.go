@@ -71,19 +71,24 @@ type Run struct {
 	// (_internal/docs/engineering/engine/design-check.md, decision 2). It changes nothing in the
 	// document.
 	Baseline bool
-	// Skipped are the controls the run left out, each refused alone before
-	// the plan (hardn -r's rows skipped): each is one of the document's
-	// errors, after the run's own, and changes nothing else, neither the
-	// outcome nor the exit status, which are the plan's, nor the report for
-	// a person (Human, AfterFlow), as cmd/hardn says each on stderr.
+	// Skipped are the controls the run left out, hardn -r's rows alone:
+	// each refused before the plan, or left to the next run (ErrRunAgain).
+	// Each is one of the document's errors, after the run's own. A run that
+	// would be applied or have nothing to do is OutcomeIncomplete with one,
+	// exit status 3, and its report for a person ends by naming them
+	// (Human, AfterFlow); cmd/hardn says each, with why, on stderr.
 	Skipped []Skipped
 }
 
-// Skipped is a control a run left out: its id, and the refusal.
+// Skipped is a control a run left out: its id, its row's title, and why.
 type Skipped struct {
 	Control string
+	Title   string
 	Err     error
 }
+
+// ErrRunAgain is why hardn -r left a row out that its next run can do.
+var ErrRunAgain = errors.New("left to the next run")
 
 // facts are r's host facts.
 func (r Run) facts() detect.Facts {

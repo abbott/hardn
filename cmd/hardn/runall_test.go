@@ -2,7 +2,9 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
+	"fmt"
 	"reflect"
 	"slices"
 	"strings"
@@ -504,7 +506,8 @@ func TestRunAllFlagVersion(t *testing.T) {
 
 // TestRunAllFlagWaiting: -r says on stderr each row left to the next Run
 // All, with its words (the maintainer, 2026-11-28): on a new host run as
-// root the list waits for the user, and nothing else said so.
+// root the list waits for the user, and nothing else said so. The run is
+// incomplete, 3, and ends by saying to run it again (2026-12-22).
 func TestRunAllFlagWaiting(t *testing.T) {
 	h, cfg := newRunAllHost(t, "debian13", "")
 	was := runAllRead
@@ -515,11 +518,50 @@ func TestRunAllFlagWaiting(t *testing.T) {
 		return r, err
 	}
 	r, s := runD(t, h, cfg, nil, nil, nil, "-r")
-	if r.ended {
-		t.Fatalf("ended with %d; stdout:\n%s\nstderr:\n%s", r.code, s.out.String(), r.stderr)
+	if r.code != output.ExitChanges {
+		t.Fatalf("ended with %d, want 3; stdout:\n%s\nstderr:\n%s", r.code, s.out.String(), r.stderr)
 	}
 	if want := "Allowed Users: After the user: run Run All again\n"; !strings.Contains(r.stderr, want) {
 		t.Errorf("stderr lacks %q:\n%s", want, r.stderr)
+	}
+	if want := "Not applied: Allowed Users. Run `sudo hardn -r` again."; !strings.Contains(flat(strings.ReplaceAll(s.out.String(), "\n# ", " ")), want) {
+		t.Errorf("the report lacks %q:\n%s", want, s.out.String())
+	}
+}
+
+// TestRunAllFlagNoLogin: with nobody logged in, as at a first boot or from
+// cron, -r skips what someone has to confirm, saying so, and ends
+// incomplete, 3, with what to do; the document has the outcome and each
+// row's NO_LOGIN (the maintainer, 2026-12-22: "Approve as drafted").
+func TestRunAllFlagNoLogin(t *testing.T) {
+	const yml = "permitRootLogin: \"no\"\nsshAllowedUsers: [george]\n"
+	nobody := func(h *sshTestHost) func(*dnsSeams) {
+		h.AddFile(fmt.Sprintf("/proc/%d/environ", dnsTestPID), nil, 0o400, 0, 0)
+		h.AddFile(fmt.Sprintf("/proc/%d/stat", dnsTestPID), []byte(fmt.Sprintf("%d (hardn) S 1 1 1 0 -1 4194304 0 0 0 0 0 0 0 0 20 0 1 0 4242 0 0\n", dnsTestPID)), 0o444, 0, 0)
+		return func(*dnsSeams) { revertGetenv = func(string) string { return "" } }
+	}
+	h, cfg := newRunAllHost(t, "debian13", yml)
+	r, s := runD(t, h, cfg, nil, nil, nobody(h), "-r", "--yes")
+	if r.code != output.ExitChanges || h.armed() || len(h.sshdWrites()) > 0 {
+		t.Fatalf("ended with %d, want 3; armed %t, wrote %q; stdout:\n%s\nstderr:\n%s", r.code, h.armed(), h.sshdWrites(), s.out.String(), r.stderr)
+	}
+	for _, row := range []string{"SSH Login", "Allowed Users"} {
+		if want := row + " skipped: nobody is logged in to confirm it.\n"; strings.Count(r.stderr, want) != 1 {
+			t.Errorf("stderr lacks %q:\n%s", want, r.stderr)
+		}
+	}
+	if want := "Not applied: SSH Login, Allowed Users. Log in, then run `sudo hardn -r`."; !strings.Contains(flat(strings.ReplaceAll(s.out.String(), "\n# ", " ")), want) {
+		t.Errorf("the report lacks %q:\n%s", want, s.out.String())
+	}
+
+	h, cfg = newRunAllHost(t, "debian13", yml)
+	r, s = runD(t, h, cfg, nil, nil, nobody(h), "-r", "--yes", "--output", "json")
+	var d output.Document
+	if err := json.Unmarshal(s.out.Bytes(), &d); err != nil {
+		t.Fatalf("%v:\n%s", err, s.out.String())
+	}
+	if r.code != output.ExitChanges || d.Result.Outcome != output.OutcomeIncomplete || d.Result.ExitCode != output.ExitChanges || len(d.Errors) != 2 || d.Errors[0].Code != "NO_LOGIN" || d.Errors[1].Code != "NO_LOGIN" {
+		t.Errorf("ended with %d; result %+v, errors %+v", r.code, d.Result, d.Errors)
 	}
 }
 

@@ -5,7 +5,10 @@
 ## Added
 
 - **Restore a backup run.** Each run in Backup (7) now has Restore files, which puts its files back as they were before that change. You see each difference first, then confirm, and a restore can be undone. See [Restoring a run](../backup.md#restoring-a-run).
+- **Harden a new server as it first boots.** A cloud-init file installs hardn and applies your `hardn.yml`, with nobody logged in. SSH and firewall changes wait until you log in. See [First boot](../first-boot.md).
 
 ## Changed
 
 - **Listening ports show the service behind them.** System Details has a row for each service, with its ports and where they listen, and says when it isn't set to start at boot, or runs under no service. Firewall names every service on a port, where it named one program. Cockpit on Rocky, listed as "systemd" before, is now "cockpit.socket". See [Listening ports](../system-details.md#listening-ports).
+- **`hardn -r` exits 3 when it refused a change and did the rest**, or left one to its next run, and ends by naming them. It exited 0, so a script or cron read success. A run waiting for `hardn confirm` still exits 0. In the JSON, `result.outcome` is then `incomplete`; `schemaVersion` stays 1.
+- **With nobody logged in**, such as from cron, `hardn -r` says so for each SSH and firewall change it skips. It said it couldn't tell how you logged in.

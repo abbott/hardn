@@ -50,12 +50,15 @@ To ask for the hostname, hardn needs stdin and stdout both on a terminal: with t
 
 Where `--yes` is needed and not given, hardn shows the plan, changes nothing, and exits 2. A plan with nothing to change exits 0.
 
+**With nobody logged in** (cron, a service, a [first boot](first-boot.md)), `-r` skips the SSH and firewall changes you would have to confirm. It applies the rest, names what it skipped, and exits 3. Log in and run `sudo hardn -r` for those.
+
 ```sh
 sudo hardn -n -r                # show Run All's plan
 sudo hardn -c                   # create hardn.yml's users
 sudo hardn -u george -c         # create george alone, with the keys users lists for him
 sudo hardn -c -d                # create the users, then turn root login off
 sudo hardn -c --yes             # from cron: create the users
+sudo hardn -r --yes             # from cron: Run All, without what you'd have to confirm
 sudo hardn system-details --output json > web-01.json
 sudo hardn system-details --output markdown > web-01.md
 ```
@@ -208,7 +211,7 @@ ssh web-01 sudo hardn status --output json > web-01.json
 | `0` | Done: nothing to change, or every change applied (including one waiting for `hardn confirm`) |
 | `1` | An error or a refusal (also: not root, a hardn.yml that doesn't load, `-c` with no user named or listed). Anything the failed change applied is rolled back; if that rollback can't finish, hardn says how to finish it. Changes the other flags in the same command applied stay, and the flags after a refused one still run: in `hardn -c -d`, a refused `-d` leaves the user `-c` created |
 | `2` | A usage error (bad flags, or a bad `confirmTimeout` in hardn.yml), or changes that need `--yes` off a terminal |
-| `3` | A plan has changes to make (dry run), or you declined them |
+| `3` | A plan has changes to make (dry run), you declined them, or `hardn -r` did the rest but refused a change, or left one to its next run: it ends by naming them |
 | `130` | Interrupted: Ctrl-C, SIGTERM or a hangup. An apply that was running is rolled back first |
 
 ### JSON

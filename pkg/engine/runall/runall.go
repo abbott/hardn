@@ -917,6 +917,10 @@ func (r Reading) alone(ctx context.Context, in Input, a Ask, rw *Row) {
 		refused(rw, err)
 	case len(p.Changes) == 0:
 		rw.Kind, rw.Words = AsAsked, WordsAsked
+	case p.Risk == engine.RiskLockout && in.Session.NoLogin():
+		// Nobody to confirm it, and off a terminal it would refuse every
+		// other row's change with it.
+		refused(rw, steps.NoLogin(in.Session))
 	default:
 		rw.Kind, rw.Words, rw.Control = Planned, a.Words, a.Control
 	}

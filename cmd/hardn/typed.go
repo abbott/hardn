@@ -135,7 +135,7 @@ func runTyped(c *config.Config, controls []engine.Control, q typedConfirm, skipp
 	}
 	out, err := f.Run(ctx, p)
 	run := withBaseline(ctx, sys, fe.Run(out, err))
-	run.Skipped = skipped // the audit record's (runFlag)
+	run.Skipped = skipped // -r's rows left out (runFlag)
 	if errors.Is(err, prompt.ErrInterrupted) {
 		audit(sys, c, run)
 		typedReraise()

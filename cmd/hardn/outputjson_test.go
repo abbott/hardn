@@ -218,8 +218,8 @@ func TestOutputJSON(t *testing.T) {
 			outcome: output.OutcomeFailed, risk: "", codes: []string{"FIREWALL_EL_READ_ONLY"}},
 		{name: "-w on Rocky Linux, on a terminal", golden: "w-el", run: w("rocky", onTTY, "--yes", "-w", "--output", "json"), code: 1,
 			outcome: output.OutcomeFailed, risk: "", codes: []string{"FIREWALL_EL_READ_ONLY"}},
-		{name: "-r, a row skipped, applied", golden: "r-skipped-applied", run: r(runAllSkipYML, nil, "--yes", "-r", "--output", "json"),
-			outcome: output.OutcomeApplied, risk: "plain", codes: []string{"UFW_NOT_INSTALLED"}, skipped: "firewall.incoming"},
+		{name: "-r, a row skipped, applied", golden: "r-skipped-applied", run: r(runAllSkipYML, nil, "--yes", "-r", "--output", "json"), code: 3,
+			outcome: output.OutcomeIncomplete, risk: "plain", codes: []string{"UFW_NOT_INSTALLED"}, skipped: "firewall.incoming"},
 		{name: "-r, a plain plan on a terminal, --yes", golden: "r-plain-applied-terminal", run: r(runAllDNSYML, onTTY, "--yes", "-r", "--output", "json"),
 			outcome: output.OutcomeApplied, risk: "plain"},
 		{name: "-r, a plain plan on a terminal, without --yes", golden: "r-plain-no-yes-terminal", run: r(runAllDNSYML, onTTY, "-r", "--output", "json"), code: 2,
@@ -266,7 +266,7 @@ func TestOutputJSON(t *testing.T) {
 			if (doc.Result.Rollback != nil) != tc.rollback {
 				t.Errorf("result.rollback %+v, want set %t", doc.Result.Rollback, tc.rollback)
 			}
-			ran := tc.ran || !tc.plan && (tc.outcome == output.OutcomeApplied || tc.outcome == output.OutcomeNothingToDo && tc.code == 0)
+			ran := tc.ran || !tc.plan && (tc.outcome == output.OutcomeApplied || tc.outcome == output.OutcomeIncomplete || tc.outcome == output.OutcomeNothingToDo && tc.code == 0)
 			if s.applies != map[bool]int{true: 1}[ran] {
 				t.Errorf("%d applies", s.applies)
 			}

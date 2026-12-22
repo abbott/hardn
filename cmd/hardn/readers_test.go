@@ -17,6 +17,7 @@ import (
 	"github.com/abbott/hardn/pkg/host"
 	"github.com/abbott/hardn/pkg/host/detect"
 	"github.com/abbott/hardn/pkg/host/hostfake"
+	"github.com/abbott/hardn/pkg/output"
 	"github.com/abbott/hardn/pkg/screens/mainmenu"
 	"github.com/abbott/hardn/pkg/ui/nav"
 	"github.com/abbott/hardn/pkg/ui/prompt"
@@ -293,8 +294,8 @@ func TestUfwPolicyWarning(t *testing.T) {
 			if got := strings.Contains(r.stderr, outgoing); got != tc.outWarned {
 				t.Errorf("outgoing warned %v, want %v; stderr:\n%s", got, tc.outWarned, r.stderr)
 			}
-			if r.ended {
-				t.Errorf("-r did not run on the file:\n%s\nstderr:\n%s", r.stdout, r.stderr)
+			if r.code != output.ExitChanges { // the host has no accounts or sshd: rows skipped
+				t.Errorf("-r did not run on the file: %d, want 3:\n%s\nstderr:\n%s", r.code, r.stdout, r.stderr)
 			}
 		})
 	}
@@ -337,8 +338,8 @@ func TestSudoNoPasswordWarning(t *testing.T) {
 			if n := strings.Count(flat, words); n != map[bool]int{true: 1}[tc.warned] {
 				t.Errorf("warned %d times, want warned %v; stderr:\n%s", n, tc.warned, r.stderr)
 			}
-			if r.ended {
-				t.Errorf("-r did not run on the file:\n%s\nstderr:\n%s", r.stdout, r.stderr)
+			if r.code != output.ExitChanges { // the host has no accounts or sshd: rows skipped
+				t.Errorf("-r did not run on the file: %d, want 3:\n%s\nstderr:\n%s", r.code, r.stdout, r.stderr)
 			}
 		})
 	}
@@ -461,7 +462,8 @@ func TestUnusedKeysWarning(t *testing.T) {
 		}
 	}, "-r")
 	flat := strings.ReplaceAll(r.stderr, "\n# ", " ")
-	if r.ended || strings.Count(flat, words("enableLynis")) != 1 || strings.Contains(r.stdout, "isn't used") {
+	// 3: the host has no accounts or sshd, so rows are skipped
+	if r.code != output.ExitChanges || strings.Count(flat, words("enableLynis")) != 1 || strings.Contains(r.stdout, "isn't used") {
 		t.Errorf("ended %v with %d; stderr:\n%s\nstdout:\n%s", r.ended, r.code, r.stderr, r.stdout)
 	}
 }

@@ -181,6 +181,19 @@ func (r *Refusal) Error() string {
 // Unwrap returns the primitive's refusal.
 func (r *Refusal) Unwrap() error { return r.Err }
 
+// CodeNoLogin is NoLogin's code.
+const CodeNoLogin = "NO_LOGIN"
+
+// NoLogin refuses a change that someone logged in has to confirm where
+// nobody is (revert.Session.NoLogin), as at a first boot, from a service or
+// from cron; nil for any other session.
+func NoLogin(s revert.Session) error {
+	if !s.NoLogin() {
+		return nil
+	}
+	return &Refusal{Code: CodeNoLogin, Why: "nobody is logged in to confirm it", Err: revert.ErrNoLogin}
+}
+
 // refusalErrs are each code's sentinel.
 var refusalErrs = map[string]error{CodeListenConfNotInEffect: ErrListenConfNotInEffect, CodeNoRunDir: ErrNoRunDir, CodeNoHostKeys: ErrNoHostKeys}
 
@@ -422,10 +435,14 @@ func (st sshState) socketDropIns(ctx context.Context, sys host.System) (reload.S
 // applying session is connected to (reload.CheckInEffect): the reload would
 // drop what is bound and not configured, and the rollback, which restores
 // configuration, would not bring it back. A remote session whose connection
-// is not established fails it, closed; a console session has no port.
+// is not established fails it, closed (NoLogin where nobody is logged in);
+// a console session has no port.
 func (st sshState) inEffect(ctx context.Context, sys host.System, configured []sshd.Listener) error {
 	var server netip.AddrPort
 	if s := st.in.Session; s.Remote {
+		if err := NoLogin(s); err != nil {
+			return err
+		}
 		c, err := revert.ParseConn(s.Conn)
 		if err != nil {
 			return fmt.Errorf("the port this session is connected to is not established (%v), so the change cannot be shown to keep it: %w", err, reload.ErrNotInEffect)

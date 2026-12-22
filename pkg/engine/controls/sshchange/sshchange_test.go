@@ -504,6 +504,11 @@ func TestRefusals(t *testing.T) {
 			return v
 		}, disallow, "SSH_SESSION_NOT_LOGGED", sshchange.ErrNoSession,
 			"hardn can't tell how you logged in: sshd's log has no line for this connection. Nothing that closes a way in can change.", false},
+		{"nobody logged in, as at a first boot", func(t *testing.T) *vm {
+			v := debianVM(t)
+			v.session = revert.Session{Remote: true, Source: revert.SourceNoLogin}
+			return v
+		}, disallow, "NO_LOGIN", revert.ErrNoLogin, "nobody is logged in to confirm it.", false},
 		{"a Match block lets root in", func(t *testing.T) *vm {
 			return debianVM(t).file(sshd.DropInDir+"/20-site.conf", "Match Address 192.0.2.0/24\n    PermitRootLogin yes\n    PasswordAuthentication yes\n")
 		}, disallow, "SSH_MATCH_LETS_MORE", sshchange.ErrMatchMore,

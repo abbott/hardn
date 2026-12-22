@@ -248,7 +248,7 @@
         argv: [[-g, --dry-run=false, --yes, --output, json]]
         results:
           dns: {rc: 2, outcome: usage-error, id: <id>, risk: plain, codes: [CONFIRMATION_REQUIRED], changes: [dns.nameservers/set]}
-      # run_all, rows skipped: 0 or 1 with errors[] naming them -> failed, the rows named
+      # run_all, rows skipped: 3, 1 or an older hardn's 0, with errors[] naming them -> failed, the rows named
       - name: run_all, a row skipped, the rest applied
         scenario: r-skipped-applied
         controls: [run_all]
@@ -256,7 +256,15 @@
         msg: "rows skipped: firewall.incoming; the rest: applied"
         argv: [[-r, --dry-run=false, --yes, --output, json]]
         results:
-          run_all: {rc: 0, outcome: applied, id: <id>, risk: plain, codes: [UFW_NOT_INSTALLED], changes: [dns.nameservers/set]}
+          run_all: {rc: 3, outcome: incomplete, id: <id>, risk: plain, codes: [UFW_NOT_INSTALLED], changes: [dns.nameservers/set]}
+      - name: run_all, a row skipped, nothing else to do
+        scenario: hand-r-incomplete-nothing-to-do
+        controls: [run_all]
+        state: failed
+        msg: "rows skipped: ssh.login; the rest: nothing to do"
+        argv: [[-r, --dry-run=false, --yes, --output, json]]
+        results:
+          run_all: {rc: 3, outcome: incomplete, id: <id>, risk: plain, codes: [NO_LOGIN], changes: []}
       - name: run_all, a row skipped, lockout risk
         scenario: r-skipped-lockout-refused
         controls: [run_all]

@@ -268,6 +268,7 @@ var errorCodes = []Entry{
 
 	// This package's: the non-interactive policy, and usage errors.
 	is("CONFIRMATION_REQUIRED", ErrConfirmationRequired).exit(ExitUsage),
+	is("RUN_AGAIN", ErrRunAgain).what("a hardn -r row left to the next run, as it waits for what this one changed: run hardn -r again"),
 	is("USAGE", ErrUsage).exit(ExitUsage).what("a usage error: bad flags or configuration"),
 	is("AUDIT_DIR_UNSAFE", ErrAuditDir),
 
@@ -311,6 +312,7 @@ var errorCodes = []Entry{
 	is("CONFIRM_SAME_SESSION", revert.ErrSameSession),
 	is("CONFIRM_OLD_CONNECTION", revert.ErrOldConnection),
 	is("CONFIRM_LOCAL_CONNECTION", revert.ErrLocalConn),
+	is(steps.CodeNoLogin, revert.ErrNoLogin).what("nobody is logged in to confirm a change that could lock you out, as at a first boot, from a service or from cron"),
 	is("SESSION_UNKNOWN", revert.ErrSessionUnknown),
 	is("CONFIRM_WRONG_LISTENER", revert.ErrWrongListener),
 	is("CHANGE_APPLIED_ALREADY", revert.ErrApplied),

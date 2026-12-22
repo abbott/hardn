@@ -105,6 +105,10 @@ func TestListenRefusals(t *testing.T) {
 			return v
 		}, listen(here), "SSH_LISTEN_SESSION_UNREAD", []error{sshchange.ErrListenSessionUnread, steps.ErrListenSession},
 			"hardn can't tell which address you are logged in through. Run hardn from a console."},
+		{"nobody logged in, as at a first boot", func(v *vm) *vm {
+			v.session = revert.Session{Remote: true, Source: revert.SourceNoLogin}
+			return v
+		}, listen(here), "NO_LOGIN", []error{revert.ErrNoLogin}, "nobody is logged in to confirm it."},
 		{"under tmux: an SSH_CONNECTION through the address asked, with no sshd ancestor", func(v *vm) *vm {
 			v.session = revert.Session{Remote: true, Conn: applyConn, Source: "/proc/4990/environ"}
 			return v

@@ -331,8 +331,12 @@ func onHost(ctx context.Context, sys host.System, to []netip.Addr) error {
 }
 
 // listenSession is steps.ListenSession in the decided words: the address
-// the session came in through not in the list, named, or not read.
+// the session came in through not in the list, named, or not read; nobody
+// logged in (steps.NoLogin) before either.
 func (r Reading) listenSession(to []netip.Addr) error {
+	if err := steps.NoLogin(r.Session); err != nil {
+		return err
+	}
 	err := steps.ListenSession(r.Session, to)
 	var sa *steps.SessionAddr
 	switch {

@@ -324,6 +324,30 @@ func TestEnableNotInEffect(t *testing.T) {
 	}
 }
 
+// TestEnableNoLogin: with nobody logged in, as at a first boot, the firewall
+// is not turned on: nobody could confirm that SSH still gets in.
+func TestEnableNoLogin(t *testing.T) {
+	l := liveOn(t, site{plat: debian13(), ufw: fw{}})
+	_, p := planOn(t, l, firewall.ActionEnable, revert.Session{Remote: true, Source: revert.SourceNoLogin}, nil)
+	refused(t, p, "nobody is logged in to confirm it.", revert.ErrNoLogin)
+	changedNothing(t, l)
+	if got := output.CodeOf(p.Items[0].Err); got != steps.CodeNoLogin {
+		t.Errorf("code %s", got)
+	}
+}
+
+// TestEnableAsAsked: a firewall already as asked has nothing to change, so
+// there is nothing to refuse whoever asks: nobody logged in, or a session
+// whose connection was not read.
+func TestEnableAsAsked(t *testing.T) {
+	for _, session := range []revert.Session{remote22, {Remote: true, Source: revert.SourceNoLogin}, {Remote: true, Source: "SSH_TTY"}} {
+		l := liveOn(t, site{plat: debian13(), ufw: allow22})
+		if _, p := planOn(t, l, firewall.ActionEnable, session, nil); p.Err() != nil || !p.Empty() {
+			t.Errorf("%s: %d changes, %v; want none", session.Source, len(p.Changes), p.Err())
+		}
+	}
+}
+
 // TestEnableSessionNotRead: a remote session whose connection was not read, the
 // form revert.ReadSession returns under tmux, fails closed: its port cannot be
 // kept, even with a socket on 22 as its only clue.

@@ -130,6 +130,10 @@ sudo cp build/hardn /usr/local/bin/hardn
 
 `make install` builds, then installs `build/hardn` as `$(DESTDIR)$(PREFIX)/bin/hardn`: `/usr/local/bin/hardn` by default. `PREFIX=/usr` installs to `/usr/bin`, and `DESTDIR` stages the install under another directory, as a package build does. On an SELinux host keep it in a `bin` directory: the revert timer runs only a binary labeled `bin_t`.
 
+## On a First Boot
+
+A new server can install hardn and apply `hardn.yml` as it first boots, with cloud-init: [first-boot.md](first-boot.md).
+
 ## Ansible Collection
 
 The `hardn.linux` collection runs hardn on each host from Ansible ([its README](../ansible_collections/hardn/linux/README.md)). hardn must already be installed on each host. Releases ship it from v0.12.0. Download `hardn-ansible.tar.gz` and `SHA256SUMS` from a release, where `<x.y.z>` is its version, check both the SHA-256 and the attestation ([verify.md](verify.md#the-ansible-collection)), and only then install it:

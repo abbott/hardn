@@ -103,6 +103,8 @@ const maxAncestors = 64
 //   - Anything else (run0, systemd-run --pty, a tmux or screen server that
 //     init adopted) is not established: Remote, with an error wrapping
 //     ErrSessionUnknown, so the local-console exception never applies.
+//     Where hardn has no controlling terminal either, nobody is logged in
+//     (Session.NoLogin): the error wraps ErrNoLogin too.
 //
 // When the walk cannot finish, it returns what it found, Remote, with an
 // error wrapping ErrSessionUnknown: callers keep that session, which no
@@ -119,6 +121,7 @@ func ReadSession(ctx context.Context, sys host.System, env func(string) string, 
 		return s, fmt.Errorf("revert: session: %w: %w", ErrSessionUnknown, err)
 	}
 	login, top, topDir := "", procStat{}, ""
+	tty := 0 // hardn's own terminal
 	for hops := 0; pid > 1; hops++ {
 		if hops == maxAncestors {
 			return unknown(fmt.Errorf("more than %d ancestors", maxAncestors))
@@ -127,6 +130,9 @@ func ReadSession(ctx context.Context, sys host.System, env func(string) string, 
 		st, err := readStat(ctx, sys, dir)
 		if err != nil {
 			return unknown(err)
+		}
+		if hops == 0 {
+			tty = st.tty
 		}
 		if s.Conn == "" {
 			environ, err := sys.ReadFile(ctx, dir+"/environ")
@@ -164,9 +170,21 @@ func ReadSession(ctx context.Context, sys host.System, env func(string) string, 
 	case topDir != "" && consoleTTY(top.tty):
 		return Session{Source: fmt.Sprintf("a console (%s has terminal %d:%d)", topDir, ttyMajor(top.tty), ttyMinor(top.tty))}, nil
 	}
+	if tty == 0 && topDir != "" {
+		s = Session{Remote: true, Source: SourceNoLogin}
+		return s, fmt.Errorf("revert: session: %w: %w", ErrSessionUnknown, ErrNoLogin)
+	}
 	s = Session{Remote: true, Source: "no SSH connection, sshd or console login among the ancestors (run0, systemd-run, tmux or screen?)"}
 	return s, fmt.Errorf("revert: session: %w: not over SSH, and not a console", ErrSessionUnknown)
 }
+
+// SourceNoLogin is the Source of a run nobody is logged in to.
+const SourceNoLogin = "no login: no SSH connection, sshd or console login among the ancestors, and no terminal (cloud-init, a service or cron)"
+
+// NoLogin reports whether nobody is logged in to this run, as ReadSession
+// established it: cloud-init on a first boot, a service, cron. False where
+// that is not known, as under tmux or screen, which give hardn a terminal.
+func (s Session) NoLogin() bool { return s.Source == SourceNoLogin }
 
 func firstSet(env func(string) string, keys ...string) string {
 	for _, k := range keys {
