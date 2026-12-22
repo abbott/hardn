@@ -234,6 +234,12 @@ func badServers(err error) error {
 	return steps.Refuse(codeBadServers, ErrBadServers, err, "hardn.yml's ntpServers is not valid", tryAgain)
 }
 
+// outside is the refusal of a file at name, where hardn's goes, that is not
+// hardn's.
+func outside(name string) error {
+	return steps.Refuse(codeOutside, ErrOutside, nil, name+" is not hardn's file, and hardn leaves it as it is", "move that file away, then try again")
+}
+
 // ownFile writes hardn's own file at name (steps.WriteOwnFile), its
 // directory made where it is not there. A file there that does not open
 // with hardn's first line is not hardn's, whatever it holds, and is a
@@ -246,7 +252,7 @@ func ownFile(ctx context.Context, sys host.System, name string, data []byte) (en
 	case err != nil:
 		return engine.Change{}, steps.Refuse(codeNotRead, ErrNotRead, err, "hardn can't read "+name, tryAgain)
 	case !strings.HasPrefix(string(now), tshost.Header):
-		return engine.Change{}, steps.Refuse(codeOutside, ErrOutside, nil, name+" is not hardn's file, and hardn leaves it as it is", "move that file away, then try again")
+		return engine.Change{}, outside(name)
 	default:
 		text := string(now)
 		before = &text

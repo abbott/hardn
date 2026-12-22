@@ -20,7 +20,7 @@ import (
 )
 
 // playUsage is the playable mode's usage line.
-const playUsage = "usage: go run ./internal/tools/uigallery play [flags] [screen | workflow/sequence | engine | engine/scenario | status | status/host | dns | dns/host | backup | backup/host | backup-restore | system-details | system-details/host | logs | logs/host | config | config/menu | config/mock | changedfiles | changedfiles/mock | keys | keys/mock | firewall | firewall/host | users | users/host | ssh | ssh/host | updates | updates/host | logforward | logforward/host | timesync | timesync/host | sysctl | sysctl/host | runall | runall/host]"
+const playUsage = "usage: go run ./internal/tools/uigallery play [flags] [screen | workflow/sequence | engine | engine/scenario | status | status/host | dns | dns/host | backup | backup/host | system-details | system-details/host | logs | logs/host | config | config/menu | config/mock | changedfiles | changedfiles/mock | keys | keys/mock | firewall | firewall/host | users | users/host | ssh | ssh/host | updates | updates/host | logforward | logforward/host | timesync | timesync/host | sysctl | sysctl/host | runall | runall/host]"
 
 // links say where each menu item leads in the playable mode, by the menu
 // mock's name and the item's key: the mock it opens, as origin/main's
@@ -118,13 +118,9 @@ func play(args []string, stdin func() *prompt.Reader, size sizer, stdout, stderr
 		case *sequence != "normal" && *sequence != "dry-run":
 			return usage("-sequence %s: the Backup screen plays normal or dry-run", *sequence)
 		}
-		note := engineNote
-		if name == restoreMock {
-			note = restoreNote
-		}
 		return startPlay(look, fs, size, stdin, stdout, stderr, func(s *session) int {
 			s.sequence = *sequence
-			return s.play("play "+name, []string{note}, s.openBackup(name), stderr)
+			return s.play("play "+name, []string{engineNote}, s.openBackup(name), stderr)
 		})
 	}
 	if name, ok, err := usrStart(fs.Args()); ok || err != nil {

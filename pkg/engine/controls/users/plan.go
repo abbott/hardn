@@ -338,6 +338,16 @@ func (r Reading) removeRefusal(ctx context.Context, sys host.System, u User) err
 			all = strings.Join(words[:len(words)-1], ", ") + " and " + all
 		}
 		return refuse(codeStillAdmin, ErrStillAdmin, nil, fmt.Sprintf("%s would stay an admin through %s, which hardn didn't write", u.Name, all), "change it there, then try again")
+	}
+	return r.lastWay(u)
+}
+
+// lastWay is why u's admin rights cannot go where nothing else would make u
+// an admin: they are the session user's own, or, with the session user not
+// known, the last admin's, another user counted only where it can become
+// root (canRoot). nil where neither.
+func (r Reading) lastWay(u User) error {
+	switch {
 	case u.Name == r.Invoker:
 		return refuse(codeSessionUser, ErrSessionUser, nil, fmt.Sprintf("You're running hardn through %s's %s. Removing it would leave no way to become root", u.Name, r.toolWord()), "grant another user first")
 	case r.Invoker == "" && !slices.ContainsFunc(r.Users, func(x User) bool { return x.Name != u.Name && x.canRoot() }):

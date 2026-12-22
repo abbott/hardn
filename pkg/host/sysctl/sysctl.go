@@ -328,7 +328,8 @@ type Reading struct {
 	// Err is why the host's files, or hardn's own, were not read.
 	Err error
 
-	conf map[string][]string // family: all, default and each interface
+	conf  map[string][]string // family: all, default and each interface
+	after []assignment        // the files the host reads after hardn's
 }
 
 // LeftAlone reports whether the rows that depend on routing are left alone.
@@ -396,6 +397,7 @@ func Read(ctx context.Context, sys host.System, f detect.Facts) Reading {
 	if err != nil {
 		errs = append(errs, err)
 	}
+	r.after = after
 
 	forward := r.forwarding(ctx, sys)
 	for _, v := range forward.Values {
@@ -586,11 +588,7 @@ type assignment struct {
 func heldBy(after []assignment, key string, s Spec, globs bool) string {
 	by := ""
 	for _, a := range after {
-		same := a.key == key
-		if !same && globs && strings.Contains(a.key, glob) {
-			same, _ = path.Match(ProcPath(a.key), ProcPath(key))
-		}
-		if !same {
+		if !names(a.key, key, globs) {
 			continue
 		}
 		by = ""
@@ -599,6 +597,40 @@ func heldBy(after []assignment, key string, s Spec, globs bool) string {
 		}
 	}
 	return by
+}
+
+// names reports whether a file's key, name, sets key: globs as heldBy's.
+func names(name, key string, globs bool) bool {
+	if name == key || !globs || !strings.Contains(name, glob) {
+		return name == key
+	}
+	ok, _ := path.Match(ProcPath(name), ProcPath(key))
+	return ok
+}
+
+// After is the value the files the host reads after hardn's give key at
+// boot, whatever hardn's says; ok is false where none sets it.
+func (r Reading) After(key string) (n int, ok bool) {
+	for _, a := range r.after {
+		if names(a.key, key, !r.OpenRC) {
+			n, ok = a.n, true
+		}
+	}
+	return n, ok
+}
+
+// KeysOf are the keys r read that name, a key of hardn's file, sets: name
+// itself, or, with "*", each interface's.
+func (r Reading) KeysOf(name string) []string {
+	var out []string
+	for _, row := range r.Rows {
+		for _, v := range row.Values {
+			if names(name, v.Key, true) && !slices.Contains(out, v.Key) {
+				out = append(out, v.Key)
+			}
+		}
+	}
+	return out
 }
 
 // assignments reads a sysctl file's lines: "key = value", a "-" before the

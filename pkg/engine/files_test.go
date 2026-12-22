@@ -87,6 +87,25 @@ func TestFilesListed(t *testing.T) {
 	}
 }
 
+// TestFilesListedFor: a change's files are listed for ListedFor's control
+// where it names one, and a name the list does not take is no change.
+func TestFilesListedFor(t *testing.T) {
+	h := newHost(t)
+	c := writeChange("example.web/new", newPathEx, nil, "new\n", RiskPlain)
+	c.ListedFor = "example.other"
+	if _, err := applyStub(t, New(h, testOptions(h, nil, nil, debian13)), "example.web", c); err != nil {
+		t.Fatal(err)
+	}
+	if got := readList(t, h); len(got.Files) != 1 || got.Files[0].Control != "example.other" {
+		t.Errorf("files list %+v", got)
+	}
+	c.ListedFor = "no such name"
+	p, err := New(h, testOptions(h, nil, nil, debian13)).Plan(context.Background(), []Control{&stub{id: "example.web", title: "x", changes: []Change{c}}}, nil)
+	if err != nil || !errors.Is(p.Err(), ErrChange) {
+		t.Errorf("a bad name: %v, %v", err, p.Err())
+	}
+}
+
 // TestFilesNotOnFailureOrPlan: a run that fails is rolled back and leaves
 // the list's bytes as they were; a plan alone writes none.
 func TestFilesNotOnFailureOrPlan(t *testing.T) {

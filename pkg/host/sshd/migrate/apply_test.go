@@ -7,6 +7,7 @@ import (
 	"io/fs"
 	"maps"
 	"path"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -662,7 +663,7 @@ func TestApplyTaken(t *testing.T) {
 			t.Errorf("%d backups in the run, want the caller's %d alone", n, len(p.Sources))
 		}
 		for _, r := range rep.Backups {
-			if r.Entry != taken[r.Entry.Path] || r.Outcome != backup.Taken {
+			if !reflect.DeepEqual(r.Entry, taken[r.Entry.Path]) || r.Outcome != backup.Taken {
 				t.Errorf("Report.Backups %+v, want the caller's entry for %s", r, r.Entry.Path)
 			}
 		}

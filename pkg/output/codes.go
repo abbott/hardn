@@ -26,6 +26,7 @@ import (
 	"github.com/abbott/hardn/pkg/engine/controls/firewall"
 	"github.com/abbott/hardn/pkg/engine/controls/kernelsettings"
 	"github.com/abbott/hardn/pkg/engine/controls/logforward"
+	"github.com/abbott/hardn/pkg/engine/controls/restore"
 	"github.com/abbott/hardn/pkg/engine/controls/ssh"
 	"github.com/abbott/hardn/pkg/engine/controls/sshchange"
 	timectl "github.com/abbott/hardn/pkg/engine/controls/timesync"
@@ -516,6 +517,12 @@ var errorCodes = []Entry{
 	// Backups (pkg/host/backup). One code for a directory another user can
 	// change, whichever unit checked it: sudoers.md §6 asks for one.
 	is("UNSAFE_DIRECTORY", backup.ErrUnsafeDir, sshd.ErrUnsafeRunDir, sudoers.ErrUnsafeRunDir, host.ErrUntrustedDir).what("a directory hardn writes in (a run, backup or log directory) that another user can change, or reached through a symlink"),
+	// A run's files put back (pkg/engine/controls/restore).
+	is("BACKUP_RUN_GONE", restore.ErrGone),
+	is("BACKUP_NOT_RESTORED", restore.ErrNotRestored),
+	is("BACKUP_SERVICE_STOPPED", steps.ErrRestoreStopped),
+	is("BACKUP_SSH_LISTENS_ELSEWHERE", steps.ErrRestoreListeners),
+	is("BACKUP_SSH_OTHER_SETTINGS", steps.ErrRestoreOther),
 	is("BACKUP_SETTINGS_INVALID", backup.ErrSettings),
 	is("BACKUP_RUN_EXISTS", backup.ErrRunExists),
 	is("BACKUP_NOT_REGULAR", backup.ErrNotRegular).what("a file to back up is neither a regular file nor a symlink"),
@@ -675,6 +682,7 @@ var findingCodes = []Entry{
 	finding(users.CodeNoKey, "a new user is planned with no key and no password, so it cannot log in"),
 	finding(users.CodePasswordNotSet, "admin rights that ask a password are planned for a user who has none, so the user cannot use them until one is set"),
 	// The System Details form's own (slice 1, next/s1-readers).
+	finding(restore.CodeLater, "restoring the backup undoes later changes of the same files too"),
 	finding(CodeDetailsUnreadable, "a section of the System Details report, or a fact of it, was not read: source says what; the rest was read"),
 	finding(CodeNotCompared, "hardn check left a fact out of its comparison: source names the fact, detail says why (the listening ports, on a host with no ss; a fact the baseline does not have yet)"),
 	finding(CodeCheckNotRun, "hardn status did not compare the host with hardn check's baseline: source is the baseline, detail says why (not root; no baseline, or one not read, with its error's code)"),

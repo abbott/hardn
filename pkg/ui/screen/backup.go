@@ -2,7 +2,7 @@ package screen
 
 import (
 	"fmt"
-	"slices"
+	"strings"
 	"time"
 
 	"github.com/abbott/hardn/pkg/ui/component"
@@ -42,7 +42,7 @@ const (
 	BackupStateItem  = "1" // Backup State: backups turned off, or on
 	BackupPathItem   = "2" // Backup Path: another path
 	BackupVerifyItem = "3" // Verify Directory: Check, writing nothing
-	BackupRunsItem   = "4" // Backup Runs, read only
+	BackupRunsItem   = "4" // Backup Runs, each with its restore
 )
 
 // BackupPathState is what Check made of the backup path, as the path's
@@ -169,6 +169,9 @@ type BackupRun struct {
 	// Taken is when the run was taken, read from its id; the zero time
 	// when the id gives none, and the list then names the run by its id.
 	Taken time.Time
+	// Areas are what the run's change changed, by the main menu's names,
+	// in its order.
+	Areas []string
 	// Files are the paths the run backed up, in the order taken.
 	Files []BackupFile
 }
@@ -196,23 +199,23 @@ func (r BackupRun) label() string {
 	return r.Taken.UTC().Format("2006-01-02 15:04")
 }
 
-// about is the run's description in the list: how many files, and
-// whether a copy was taken with backups off.
+// about is the run's description in the list: what it changed, by the main
+// menu's names, or, with none, how many files it holds (approved by the
+// maintainer, 2026-12-21).
 func (r BackupRun) about() string {
-	s := fmt.Sprintf("%d files", len(r.Files))
-	if len(r.Files) == 1 {
-		s = "1 file"
+	switch {
+	case len(r.Areas) > 0:
+		return strings.Join(r.Areas, ", ")
+	case len(r.Files) == 1:
+		return "1 file"
 	}
-	if slices.ContainsFunc(r.Files, func(f BackupFile) bool { return f.TakenAnyway }) {
-		s += ", " + backupTakenAnyway
-	}
-	return s
+	return fmt.Sprintf("%d files", len(r.Files))
 }
 
 // BackupRunsMenu returns Backup Runs (decision 9): the title bar "Backup
 // Runs", "Select an option", one item per run of runs, in their order (newest
 // first, as pkg/screens/backup lists them), each when it was taken and
-// its files; Return; the prompt.
+// what it changed; Return; the prompt.
 func BackupRunsMenu(runs []BackupRun) SubMenu {
 	items := make([]component.MenuItem, len(runs))
 	for i, r := range runs {
@@ -226,11 +229,13 @@ func BackupRunsMenu(runs []BackupRun) SubMenu {
 	}
 }
 
-// SubMenu returns one run, read only: the title bar "Backup Run"; the
-// section "Run <id>", each path it backed up and what it was, "<n>
-// bytes", "Not there before" or "Link to <target>", one taken with
-// backups off noted "taken anyway" in status.warn; Return alone, with no
-// heading, and the prompt. The restore is a later unit's (decision 9).
+// BackupRestoreItem is a run's item 1: its files put back.
+const BackupRestoreItem = "1"
+
+// SubMenu returns one run: the title bar "Backup Run"; the section "Run
+// <id>", each path it backed up and what it was, "<n> bytes", "Not there
+// before" or "Link to <target>", one taken with backups off noted "taken
+// anyway" in status.warn; item 1, Restore files; Return, and the prompt.
 func (r BackupRun) SubMenu() SubMenu {
 	rows := make([]component.KeyValue, len(r.Files))
 	for i, f := range r.Files {
@@ -251,7 +256,53 @@ func (r BackupRun) SubMenu() SubMenu {
 	return SubMenu{
 		Title:    trail(backupTitle, backupRunsTitle, backupRunTitle),
 		Sections: []Section{{Header: component.SectionHeader{Title: "Run " + r.ID}, Rows: component.BulletList{Items: rows}}},
-		Menu:     component.Menu{Exit: returnItem()},
-		Prompt:   menuPrompt,
+		Heading:  fixtureHeading,
+		Menu: component.Menu{Items: []component.MenuItem{
+			{Key: BackupRestoreItem, Label: "Restore files", Description: "As they were before this change"},
+		}, Exit: returnItem()},
+		Prompt: menuPrompt,
 	}
+}
+
+// The restore's words (approved by the maintainer, 2026-12-21).
+const (
+	backupRestoreTitle = "Restore Backup Run"
+	backupDateKey      = "Date"
+	backupLeftKey      = "Not Restored"
+	// BackupRestoreAsk is the restore's question.
+	BackupRestoreAsk = "Restore these files?"
+	// BackupSame is said of a run whose files are all as they were.
+	BackupSame = "These files are already as they were before this change."
+)
+
+// BackupRestore is what the review of a run's restore says beside its plan.
+type BackupRestore struct {
+	Run BackupRun
+	// Settings are the settings the restore changes, as it leaves them, such
+	// as Root SSH Login.
+	Settings []component.KeyValue
+	// Left are what the run holds and the restore leaves as it is, by the
+	// main menu's names.
+	Left []string
+}
+
+// Step returns the screen above the restore: its title bar, "Restore Backup
+// Run".
+func (BackupRestore) Step() WorkflowStep {
+	return WorkflowStep{Title: trail(backupTitle, backupRunsTitle, backupRunTitle, backupRestoreTitle)}
+}
+
+// Review is the restore's review, under "Backup Run": when the run was
+// taken, or its id where that says nothing; the settings it changes; and what
+// is not restored. The flow ends it with the plan's findings.
+func (b BackupRestore) Review() flow.Review {
+	date := b.Run.ID
+	if !b.Run.Taken.IsZero() {
+		date = b.Run.label() + " UTC"
+	}
+	rows := append([]component.KeyValue{{Key: backupDateKey, Value: date}}, b.Settings...)
+	if len(b.Left) > 0 {
+		rows = append(rows, component.KeyValue{Key: backupLeftKey, Value: strings.Join(b.Left, ", ")})
+	}
+	return flow.Review{Title: backupRunTitle, Items: rows}
 }

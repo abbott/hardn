@@ -565,6 +565,11 @@ The *Exit* column is the status an error of the code gives a run (§3).
 | `DNS_NOT_EFFECTIVE` | 1 | the step ran, but the host does not show its effect |
 | `DNS_NOT_RESTORED` | 1 | the steps were not all undone |
 | `UNSAFE_DIRECTORY` | 1 | a directory hardn writes in (a run, backup or log directory) that another user can change, or reached through a symlink |
+| `BACKUP_RUN_GONE` | 1 | the backup run is not there |
+| `BACKUP_NOT_RESTORED` | 1 | the backup holds only what is not restored from one |
+| `BACKUP_SERVICE_STOPPED` | 1 | the service the backup's files are for is not running |
+| `BACKUP_SSH_LISTENS_ELSEWHERE` | 1 | the backup's sshd settings listen on another port or address |
+| `BACKUP_SSH_OTHER_SETTINGS` | 1 | the backup's sshd settings differ in one hardn doesn't set |
 | `BACKUP_SETTINGS_INVALID` | 1 | invalid backup settings |
 | `BACKUP_RUN_EXISTS` | 1 | backup run directory already exists |
 | `BACKUP_NOT_REGULAR` | 1 | a file to back up is neither a regular file nor a symlink |
@@ -690,6 +695,7 @@ Each primitive's stable kind code, upper case under its prefix (`SSHD_`, `PVE_`,
 | `USERS_LOCKED` | a user account's password is locked (!) and sshd does not use PAM, so sshd refuses it, keys included: the User row does not count it |
 | `USERS_NO_KEY` | a new user is planned with no key and no password, so it cannot log in |
 | `USERS_PASSWORD_NOT_SET` | admin rights that ask a password are planned for a user who has none, so the user cannot use them until one is set |
+| `BACKUP_UNDOES_LATER` | restoring the backup undoes later changes of the same files too |
 | `DETAILS_UNREADABLE` | a section of the System Details report, or a fact of it, was not read: `source` says what; the rest was read (§1.10) |
 | `CHECK_NOT_COMPARED` | hardn check left a fact out of its comparison: `source` names the fact, `detail` says why (the listening ports, on a host with no `ss`) (§1.11) |
 | `CHECK_NOT_RUN` | hardn status did not compare the host with hardn check's baseline: `source` is the baseline, `detail` says why (not root; no baseline, or one not read, with its error's code) (§1.12) |

@@ -79,7 +79,7 @@ func TestBackupHeights(t *testing.T) {
 		"on":   {Backup{Enabled: true, Path: "/var/backups/hardn", Note: "Root only", RunsRead: true, Runs: 3}.SubMenu(), 17},
 		"off":  {Backup{Path: "/var/backups/hardn", Note: "Not created yet", RunsRead: true}.SubMenu(), 18},
 		"runs": {BackupRunsMenu(runs), 11},
-		"run":  {runs[1].SubMenu(), 10},
+		"run":  {runs[1].SubMenu(), 14},
 	}
 	for name, d := range draws {
 		for _, rows := range []int{24, 40} {
@@ -123,30 +123,50 @@ func TestBackupWorkflows(t *testing.T) {
 }
 
 // TestBackupRuns: Backup Runs, newest first as given, each when it was
-// taken (UTC, to the minute; the id where the time is not known) and its
-// files, "taken anyway" where a copy was taken with backups off; one run,
-// read only, each path and what it was, Return alone.
+// taken (UTC, to the minute; the id where the time is not known) and what it
+// changed, how many files where that has no name; one run, each path and what
+// it was, "taken anyway" where a copy was taken with backups off, and its one
+// item, Restore files.
 func TestBackupRuns(t *testing.T) {
 	runs := []BackupRun{
-		{ID: "20261019T143000Z-5e6f7a8b", Taken: time.Date(2026, 10, 19, 14, 30, 59, 0, time.UTC),
+		{ID: "20261019T143000Z-5e6f7a8b", Taken: time.Date(2026, 10, 19, 14, 30, 59, 0, time.UTC), Areas: []string{"SSH", "Kernel"},
 			Files: []BackupFile{{Path: "/etc/hardn/hardn.yml", Size: 91, TakenAnyway: true}, {Path: "/etc/motd", Link: "/run/motd"}, {Path: "/etc/new", Absent: true}}},
 		{ID: "elsewhere", Files: []BackupFile{{Path: "/etc/resolv.conf", Size: 77}}},
 	}
 	list := BackupRunsMenu(runs)
-	want := []component.MenuItem{{Key: "1", Label: "2026-10-19 14:30", Description: "3 files, taken anyway"}, {Key: "2", Label: "elsewhere", Description: "1 file"}}
+	want := []component.MenuItem{{Key: "1", Label: "2026-10-19 14:30", Description: "SSH, Kernel"}, {Key: "2", Label: "elsewhere", Description: "1 file"}}
 	if list.Title.Title != "Backup Runs" || list.Heading != "Select an option" || !slices.Equal(list.Menu.Items, want) || list.Menu.Exit.Label != "Return" {
 		t.Errorf("the list: %+v", list)
 	}
 	run := runs[0].SubMenu()
 	rows := []component.KeyValue{{Key: "/etc/hardn/hardn.yml", Value: "91 bytes", State: component.ValueWarn, Note: "taken anyway"},
 		{Key: "/etc/motd", Value: "Link to /run/motd"}, {Key: "/etc/new", Value: "Not there before"}}
-	if run.Title.Title != "Backup Run" || run.Heading != "" || len(run.Menu.Items) != 0 || len(run.Sections) != 1 ||
+	item := component.MenuItem{Key: BackupRestoreItem, Label: "Restore files", Description: "As they were before this change"}
+	if run.Title.Title != "Backup Run" || run.Heading != "Select an option" || !slices.Equal(run.Menu.Items, []component.MenuItem{item}) || len(run.Sections) != 1 ||
 		run.Sections[0].Header.Title != "Run 20261019T143000Z-5e6f7a8b" || !slices.Equal(run.Sections[0].Rows.Items, rows) {
 		t.Errorf("the run: %+v", run)
 	}
 	c := component.NewCtx(term.Fixed(80, colorprofile.NoTTY, false, true))
-	if got := ansi.Strip(run.Render(c)); !strings.HasSuffix(got, "0) Return\n\n    > Option [0 or q]:") {
+	if got := ansi.Strip(run.Render(c)); !strings.HasSuffix(got, "0) Return\n\n    > Option [0-1 or q]:") {
 		t.Errorf("the run's menu:\n%s", got)
+	}
+}
+
+// TestBackupRestore: the restore's title bar, the run's as its parent, and its
+// review: when the run was taken, or its id, the settings it changes and what
+// it leaves.
+func TestBackupRestore(t *testing.T) {
+	step := BackupRestore{}.Step()
+	if step.Title.Title != "Restore Backup Run" || !slices.Equal(step.Title.Parents, []string{"Backup Settings", "Backup Runs", "Backup Run"}) {
+		t.Errorf("step %+v", step)
+	}
+	root := component.KeyValue{Key: "Root SSH Login", Value: "Key only"}
+	b := BackupRestore{Run: BackupRun{ID: "x", Taken: time.Date(2026, 10, 19, 14, 30, 59, 0, time.UTC)}, Settings: []component.KeyValue{root}, Left: []string{"Firewall", "Auto Updates"}}
+	if r := b.Review(); r.Title != "Backup Run" || !slices.Equal(r.Items, []component.KeyValue{{Key: "Date", Value: "2026-10-19 14:30 UTC"}, root, {Key: "Not Restored", Value: "Firewall, Auto Updates"}}) {
+		t.Errorf("the review: %+v", r)
+	}
+	if r := (BackupRestore{Run: BackupRun{ID: "elsewhere"}}).Review(); !slices.Equal(r.Items, []component.KeyValue{{Key: "Date", Value: "elsewhere"}}) {
+		t.Errorf("a run with no time: %+v", r)
 	}
 }
 

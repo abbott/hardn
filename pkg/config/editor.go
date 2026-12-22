@@ -174,6 +174,12 @@ func (e *editor) mapping(m, was, want *yaml.Node) error {
 			added = append(added, i)
 			continue
 		}
+		if name == rootLoginKey && null(v) {
+			if err := e.drop(m.Content[j], m.Content[j+1], m.Column-1, flow); err != nil {
+				return err
+			}
+			continue
+		}
 		if err := e.pair(m.Content[j], m.Content[j+1], w, v, m.Column-1, flow); err != nil {
 			return err
 		}
@@ -181,6 +187,25 @@ func (e *editor) mapping(m, was, want *yaml.Node) error {
 	if len(added) > 0 {
 		return e.add(m, want, added, flow)
 	}
+	return nil
+}
+
+// drop takes key's line out, with the value val and any comment beside it, at
+// column k of a block mapping. It refuses one that shares its line or goes on
+// to the next.
+func (e *editor) drop(key, val *yaml.Node, k int, flow bool) error {
+	l := key.Line - 1
+	switch {
+	case anchored(key) || anchored(val):
+		return e.refuse(key.Value, "uses a YAML anchor or alias")
+	case flow || val.Line != key.Line || e.continues(l, k):
+		return e.unusual(key.Value)
+	}
+	to := len(e.src)
+	if l+1 < len(e.start) {
+		to = e.start[l+1]
+	}
+	e.splices = append(e.splices, splice{e.start[l], to, ""})
 	return nil
 }
 

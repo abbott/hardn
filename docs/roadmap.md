@@ -21,4 +21,4 @@ Features hardn plans for the next year, to the end of 2027. None has a release o
 
 ## Backup
 
-- **Restore a backup run.** Backup (7) lists past runs and their files, and only reads. A rollback already puts back the files of the change it undoes. Restoring a run you choose would go through the same steps as any change: shown first, asked, and confirm-or-revert where it restores SSH or firewall files.
+- **Delete old backup runs.** Every change leaves a run under `backupPath`, and nothing deletes one, so Backup (7) lists them all. A limit in `hardn.yml` would keep the newest runs, and what it deletes would be shown first, like any change.

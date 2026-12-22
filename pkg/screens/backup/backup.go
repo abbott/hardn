@@ -7,7 +7,9 @@
 // pkg/ui's canonical flow: the review, y/N, the apply, hardn.yml's one
 // setting saved in place, under the settings it saves (decision 7 (a)),
 // then the screen drawn again under the result from a fresh reading, the
-// configuration adopting what was saved. Verify and Backup Runs read only.
+// configuration adopting what was saved. Verify reads only; Backup Runs
+// lists the runs, each with its restore (restore.go), a change on the same
+// engine.
 // Run is the one entry point, which cmd/hardn's main menu item 7 calls
 // (unit (d), next/s3-replace); _internal/docs/engineering/engine/screen-backup.md has its
 // states, its words and its API.
@@ -53,6 +55,11 @@ type Options struct {
 	// not refused as CONFIG_CHANGED. Its other settings stay as they are in
 	// memory: the save writes the backup settings alone. Required.
 	Config *config.Config
+	// Getenv looks up hardn's environment (os.Getenv in hardn), from which a
+	// restore of User Management's files takes the session user (SUDO_USER,
+	// DOAS_USER); nil names none, and the refusals that need one then count
+	// every admin.
+	Getenv func(string) string
 	// NewEngine returns the engine a change plans and applies with, built
 	// as the caller builds it (engine.New over System with its options),
 	// progress as its Options.Progress; one per change, made when the
@@ -66,7 +73,7 @@ type Options struct {
 	// applies under the screen's context.
 	ApplyContext func(ctx context.Context) (context.Context, context.CancelFunc)
 	// DryRun stops each change at its plan: nothing applied or saved.
-	// Verify and Backup Runs read only either way.
+	// Verify reads only either way.
 	DryRun bool
 	// LogPath is the log a failure's report names; "" names none.
 	LogPath string
@@ -86,8 +93,8 @@ type Options struct {
 // engine, planned, reviewed, confirmed y/N and applied, hardn.yml's one
 // setting saved; n changes nothing, and a dry run stops at the plan. Item
 // 1 is refused before it asks where Check refuses the path (decision 7
-// (a)); items 1 and 2 with no hardn.yml read. Verify (3) and Backup Runs
-// (4) read only. Run returns an error wrapping fs.ErrInvalid, writing
+// (a)); items 1 and 2 with no hardn.yml read. Verify (3) reads only; Backup
+// Runs (4) lists the runs, each with its restore. Run returns an error wrapping fs.ErrInvalid, writing
 // nothing, without a Prompter's In and Out, a System, a Config or
 // NewEngine.
 func Run(ctx context.Context, o Options) error {

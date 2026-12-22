@@ -167,9 +167,15 @@ func dnsBefore(p dns.Plan, s dns.Step) dns.Entry {
 // other error is err.
 func dnsFailure(res dns.Result, err error) error {
 	if errors.Is(forward(err), dns.ErrNotEffective) && len(res.Done) > 0 && res.Done[len(res.Done)-1] == dns.StepReload {
-		return &Failure{Text: "Reloading systemd-resolved had no effect", Next: "Run resolvectl dns to see the servers in use.", Err: err}
+		return NotReloaded(err)
 	}
 	return err
+}
+
+// NotReloaded is err, a reload of systemd-resolved that ran without effect
+// (dns.ErrNotEffective), in the user's words.
+func NotReloaded(err error) error {
+	return &Failure{Text: "Reloading systemd-resolved had no effect", Next: "Run resolvectl dns to see the servers in use.", Err: err}
 }
 
 // forward is the step's own error of dns.Apply's err, which joins it with
@@ -247,7 +253,7 @@ func PVEKeys(id string, px detect.Proxmox, p pve.KeysPlan, summary string) (engi
 	}
 	c.Apply = func(ctx context.Context, sys host.System, run engine.Run) (engine.Ran, error) {
 		r, err := pve.ApplyKeys(ctx, sys, px, run.Store, p)
-		if err != nil && r == (backup.Result{}) {
+		if err != nil && r.Outcome == 0 {
 			return engine.Ran{Rollback: emptied()}, err
 		}
 		return engine.Ran{Detail: "root's keys written through " + pve.RootKeys}, err

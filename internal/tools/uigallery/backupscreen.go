@@ -5,10 +5,8 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"io"
-	"io/fs"
 	"path"
 	"slices"
 	"strings"
@@ -16,17 +14,16 @@ import (
 
 	"github.com/abbott/hardn/pkg/config"
 	"github.com/abbott/hardn/pkg/engine"
-	"github.com/abbott/hardn/pkg/engine/steps"
-	"github.com/abbott/hardn/pkg/host"
+	"github.com/abbott/hardn/pkg/engine/controls/updates"
 	"github.com/abbott/hardn/pkg/host/backup"
-	"github.com/abbott/hardn/pkg/host/detect"
 	"github.com/abbott/hardn/pkg/host/dns"
 	"github.com/abbott/hardn/pkg/host/revert"
 	"github.com/abbott/hardn/pkg/host/sshd"
+	"github.com/abbott/hardn/pkg/host/sysctl"
+	"github.com/abbott/hardn/pkg/host/ufw"
 	"github.com/abbott/hardn/pkg/output"
 	backupscreen "github.com/abbott/hardn/pkg/screens/backup"
 	"github.com/abbott/hardn/pkg/ui/component"
-	"github.com/abbott/hardn/pkg/ui/flow"
 	"github.com/abbott/hardn/pkg/ui/nav"
 	"github.com/abbott/hardn/pkg/ui/screen"
 	"github.com/abbott/hardn/pkg/ui/theme"
@@ -40,18 +37,12 @@ import (
 // main menu's 7 leads to it on the default host, as hardn's main menu 7
 // runs it since next/s3-replace, under plan only too (-sequence dry-run);
 // "play backup" is the menu of the hosts and "play backup/<host>" one.
-//
-// "play backup-restore" is the one mock kept: the restore of a backup run
-// (P-19, decision 9), a later unit's, whose control is the gallery's
-// (restoreControl), on the runs host. The screen's Backup Runs is read
-// only.
+// The restore of a run (_internal/docs/engineering/engine/control-restore.md)
+// is hardn's own too, on the restore host, whose mock it replaces.
 
 // backupPrefix names the Backup screen's hosts in play: "backup" is the
 // menu of them and "backup/<host>" one.
 const backupPrefix = "backup"
-
-// restoreMock names the restore's mock in play.
-const restoreMock = "backup-restore"
 
 // backupMainHost is the host the main menu's 7 leads to.
 const backupMainHost = backupPrefix + "/default"
@@ -88,7 +79,13 @@ type backupHost struct {
 	note string
 	// host returns the simulated host, fresh, with its hardn.yml.
 	host func() *fakeHost
+	// env is hardn's environment, where the host models the session's login
+	// (sshhost.go); nil applies as alice's (applySession).
+	env map[string]string
 }
+
+// getenv looks up hardn's environment on the host.
+func (bh backupHost) getenv(k string) string { return bh.env[k] }
 
 // backupYML is hardn.yml with the backup keys as hardn.yml.example writes
 // them (pkg/config embed.go), set to enabled and dir.
@@ -107,7 +104,8 @@ func backupOn(enabled bool, dir string) func() *fakeHost {
 	}
 }
 
-// backupHosts are the hosts, in the menu's order: the mocks' seven.
+// backupHosts are the hosts, in the menu's order: the mocks' seven, and the
+// restore's.
 func backupHosts() []backupHost {
 	const deb = hostFQDN + " runs Debian 13. "
 	return []backupHost{
@@ -125,6 +123,8 @@ func backupHosts() []backupHost {
 			note: deb + "/var/backups is on a read-only file system, which Check cannot see without writing."},
 		{name: "runs", label: "Earlier runs", about: "Three changes backed up", host: runsHost,
 			note: deb + "Three earlier changes were backed up to /var/backups/hardn: an SSH port, a DNS change, then a save with backups off."},
+		{name: "restore", label: "Runs to restore", about: "Five changes backed up", host: restoreHost, env: raEnv,
+			note: deb + "Five earlier changes were backed up: Run All, the firewall's profiles, a DNS change, a save, then root login turned off. george logged in by key, hardn through sudo."},
 	}
 }
 
@@ -179,6 +179,7 @@ type earlierRun struct {
 	at      time.Time
 	enabled bool
 	files   []runFile
+	sets    []string // the settings of hardn.yml it changed
 }
 
 // earlierRuns are runsHost's runs: an SSH port change, which made
@@ -189,30 +190,83 @@ func earlierRuns() []earlierRun {
 		{id: "20261017T083000Z-9c0d1e2f", at: time.Date(2026, 10, 17, 8, 30, 0, 0, time.UTC), enabled: true,
 			files: []runFile{{path: sshRunPath, absent: true}}},
 		{id: "20261018T091500Z-1a2b3c4d", at: time.Date(2026, 10, 18, 9, 15, 0, 0, time.UTC), enabled: true,
-			files: []runFile{{dns.ResolvConf, runOldDNS, 0o644, false}, {hardnYML, runOldYML, 0o600, false}}},
+			files: []runFile{{dns.ResolvConf, runOldDNS, 0o644, false}, {hardnYML, runOldYML, 0o600, false}}, sets: []string{"nameservers"}},
 		{id: "20261019T143000Z-5e6f7a8b", at: time.Date(2026, 10, 19, 14, 30, 0, 0, time.UTC),
-			files: []runFile{{hardnYML, runOldYML, 0o600, false}}},
+			files: []runFile{{hardnYML, runOldYML, 0o600, false}}, sets: []string{"nameservers"}},
 	}
 }
 
 // runsHost is Debian 13 with backups on, whose /var/backups/hardn holds
-// earlierRuns, each as pkg/host/backup writes a run (runFiles), its
-// copies 0600 and its directory 0700, root's; resolv.conf lists the
+// earlierRuns (seedRuns); resolv.conf lists the
 // nameserver the DNS run's change set, and the drop-in the port change
 // wrote is there.
 func runsHost() *fakeHost {
 	h := backupOn(true, backup.DefaultPath)()
 	h.f.AddFile(dns.ResolvConf, []byte(runNewDNS), 0o644, 0, 0)
 	h.f.AddFile(sshRunPath, []byte(runDropIn), 0o644, 0, 0)
+	h.seedRuns(earlierRuns())
+	return h
+}
+
+// The restore host's files, before and after its runs' changes.
+const (
+	restoreYMLOld = "# hardn's configuration (" + hostFQDN + ")\nusername: alice\nenableBackups: true\nnameservers:\n  - \"192.0.2.1\"\n"
+	restoreYMLDNS = "# hardn's configuration (" + hostFQDN + ")\nusername: alice\nenableBackups: true\nnameservers:\n  - \"192.0.2.54\"\n"
+	restoreYMLNow = "# hardn's configuration (" + hostFQDN + ")\nusername: alice\nenableBackups: false\nnameservers:\n  - \"192.0.2.54\"\n"
+	restoreAuth   = sshAllowedHead + "PasswordAuthentication no\n"
+	restoreRoot   = sshAllowedHead + "PermitRootLogin no\nPasswordAuthentication no\n"
+)
+
+// restoreRuns are restoreHost's runs: Run All, which made 00-hardn.conf, the
+// kernel's settings, the firewall's profiles and automatic updates' file; the
+// profiles again; a DNS change; backups turned off; then root login off.
+func restoreRuns() []earlierRun {
+	none := func(names ...string) (out []runFile) {
+		for _, name := range names {
+			out = append(out, runFile{path: name, absent: true})
+		}
+		return out
+	}
+	at := func(d, h, m int) time.Time { return time.Date(2026, 10, d, h, m, 0, 0, time.UTC) }
+	return []earlierRun{
+		{id: "20261017T083000Z-9c0d1e2f", at: at(17, 8, 30), enabled: true, files: none(sshRunPath, sysctl.File, ufw.ProfileFile, updates.HardnFile)},
+		{id: "20261017T164500Z-2b3c4d5e", at: at(17, 16, 45), enabled: true, files: []runFile{{ufw.ProfileFile, "[web]\n", 0o644, false}}},
+		{id: "20261018T091500Z-1a2b3c4d", at: at(18, 9, 15), enabled: true,
+			files: []runFile{{dns.ResolvConf, runOldDNS, 0o644, false}, {hardnYML, restoreYMLOld, 0o600, false}}, sets: []string{"nameservers"}},
+		{id: "20261019T143000Z-5e6f7a8b", at: at(19, 14, 30), enabled: true, files: []runFile{{hardnYML, restoreYMLDNS, 0o600, false}}, sets: []string{"enableBackups"}},
+		{id: "20261020T080200Z-7a8b9c0d", at: at(20, 8, 2), files: []runFile{{sshRunPath, restoreAuth, 0o644, false}}},
+	}
+}
+
+// restoreHost is the SSH screen's Debian 13 host (sshDebian13), as
+// restoreRuns' changes left it, with a kernel to set (kernel).
+func restoreHost() *fakeHost {
+	h := sshPasswordLogin()
+	h.f.AddFile(hardnYML, []byte(restoreYMLNow), 0o600, 0, 0)
+	h.kernel(debian13Platform, []string{"eth0"}, false, map[string]int{"net.ipv4.conf.*.accept_redirects": 1})
+	h.f.AddFile(dns.ResolvConf, []byte(runNewDNS), 0o644, 0, 0)
+	h.sshFile(sshRunPath, restoreRoot, 0o644)
+	h.f.AddDir("/etc/ufw/applications.d", 0o755, 0, 0)
+	h.f.AddFile(ufw.ProfileFile, []byte("[web]\nports=443/tcp\n"), 0o644, 0, 0)
+	h.f.AddDir("/etc/apt/apt.conf.d", 0o755, 0, 0)
+	h.f.AddFile(updates.HardnFile, []byte("APT::Periodic::Unattended-Upgrade \"1\";\n"), 0o644, 0, 0)
+	h.f.AddFile(sysctl.File, []byte(sysctl.Header+"# before: net.ipv4.conf.all.accept_redirects = 1\nnet.ipv4.conf.all.accept_redirects = 0\n"), 0o644, 0, 0)
+	h.f.AddFile(sysctl.ProcPath("net.ipv4.conf.all.accept_redirects"), []byte("0\n"), 0o644, 0, 0)
+	h.seedRuns(restoreRuns())
+	return h.withLog("publickey", "george", 1)
+}
+
+// seedRuns makes /var/backups/hardn hold runs, each as pkg/host/backup writes
+// a run (runFiles), its copies 0600 and its directory 0700, root's.
+func (h *fakeHost) seedRuns(runs []earlierRun) {
 	h.f.AddDir(backup.DefaultPath, 0o700, 0, 0)
-	for _, r := range earlierRuns() {
+	for _, r := range runs {
 		dir := path.Join(backup.DefaultPath, r.id)
 		h.f.AddDir(dir, 0o700, 0, 0)
 		for name, data := range runFiles(r) {
 			h.f.AddFile(path.Join(dir, name), data, 0o600, 0, 0)
 		}
 	}
-	return h
 }
 
 // runFiles are the files of run r's directory, by name: each copy,
@@ -229,6 +283,9 @@ func runFiles(r earlierRun) map[string][]byte {
 			e.File = &backup.Content{Backup: fmt.Sprintf("%04d-%s", i+1, path.Base(f.path)), Mode: f.mode, Size: int64(len(f.data)), SHA256: hex.EncodeToString(sum[:])}
 			files[e.File.Backup] = []byte(f.data)
 		}
+		if f.path == hardnYML {
+			e.Settings = r.sets
+		}
 		m.Entries = append(m.Entries, e)
 	}
 	b, err := json.MarshalIndent(m, "", "  ")
@@ -239,13 +296,10 @@ func runFiles(r earlierRun) map[string][]byte {
 	return files
 }
 
-// backupStart returns the hosts' menu, the host, or the restore's mock
-// that args name ("backup", "backup/<host>", "backup-restore"), and
-// whether they name one; an error for a host that is not one.
+// backupStart returns the hosts' menu or the host that args name
+// ("backup", "backup/<host>"), and whether they name one; an error for a
+// host that is not one.
 func backupStart(args []string) (string, bool, error) {
-	if len(args) == 1 && args[0] == restoreMock {
-		return restoreMock, true, nil
-	}
 	if len(args) != 1 || (args[0] != backupPrefix && !strings.HasPrefix(args[0], backupPrefix+"/")) {
 		return "", false, nil
 	}
@@ -278,11 +332,8 @@ func backupHostMenu() screen.SubMenu {
 
 // openBackup returns the action that opens what name names: the hosts'
 // menu for backupPrefix alone, the Backup screen on one host for
-// "backup/<host>", the restore's mock for restoreMock.
+// "backup/<host>".
 func (s *session) openBackup(name string) func() error {
-	if name == restoreMock {
-		return func() error { return s.restoreMock(context.Background()) }
-	}
 	if bh, ok := findBackupHost(strings.TrimPrefix(name, backupPrefix+"/")); ok && name != backupPrefix {
 		return func() error { return s.backupScreen(context.Background(), bh, bh.host()) }
 	}
@@ -328,21 +379,22 @@ func (s *session) backupScreen(ctx context.Context, bh backupHost, h *fakeHost) 
 	if err := s.writeNote(title, bh.note); err != nil {
 		return err
 	}
-	settings := cfg.BackupSettings()
+	settings, sess := cfg.BackupSettings(), applySession
+	if bh.env != nil {
+		read, _ := revert.ReadSession(ctx, sys, bh.getenv, applyPID)
+		sess = sshEngineSession(read)
+	}
 	var rec *recorder
 	return backupscreen.Run(ctx, backupscreen.Options{
-		Prompter: s.p, System: sys, Config: cfg, DryRun: s.sequence == "dry-run",
+		Prompter: s.p, System: sys, Config: cfg, Getenv: bh.getenv, DryRun: s.sequence == "dry-run",
 		LogPath: output.LegacyLogPath, Now: clock,
 		NewEngine: func(progress func(engine.Event)) *engine.Engine {
 			r := &recorder{host: h, f: h.f, title: title}
 			rec = r
-			s.mu.Lock()
-			s.engineRuns = append(s.engineRuns, r)
-			s.mu.Unlock()
 			r.begin()
 			return engine.New(sys, engine.Options{
 				Revert:   revert.Options{Now: clock, Hardn: galleryHardn},
-				Session:  applySession,
+				Session:  sess,
 				Backups:  settings,
 				Hold:     s.hold,
 				PID:      applyPID,
@@ -353,210 +405,9 @@ func (s *session) backupScreen(ctx context.Context, bh backupHost, h *fakeHost) 
 			rec.end()
 			rec.setPlan(run.Plan)
 			rec.failedWith(run.Err)
+			s.mu.Lock() // the change's own engine, not the one a restore's plan before asking makes
+			s.engineRuns = append(s.engineRuns, rec)
+			s.mu.Unlock()
 		},
 	})
-}
-
-// The restore's mock (P-19; gallery-backup.md decision 9): not hardn's.
-const (
-	// restoreNote is play's note for it.
-	restoreNote = "Play mode, a mock: the restore of a backup run (P-19), a later unit's, on the real plan/apply engine " +
-		"against a simulated host; its control is the gallery's. hardn's Backup Runs is read only. " +
-		"Nothing on this machine changes: every command and file is the fake's, and its record is shown when play ends."
-	// restoreHostNote is the note above it.
-	restoreHostNote = hostFQDN + " is the runs host: three earlier changes backed up to /var/backups/hardn. " +
-		"Each run leads to its files and a Restore, which this mock adds to hardn's run screen."
-	// lockoutRestore is what the mock says of a run that holds SSH or
-	// firewall files, where the restore is chosen: P-19's risk, not
-	// planned here.
-	lockoutRestore = "Restoring SSH or firewall files needs the typed confirmation and the revert timer. This mock does not plan it (P-19)."
-)
-
-// restoreMock plays the restore's mock on a fresh runs host: Backup Runs,
-// as hardn draws it (screen.BackupRunsMenu), each run as hardn draws it
-// (screen.BackupRun) with the mock's item 1, Restore; read again at each
-// draw, a restore being a change whose own backups are a run.
-func (s *session) restoreMock(ctx context.Context) error {
-	h := runsHost()
-	sys := h.system()
-	cfg, err := config.Read(ctx, sys, hardnYML)
-	if err != nil {
-		return err
-	}
-	if err := s.writeNote(restoreMock, restoreHostNote); err != nil {
-		return err
-	}
-	return s.p.Run(func() nav.Screen {
-		runs, _ := backup.Runs(ctx, sys, cfg.BackupSettings().Path)
-		views := make([]screen.BackupRun, len(runs))
-		for i, m := range runs {
-			views[i] = runView(m)
-		}
-		vm := screen.BackupRunsMenu(views)
-		menu := nav.Menu{Exit: vm.Menu.Exit}
-		for i, it := range vm.Menu.Items {
-			m, v := runs[i], views[i]
-			menu.Options = append(menu.Options, nav.Option{Item: it, Action: func() error { return s.restoreRun(ctx, h, cfg, m, v) }})
-		}
-		return vm.Screen(s.p.Ctx, menu)
-	})
-}
-
-// runView is run m as hardn's Backup Runs shows it (the mock's copy of
-// pkg/screens/backup's, for its list): its id, when it was taken, from the
-// id, and each path and what it was.
-func runView(m backup.Manifest) screen.BackupRun {
-	v := screen.BackupRun{ID: m.RunID}
-	if t, err := time.Parse("20060102T150405Z", strings.SplitN(m.RunID, "-", 2)[0]); err == nil {
-		v.Taken = t
-	}
-	for _, e := range m.Entries {
-		f := screen.BackupFile{Path: e.Path, Absent: e.Kind == backup.KindAbsent, Link: e.SymlinkTarget, TakenAnyway: e.TakenAnyway}
-		if e.File != nil {
-			f.Size = e.File.Size
-		}
-		v.Files = append(v.Files, f)
-	}
-	return v
-}
-
-// lockoutRun reports whether run m backed up a file whose change can lock
-// a user out: sshd's or ufw's.
-func lockoutRun(m backup.Manifest) bool {
-	return slices.ContainsFunc(m.Entries, func(e backup.Entry) bool {
-		return strings.HasPrefix(e.Path, "/etc/ssh/") || strings.HasPrefix(e.Path, "/etc/ufw/")
-	})
-}
-
-// restoreRun is one run's screen as hardn draws it, a sub-menu on a
-// cleared screen, with the mock's item 1, Restore, refused for a run of SSH or firewall files (lockoutRun).
-func (s *session) restoreRun(ctx context.Context, h *fakeHost, cfg *config.Config, m backup.Manifest, v screen.BackupRun) error {
-	vm := v.SubMenu()
-	vm.Heading = "Select an option"
-	vm.Menu.Items = []component.MenuItem{{Key: "1", Label: "Restore", Description: "Put these files back"}}
-	action := func() error { return s.restore(ctx, h, cfg, m) }
-	if lockoutRun(m) {
-		action = s.say(component.Message{Kind: component.MessageWarn, Text: lockoutRestore})
-	}
-	menu := nav.Menu{Exit: vm.Menu.Exit, Options: []nav.Option{{Item: vm.Menu.Items[0], Action: action}}}
-	return s.p.Sub(func() nav.Screen { return vm.Screen(s.p.Ctx, menu) })
-}
-
-// restore is the restore of run m (P-19), through the flow: the review;
-// the plan, the engine's, of restoreControl, each file put back that
-// differs from its copy, last taken first, as backup.Restore goes;
-// "Restore this run?"; the apply, on the engine, which backs up and
-// journals each file first, so that the restore is itself a change hardn
-// rollback can undo. Then hardn.yml read again, which the restore may
-// have put back, and what the flow does not draw (output.AfterFlow: what
-// it kept, and where).
-func (s *session) restore(ctx context.Context, h *fakeHost, cfg *config.Config, m backup.Manifest) error {
-	dryRun := s.sequence == "dry-run"
-	rec := &recorder{host: h, f: h.f, title: restoreMock + ", " + m.RunID}
-	s.mu.Lock()
-	s.engineRuns = append(s.engineRuns, rec)
-	s.mu.Unlock()
-	fe := &output.FlowEngine{DryRun: dryRun, LogPath: output.LegacyLogPath}
-	plans := func() ([]engine.Control, *config.Config) {
-		fe.Engine = engine.New(h.system(), engine.Options{
-			Revert:   revert.Options{Now: clock, Hardn: galleryHardn},
-			Session:  applySession,
-			Backups:  cfg.BackupSettings(),
-			Hold:     s.hold,
-			PID:      applyPID,
-			Progress: func(ev engine.Event) { rec.event(ev); fe.Progress(ev) },
-		})
-		return []engine.Control{restoreControl{Manifest: m}}, cfg
-	}
-	taken := runView(m)
-	f := flow.Flow{
-		Review: func() flow.Review {
-			return flow.Review{Title: "Backup Run", Items: []component.KeyValue{{Key: "Run", Value: m.RunID},
-				{Key: "Taken", Value: taken.Taken.Format("2006-01-02 15:04") + " UTC"}}}
-		},
-		Engine:  recording{fe, rec, plans},
-		Confirm: func(flow.Plan) flow.Confirm { return flow.Confirm{Question: "Restore this run?"} },
-		DryRun:  dryRun,
-	}
-	out, err := screen.WorkflowStep{Title: component.TitleBar{Title: "Restore Backup Run"}}.Run(ctx, s.p, f)
-	if err != nil {
-		return err
-	}
-	rec.ended(out)
-	if out == flow.Applied && !dryRun {
-		// The restore may have put hardn.yml back: read it again.
-		if c, rerr := config.Read(ctx, h.f, hardnYML); rerr == nil {
-			*cfg = *c
-		}
-	}
-	if after := output.AfterFlow(s.p.Ctx.Env, fe.Run(out, err), galleryNow); after != "" {
-		_, err = io.WriteString(s.p.Out, after)
-	}
-	return err
-}
-
-// restoreControl is the restore's control (P-19), the gallery's: it plans
-// one change per entry of a run's manifest whose file differs from its
-// copy, last taken first as backup.Restore puts them back, each with the
-// diff of what is there against the copy, or for a file the run found
-// absent, its removal. The engine backs each file up before its change
-// and journals it; the change's apply is backup.Restore of that entry.
-type restoreControl struct {
-	Manifest backup.Manifest
-}
-
-func (restoreControl) ID() string                          { return "backup.restore" }
-func (restoreControl) Title() string                       { return "Restore" }
-func (restoreControl) Applies(detect.Facts) (bool, string) { return true, "" }
-
-// Check is not used: a restore is an action, not a state.
-func (restoreControl) Check(context.Context, host.System, detect.Facts) (engine.Status, error) {
-	return engine.Status{State: engine.NotApplicable}, nil
-}
-
-// Plan reads each entry's copy and the file as it is now, and plans the
-// change where they differ.
-func (c restoreControl) Plan(ctx context.Context, sys host.System, _ engine.Input) ([]engine.Change, error) {
-	var out []engine.Change
-	for i := len(c.Manifest.Entries) - 1; i >= 0; i-- {
-		e := c.Manifest.Entries[i]
-		var cur, was *string
-		switch now, _, err := sys.ReadFileNoFollow(ctx, e.Path); {
-		case err == nil:
-			s := string(now)
-			cur = &s
-		case !errors.Is(err, fs.ErrNotExist):
-			return nil, err
-		}
-		if e.File != nil {
-			data, _, err := sys.ReadFileNoFollow(ctx, path.Join(c.Manifest.Dir, e.File.Backup))
-			if err != nil {
-				return nil, fmt.Errorf("restore %s: %w", e.Path, err)
-			}
-			s := string(data)
-			was = &s
-		}
-		if (cur == nil) == (was == nil) && (cur == nil || *cur == *was) {
-			continue // as it was
-		}
-		entry, verb := e, "Restore "
-		if was == nil {
-			verb = "Remove "
-		}
-		out = append(out, engine.Change{
-			ID: fmt.Sprintf("backup.restore/%d", e.Seq), Summary: verb + e.Path,
-			Title: verb + e.Path, Target: e.Path, Diff: engine.FileDiff(e.Path, cur, was),
-			Stage: engine.StageFiles, Backups: []string{e.Path}, Resources: []string{"restore:" + e.Path},
-			Apply: func(ctx context.Context, sys host.System, _ engine.Run) (engine.Ran, error) {
-				m := c.Manifest
-				m.Entries = []backup.Entry{entry}
-				res, err := backup.Restore(ctx, sys, m)
-				if err != nil {
-					return engine.Ran{}, &steps.Failure{Text: "Restoring " + entry.Path + " failed", Err: err}
-				}
-				return engine.Ran{Detail: res[0].Action.String() + " " + entry.Path}, nil
-			},
-		})
-	}
-	return out, nil
 }
