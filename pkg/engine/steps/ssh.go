@@ -358,6 +358,7 @@ type edit struct {
 	old      []byte
 	absent   bool
 	data     []byte
+	remove   bool // no file, in data's place (PlanSSHRestore)
 	keywords []string
 	cand     sshd.Effective // sshd -T over the candidate, by Evaluate
 	drops    reload.SocketDropIns
@@ -430,7 +431,9 @@ func (st sshState) edit(ctx context.Context, sys host.System, prefix string, set
 // (checkPVE).
 func (st sshState) checkPVECandidate(ctx context.Context, sys host.System, e *edit, rep sshd.Report) error {
 	drops := slices.DeleteFunc(slices.Clone(st.found.DropIns), func(f sshd.File) bool { return f.Path == sshd.HardnDropIn })
-	drops = append(drops, sshd.File{Path: sshd.HardnDropIn, Data: e.data})
+	if !e.remove {
+		drops = append(drops, sshd.File{Path: sshd.HardnDropIn, Data: e.data})
+	}
 	in := sshd.EffectiveInputs{Effective: rep.Effective, Probes: rep.Probes, SSH: st.in.Facts.SSH, Main: st.found.Main, DropIns: drops}
 	if sshd.SocketMayListen(st.in.Facts.SSH) {
 		res, err := sys.Run(ctx, "systemctl", "show", "-p", "Listen", sshd.SocketUnit)

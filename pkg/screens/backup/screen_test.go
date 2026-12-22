@@ -294,10 +294,10 @@ func TestNotLoaded(t *testing.T) {
 	}
 }
 
-// TestRuns: Backup Runs (decision 9), read only: the runs under the path,
-// newest first, each when it was taken and its files, "taken anyway" where
-// a copy was taken with backups off; one run's files and what each was;
-// back to the list, then the screen. With none, a line saying so; a run
+// TestRuns: Backup Runs (decision 9): the runs under the path, newest first,
+// each when it was taken and what it changed; one run's files and what each
+// was, "taken anyway" where a copy was taken with backups off, and its
+// restore; back to the list, then the screen. With none, a line saying so; a run
 // that cannot be read is said above the others; a path whose runs cannot
 // be listed says why. Nothing is written, nothing planned.
 func TestRuns(t *testing.T) {
@@ -307,13 +307,10 @@ func TestRuns(t *testing.T) {
 	if p.err != nil || p.unread != 0 || p.engines != 0 {
 		t.Fatalf("Run = %v, %d unread, %d engines:\n%s", p.err, p.unread, p.engines, p.out)
 	}
-	if w := inOrder(p.out, "Backup Runs #", "Select an option", "1) 2026-10-19 14:30 1 file, taken anyway", "2) 2026-10-18 09:15 2 files",
-		"3) 2026-10-17 08:30 1 file", "[0-3 or q]: 2", "Backup Run #", "Run 20261018T091500Z-1a2b3c4d", "/etc/resolv.conf 58 bytes", "/etc/hardn/hardn.yml",
-		"[0 or q]: 0", "Backup Runs #", "[0-3 or q]: 1", "Run 20261019T143000Z-5e6f7a8b", "taken anyway", "Backup Runs #", "Backup Settings #"); w != "" {
+	if w := inOrder(p.out, "Backup Runs #", "Select an option", "1) 2026-10-19 14:30 hardn.yml", "2) 2026-10-18 09:15 DNS Settings",
+		"3) 2026-10-17 08:30 SSH", "[0-3 or q]: 2", "Backup Run #", "Run 20261018T091500Z-1a2b3c4d", "/etc/resolv.conf 58 bytes", "/etc/hardn/hardn.yml",
+		"1) Restore files As they were before this change", "[0-1 or q]: 0", "Backup Runs #", "[0-3 or q]: 1", "Run 20261019T143000Z-5e6f7a8b", "taken anyway", "Backup Runs #", "Backup Settings #"); w != "" {
 		t.Errorf("%q not shown after what came before it:\n%s", w, p.out)
-	}
-	if strings.Contains(p.out, "Restore") {
-		t.Errorf("a restore offered (decision 9: a later unit):\n%s", p.out)
 	}
 	if w := writes(h.System, n); len(w) > 0 {
 		t.Errorf("Backup Runs wrote %v", w)

@@ -431,7 +431,9 @@ func checkRunDir(ctx context.Context, sys host.System, dir string) error {
 // file's owner and mode and doas -C. It writes nothing; for a status check
 // (next/p4-check-users), so that rules read from files that do not parse
 // are not taken for rules the tool applies. A rejection is a *CheckError
-// that Is ErrRejected.
+// that Is ErrRejected. Where sys shows files as a plan leaves them
+// (host.WithPlanned), the ones on the host are checked: visudo and doas read
+// those, and Apply checks what it writes.
 func CheckInstalled(ctx context.Context, sys host.System, st State) error {
-	return checkAll(ctx, sys, Plan{Tool: st.Choice.Tool, Main: st.Main}, StageBefore)
+	return checkAll(ctx, host.Unplanned(sys), Plan{Tool: st.Choice.Tool, Main: st.Main}, StageBefore)
 }

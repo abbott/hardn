@@ -16,7 +16,15 @@ import (
 	"github.com/abbott/hardn/pkg/engine/controls/apparmor"
 	backupctl "github.com/abbott/hardn/pkg/engine/controls/backup"
 	"github.com/abbott/hardn/pkg/engine/controls/dns"
+	"github.com/abbott/hardn/pkg/engine/controls/firewall"
+	"github.com/abbott/hardn/pkg/engine/controls/kernelsettings"
+	"github.com/abbott/hardn/pkg/engine/controls/logforward"
+	"github.com/abbott/hardn/pkg/engine/controls/restore"
+	"github.com/abbott/hardn/pkg/engine/controls/ssh"
 	"github.com/abbott/hardn/pkg/engine/controls/sshchange"
+	"github.com/abbott/hardn/pkg/engine/controls/timesync"
+	"github.com/abbott/hardn/pkg/engine/controls/updates"
+	"github.com/abbott/hardn/pkg/engine/controls/users"
 	"github.com/abbott/hardn/pkg/host"
 	"github.com/abbott/hardn/pkg/host/hostfake"
 	"github.com/abbott/hardn/pkg/host/revert"
@@ -107,6 +115,17 @@ func TestNames(t *testing.T) {
 	}
 	if name, _ := changedfiles.Name("example.other"); name != "example.other" {
 		t.Errorf("an unknown control is named %q, want its id", name)
+	}
+}
+
+// TestRestoreAreas: Backup Runs names what a run changed as this screen names
+// it (restore's areas).
+func TestRestoreAreas(t *testing.T) {
+	for area, control := range map[restore.Area]string{restore.User: users.ID, restore.SSH: ssh.Login{}.ID(), restore.Firewall: firewall.ID, restore.Kernel: kernelsettings.ID,
+		restore.Updates: updates.ID, restore.DNS: dns.ID, restore.NTP: timesync.ID, restore.Syslog: logforward.ID} {
+		if name, _ := changedfiles.Name(control); name != string(area) {
+			t.Errorf("%s is %q here and %q in Backup Runs", control, name, area)
+		}
 	}
 }
 

@@ -17,6 +17,7 @@ import (
 	"github.com/abbott/hardn/pkg/engine"
 	backupctl "github.com/abbott/hardn/pkg/engine/controls/backup"
 	dnsctl "github.com/abbott/hardn/pkg/engine/controls/dns"
+	enginehdr "github.com/abbott/hardn/pkg/engine/header"
 	"github.com/abbott/hardn/pkg/host"
 	"github.com/abbott/hardn/pkg/host/backup"
 	"github.com/abbott/hardn/pkg/host/dns"
@@ -30,8 +31,7 @@ import (
 )
 
 // The Backup screen on the simulated hosts (next/s3-screen): hardn's own
-// screen (pkg/screens/backup), its changes on the real engine, and the
-// restore's mock. Nothing here runs a command or writes a file outside
+// screen (pkg/screens/backup), its changes on the real engine. Nothing here runs a command or writes a file outside
 // the fake.
 
 // asciiColour is the core set's cell under LANG=C: colour, the ASCII
@@ -48,12 +48,14 @@ var asciiColour = uitest.Cell{Name: "truecolor-dark-ascii-80", Env: term.Fixed(8
 // unsafe path: Verify and item 1 refused, then a new path, planned under
 // itself, and item 1 again (decision 7 (a)); the relative path, Verify
 // and item 1 refused; the read-only host, Verify passing and the change
-// failing at its backup; the runs, read only; plan only, stopping at the
-// plan; the hosts' menu; the main menu's 7, live and under plan only (as
+// failing at its backup; the runs, one whose port is not sshd's refused;
+// plan only, stopping at the plan; the hosts' menu; the main menu's 7, live and under plan only (as
 // hardn's main menu opens it since next/s3-replace, decision 10: the
 // gallery's main menu is Figma's mock, its indicator "Mode Live" either
-// way), a change stopping at its plan; and the restore's mock. Each
-// change id's random suffix is written xxxxxxxx (sessionIDs).
+// way), a change stopping at its plan; and the restores: a DNS change's,
+// then said to be as it was; the SSH one's, typed, and one refused while it
+// waits; Run All's, what is not restored said, and the firewall's, refused;
+// and one under plan only. Each change id's random suffix is written xxxxxxxx (sessionIDs).
 func TestPlayBackupGolden(t *testing.T) {
 	tests := []struct {
 		name  string
@@ -70,10 +72,13 @@ func TestPlayBackupGolden(t *testing.T) {
 		{"backup-path-from-unsafe", []string{"backup/unsafe"}, []string{"3", "1", "2", "/var/backups/hardn", "y", "1", "y", "0"}, nil},
 		{"backup-relative", []string{"backup/relative"}, []string{"3", "1", "0"}, nil},
 		{"backup-readonly", []string{"backup/readonly"}, []string{"3", "1", "y", "0"}, nil},
-		{"backup-runs", []string{"backup/runs"}, []string{"4", "3", "0", "1", "0", "0", "0"}, nil},
+		{"backup-runs", []string{"backup/runs"}, []string{"4", "3", "1", "0", "1", "1", "n", "0", "0", "0"}, nil},
 		{"backup-dry-run", []string{"-sequence", "dry-run", "backup/default"}, []string{"1", "2", "/srv/backups/hardn", "3", "0"}, nil},
 		{"backup-hosts", []string{"backup"}, []string{"7", "4", "0", "0", "0"}, nil},
-		{"backup-restore", []string{restoreMock}, []string{"3", "1", "0", "2", "1", "y", "0", "0"}, nil},
+		{"backup-restore", []string{"backup/restore"}, []string{"4", "3", "1", "y", "1", "0", "0", "0"}, nil},
+		{"backup-restore-ssh", []string{"backup/restore"}, []string{"4", "1", "1", "web-01", "1", "0", "0", "0"}, nil},
+		{"backup-restore-run-all", []string{"backup/restore"}, []string{"4", "5", "1", "0", "0", "4", "1", "0", "0", "0"}, nil},
+		{"backup-restore-plan-only", []string{"-sequence", "dry-run", "backup/restore"}, []string{"4", "1", "1", "0", "0", "0"}, nil},
 	}
 	for _, tt := range tests {
 		cells := tt.cells
@@ -159,6 +164,7 @@ func TestBackupScreenHosts(t *testing.T) {
 		"relative":  {"backups Not absolute", ""},
 		"readonly":  {"/var/backups/hardn Not created yet", "None yet"},
 		"runs":      {"/var/backups/hardn Root only", "3 runs"},
+		"restore":   {"/var/backups/hardn Root only", "5 runs"},
 	}
 	if len(backupHosts()) != len(want) {
 		t.Errorf("%d hosts, want %d", len(backupHosts()), len(want))
@@ -226,7 +232,7 @@ func TestPlayBackup(t *testing.T) {
 			[]string{"Turn Backups Off", "No actual changes were made to your system.", "Backup Path /srv/backups/hardn Not created yet",
 				"No actual changes were made to your system.", "Backup Path /var/backups/hardn Not created yet"}, nil},
 		{"runs", "runs", false, []string{"4", "2", "0", "0", "0"}, 0,
-			[]string{"1) 2026-10-19 14:30 1 file, taken anyway", "Run 20261018T091500Z-1a2b3c4d", "/etc/resolv.conf 77 bytes"}, nil},
+			[]string{"1) 2026-10-19 14:30 hardn.yml", "Run 20261018T091500Z-1a2b3c4d", "/etc/resolv.conf 77 bytes"}, nil},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			bh := backupHostNamed(t, tc.host)
@@ -335,6 +341,11 @@ func TestRunFilesAreBackups(t *testing.T) {
 			if _, err := run.Backup(ctx, file.path, backup.RollbackRequired); err != nil {
 				t.Fatal(err)
 			}
+			if file.path == hardnYML {
+				if err := run.Sets(ctx, file.path, r.sets); err != nil {
+					t.Fatal(err)
+				}
+			}
 		}
 		written, _, err := f.ReadFileNoFollow(ctx, path.Join(run.Dir(), backup.ManifestName))
 		if err != nil {
@@ -365,54 +376,46 @@ func TestRunFilesAreBackups(t *testing.T) {
 	}
 }
 
-// TestBackupRestore: the restore's mock (P-19) is an engine change: it
-// puts the DNS run's files back as backup.Restore does, the engine backing
-// up what it replaces first, in a run of its own, so that the restore can
-// be undone as any change is; the SSH run's restore is refused before
-// anything is planned; a dry run stops at the plan and writes nothing.
-// hardn's own Backup Runs offers no restore (decision 9).
+// TestBackupRestore: each run of the restore host, restored from Backup Runs,
+// is put back by the engine, which backs up what it replaces in a run of its
+// own; the SSH one waits for hardn confirm, and then so does every other.
 func TestBackupRestore(t *testing.T) {
-	var h *fakeHost
-	s, out, code := playWith(t, restoreMock, func(s *session) func() error {
-		return func() error { return s.restoreMock(context.Background()) }
-	}, "3", "1", "0", "2", "1", "y", "0", "0")
-	if code != exitOK || len(s.engineRuns) != 1 {
+	bh, h := backupHostNamed(t, "restore"), restoreHost()
+	s, out, code := playBackup(t, bh, h, false, "4", "3", "1", "y", "0", "2", "1", "web-01", "0", "4", "1", "0", "0", "0")
+	if code != exitOK || len(s.engineRuns) != 2 {
 		t.Fatalf("exit %d, %d engines:\n%s", code, len(s.engineRuns), out)
 	}
-	h = s.engineRuns[0].host
 	if got := h.content(dns.ResolvConf); got != runOldDNS {
 		t.Errorf("resolv.conf after the restore:\n%s", got)
 	}
-	if got := h.content(sshRunPath); got != runDropIn {
-		t.Errorf("the drop-in, whose run's restore is refused:\n%s", got)
+	if got, want := h.content(hardnYML), strings.Replace(restoreYMLNow, "192.0.2.54", "192.0.2.1", 1); got != want {
+		t.Errorf("hardn.yml after the restore:\n%s\nwant\n%s", got, want)
 	}
-	if !strings.Contains(flatText(out), lockoutRestore) || !strings.Contains(out, "Info: "+restoreMock) {
-		t.Errorf("the SSH run's restore is not refused, or the mock not labelled:\n%s", out)
+	if got := h.content(sshRunPath); got != restoreAuth {
+		t.Errorf("the drop-in after the restore:\n%s", got)
+	}
+	if !strings.Contains(flatText(out), "A change is waiting for hardn confirm.") {
+		t.Errorf("a third restore is not refused while the second waits:\n%s", out)
 	}
 	runs, err := backup.Runs(context.Background(), h.system(), backup.DefaultPath)
-	if err != nil {
-		t.Fatal(err)
+	if err != nil || len(runs) != 7 {
+		t.Fatalf("%d runs, %v", len(runs), err)
 	}
-	if len(runs) != 4 || !strings.HasPrefix(runs[0].RunID, galleryNow.Format("20060102T150405Z")) {
-		t.Fatalf("%d runs; the newest %+v", len(runs), runs[0])
+	// The hostname can't be read: said in the question's place, nothing asked.
+	h = restoreHost()
+	_ = h.f.Remove(context.Background(), enginehdr.HostnameFile)
+	if s, out, _ := playBackup(t, bh, h, false, "4", "1", "1", "0", "0", "0"); len(s.engineRuns) != 0 || !strings.Contains(flatText(out), "Can't confirm with the hostname: ") || h.content(sshRunPath) != restoreRoot {
+		t.Errorf("no hostname, %d engines:\n%s", len(s.engineRuns), out)
 	}
-	var backedUp []string
-	for _, e := range runs[0].Entries {
-		backedUp = append(backedUp, e.Path)
+	h = restoreHost()
+	before := len(h.f.Calls())
+	if _, out, _ := playBackup(t, bh, h, true, "4", "2", "1", "0", "0", "0"); !strings.Contains(flatText(out), "No actual changes were made") {
+		t.Errorf("the dry run:\n%s", out)
 	}
-	if want := []string{hardnYML, dns.ResolvConf, revert.FilesPath(revert.Options{})}; !slices.Equal(backedUp, want) { // the files list, resolv.conf being restored
-		t.Errorf("the restore's own run backed up %q, want %q", backedUp, want)
-	}
-	s2, out2, _ := playWith(t, restoreMock, func(s *session) func() error {
-		s.sequence = "dry-run"
-		return func() error { return s.restoreMock(context.Background()) }
-	}, "2", "1", "0", "0")
-	if len(s2.engineRuns) != 1 || s2.engineRuns[0].host.content(dns.ResolvConf) != runNewDNS || !strings.Contains(flatText(out2), "No actual changes were made") {
-		t.Errorf("the dry run:\n%s", out2)
-	}
-	_, out3, _ := playBackup(t, backupHostNamed(t, "runs"), runsHost(), false, "4", "2", "0", "0", "0")
-	if strings.Contains(out3, "Restore") {
-		t.Errorf("hardn's Backup Runs offers a restore:\n%s", out3)
+	for _, c := range h.f.Calls()[before:] {
+		if strings.HasPrefix(c.Op, "write") && !strings.HasPrefix(c.Path, "/run/hardn") {
+			t.Errorf("the dry run wrote %v", c)
+		}
 	}
 }
 
@@ -425,7 +428,6 @@ func TestPlayBackupUsage(t *testing.T) {
 		{"play", backupPrefix + "/nope"},
 		{"play", "-fail", "1", backupPrefix + "/default"},
 		{"play", "-sequence", "failure", backupPrefix + "/default"},
-		{"play", "-fail", "1", restoreMock},
 		{backupPrefix},
 	} {
 		var out, errs bytes.Buffer

@@ -144,9 +144,9 @@ func edit(original []byte, to *Config, write bool, settings []string) ([]byte, e
 		}
 	}
 	// A configuration that gives permitRootLogin no value takes no line
-	// out of the file: the file's value stays.
+	// out of the file, but one Take left it out of: the file's value stays.
 	for i := 0; i+1 < len(want.Content); i += 2 {
-		if v := want.Content[i+1]; want.Content[i].Value == rootLoginKey && v.Kind == yaml.ScalarNode && v.Tag == "!!null" {
+		if v := want.Content[i+1]; want.Content[i].Value == rootLoginKey && null(v) && !to.loaded.rootGone {
 			if w := valueOf(was, rootLoginKey); w != nil {
 				want.Content[i+1] = w
 			}
@@ -261,6 +261,9 @@ func valueOf(m *yaml.Node, name string) *yaml.Node {
 	return nil
 }
 
+// null reports whether n is a setting given no value (tree).
+func null(n *yaml.Node) bool { return n != nil && n.Kind == yaml.ScalarNode && n.Tag == "!!null" }
+
 // same reports whether a and b, canonical values, encode alike.
 func same(a, b *yaml.Node) bool {
 	if a == nil || b == nil {
@@ -274,7 +277,8 @@ func same(a, b *yaml.Node) bool {
 // check refuses out, the edit of original, unless it is one document that
 // decodes to exactly want, every setting compared, and every key of
 // original but the settings changed (keys), unknown keys and logsconfig
-// included, decodes as before, with no key added but those.
+// included, decodes as before, with no key added but those, and none gone
+// but one of them that want gives no value.
 func check(original, out []byte, want *yaml.Node, keys []string) error {
 	unsafe := func(key string, cause error) error {
 		err := ErrEditUnsafe
@@ -313,7 +317,7 @@ func check(original, out []byte, want *yaml.Node, keys []string) error {
 		}
 	}
 	for k := range before {
-		if _, ok := after[k]; !ok {
+		if _, ok := after[k]; !ok && !(slices.Contains(keys, k) && null(valueOf(want, k))) {
 			return unsafe(k, nil)
 		}
 	}

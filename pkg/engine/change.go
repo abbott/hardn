@@ -180,6 +180,11 @@ type Change struct {
 	// (the package install's files): the files list (files.go) leaves them
 	// out. Each must be in Backups.
 	NotListed []string
+	// ListedFor is the control the files list names for the change's files,
+	// where it is not the one that planned it: a restore's, whose files stay
+	// the area's that wrote them (pkg/engine/controls/restore). "" is
+	// Control.
+	ListedFor string
 	// Resources name what the change's plan read of the host, and what
 	// its apply changes, that another control's change in the same plan
 	// could change under it: "sshd" (sshd's files and listeners), "ufw"
@@ -319,6 +324,8 @@ func (c Change) check(plans map[string]revert.PlanRollback) error {
 		return bad("stage %v", c.Stage)
 	case c.Apply == nil:
 		return bad("no Apply")
+	case c.ListedFor != "" && !revert.ValidControl(c.ListedFor):
+		return bad("listedFor %q", c.ListedFor)
 	case len(c.ConfirmVia) > 0 && c.Risk != RiskLockout:
 		return bad("confirmVia for a change with no lockout risk")
 	}

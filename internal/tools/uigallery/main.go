@@ -13,7 +13,7 @@
 //
 //	go run ./internal/tools/uigallery [flags] [component | component/state | all]...
 //	go run ./internal/tools/uigallery -screens [flags] [layout | layout/screen | ... | all]...
-//	go run ./internal/tools/uigallery play [flags] [screen | workflow/sequence | engine | engine/scenario | status | status/host | dns | dns/host | backup | backup/host | backup-restore | system-details | system-details/host | logs | logs/host | config | config/mock | changedfiles | changedfiles/mock | firewall | firewall/host | users | users/host | ssh | ssh/host | updates | updates/host | runall | runall/host]
+//	go run ./internal/tools/uigallery play [flags] [screen | workflow/sequence | engine | engine/scenario | status | status/host | dns | dns/host | backup | backup/host | system-details | system-details/host | logs | logs/host | config | config/mock | changedfiles | changedfiles/mock | firewall | firewall/host | users | users/host | ssh | ssh/host | updates | updates/host | runall | runall/host]
 //	go run ./internal/tools/uigallery status [flags] [host | all]...
 //	go run ./internal/tools/uigallery glyphs [flags] [set | strip | all]...
 //	go run ./internal/tools/uigallery system-details [flags] [form | all]...
@@ -160,9 +160,9 @@
 // "play backup/<host>" hardn's Backup screen itself on one
 // (pkg/screens/backup; backupscreen.go, _internal/docs/engineering/engine/screen-backup.md),
 // each change on the real engine; -sequence dry-run stops each at its
-// plan, as plan only would; -fail is refused there. "play backup-restore"
-// is the restore of a backup run (P-19), a mock, its control the
-// gallery's, kept for its later unit. The Backup listing, "backup", the
+// plan, as plan only would; -fail is refused there. "play backup/restore"
+// is the host whose runs are restored
+// (_internal/docs/engineering/engine/control-restore.md). The Backup listing, "backup", the
 // mocks of refactor plan slice 3, unit (a) (_internal/docs/engineering/engine/gallery-backup.md),
 // was removed when the real screen replaced them (next/s3-screen): git
 // keeps it (backup.go, next/s3-parity).

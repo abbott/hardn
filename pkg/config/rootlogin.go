@@ -218,8 +218,10 @@ type loaded struct {
 	// SetRootLogin. rootOld: the file has no such line, and its
 	// disableRootSSH: true is read as "no" (readDisableRoot).
 	rootLine, rootOld bool
-	deprecations      []Deprecation
-	retired           []string // the keys of retired the file sets (readRetired)
+	// rootGone: Take took permitRootLogin's line away, so an edit removes it.
+	rootGone     bool
+	deprecations []Deprecation
+	retired      []string // the keys of retired the file sets (readRetired)
 	// set is the file's top-level keys that have a value, by key, each with
 	// its value as a word where it is one (readSet); nil for no file.
 	set    map[string]string
@@ -387,7 +389,7 @@ func (c *Config) SetRootLogin(r RootLogin) error {
 	if !r.Valid() {
 		return fmt.Errorf("config: %s %q: not no, prohibit-password, forced-commands-only or yes", rootLoginKey, r)
 	}
-	c.loaded.rootLogin, c.loaded.rootLine, c.PermitRootLogin = r, true, r == RootLoginYes
+	c.loaded.rootLogin, c.loaded.rootLine, c.loaded.rootGone, c.PermitRootLogin = r, true, false, r == RootLoginYes
 	return nil
 }
 

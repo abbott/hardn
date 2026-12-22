@@ -97,7 +97,9 @@ func notEdited(path string, err error) error {
 // too, so that the host and hardn.yml agree. Its Apply refuses, before it
 // writes, a file that changed since the plan (ErrConfigChanged) and a
 // configuration that no longer gives the bytes shown
-// (engine.ErrPlanChanged). One plan saves hardn.yml once: a second save in
+// (engine.ErrPlanChanged). Before it writes, the run's backup of the file
+// records the settings that change (backup.Run.Sets), which are the ones a
+// restore of the run gives back. One plan saves hardn.yml once: a second save in
 // it is ErrConflict.
 func PlanSave(ctx context.Context, sys host.System, id string, cfg *config.Config, settings []string, after ...string) ([]engine.Change, error) {
 	if len(settings) == 0 {
@@ -128,6 +130,10 @@ func PlanSave(ctx context.Context, sys host.System, id string, cfg *config.Confi
 	if bytes.Equal(saved, data) {
 		return nil, nil
 	}
+	sets, err := changedSettings(data, saved)
+	if err != nil {
+		return nil, notEdited(path, err)
+	}
 	was, will := string(data), string(saved)
 	c := engine.Change{ID: id, Summary: "Save the configuration to " + path, Title: "Save the configuration", Target: path,
 		Diff: engine.FileDiff(path, &was, &will), Stage: engine.StageFiles, After: after, Backups: []string{path},
@@ -142,10 +148,27 @@ func PlanSave(ctx context.Context, sys host.System, id string, cfg *config.Confi
 			// What would be written is not the diff shown.
 			return engine.Ran{}, fmt.Errorf("steps: save: the configuration is not the one planned: %w", errors.Join(engine.ErrPlanChanged, err))
 		}
+		if err := run.Store.Sets(ctx, path, sets); err != nil {
+			return engine.Ran{}, err
+		}
 		if err := config.Save(ctx, sys, cfg, settings...); err != nil {
 			return engine.Ran{}, &Failure{Text: "Saving " + path + " failed", Err: err}
 		}
 		return engine.Ran{Detail: "saved " + path}, nil
 	}
 	return []engine.Change{c}, nil
+}
+
+// changedSettings are the settings whose values was and will, two contents of
+// hardn.yml, do not share.
+func changedSettings(was, will []byte) ([]string, error) {
+	a, err := config.Parse(was)
+	if err != nil {
+		return nil, err
+	}
+	b, err := config.Parse(will)
+	if err != nil {
+		return nil, err
+	}
+	return config.Changed(a, b)
 }

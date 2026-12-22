@@ -340,12 +340,7 @@ func Read(ctx context.Context, sys host.System, entries []string, u accounts.Use
 			f.Err = fmt.Errorf("authkeys: %w", err)
 		default:
 			s := string(data)
-			f.Data = &s
-			for _, l := range strings.Split(s, "\n") {
-				if k, err := ParseLine(l); err == nil {
-					f.Keys = append(f.Keys, k)
-				}
-			}
+			f.Data, f.Keys = &s, Parse(s)
 		}
 		out = append(out, f)
 	}
@@ -424,6 +419,23 @@ type Plan struct {
 // Empty reports whether the plan changes nothing.
 func (p Plan) Empty() bool { return p.Path == "" }
 
+// MakeDir is the argv that makes u's ~/.ssh, 0700 and u's own, by numeric
+// ids (Plan.MakeDir).
+func MakeDir(u accounts.User) []string {
+	return []string{"install", "-d", "-m", "700", "-o", strconv.Itoa(u.UID), "-g", strconv.Itoa(u.GID), path.Dir(Path(Planned, u))}
+}
+
+// Parse is a file's keys: each line that is one key (ParseLine), in order.
+func Parse(text string) []Key {
+	var out []Key
+	for _, l := range strings.Split(text, "\n") {
+		if k, err := ParseLine(l); err == nil {
+			out = append(out, k)
+		}
+	}
+	return out
+}
+
 // PlanAdd plans k.Line appended to u's ~/.ssh/authorized_keys, every other
 // line kept byte for byte and a missing final newline added. k already in
 // a file sshd reads is an empty Plan. Errors: ErrNotPlanned, a file that
@@ -447,7 +459,7 @@ func PlanAdd(ctx context.Context, sys host.System, u accounts.User, entries []st
 	dir := path.Dir(p.Path)
 	switch _, err := sys.Lstat(ctx, dir); {
 	case errors.Is(err, fs.ErrNotExist):
-		p.MakeDir = []string{"install", "-d", "-m", "700", "-o", strconv.Itoa(u.UID), "-g", strconv.Itoa(u.GID), dir}
+		p.MakeDir = MakeDir(u)
 	case err != nil:
 		return Plan{}, fmt.Errorf("authkeys: %w", err)
 	}

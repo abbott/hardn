@@ -25,6 +25,7 @@ import (
 	"github.com/abbott/hardn/pkg/engine/controls/firewall"
 	"github.com/abbott/hardn/pkg/engine/controls/kernelsettings"
 	"github.com/abbott/hardn/pkg/engine/controls/logforward"
+	"github.com/abbott/hardn/pkg/engine/controls/restore"
 	"github.com/abbott/hardn/pkg/engine/controls/ssh"
 	"github.com/abbott/hardn/pkg/engine/controls/sshchange"
 	timectl "github.com/abbott/hardn/pkg/engine/controls/timesync"
@@ -84,6 +85,11 @@ var sentinels = map[string]error{
 	"alpine.ErrUpdate":                  alpine.ErrUpdate,
 	"backup.ErrChanged":                 backup.ErrChanged,
 	"backup.ErrWrite":                   backup.ErrWrite,
+	"restore.ErrGone":                   restore.ErrGone,
+	"restore.ErrNotRestored":            restore.ErrNotRestored,
+	"steps.ErrRestoreListeners":         steps.ErrRestoreListeners,
+	"steps.ErrRestoreOther":             steps.ErrRestoreOther,
+	"steps.ErrRestoreStopped":           steps.ErrRestoreStopped,
 	"backup.ErrCorrupt":                 backup.ErrCorrupt,
 	"backup.ErrManifest":                backup.ErrManifest,
 	"backup.ErrNotRegular":              backup.ErrNotRegular,
@@ -707,8 +713,12 @@ func TestTypedErrors(t *testing.T) {
 		"alpine.OtherChangesError":     &alpine.OtherChangesError{},
 		"engine.ApplyError":            &engine.ApplyError{Err: engine.ErrWindow},
 		"steps.Refusal":                &steps.Refusal{Code: steps.CodeNoRunDir},
+		"steps.ListenersError":         &steps.ListenersError{},
+		"steps.OtherSettingsError":     &steps.OtherSettingsError{},
 		"backup.DirError":              &backup.DirError{Dir: "/tmp", Err: backup.ErrUnsafeDir},
 		"backup.WriteError":            &backup.WriteError{Err: syscall.EROFS},
+		"backup.LinkError":             &backup.LinkError{Path: "/etc/resolv.conf", Was: "stub-resolv.conf"},
+		"backup.CopyError":             &backup.CopyError{Path: "/etc/resolv.conf", Err: backup.ErrCorrupt},
 		"backup.FieldError":            &backupctl.FieldError{Words: "Others can change /tmp", Err: &backup.DirError{Dir: "/tmp", Err: backup.ErrUnsafeDir}},
 	}
 	found := map[string]bool{}
@@ -806,6 +816,7 @@ func TestFindingCodes(t *testing.T) {
 	want = append(want, sshchange.CodeUsersKeysOut, sshchange.CodeUsersNoAccount, sshchange.CodeUsersRootOut, sshchange.CodeUsersRootOff, sshchange.CodeUsersUsername)
 	want = append(want, sshchange.CodeCreateNotListed) // a user hardn creates (B5)
 	want = append(want, steps.CodeListenLate)          // sshd's listen address: what hardn can't check
+	want = append(want, restore.CodeLater)             // a backup run's restore
 	for prefix, words := range map[string][]string{
 		"SSHD":    kinds(func(k int) string { return sshd.FindingKind(k).String() }),
 		"PVE":     kinds(func(k int) string { return pve.FindingKind(k).String() }),
