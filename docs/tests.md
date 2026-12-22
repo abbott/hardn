@@ -17,6 +17,7 @@ CI runs `go vet` and `go test` inside the container image of each release in the
 | CentOS Stream | 10, 9 |
 | Oracle Linux | 10, 9 |
 
+- **On 64-bit ARM too.** The images above run on x86-64. Debian 13, Alpine 3.24 and Rocky Linux 10 also run on arm64.
 - **Proxmox VE 9 has no image.** Its support is tested against synthetic Proxmox VE 9 files.
 - **Best-effort releases are not tested in CI.** Ubuntu 22.04 and Alpine 3.22 have no image there, and every plan on them carries a warning.
 - **Each image is pinned by digest**, so a test runs on the same system each time. CentOS Stream's are pinned by tag: it is rolling, and quay.io deletes its older digests within days.
@@ -30,6 +31,7 @@ A container image is not a running server. Since v0.6.0, the [release notes](rel
 hardn has more lines of tests than of source: about 118,000 against 80,000.
 
 - **Compared with a committed copy.** Many tests compare their output, and each screen hardn draws, with a file in the repository. A change in either shows as a diff to review.
+- **The race detector.** CI runs the Go tests once more with `-race`, which fails when two goroutines use the same memory unsafely. Two packages that draw screens are left out: they are too slow with it.
 - **The installer.** `install.sh` runs against stubs and fake releases, with no network, under `sh` and `dash`.
 - **The Ansible collection.** Its tests run against a fake hardn, and its tarball is built twice: the same bytes, and it installs.
 - **Nothing runs the binary.** No step of `make check` runs hardn on the machine that tests it.

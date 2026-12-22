@@ -173,10 +173,15 @@ func TestCheckBlankKey(t *testing.T) {
 	}
 }
 
+// raceDetector is set in a build with -race (race_test.go).
+var raceDetector bool
+
 // TestParseFeedStreams: the decompressed feed is read a line at a time.
 // A feed of 32 MB whose bulk is the third block, which Feed does not
 // keep, is parsed allocating a small part of its size; reading it whole,
-// then as a string and a slice of lines, allocates three times it.
+// then as a string and a slice of lines, allocates three times it. With
+// -race the size is not checked: sync.Pool then drops values at random, so
+// regexp allocates its matching state again and again.
 func TestParseFeedStreams(t *testing.T) {
 	var b bytes.Buffer
 	b.WriteString("VERSION 1\nCVE-2026-1,,d\n\nfoo,0,S  F,1.0-2,1.0-1+deb13u1\n\n")
@@ -200,7 +205,7 @@ func TestParseFeedStreams(t *testing.T) {
 	}
 	got := after.TotalAlloc - before.TotalAlloc
 	t.Logf("allocated %d bytes for a %d-byte feed", got, size)
-	if got > uint64(size/8) {
+	if !raceDetector && got > uint64(size/8) {
 		t.Errorf("allocated %d bytes for a %d-byte feed", got, size)
 	}
 }

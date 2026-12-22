@@ -145,10 +145,11 @@ jobs:
             exit 1
           fi
 
-  # ci.yml's two jobs, make check and go test on each supported
-  # distribution's image, at the tagged commit. ci.yml runs on a push of main,
-  # not of a tag, so without this a release didn't wait for it. A failure
-  # stops the release before the build. Its jobs ask for contents: read only.
+  # ci.yml's three jobs, make check, go test -race, and go test on each
+  # supported distribution's image, at the tagged commit. ci.yml runs on a
+  # push of main, not of a tag, so without this a release didn't wait for it.
+  # A failure stops the release before the build. Its jobs ask for contents:
+  # read only.
   ci:
     name: CI
     needs: prepare

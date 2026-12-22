@@ -57,7 +57,7 @@ make build          # build/hardn, from ./cmd/hardn
 
 Every check target runs with `GOTOOLCHAIN=local`, `GOWORK=off` and `GOFLAGS=-mod=readonly`.
 
-CI (`.github/workflows/ci.yml`) runs `make check` on each push to `main` and each pull request, and `go vet` and `go test` on Debian 13 and 12, Ubuntu 26.04 and 24.04, Alpine 3.24 and 3.23, Rocky Linux and AlmaLinux 10 and 9, UBI 10 and 9 (RHEL's), CentOS Stream 10 and 9, and Oracle Linux 10 and 9 images. `.github/workflows/zizmor.yml` adds zizmor's online audits.
+CI (`.github/workflows/ci.yml`) runs `make check` on each push to `main` and each pull request, and `go vet` and `go test` on Debian 13 and 12, Ubuntu 26.04 and 24.04, Alpine 3.24 and 3.23, Rocky Linux and AlmaLinux 10 and 9, UBI 10 and 9 (RHEL's), CentOS Stream 10 and 9, and Oracle Linux 10 and 9 images, on x86-64. Debian 13, Alpine 3.24 and Rocky Linux 10 run on arm64 too. A separate job runs `go test -race`, without two slow packages that draw screens. `.github/workflows/zizmor.yml` adds zizmor's online audits.
 
 ## Goldens
 
@@ -106,7 +106,7 @@ hardn uses semantic versioning. A release is cut from a tag `v<major>.<minor>.<p
 3. **The tag.** `make tag` makes the annotated tag `v$(VERSION)` locally and prints the command that pushes it, `git push origin refs/tags/v<x.y.z>`. `make release` runs `go test`, builds the three binaries with archives and `.sha256` files under `build/` for a local look, then makes the tag the same way. **Neither pushes anything.**
 4. **Pushing the tag** is the maintainer's step, and it starts `.github/workflows/release.yml`:
    - checks the tag's form, `galaxy.yml`'s version and the release notes;
-   - runs CI's checks at the tagged commit, `make check` and `go test` on each supported distribution's image, and builds nothing if one fails;
+   - runs CI's checks at the tagged commit, `make check`, `go test -race`, and `go test` on each supported distribution's image, and builds nothing if one fails;
    - builds the three binaries, the six Linux packages and the Ansible collection's tarball in `.github/workflows/build.yml`, and attests each one's build provenance (SLSA Build Level 3, a GitHub artifact attestation), keeping the attestation's bundle;
    - writes an SPDX SBOM and `SHA256SUMS`;
    - creates the release as a draft, with the notes as its body, and uploads every file;
