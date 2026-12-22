@@ -78,7 +78,7 @@ hardn is offered as a digital public good. It serves three of the United Nations
 
 - **Not a compliance scanner**: it certifies nothing.
 - **Not a fleet manager**: it works on one host at a time. The Ansible collection runs hardn one host and one flag at a time; inventory and scheduling are Ansible's.
-- **Not a vulnerability scanner**: it checks only for a CVE that makes one of its own changes unsafe ([docs/cve.md](../docs/cve.md)).
+- **Not a vulnerability scanner**: it lists only the CVEs that waiting updates fix, where you turn that on, and checks for a CVE that makes one of its own changes unsafe ([docs/cve.md](../docs/cve.md)).
 - **Not a substitute** for monitoring, updates and audits.
 
 ## Release Process
