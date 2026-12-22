@@ -187,7 +187,7 @@ For a complete list of configuration options, see the example configuration file
 checkReleases: true                 # off unless set or answered yes
 ```
 
-Off, the default where no one answered, hardn makes no network request. On, the main menu says when a newer release is out, such as "v0.9.1 available", under the repository link. As root, `hardn --version` says it too, from the last check's answer.
+Off, the default where no one answered, hardn makes no request to GitHub. On, the main menu says when a newer release is out, such as "v0.9.1 available", under the repository link. As root, `hardn --version` says it too, from the last check's answer.
 
 - **One request a day at most**, to `https://api.github.com/repos/abbott/hardn/releases/latest`, while the main menu is open. The menu never waits for it: the answer shows the next time the menu is drawn.
 - **Nothing about the host is sent.** GitHub sees the host's address and hardn's version (`User-Agent: hardn/<version>`).
