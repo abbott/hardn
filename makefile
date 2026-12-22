@@ -1,4 +1,4 @@
-.PHONY: build clean test all linux darwin update-deps
+.PHONY: build clean test all linux darwin
 
 BINARY_NAME=hardn
 BUILD_DIR=build
@@ -117,21 +117,9 @@ collection:
 clean:
 	rm -rf $(BUILD_DIR)
 
-# Updated test target to handle vendoring properly
 test:
 	@echo "Running tests with standard Go modules..."
 	go test -v ./...
-
-deps:
-	go get -v -u ./...
-	go mod tidy
-
-update-deps:
-	@echo "Updating Go dependencies..."
-	go get -u ./...
-	go mod tidy
-	@echo "Checking for outdated direct dependencies..."
-	go list -u -m -json all | go-mod-outdated -update -direct
 
 # The GNU variables: `make install PREFIX=/usr` installs to /usr/bin, and
 # DESTDIR stages the install under another root, as a package build does.
@@ -141,31 +129,6 @@ BINDIR ?= $(PREFIX)/bin
 install: build
 	install -d $(DESTDIR)$(BINDIR)
 	install -m 0755 $(BUILD_DIR)/$(BINARY_NAME) $(DESTDIR)$(BINDIR)/$(BINARY_NAME)
-
-# For preparing a release by removing the replace directive
-prepare-release:
-	@echo "Preparing for release..."
-	@if grep -q "replace github.com/abbott/hardn" go.mod; then \
-		echo "Removing replace directive from go.mod..."; \
-		go mod edit -dropreplace=github.com/abbott/hardn; \
-		go mod tidy; \
-	fi
-	@echo "Verifying build..."
-	@make build
-	@echo "Build successful. Ready for release!"
-
-
-# For restoring development configuration
-restore-dev:
-	@echo "Restoring development configuration..."
-	@if ! grep -q "replace github.com/abbott/hardn" go.mod; then \
-		echo "Adding replace directive to go.mod..."; \
-		go mod edit -replace=github.com/abbott/hardn=./; \
-		go mod tidy; \
-		echo "Development environment restored."; \
-	else \
-		echo "Replace directive already exists in go.mod."; \
-	fi
 
 .PHONY: packages
 
@@ -194,74 +157,6 @@ verify-release:
 	fi
 	sh ./verify.sh "$(VERSION)" "$(PLATFORM)"
 
-# Add a vendor target
-.PHONY: vendor
-
-vendor:
-	@echo "Syncing vendor directory with go.mod..."
-	go mod vendor
-	@echo "Vendor directory synced successfully."
-
-# Fix vendor target
-.PHONY: fix-vendor
-fix-vendor:
-	@echo "Fixing vendor directory..."
-	@if [ -d "vendor" ]; then \
-		echo "Removing existing vendor directory..."; \
-		rm -rf vendor; \
-	fi
-	@echo "Running go mod vendor..."
-	go mod vendor
-	@echo "Running go mod tidy..."
-	go mod tidy
-	@echo "✅ Vendor directory fixed and synced with go.mod"
-
-dev: setup-dev
-	mkdir -p $(BUILD_DIR)
-	go build $(LDFLAGS) -o $(BUILD_DIR)/$(BINARY_NAME) ./cmd/hardn
-
-run: dev
-	$(BUILD_DIR)/$(BINARY_NAME)
-
-# Setup local development environment
-setup-dev:
-	@bash scripts/wf-dev-mode.sh
-
-# Prepare codebase for CI
-prepare-ci:
-	@bash scripts/wf-prepare-build.sh
-
-# Clean development artifacts
-clean-dev:
-	@echo "Cleaning development artifacts..."
-	@if grep -q "replace github.com/abbott/hardn" go.mod; then \
-		echo "Removing replace directive from go.mod..."; \
-		sed -i '/replace github.com\/abbott\/hardn/d' go.mod; \
-		go mod tidy; \
-	fi
-	@echo "✅ Development artifacts cleaned"
-
-# Add these new simple development targets
-
-# Run build in development mode (without modifying go.mod)
-.PHONY: dev-build
-dev-build:
-	@bash scripts/wf-dev-mode.sh go build -o $(BUILD_DIR)/$(BINARY_NAME) ./cmd/hardn
-
-# Run tests in development mode (without modifying go.mod)
-.PHONY: dev-test
-dev-test:
-	@bash scripts/wf-dev-mode.sh go test ./...
-
-# Run any command in development mode with local module
-.PHONY: dev-run
-dev-run:
-	@if [ -z "$(CMD)" ]; then \
-		echo "Usage: make dev-run CMD='go run ./cmd/hardn'"; \
-		exit 1; \
-	fi
-	@bash scripts/wf-dev-mode.sh $(CMD)
-
 # ---------------------------------------------------------------------------
 # Local check (refactor plan P0.4; brief Phase 6 "local check script")
 #
@@ -286,14 +181,10 @@ dev-run:
 # targets are unchanged):
 #   GOTOOLCHAIN=local       use the Go on PATH; never download a toolchain.
 #   GOWORK=off              ignore any go.work in a parent directory.
-#   GOFLAGS=$(CHECK_GOFLAGS)  default -mod=readonly. The committed vendor/ is
-#                           incomplete (the allow-list .gitignore drops its .s,
-#                           .c and .h files), so Go's default vendor mode cannot
-#                           build a clean checkout. -mod=readonly ignores vendor/
-#                           and, unlike -mod=mod, never rewrites go.mod or
-#                           go.sum. It is also Go's default once vendor/ is gone,
-#                           so it needs no change when vendor/ stops being
-#                           committed. Override: make check CHECK_GOFLAGS=...
+#   GOFLAGS=$(CHECK_GOFLAGS)  default -mod=readonly: ignores a local vendor/
+#                           (none is committed) and, unlike -mod=mod, never
+#                           rewrites go.mod or go.sum. Override: make check
+#                           CHECK_GOFLAGS=...
 #
 # Tools come from PATH: go, golangci-lint, govulncheck, zizmor, actionlint,
 # shellcheck (actionlint runs it on every run: script; check-install runs it

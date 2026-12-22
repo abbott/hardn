@@ -18,7 +18,7 @@ How to build hardn, run its checks, update its goldens and cut a release. For a 
   | nfpm | 2.49.0 |
 
   [mise](https://mise.jdx.dev) is one way to install them. `make check` warns when a version differs and stops when a tool is missing.
-- **No `replace` directive and no `vendor/`.** go.mod has no `replace`, and the repository commits no `vendor/`; the checks build with `-mod=readonly`. The makefile's older targets that add one or the other (`restore-dev`, `setup-dev`, `dev`, `dev-build`, `dev-test`, `dev-run`, `run`, `vendor`, `fix-vendor`) are not part of the workflow: don't use them.
+- **No `replace` directive and no `vendor/`.** go.mod has no `replace`, and the repository commits no `vendor/`; the checks build with `-mod=readonly`.
 - **The `.gitignore` is an allow-list:** it ignores everything but the files it names (`*.go`, `*.md` under `docs/`, the scripts, ...). A new kind of file needs a line there before `git add` sees it.
 
 ## Building
