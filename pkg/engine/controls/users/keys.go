@@ -53,9 +53,14 @@ func (r Reading) keyRefusal(ctx context.Context, sys host.System, action Action,
 				"with StrictModes it takes keys only where the home and ~/.ssh are the user's own and no one else can write to them")
 		}
 	case u.Name == r.Invoker && lastKey(u, fp):
-		return refuse(codeLastKey, ErrLastKey, nil, fmt.Sprintf("This is %s's last key, and you're logged in as %s", u.Name, u.Name), "add another key first")
+		return lastKeyRefusal(u.Name)
 	}
 	return nil
+}
+
+// lastKeyRefusal is the refusal to take the session user's last key.
+func lastKeyRefusal(user string) error {
+	return refuse(codeLastKey, ErrLastKey, nil, fmt.Sprintf("This is %s's last key, and you're logged in as %s", user, user), "add another key first")
 }
 
 // pasteOneKey is the decided words for a pasted text that is not a key.
@@ -150,17 +155,12 @@ func (r Reading) keyRisk(u User, fp string) bool {
 // fp "" (no key picked yet), whether every key's removal would be the
 // last: u's one key, not Restricted.
 func lastKey(u User, fp string) bool {
-	open := 0
-	for _, k := range u.Keys {
-		if !k.Restricted() {
-			open++
-		}
-	}
+	n := open(u.Keys)
 	if fp == "" {
-		return len(u.Keys) == 1 && open == 1
+		return len(u.Keys) == 1 && n == 1
 	}
 	i := slices.IndexFunc(u.Keys, func(k authkeys.Key) bool { return k.Fingerprint == fp })
-	return i >= 0 && !u.Keys[i].Restricted() && open == 1
+	return i >= 0 && !u.Keys[i].Restricted() && n == 1
 }
 
 // keysChange is p as a change: mkdir run first where set (~/.ssh made,

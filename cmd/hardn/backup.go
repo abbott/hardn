@@ -9,6 +9,7 @@ package main
 
 import (
 	"context"
+	"os"
 
 	"github.com/abbott/hardn/pkg/config"
 	"github.com/abbott/hardn/pkg/output"
@@ -36,7 +37,8 @@ func withBackupScreen(m mainmenu.Options, c *config.Config) mainmenu.Options {
 // save, decision 7 (a)); a dry run when c says so as the item is chosen.
 // The screen adopts hardn.yml as each change saved it into c, the
 // configuration the main menu, and the DNS screen, hold. No Facts: the
-// screen reads none. Each change's run is a record of the audit log
+// screen reads none. Hardn's environment (os.Getenv) names the session user
+// to a restore of admin rights or keys. Each change's run is a record of the audit log
 // (Options.Ran, auditRan). Each change's apply,
 // and nothing else, runs under engineSignals, hardn ending after a hangup
 // (screenApplyContext; runDNSScreen says why).
@@ -47,6 +49,7 @@ func runBackupScreen(ctx context.Context, c *config.Config) error {
 		Prompter:     nav.Prompter{Ctx: component.NewCtx(env), In: engineInput(), Out: env.Writer(engineStdout), Terminal: stdoutEnv},
 		System:       sys,
 		Config:       c,
+		Getenv:       os.Getenv,
 		NewEngine:    newEngine(sys, engineOptions(ctx, sys, c)),
 		ApplyContext: screenApplyContext,
 		DryRun:       c.DryRun,

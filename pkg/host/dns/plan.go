@@ -65,6 +65,22 @@ type Plan struct {
 	Findings []Finding
 }
 
+// Changeable is why hardn changes no DNS file on a host read as s, whatever
+// is asked: a manager or fact not established (ErrUnknown), or a manager
+// hardn does not configure (ErrManaged). nil where it does.
+func (s State) Changeable() error {
+	switch s.Manager {
+	case ManagerUnknown:
+		return fmt.Errorf("dns: plan: %s: %w: %w", ResolvConf, ErrUnknown, errOr(s.Err, detect.ErrNoSignal))
+	case ManagerResolvconf, ManagerNetworkManager, ManagerForeign, ManagerCloudInit:
+		return fmt.Errorf("dns: plan: %s (%s): %s: %w", ResolvConf, describe(s.ResolvConf), s.Manager, ErrManaged)
+	}
+	if s.Err != nil {
+		return fmt.Errorf("dns: plan: %w: %w", ErrUnknown, s.Err)
+	}
+	return nil
+}
+
 // PlanDNS decides, with no I/O, what makes the host use c. On
 // systemd-resolved: write DropIn, then reload; on a file: write
 // /etc/resolv.conf with its nameserver lines replaced (and its search
@@ -81,14 +97,8 @@ type Plan struct {
 // stop a client that does not run, or one not known to. Its findings are
 // s.Findings(), less dns-udhcpc when the plan sets RESOLV_CONF itself.
 func PlanDNS(s State, c Config) (Plan, error) {
-	switch s.Manager {
-	case ManagerUnknown:
-		return Plan{}, fmt.Errorf("dns: plan: %s: %w: %w", ResolvConf, ErrUnknown, errOr(s.Err, detect.ErrNoSignal))
-	case ManagerResolvconf, ManagerNetworkManager, ManagerForeign, ManagerCloudInit:
-		return Plan{}, fmt.Errorf("dns: plan: %s (%s): %s: %w", ResolvConf, describe(s.ResolvConf), s.Manager, ErrManaged)
-	}
-	if s.Err != nil {
-		return Plan{}, fmt.Errorf("dns: plan: %w: %w", ErrUnknown, s.Err)
+	if err := s.Changeable(); err != nil {
+		return Plan{}, err
 	}
 	want, err := Validate(c, s.Manager)
 	if err != nil {

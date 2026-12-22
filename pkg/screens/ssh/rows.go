@@ -297,16 +297,12 @@ func limitRow(h reading) component.KeyValue {
 // login is not off and the allowed users leave root out, its note says so
 // in the file's place (noteRootOut).
 func rootRow(h reading) component.KeyValue {
-	row := component.KeyValue{Key: screen.SSHRootKey, Value: keyOnly, Note: byNote(h, "permitrootlogin")}
+	row := component.KeyValue{Key: screen.SSHRootKey, Value: rootWords(h.RootValue()), Note: byNote(h, "permitrootlogin")}
 	switch v := h.RootValue(); {
 	case v != "no" && h.RootLocked:
 		row.Value, row.Note = locked, lockedNote
-	case v == "no":
-		row.Value = disallowed
 	case v == "yes":
-		row.Value, row.State = allowed, component.ValueBad
-	case v == "forced-commands-only":
-		row.Value = commandsOnly
+		row.State = component.ValueBad
 	}
 	if row.State == component.ValuePlain && sshctl.RootPartial(h.checked.login) {
 		row.State = component.ValueWarn

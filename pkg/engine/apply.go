@@ -1,6 +1,7 @@
 package engine
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -468,7 +469,7 @@ func (a *applier) change(ctx context.Context, i int, c Change) (string, error) {
 		return StepApply, err
 	}
 	a.res.Applied = append(a.res.Applied, Applied{Change: c.ID, Detail: ran.Detail})
-	a.spans = append(a.spans, span{control: c.Control, from: from, to: a.run.Len(), notListed: c.NotListed})
+	a.spans = append(a.spans, span{control: cmp.Or(c.ListedFor, c.Control), from: from, to: a.run.Len(), notListed: c.NotListed})
 	a.e.logf("change %s: %s done%s", a.p.ID, c.ID, detailWords(ran.Detail))
 	a.progress(Event{Index: i, Change: c.ID, State: EventDone, Detail: ran.Detail})
 	a.done, a.current = append(a.done, i), -1

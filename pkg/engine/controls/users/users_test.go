@@ -202,7 +202,8 @@ func (s site) build(t *testing.T) (host.System, *hostfake.System) {
 		s.seed(h)
 	}
 	// visudo -c and doas -C accept every file but s.reject, as
-	// sudoers.CheckInstalled runs them.
+	// sudoers.CheckInstalled runs them; doas -C fails on a file that is
+	// not there.
 	h.Handler = func(argv []string, _ []byte) hostfake.Response {
 		switch {
 		case s.failT != nil && sshdT(argv):
@@ -220,6 +221,9 @@ func (s site) build(t *testing.T) (host.System, *hostfake.System) {
 		case len(argv) == 3 && argv[0] == "visudo" && argv[1] == "-cf" && s.reject != sudoers.MainConfig: // a plan's copy (sudoers.Apply)
 			return hostfake.Response{Stdout: argv[2] + ": parsed OK\n"}
 		case len(argv) == 3 && argv[0] == "doas" && argv[1] == "-C" && argv[2] != s.reject:
+			if _, there := h.Entry(argv[2]); !there {
+				return hostfake.Response{Stderr: "doas: could not open config file " + argv[2] + ": No such file or directory\n", ExitCode: 1}
+			}
 			return hostfake.Response{}
 		}
 		return hostfake.Response{Stderr: "syntax error at line 1\n", ExitCode: 1}

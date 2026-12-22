@@ -174,6 +174,8 @@ reload.ErrSocketDropIn RELOAD_SOCKET_DROPIN
 reload.ErrSysconfig RELOAD_SYSCONFIG_OPTIONS
 reload.ErrUnitDown RELOAD_UNIT_DOWN
 reload.ErrUnitState RELOAD_UNIT_STATE_UNKNOWN
+restore.ErrGone BACKUP_RUN_GONE
+restore.ErrNotRestored BACKUP_NOT_RESTORED
 revert.ErrApplied CHANGE_APPLIED_ALREADY
 revert.ErrBootUnit BOOT_UNIT_NOT_AS_PLANNED
 revert.ErrClaim JOURNAL_CLAIM_RACE
@@ -250,6 +252,9 @@ steps.ErrNoRunDir SSHD_ENV_NO_RUNDIR
 steps.ErrNoWriteStrategy SSHD_NO_WRITE_STRATEGY
 steps.ErrNotInEffect SSHD_CHANGE_NOT_IN_EFFECT
 steps.ErrProxmoxRoot PVE_ROOT_LOGIN_NOT_KEPT
+steps.ErrRestoreListeners BACKUP_SSH_LISTENS_ELSEWHERE
+steps.ErrRestoreOther BACKUP_SSH_OTHER_SETTINGS
+steps.ErrRestoreStopped BACKUP_SERVICE_STOPPED
 steps.ErrSessionNotKept SSH_CLEANUP_SESSION_NOT_KEPT
 steps.ErrSessionPort UFW_LISTENERS_UNKNOWN
 sudoers.ErrAmbiguous SUDOERS_TOOL_AMBIGUOUS

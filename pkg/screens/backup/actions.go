@@ -11,6 +11,7 @@ import (
 	"github.com/abbott/hardn/pkg/config"
 	"github.com/abbott/hardn/pkg/engine"
 	backupctl "github.com/abbott/hardn/pkg/engine/controls/backup"
+	"github.com/abbott/hardn/pkg/engine/controls/restore"
 	"github.com/abbott/hardn/pkg/host"
 	hostbackup "github.com/abbott/hardn/pkg/host/backup"
 	"github.com/abbott/hardn/pkg/screens/screenkit"
@@ -73,7 +74,7 @@ func (r *runner) action(ctx context.Context, h reading, key string) func() error
 	case screen.BackupVerifyItem:
 		return func() error { return r.s.Say(verify(ctx, r.o.System, h.Reading))() }
 	case screen.BackupRunsItem:
-		return r.openRuns(h)
+		return r.openRuns(ctx, h)
 	}
 	return func() error { return fmt.Errorf("backup screen: item %s has no action", key) } // not reached: SubMenu's items are those above
 }
@@ -207,12 +208,12 @@ func deepest(ctx context.Context, sys host.System, p string) string {
 	return d
 }
 
-// openRuns is item 4 (decision 9, read only): the runs under the path in
-// use, newest first, each leading to its files; where Check refuses the
+// openRuns is item 4 (decision 9): the runs under the path in use, newest
+// first, each leading to its files and their restore; where Check refuses the
 // path, its words, as for item 1; where none could be read, why; with
 // none, a line saying so. Runs that could not be read, beside others, are
 // said above the list.
-func (r *runner) openRuns(h reading) func() error {
+func (r *runner) openRuns(ctx context.Context, h reading) func() error {
 	p := h.Settings.Path
 	switch {
 	case h.Err != nil:
@@ -221,10 +222,6 @@ func (r *runner) openRuns(h reading) func() error {
 		return r.say(screenkit.FullStop(fmt.Sprintf(runsNotRead, p, oneLine(h.runsErr))))
 	case len(h.runs) == 0:
 		return r.s.Say(component.Messages{{Text: noRuns}})
-	}
-	runs := make([]screen.BackupRun, len(h.runs))
-	for i, m := range h.runs {
-		runs[i] = runView(m)
 	}
 	pr := r.o.Prompter
 	return func() error {
@@ -235,10 +232,15 @@ func (r *runner) openRuns(h reading) func() error {
 				}
 			}
 			return pr.Run(func() nav.Screen {
-				vm := screen.BackupRunsMenu(runs)
+				h := r.read(ctx) // again: a restore is a change, whose own backups are a run
+				views := make([]screen.BackupRun, len(h.runs))
+				for i, m := range h.runs {
+					views[i] = runView(m)
+				}
+				vm := screen.BackupRunsMenu(views)
 				menu := nav.Menu{Exit: vm.Menu.Exit}
 				for i, it := range vm.Menu.Items {
-					menu.Options = append(menu.Options, nav.Option{Item: it, Action: func() error { return r.openRun(runs[i]) }})
+					menu.Options = append(menu.Options, nav.Option{Item: it, Action: func() error { return r.openRun(ctx, h.runs[i], views[i]) }})
 				}
 				return vm.Screen(pr.Ctx, menu)
 			})
@@ -246,25 +248,35 @@ func (r *runner) openRuns(h reading) func() error {
 	}
 }
 
-// openRun is one run's screen, read only, until the user goes back to the
-// list.
-func (r *runner) openRun(run screen.BackupRun) error {
+// openRun is one run's screen, with its restore, until the user goes back to
+// the list.
+func (r *runner) openRun(ctx context.Context, m hostbackup.Manifest, run screen.BackupRun) error {
 	p := r.o.Prompter
 	return p.Sub(func() nav.Screen {
 		vm := run.SubMenu()
-		return vm.Screen(p.Ctx, nav.Menu{Exit: vm.Menu.Exit})
+		menu := nav.Menu{Exit: vm.Menu.Exit}
+		for _, it := range vm.Menu.Items { // item 1 alone (screen.BackupRestoreItem)
+			menu.Options = append(menu.Options, nav.Option{Item: it, Action: func() error { return r.restore(ctx, m, run) }})
+		}
+		return vm.Screen(p.Ctx, menu)
 	})
 }
 
 // runView is the run m as Backup Runs shows it: its id, when it was taken,
-// read from the id (backup.NewRunID: UTC, to the second), and each path
-// it backed up and what it was.
+// read from the id (backup.NewRunID: UTC, to the second), what it changed,
+// and each path it backed up and what it was, hardn's own records left out.
 func runView(m hostbackup.Manifest) screen.BackupRun {
 	v := screen.BackupRun{ID: m.RunID}
 	if t, err := time.Parse(runTimestamp, strings.SplitN(m.RunID, "-", 2)[0]); err == nil {
 		v.Taken = t
 	}
+	for _, a := range restore.Areas(m) {
+		v.Areas = append(v.Areas, string(a))
+	}
 	for _, e := range m.Entries {
+		if restore.Own(e.Path) {
+			continue
+		}
 		f := screen.BackupFile{Path: e.Path, Absent: e.Kind == hostbackup.KindAbsent, Link: e.SymlinkTarget, TakenAnyway: e.TakenAnyway}
 		if e.File != nil {
 			f.Size = e.File.Size

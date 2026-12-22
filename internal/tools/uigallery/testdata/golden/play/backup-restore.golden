@@ -3,79 +3,54 @@
 # Control characters are Unicode Control Pictures (ESC is ␛) and every line ends with $.
 
 === truecolor-dark-unicode-80: width 80, height 24, profile truecolor, dark, glyphs unicode
-  ␛[1;38;2;129;134;156mplay backup-restore␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
+  ␛[1;38;2;129;134;156mplay backup/restore␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
 $
 ␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mNote␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mPlay mode, a mock: the restore of a backup run (P-19), a later␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156munit's, on the real plan/apply engine against a simulated␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mhost; its control is the gallery's. hardn's Backup Runs is␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mread only. Nothing on this machine changes: every command and␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mPlay mode: hardn's own screens and prompts, on the real␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mplan/apply engine against a simulated host, hostfake's␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mrecording host.System, whose commands a model of the host␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156manswers. Nothing on this machine changes: every command and␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mfile is the fake's, and its record is shown when play ends.␛[m$
 $
-␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mInfo: backup-restore␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mweb-01.example.net is the runs host: three earlier changes␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mbacked up to /var/backups/hardn. Each run leads to its files␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mand a Restore, which this mock adds to hardn's run screen.␛[m$
+␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mInfo: backup/restore␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mweb-01.example.net runs Debian 13. Five earlier changes were␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mbacked up: Run All, the firewall's profiles, a DNS change, a␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156msave, then root login turned off. george logged in by key,␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mhardn through sudo.␛[m$
 $
-␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mBackup Runs␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
+␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mBackup Settings␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
 $
-  ␛[4;38;2;129;134;156;4mS␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4ml␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4mc␛[m␛[4;38;2;129;134;156;4mt␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4ma␛[m␛[4;38;2;129;134;156;4mn␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mp␛[m␛[4;38;2;129;134;156;4mt␛[m␛[4;38;2;129;134;156;4mi␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mn␛[m$
+  ␛[1;38;2;129;134;156mBackup Configuration␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
 $
-   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216m2026-10-19 14:30␛[m     ␛[38;2;129;134;156m1 file, taken anyway␛[m$
-   ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216m2026-10-18 09:15␛[m     ␛[38;2;129;134;156m2 files␛[m$
-   ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216m2026-10-17 08:30␛[m     ␛[38;2;129;134;156m1 file␛[m$
-$
-   ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
-$
-    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-3 or q]:␛[m 3$
-␛[H␛[2J$
-$
-␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mBackup Run␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
-$
-  ␛[1;38;2;129;134;156mRun 20261017T083000Z-9c0d1e2f␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
-$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m/etc/ssh/sshd_config.d/00-hardn.conf␛[m$
-      ␛[38;2;129;134;156mNot there before␛[m$
+   ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216mBackup State␛[m         ␛[38;2;219;184;83mDisabled␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;129;134;156mRollback backups are still taken␛[m$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mBackup Path␛[m          ␛[38;2;129;134;156m/var/backups/hardn␛[m ␛[38;2;112;212;127mRoot only␛[m$
 $
   ␛[4;38;2;129;134;156;4mS␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4ml␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4mc␛[m␛[4;38;2;129;134;156;4mt␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4ma␛[m␛[4;38;2;129;134;156;4mn␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mp␛[m␛[4;38;2;129;134;156;4mt␛[m␛[4;38;2;129;134;156;4mi␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mn␛[m$
 $
-   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mRestore␛[m              ␛[38;2;129;134;156mPut these files back␛[m$
+   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mBackup State␛[m         ␛[38;2;129;134;156mTurn backups on␛[m$
+   ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216mBackup Path␛[m          ␛[38;2;129;134;156mChange backup path␛[m$
+   ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216mVerify Directory␛[m     ␛[38;2;129;134;156mCheck the path, writing nothing␛[m$
+   ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mBackup Runs␛[m          ␛[38;2;129;134;156m5 runs␛[m$
 $
    ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
 $
-    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-1 or q]:␛[m 1$
-$
-␛[48;2;210;188;19m ␛[m ␛[1;38;2;219;184;83mWarning␛[m$
-␛[48;2;210;188;19m ␛[m ␛[38;2;129;134;156mRestoring SSH or firewall files needs the typed confirmation␛[m$
-␛[48;2;210;188;19m ␛[m ␛[38;2;129;134;156mand the revert timer. This mock does not plan it (P-19).␛[m$
-$
-␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mBackup Run␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
-$
-  ␛[1;38;2;129;134;156mRun 20261017T083000Z-9c0d1e2f␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
-$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m/etc/ssh/sshd_config.d/00-hardn.conf␛[m$
-      ␛[38;2;129;134;156mNot there before␛[m$
-$
-  ␛[4;38;2;129;134;156;4mS␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4ml␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4mc␛[m␛[4;38;2;129;134;156;4mt␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4ma␛[m␛[4;38;2;129;134;156;4mn␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mp␛[m␛[4;38;2;129;134;156;4mt␛[m␛[4;38;2;129;134;156;4mi␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mn␛[m$
-$
-   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mRestore␛[m              ␛[38;2;129;134;156mPut these files back␛[m$
-$
-   ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
-$
-    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-1 or q]:␛[m 0$
+    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-4 or q]:␛[m 4$
 ␛[H␛[2J$
 $
 ␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mBackup Runs␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
 $
   ␛[4;38;2;129;134;156;4mS␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4ml␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4mc␛[m␛[4;38;2;129;134;156;4mt␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4ma␛[m␛[4;38;2;129;134;156;4mn␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mp␛[m␛[4;38;2;129;134;156;4mt␛[m␛[4;38;2;129;134;156;4mi␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mn␛[m$
 $
-   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216m2026-10-19 14:30␛[m     ␛[38;2;129;134;156m1 file, taken anyway␛[m$
-   ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216m2026-10-18 09:15␛[m     ␛[38;2;129;134;156m2 files␛[m$
-   ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216m2026-10-17 08:30␛[m     ␛[38;2;129;134;156m1 file␛[m$
+   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216m2026-10-20 08:02␛[m     ␛[38;2;129;134;156mSSH␛[m$
+   ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216m2026-10-19 14:30␛[m     ␛[38;2;129;134;156mhardn.yml␛[m$
+   ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216m2026-10-18 09:15␛[m     ␛[38;2;129;134;156mDNS Settings␛[m$
+   ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216m2026-10-17 16:45␛[m     ␛[38;2;129;134;156mFirewall␛[m$
+   ␛[1;38;2;192;196;216m5)␛[m ␛[38;2;192;196;216m2026-10-17 08:30␛[m     ␛[38;2;129;134;156mSSH, Firewall, Kernel, Auto Updates␛[m$
 $
    ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
 $
-    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-3 or q]:␛[m 2$
+    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-5 or q]:␛[m 3$
 ␛[H␛[2J$
 $
 ␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mBackup Run␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
@@ -83,11 +58,11 @@ $
   ␛[1;38;2;129;134;156mRun 20261018T091500Z-1a2b3c4d␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m/etc/resolv.conf␛[m     ␛[38;2;129;134;156m77 bytes␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m/etc/hardn/hardn.yml␛[m ␛[38;2;129;134;156m91 bytes␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m/etc/hardn/hardn.yml␛[m ␛[38;2;129;134;156m110 bytes␛[m$
 $
   ␛[4;38;2;129;134;156;4mS␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4ml␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4mc␛[m␛[4;38;2;129;134;156;4mt␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4ma␛[m␛[4;38;2;129;134;156;4mn␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mp␛[m␛[4;38;2;129;134;156;4mt␛[m␛[4;38;2;129;134;156;4mi␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mn␛[m$
 $
-   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mRestore␛[m              ␛[38;2;129;134;156mPut these files back␛[m$
+   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mRestore files␛[m        ␛[38;2;129;134;156mAs they were before this change␛[m$
 $
    ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
 $
@@ -97,21 +72,18 @@ $
 $
   ␛[1;38;2;129;134;156mBackup Run␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
 $
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mRun␛[m                  ␛[38;2;129;134;156m20261018T091500Z-1a2b3c4d␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mTaken␛[m                ␛[38;2;129;134;156m2026-10-18 09:15 UTC␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mDate␛[m                 ␛[38;2;129;134;156m2026-10-18 09:15 UTC␛[m$
 $
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mRestore /etc/hardn/hardn.yml␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mRestore hardn.yml␛[m$
       ␛[38;2;129;134;156m/etc/hardn/hardn.yml␛[m$
-      ␛[38;2;86;91;107m@@ -1,4 +1,4 @@␛[m$
-      ␛[38;2;129;134;156m # hardn's configuration (web-01.example.net)␛[m$
+      ␛[38;2;86;91;107m@@ -2,4 +2,4 @@␛[m$
       ␛[38;2;129;134;156m username: alice␛[m$
-      ␛[38;2;231;70;105m-enableBackups: true               # Backup files before␛[m$
-      ␛[38;2;231;70;105m↪ modifying them␛[m$
-      ␛[38;2;231;70;105m-backupPath: "/var/backups/hardn"  # Path to store backups␛[m$
-      ␛[38;2;112;212;127m+nameservers:␛[m$
-      ␛[38;2;112;212;127m+  - "192.0.2.54"␛[m$
+      ␛[38;2;129;134;156m enableBackups: false␛[m$
+      ␛[38;2;129;134;156m nameservers:␛[m$
+      ␛[38;2;231;70;105m-  - "192.0.2.54"␛[m$
+      ␛[38;2;112;212;127m+  - "192.0.2.1"␛[m$
 $
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mRestore /etc/resolv.conf␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mRestore resolv.conf␛[m$
       ␛[38;2;129;134;156m/etc/resolv.conf␛[m$
       ␛[38;2;86;91;107m@@ -1,3 +1,3 @@␛[m$
       ␛[38;2;129;134;156m # Generated by dhcpcd from eth0.dhcp␛[m$
@@ -119,26 +91,44 @@ $
       ␛[38;2;231;70;105m-nameserver 192.0.2.54␛[m$
       ␛[38;2;112;212;127m+nameserver 192.0.2.1␛[m$
 $
-  ␛[38;2;192;196;216mRestore this run?␛[m ␛[38;2;192;196;216m[y/N, 0 or q]:␛[m y$
+  ␛[38;2;192;196;216mRestore these files?␛[m ␛[38;2;192;196;216m[y/N, 0 or q]:␛[m y$
 $
-   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mRestore /etc/hardn/hardn.yml␛[m  ␛[38;2;112;212;127mDone␛[m$
-   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mRestore /etc/resolv.conf␛[m      ␛[38;2;112;212;127mDone␛[m$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mRestore hardn.yml␛[m    ␛[38;2;112;212;127mDone␛[m$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mRestore resolv.conf␛[m  ␛[38;2;112;212;127mDone␛[m$
 $
 ␛[48;2;0;138;0m ␛[m ␛[1;38;2;112;212;127mOperation Successful␛[m$
 $
   ␛[38;2;129;134;156mBackup of /etc/hardn/hardn.yml, /etc/resolv.conf kept in␛[m$
   ␛[38;2;129;134;156m/var/backups/hardn/20261020T120000Z-xxxxxxxx␛[m$
+  ␛[38;2;129;134;156mBacked up anyway: the rollback needs it.␛[m$
 $
 ␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mBackup Run␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
 $
   ␛[1;38;2;129;134;156mRun 20261018T091500Z-1a2b3c4d␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m/etc/resolv.conf␛[m     ␛[38;2;129;134;156m77 bytes␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m/etc/hardn/hardn.yml␛[m ␛[38;2;129;134;156m91 bytes␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m/etc/hardn/hardn.yml␛[m ␛[38;2;129;134;156m110 bytes␛[m$
 $
   ␛[4;38;2;129;134;156;4mS␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4ml␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4mc␛[m␛[4;38;2;129;134;156;4mt␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4ma␛[m␛[4;38;2;129;134;156;4mn␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mp␛[m␛[4;38;2;129;134;156;4mt␛[m␛[4;38;2;129;134;156;4mi␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mn␛[m$
 $
-   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mRestore␛[m              ␛[38;2;129;134;156mPut these files back␛[m$
+   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mRestore files␛[m        ␛[38;2;129;134;156mAs they were before this change␛[m$
+$
+   ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
+$
+    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-1 or q]:␛[m 1$
+$
+  ␛[38;2;129;134;156mThese files are already as they were before this change.␛[m$
+$
+␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mBackup Run␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
+$
+  ␛[1;38;2;129;134;156mRun 20261018T091500Z-1a2b3c4d␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
+$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m/etc/resolv.conf␛[m     ␛[38;2;129;134;156m77 bytes␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m/etc/hardn/hardn.yml␛[m ␛[38;2;129;134;156m110 bytes␛[m$
+$
+  ␛[4;38;2;129;134;156;4mS␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4ml␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4mc␛[m␛[4;38;2;129;134;156;4mt␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4ma␛[m␛[4;38;2;129;134;156;4mn␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mp␛[m␛[4;38;2;129;134;156;4mt␛[m␛[4;38;2;129;134;156;4mi␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mn␛[m$
+$
+   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mRestore files␛[m        ␛[38;2;129;134;156mAs they were before this change␛[m$
 $
    ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
 $
@@ -149,10 +139,32 @@ $
 $
   ␛[4;38;2;129;134;156;4mS␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4ml␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4mc␛[m␛[4;38;2;129;134;156;4mt␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4ma␛[m␛[4;38;2;129;134;156;4mn␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mp␛[m␛[4;38;2;129;134;156;4mt␛[m␛[4;38;2;129;134;156;4mi␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mn␛[m$
 $
-   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216m2026-10-20 12:00␛[m     ␛[38;2;129;134;156m3 files␛[m$
-   ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216m2026-10-19 14:30␛[m     ␛[38;2;129;134;156m1 file, taken anyway␛[m$
-   ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216m2026-10-18 09:15␛[m     ␛[38;2;129;134;156m2 files␛[m$
-   ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216m2026-10-17 08:30␛[m     ␛[38;2;129;134;156m1 file␛[m$
+   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216m2026-10-20 12:00␛[m     ␛[38;2;129;134;156mDNS Settings␛[m$
+   ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216m2026-10-20 08:02␛[m     ␛[38;2;129;134;156mSSH␛[m$
+   ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216m2026-10-19 14:30␛[m     ␛[38;2;129;134;156mhardn.yml␛[m$
+   ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216m2026-10-18 09:15␛[m     ␛[38;2;129;134;156mDNS Settings␛[m$
+   ␛[1;38;2;192;196;216m5)␛[m ␛[38;2;192;196;216m2026-10-17 16:45␛[m     ␛[38;2;129;134;156mFirewall␛[m$
+   ␛[1;38;2;192;196;216m6)␛[m ␛[38;2;192;196;216m2026-10-17 08:30␛[m     ␛[38;2;129;134;156mSSH, Firewall, Kernel, Auto Updates␛[m$
+$
+   ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
+$
+    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-6 or q]:␛[m 0$
+␛[H␛[2J$
+$
+␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mBackup Settings␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
+$
+  ␛[1;38;2;129;134;156mBackup Configuration␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
+$
+   ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216mBackup State␛[m         ␛[38;2;219;184;83mDisabled␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;129;134;156mRollback backups are still taken␛[m$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mBackup Path␛[m          ␛[38;2;129;134;156m/var/backups/hardn␛[m ␛[38;2;112;212;127mRoot only␛[m$
+$
+  ␛[4;38;2;129;134;156;4mS␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4ml␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4mc␛[m␛[4;38;2;129;134;156;4mt␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4ma␛[m␛[4;38;2;129;134;156;4mn␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mp␛[m␛[4;38;2;129;134;156;4mt␛[m␛[4;38;2;129;134;156;4mi␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mn␛[m$
+$
+   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mBackup State␛[m         ␛[38;2;129;134;156mTurn backups on␛[m$
+   ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216mBackup Path␛[m          ␛[38;2;129;134;156mChange backup path␛[m$
+   ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216mVerify Directory␛[m     ␛[38;2;129;134;156mCheck the path, writing nothing␛[m$
+   ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mBackup Runs␛[m          ␛[38;2;129;134;156m6 runs␛[m$
 $
    ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
 $
@@ -160,101 +172,77 @@ $
 $
   ␛[1;38;2;129;134;156msimulated system␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
 $
-␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mInfo: backup-restore, 20261018T091500Z-1a2b3c4d␛[m$
+␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mInfo: backup/restore␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mRecorded by the fake, not done: what each step ran on␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mweb-01.example.net, and the files it changed, in order;␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mhardn's own journal, run directory and backups left out.␛[m$
 $
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mApplied: Restore /etc/hardn/hardn.yml␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mApplied: Restore hardn.yml␛[m$
       ␛[38;2;129;134;156m/etc/hardn/hardn.yml␛[m$
 $
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mApplied: Restore /etc/resolv.conf␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mApplied: Restore resolv.conf␛[m$
       ␛[38;2;129;134;156m/etc/resolv.conf␛[m$
 $
 
 === plain-80: width 80, height 24, profile notty, dark, glyphs ascii, plain
-  play backup-restore ------------------------------------------$
+  play backup/restore ------------------------------------------$
 $
 # Note$
-# Play mode, a mock: the restore of a backup run (P-19), a later$
-# unit's, on the real plan/apply engine against a simulated$
-# host; its control is the gallery's. hardn's Backup Runs is$
-# read only. Nothing on this machine changes: every command and$
+# Play mode: hardn's own screens and prompts, on the real$
+# plan/apply engine against a simulated host, hostfake's$
+# recording host.System, whose commands a model of the host$
+# answers. Nothing on this machine changes: every command and$
 # file is the fake's, and its record is shown when play ends.$
 $
-# Info: backup-restore$
-# web-01.example.net is the runs host: three earlier changes$
-# backed up to /var/backups/hardn. Each run leads to its files$
-# and a Restore, which this mock adds to hardn's run screen.$
+# Info: backup/restore$
+# web-01.example.net runs Debian 13. Five earlier changes were$
+# backed up: Run All, the firewall's profiles, a DNS change, a$
+# save, then root login turned off. george logged in by key,$
+# hardn through sudo.$
+$
+# Backup Settings ##############################################$
+$
+  Backup Configuration -----------------------------------------$
+$
+  [ ] Backup State         Disabled$
+   -  Rollback backups are still taken$
+  [+] Backup Path          /var/backups/hardn Root only$
+$
+  Select an option$
+$
+   1) Backup State         Turn backups on$
+   2) Backup Path          Change backup path$
+   3) Verify Directory     Check the path, writing nothing$
+   4) Backup Runs          5 runs$
+$
+   0) Return$
+$
+    > Option [0-4 or q]: 4$
 $
 # Backup Runs ##################################################$
 $
   Select an option$
 $
-   1) 2026-10-19 14:30     1 file, taken anyway$
-   2) 2026-10-18 09:15     2 files$
-   3) 2026-10-17 08:30     1 file$
+   1) 2026-10-20 08:02     SSH$
+   2) 2026-10-19 14:30     hardn.yml$
+   3) 2026-10-18 09:15     DNS Settings$
+   4) 2026-10-17 16:45     Firewall$
+   5) 2026-10-17 08:30     SSH, Firewall, Kernel, Auto Updates$
 $
    0) Return$
 $
-    > Option [0-3 or q]: 3$
-$
-# Backup Run ###################################################$
-$
-  Run 20261017T083000Z-9c0d1e2f --------------------------------$
-$
-   -  /etc/ssh/sshd_config.d/00-hardn.conf$
-      Not there before$
-$
-  Select an option$
-$
-   1) Restore              Put these files back$
-$
-   0) Return$
-$
-    > Option [0-1 or q]: 1$
-$
-# Warning$
-# Restoring SSH or firewall files needs the typed confirmation$
-# and the revert timer. This mock does not plan it (P-19).$
-$
-# Backup Run ###################################################$
-$
-  Run 20261017T083000Z-9c0d1e2f --------------------------------$
-$
-   -  /etc/ssh/sshd_config.d/00-hardn.conf$
-      Not there before$
-$
-  Select an option$
-$
-   1) Restore              Put these files back$
-$
-   0) Return$
-$
-    > Option [0-1 or q]: 0$
-$
-# Backup Runs ##################################################$
-$
-  Select an option$
-$
-   1) 2026-10-19 14:30     1 file, taken anyway$
-   2) 2026-10-18 09:15     2 files$
-   3) 2026-10-17 08:30     1 file$
-$
-   0) Return$
-$
-    > Option [0-3 or q]: 2$
+    > Option [0-5 or q]: 3$
 $
 # Backup Run ###################################################$
 $
   Run 20261018T091500Z-1a2b3c4d --------------------------------$
 $
    -  /etc/resolv.conf     77 bytes$
-   -  /etc/hardn/hardn.yml 91 bytes$
+   -  /etc/hardn/hardn.yml 110 bytes$
 $
   Select an option$
 $
-   1) Restore              Put these files back$
+   1) Restore files        As they were before this change$
 $
    0) Return$
 $
@@ -264,21 +252,18 @@ $
 $
   Backup Run ---------------------------------------------------$
 $
-   -  Run                  20261018T091500Z-1a2b3c4d$
-   -  Taken                2026-10-18 09:15 UTC$
+   -  Date                 2026-10-18 09:15 UTC$
 $
-   -  Restore /etc/hardn/hardn.yml$
+   -  Restore hardn.yml$
       /etc/hardn/hardn.yml$
-      @@ -1,4 +1,4 @@$
-       # hardn's configuration (web-01.example.net)$
+      @@ -2,4 +2,4 @@$
        username: alice$
-      -enableBackups: true               # Backup files before$
-      | modifying them$
-      -backupPath: "/var/backups/hardn"  # Path to store backups$
-      +nameservers:$
-      +  - "192.0.2.54"$
+       enableBackups: false$
+       nameservers:$
+      -  - "192.0.2.54"$
+      +  - "192.0.2.1"$
 $
-   -  Restore /etc/resolv.conf$
+   -  Restore resolv.conf$
       /etc/resolv.conf$
       @@ -1,3 +1,3 @@$
        # Generated by dhcpcd from eth0.dhcp$
@@ -286,26 +271,44 @@ $
       -nameserver 192.0.2.54$
       +nameserver 192.0.2.1$
 $
-  Restore this run? [y/N, 0 or q]: y$
+  Restore these files? [y/N, 0 or q]: y$
 $
-  [+] Restore /etc/hardn/hardn.yml  Done$
-  [+] Restore /etc/resolv.conf      Done$
+  [+] Restore hardn.yml    Done$
+  [+] Restore resolv.conf  Done$
 $
 # Operation Successful$
 $
   Backup of /etc/hardn/hardn.yml, /etc/resolv.conf kept in$
   /var/backups/hardn/20261020T120000Z-xxxxxxxx$
+  Backed up anyway: the rollback needs it.$
 $
 # Backup Run ###################################################$
 $
   Run 20261018T091500Z-1a2b3c4d --------------------------------$
 $
    -  /etc/resolv.conf     77 bytes$
-   -  /etc/hardn/hardn.yml 91 bytes$
+   -  /etc/hardn/hardn.yml 110 bytes$
 $
   Select an option$
 $
-   1) Restore              Put these files back$
+   1) Restore files        As they were before this change$
+$
+   0) Return$
+$
+    > Option [0-1 or q]: 1$
+$
+  These files are already as they were before this change.$
+$
+# Backup Run ###################################################$
+$
+  Run 20261018T091500Z-1a2b3c4d --------------------------------$
+$
+   -  /etc/resolv.conf     77 bytes$
+   -  /etc/hardn/hardn.yml 110 bytes$
+$
+  Select an option$
+$
+   1) Restore files        As they were before this change$
 $
    0) Return$
 $
@@ -315,10 +318,31 @@ $
 $
   Select an option$
 $
-   1) 2026-10-20 12:00     3 files$
-   2) 2026-10-19 14:30     1 file, taken anyway$
-   3) 2026-10-18 09:15     2 files$
-   4) 2026-10-17 08:30     1 file$
+   1) 2026-10-20 12:00     DNS Settings$
+   2) 2026-10-20 08:02     SSH$
+   3) 2026-10-19 14:30     hardn.yml$
+   4) 2026-10-18 09:15     DNS Settings$
+   5) 2026-10-17 16:45     Firewall$
+   6) 2026-10-17 08:30     SSH, Firewall, Kernel, Auto Updates$
+$
+   0) Return$
+$
+    > Option [0-6 or q]: 0$
+$
+# Backup Settings ##############################################$
+$
+  Backup Configuration -----------------------------------------$
+$
+  [ ] Backup State         Disabled$
+   -  Rollback backups are still taken$
+  [+] Backup Path          /var/backups/hardn Root only$
+$
+  Select an option$
+$
+   1) Backup State         Turn backups on$
+   2) Backup Path          Change backup path$
+   3) Verify Directory     Check the path, writing nothing$
+   4) Backup Runs          6 runs$
 $
    0) Return$
 $
@@ -326,103 +350,79 @@ $
 $
   simulated system ---------------------------------------------$
 $
-# Info: backup-restore, 20261018T091500Z-1a2b3c4d$
+# Info: backup/restore$
 # Recorded by the fake, not done: what each step ran on$
 # web-01.example.net, and the files it changed, in order;$
 # hardn's own journal, run directory and backups left out.$
 $
-   -  Applied: Restore /etc/hardn/hardn.yml$
+   -  Applied: Restore hardn.yml$
       /etc/hardn/hardn.yml$
 $
-   -  Applied: Restore /etc/resolv.conf$
+   -  Applied: Restore resolv.conf$
       /etc/resolv.conf$
 $
 
 === truecolor-dark-unicode-60: width 60, height 24, profile truecolor, dark, glyphs unicode
-  ␛[1;38;2;129;134;156mplay backup-restore␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
+  ␛[1;38;2;129;134;156mplay backup/restore␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
 $
 ␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mNote␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mPlay mode, a mock: the restore of a backup run (P-19), a␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mlater unit's, on the real plan/apply engine against a␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156msimulated host; its control is the gallery's. hardn's␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mBackup Runs is read only. Nothing on this machine changes:␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mevery command and file is the fake's, and its record is␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mshown when play ends.␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mPlay mode: hardn's own screens and prompts, on the real␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mplan/apply engine against a simulated host, hostfake's␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mrecording host.System, whose commands a model of the host␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156manswers. Nothing on this machine changes: every command␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mand file is the fake's, and its record is shown when play␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mends.␛[m$
 $
-␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mInfo: backup-restore␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mweb-01.example.net is the runs host: three earlier changes␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mbacked up to /var/backups/hardn. Each run leads to its␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mfiles and a Restore, which this mock adds to hardn's run␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mscreen.␛[m$
+␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mInfo: backup/restore␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mweb-01.example.net runs Debian 13. Five earlier changes␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mwere backed up: Run All, the firewall's profiles, a DNS␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mchange, a save, then root login turned off. george logged␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156min by key, hardn through sudo.␛[m$
 $
-␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mBackup Runs␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
+␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mBackup Settings␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
 $
-  ␛[4;38;2;129;134;156;4mS␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4ml␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4mc␛[m␛[4;38;2;129;134;156;4mt␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4ma␛[m␛[4;38;2;129;134;156;4mn␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mp␛[m␛[4;38;2;129;134;156;4mt␛[m␛[4;38;2;129;134;156;4mi␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mn␛[m$
+  ␛[1;38;2;129;134;156mBackup Configuration␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
 $
-   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216m2026-10-19 14:30␛[m$
-      ␛[38;2;129;134;156m1 file, taken anyway␛[m$
-   ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216m2026-10-18 09:15␛[m$
-      ␛[38;2;129;134;156m2 files␛[m$
-   ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216m2026-10-17 08:30␛[m$
-      ␛[38;2;129;134;156m1 file␛[m$
-$
-   ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
-$
-    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-3 or q]:␛[m 3$
-␛[H␛[2J$
-$
-␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mBackup Run␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
-$
-  ␛[1;38;2;129;134;156mRun 20261017T083000Z-9c0d1e2f␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
-$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m/etc/ssh/sshd_config.d/00-hardn.conf␛[m$
-      ␛[38;2;129;134;156mNot there before␛[m$
+   ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216mBackup State␛[m$
+      ␛[38;2;219;184;83mDisabled␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;129;134;156mRollback backups are still taken␛[m$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mBackup Path␛[m$
+      ␛[38;2;129;134;156m/var/backups/hardn␛[m ␛[38;2;112;212;127mRoot only␛[m$
 $
   ␛[4;38;2;129;134;156;4mS␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4ml␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4mc␛[m␛[4;38;2;129;134;156;4mt␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4ma␛[m␛[4;38;2;129;134;156;4mn␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mp␛[m␛[4;38;2;129;134;156;4mt␛[m␛[4;38;2;129;134;156;4mi␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mn␛[m$
 $
-   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mRestore␛[m$
-      ␛[38;2;129;134;156mPut these files back␛[m$
+   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mBackup State␛[m$
+      ␛[38;2;129;134;156mTurn backups on␛[m$
+   ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216mBackup Path␛[m$
+      ␛[38;2;129;134;156mChange backup path␛[m$
+   ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216mVerify Directory␛[m$
+      ␛[38;2;129;134;156mCheck the path, writing nothing␛[m$
+   ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mBackup Runs␛[m$
+      ␛[38;2;129;134;156m5 runs␛[m$
 $
    ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
 $
-    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-1 or q]:␛[m 1$
-$
-␛[48;2;210;188;19m ␛[m ␛[1;38;2;219;184;83mWarning␛[m$
-␛[48;2;210;188;19m ␛[m ␛[38;2;129;134;156mRestoring SSH or firewall files needs the typed␛[m$
-␛[48;2;210;188;19m ␛[m ␛[38;2;129;134;156mconfirmation and the revert timer. This mock does not plan␛[m$
-␛[48;2;210;188;19m ␛[m ␛[38;2;129;134;156mit (P-19).␛[m$
-$
-␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mBackup Run␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
-$
-  ␛[1;38;2;129;134;156mRun 20261017T083000Z-9c0d1e2f␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
-$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m/etc/ssh/sshd_config.d/00-hardn.conf␛[m$
-      ␛[38;2;129;134;156mNot there before␛[m$
-$
-  ␛[4;38;2;129;134;156;4mS␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4ml␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4mc␛[m␛[4;38;2;129;134;156;4mt␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4ma␛[m␛[4;38;2;129;134;156;4mn␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mp␛[m␛[4;38;2;129;134;156;4mt␛[m␛[4;38;2;129;134;156;4mi␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mn␛[m$
-$
-   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mRestore␛[m$
-      ␛[38;2;129;134;156mPut these files back␛[m$
-$
-   ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
-$
-    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-1 or q]:␛[m 0$
+    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-4 or q]:␛[m 4$
 ␛[H␛[2J$
 $
 ␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mBackup Runs␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
 $
   ␛[4;38;2;129;134;156;4mS␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4ml␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4mc␛[m␛[4;38;2;129;134;156;4mt␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4ma␛[m␛[4;38;2;129;134;156;4mn␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mp␛[m␛[4;38;2;129;134;156;4mt␛[m␛[4;38;2;129;134;156;4mi␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mn␛[m$
 $
-   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216m2026-10-19 14:30␛[m$
-      ␛[38;2;129;134;156m1 file, taken anyway␛[m$
-   ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216m2026-10-18 09:15␛[m$
-      ␛[38;2;129;134;156m2 files␛[m$
-   ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216m2026-10-17 08:30␛[m$
-      ␛[38;2;129;134;156m1 file␛[m$
+   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216m2026-10-20 08:02␛[m$
+      ␛[38;2;129;134;156mSSH␛[m$
+   ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216m2026-10-19 14:30␛[m$
+      ␛[38;2;129;134;156mhardn.yml␛[m$
+   ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216m2026-10-18 09:15␛[m$
+      ␛[38;2;129;134;156mDNS Settings␛[m$
+   ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216m2026-10-17 16:45␛[m$
+      ␛[38;2;129;134;156mFirewall␛[m$
+   ␛[1;38;2;192;196;216m5)␛[m ␛[38;2;192;196;216m2026-10-17 08:30␛[m$
+      ␛[38;2;129;134;156mSSH, Firewall, Kernel, Auto Updates␛[m$
 $
    ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
 $
-    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-3 or q]:␛[m 2$
+    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-5 or q]:␛[m 3$
 ␛[H␛[2J$
 $
 ␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mBackup Run␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
@@ -432,12 +432,12 @@ $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m/etc/resolv.conf␛[m$
       ␛[38;2;129;134;156m77 bytes␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m/etc/hardn/hardn.yml␛[m$
-      ␛[38;2;129;134;156m91 bytes␛[m$
+      ␛[38;2;129;134;156m110 bytes␛[m$
 $
   ␛[4;38;2;129;134;156;4mS␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4ml␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4mc␛[m␛[4;38;2;129;134;156;4mt␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4ma␛[m␛[4;38;2;129;134;156;4mn␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mp␛[m␛[4;38;2;129;134;156;4mt␛[m␛[4;38;2;129;134;156;4mi␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mn␛[m$
 $
-   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mRestore␛[m$
-      ␛[38;2;129;134;156mPut these files back␛[m$
+   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mRestore files␛[m$
+      ␛[38;2;129;134;156mAs they were before this change␛[m$
 $
    ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
 $
@@ -447,24 +447,19 @@ $
 $
   ␛[1;38;2;129;134;156mBackup Run␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
 $
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mRun␛[m$
-      ␛[38;2;129;134;156m20261018T091500Z-1a2b3c4d␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mTaken␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mDate␛[m$
       ␛[38;2;129;134;156m2026-10-18 09:15 UTC␛[m$
 $
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mRestore /etc/hardn/hardn.yml␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mRestore hardn.yml␛[m$
       ␛[38;2;129;134;156m/etc/hardn/hardn.yml␛[m$
-      ␛[38;2;86;91;107m@@ -1,4 +1,4 @@␛[m$
-      ␛[38;2;129;134;156m # hardn's configuration (web-01.example.net)␛[m$
+      ␛[38;2;86;91;107m@@ -2,4 +2,4 @@␛[m$
       ␛[38;2;129;134;156m username: alice␛[m$
-      ␛[38;2;231;70;105m-enableBackups: true               # Backup files␛[m$
-      ␛[38;2;231;70;105m↪ before modifying them␛[m$
-      ␛[38;2;231;70;105m-backupPath: "/var/backups/hardn"  # Path to store␛[m$
-      ␛[38;2;231;70;105m↪ backups␛[m$
-      ␛[38;2;112;212;127m+nameservers:␛[m$
-      ␛[38;2;112;212;127m+  - "192.0.2.54"␛[m$
+      ␛[38;2;129;134;156m enableBackups: false␛[m$
+      ␛[38;2;129;134;156m nameservers:␛[m$
+      ␛[38;2;231;70;105m-  - "192.0.2.54"␛[m$
+      ␛[38;2;112;212;127m+  - "192.0.2.1"␛[m$
 $
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mRestore /etc/resolv.conf␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mRestore resolv.conf␛[m$
       ␛[38;2;129;134;156m/etc/resolv.conf␛[m$
       ␛[38;2;86;91;107m@@ -1,3 +1,3 @@␛[m$
       ␛[38;2;129;134;156m # Generated by dhcpcd from eth0.dhcp␛[m$
@@ -472,17 +467,18 @@ $
       ␛[38;2;231;70;105m-nameserver 192.0.2.54␛[m$
       ␛[38;2;112;212;127m+nameserver 192.0.2.1␛[m$
 $
-  ␛[38;2;192;196;216mRestore this run?␛[m ␛[38;2;192;196;216m[y/N, 0 or q]:␛[m y$
+  ␛[38;2;192;196;216mRestore these files?␛[m ␛[38;2;192;196;216m[y/N, 0 or q]:␛[m y$
 $
-   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mRestore /etc/hardn/hardn.yml␛[m$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mRestore hardn.yml␛[m$
       ␛[38;2;112;212;127mDone␛[m$
-   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mRestore /etc/resolv.conf␛[m$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mRestore resolv.conf␛[m$
       ␛[38;2;112;212;127mDone␛[m$
 $
 ␛[48;2;0;138;0m ␛[m ␛[1;38;2;112;212;127mOperation Successful␛[m$
 $
   ␛[38;2;129;134;156mBackup of /etc/hardn/hardn.yml, /etc/resolv.conf kept in␛[m$
   ␛[38;2;129;134;156m/var/backups/hardn/20261020T120000Z-xxxxxxxx␛[m$
+  ␛[38;2;129;134;156mBacked up anyway: the rollback needs it.␛[m$
 $
 ␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mBackup Run␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
 $
@@ -491,12 +487,32 @@ $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m/etc/resolv.conf␛[m$
       ␛[38;2;129;134;156m77 bytes␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m/etc/hardn/hardn.yml␛[m$
-      ␛[38;2;129;134;156m91 bytes␛[m$
+      ␛[38;2;129;134;156m110 bytes␛[m$
 $
   ␛[4;38;2;129;134;156;4mS␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4ml␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4mc␛[m␛[4;38;2;129;134;156;4mt␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4ma␛[m␛[4;38;2;129;134;156;4mn␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mp␛[m␛[4;38;2;129;134;156;4mt␛[m␛[4;38;2;129;134;156;4mi␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mn␛[m$
 $
-   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mRestore␛[m$
-      ␛[38;2;129;134;156mPut these files back␛[m$
+   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mRestore files␛[m$
+      ␛[38;2;129;134;156mAs they were before this change␛[m$
+$
+   ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
+$
+    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-1 or q]:␛[m 1$
+$
+  ␛[38;2;129;134;156mThese files are already as they were before this change.␛[m$
+$
+␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mBackup Run␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
+$
+  ␛[1;38;2;129;134;156mRun 20261018T091500Z-1a2b3c4d␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
+$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m/etc/resolv.conf␛[m$
+      ␛[38;2;129;134;156m77 bytes␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m/etc/hardn/hardn.yml␛[m$
+      ␛[38;2;129;134;156m110 bytes␛[m$
+$
+  ␛[4;38;2;129;134;156;4mS␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4ml␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4mc␛[m␛[4;38;2;129;134;156;4mt␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4ma␛[m␛[4;38;2;129;134;156;4mn␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mp␛[m␛[4;38;2;129;134;156;4mt␛[m␛[4;38;2;129;134;156;4mi␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mn␛[m$
+$
+   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mRestore files␛[m$
+      ␛[38;2;129;134;156mAs they were before this change␛[m$
 $
    ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
 $
@@ -508,13 +524,43 @@ $
   ␛[4;38;2;129;134;156;4mS␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4ml␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4mc␛[m␛[4;38;2;129;134;156;4mt␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4ma␛[m␛[4;38;2;129;134;156;4mn␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mp␛[m␛[4;38;2;129;134;156;4mt␛[m␛[4;38;2;129;134;156;4mi␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mn␛[m$
 $
    ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216m2026-10-20 12:00␛[m$
-      ␛[38;2;129;134;156m3 files␛[m$
-   ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216m2026-10-19 14:30␛[m$
-      ␛[38;2;129;134;156m1 file, taken anyway␛[m$
-   ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216m2026-10-18 09:15␛[m$
-      ␛[38;2;129;134;156m2 files␛[m$
-   ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216m2026-10-17 08:30␛[m$
-      ␛[38;2;129;134;156m1 file␛[m$
+      ␛[38;2;129;134;156mDNS Settings␛[m$
+   ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216m2026-10-20 08:02␛[m$
+      ␛[38;2;129;134;156mSSH␛[m$
+   ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216m2026-10-19 14:30␛[m$
+      ␛[38;2;129;134;156mhardn.yml␛[m$
+   ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216m2026-10-18 09:15␛[m$
+      ␛[38;2;129;134;156mDNS Settings␛[m$
+   ␛[1;38;2;192;196;216m5)␛[m ␛[38;2;192;196;216m2026-10-17 16:45␛[m$
+      ␛[38;2;129;134;156mFirewall␛[m$
+   ␛[1;38;2;192;196;216m6)␛[m ␛[38;2;192;196;216m2026-10-17 08:30␛[m$
+      ␛[38;2;129;134;156mSSH, Firewall, Kernel, Auto Updates␛[m$
+$
+   ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
+$
+    ␛[1;38;2;129;134;156m❯␛[m ␛[1;38;2;129;134;156mOption␛[m ␛[38;2;129;134;156m[0-6 or q]:␛[m 0$
+␛[H␛[2J$
+$
+␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mBackup Settings␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
+$
+  ␛[1;38;2;129;134;156mBackup Configuration␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
+$
+   ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216mBackup State␛[m$
+      ␛[38;2;219;184;83mDisabled␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;129;134;156mRollback backups are still taken␛[m$
+   ␛[38;2;112;212;127m⛛␛[m  ␛[38;2;192;196;216mBackup Path␛[m$
+      ␛[38;2;129;134;156m/var/backups/hardn␛[m ␛[38;2;112;212;127mRoot only␛[m$
+$
+  ␛[4;38;2;129;134;156;4mS␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4ml␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4mc␛[m␛[4;38;2;129;134;156;4mt␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4ma␛[m␛[4;38;2;129;134;156;4mn␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mp␛[m␛[4;38;2;129;134;156;4mt␛[m␛[4;38;2;129;134;156;4mi␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mn␛[m$
+$
+   ␛[1;38;2;192;196;216m1)␛[m ␛[38;2;192;196;216mBackup State␛[m$
+      ␛[38;2;129;134;156mTurn backups on␛[m$
+   ␛[1;38;2;192;196;216m2)␛[m ␛[38;2;192;196;216mBackup Path␛[m$
+      ␛[38;2;129;134;156mChange backup path␛[m$
+   ␛[1;38;2;192;196;216m3)␛[m ␛[38;2;192;196;216mVerify Directory␛[m$
+      ␛[38;2;129;134;156mCheck the path, writing nothing␛[m$
+   ␛[1;38;2;192;196;216m4)␛[m ␛[38;2;192;196;216mBackup Runs␛[m$
+      ␛[38;2;129;134;156m6 runs␛[m$
 $
    ␛[1;38;2;129;134;156m0)␛[m ␛[38;2;129;134;156mReturn␛[m$
 $
@@ -522,14 +568,14 @@ $
 $
   ␛[1;38;2;129;134;156msimulated system␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
 $
-␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mInfo: backup-restore, 20261018T091500Z-1a2b3c4d␛[m$
+␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mInfo: backup/restore␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mRecorded by the fake, not done: what each step ran on␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mweb-01.example.net, and the files it changed, in order;␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mhardn's own journal, run directory and backups left out.␛[m$
 $
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mApplied: Restore /etc/hardn/hardn.yml␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mApplied: Restore hardn.yml␛[m$
       ␛[38;2;129;134;156m/etc/hardn/hardn.yml␛[m$
 $
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mApplied: Restore /etc/resolv.conf␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mApplied: Restore resolv.conf␛[m$
       ␛[38;2;129;134;156m/etc/resolv.conf␛[m$
 $

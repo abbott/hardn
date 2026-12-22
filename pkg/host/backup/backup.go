@@ -38,6 +38,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"syscall"
@@ -230,6 +231,10 @@ type Entry struct {
 	RollbackRequired bool     `json:"rollbackRequired"`
 	// TakenAnyway: taken although enableBackups was false.
 	TakenAnyway bool `json:"takenAnyway,omitempty"`
+	// Settings are, for hardn.yml, the settings the change was about to set
+	// in it (Run.Sets): every screen saves there, so the copy alone does not
+	// say what was the change's.
+	Settings []string `json:"settings,omitempty"`
 }
 
 // Manifest is a run's manifest.json.
@@ -314,6 +319,7 @@ func (r *Run) Manifest() Manifest {
 			c := *e.File
 			m.Entries[i].File = &c
 		}
+		m.Entries[i].Settings = slices.Clone(e.Settings)
 	}
 	return m
 }
@@ -357,6 +363,24 @@ func (r *Run) Backup(ctx context.Context, path string, need Need) (Result, error
 		return Result{}, err
 	}
 	return Result{Outcome: outcome, Entry: e}, nil
+}
+
+// Sets records that the change is about to set settings in the file at path,
+// whose backup the run took last, so that a restore gives back those alone.
+// An error means they are not recorded: the change must not go ahead.
+func (r *Run) Sets(ctx context.Context, path string, settings []string) error {
+	for i := len(r.m.Entries) - 1; i >= 0; i-- {
+		if e := &r.m.Entries[i]; e.Path == path {
+			was := e.Settings
+			e.Settings = slices.Clone(settings)
+			if err := r.save(ctx, path); err != nil {
+				e.Settings = was
+				return err
+			}
+			return nil
+		}
+	}
+	return fmt.Errorf("backup: %s: not backed up by this run: %w", path, fs.ErrNotExist)
 }
 
 // prepare creates the run directory, which must not exist yet. Nothing is
