@@ -31,8 +31,6 @@
 # Scripts
 !verify.sh
 !install.sh
-!wf-dev-mode.sh
-!wf-prepare-build.sh
 !bin-postinstall.sh
 !bin-verify-release.sh
 !install_test.sh
