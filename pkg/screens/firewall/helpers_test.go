@@ -11,14 +11,17 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/abbott/hardn/pkg/config"
 	"github.com/abbott/hardn/pkg/engine"
 	"github.com/abbott/hardn/pkg/engine/header"
 	"github.com/abbott/hardn/pkg/host"
+	"github.com/abbott/hardn/pkg/host/backup"
 	"github.com/abbott/hardn/pkg/host/detect"
 	"github.com/abbott/hardn/pkg/host/hostfake"
 	"github.com/abbott/hardn/pkg/host/pve"
+	"github.com/abbott/hardn/pkg/host/revert"
 	"github.com/abbott/hardn/pkg/host/ufw"
 	"github.com/abbott/hardn/pkg/output"
 	fwscreen "github.com/abbott/hardn/pkg/screens/firewall"
@@ -32,8 +35,15 @@ import (
 // The hosts the screen's tests run on: host_test.go's fake, set as the gallery's
 // Firewall hosts were (gallery-firewall.md §3, fwHosts), and the states its
 // listing drew beside them. Synthetic values only: alice, host-01, 192.0.2.0/24,
-// 198.51.100.0/24, 2001:db8::/32, port 2020. hardn.yml is the parity table's
-// none.yml (sshPort: 2020, which no row reads) or two.yml.
+// 198.51.100.0/24, 2001:db8::/32, port 2020. hardn.yml is fixtures' none.yml
+// (sshPort: 2020, which no row reads) or two.yml.
+
+const yml = "/etc/hardn/hardn.yml"
+
+var (
+	fixtures = filepath.Join("testdata", "fixtures")
+	clock    = func() time.Time { return time.Date(2026, 11, 2, 12, 0, 0, 0, time.UTC) }
+)
 
 // screenHosts are the hosts by name, in the gallery's order, then the rest.
 var screenHosts = []string{
@@ -243,8 +253,8 @@ func play(sys host.System, h *fwHost, cfg *config.Config, dryRun bool, lines ...
 }
 
 // playWith is play with the options set changes, when not nil, in env when set
-// changes Prompter. Each change's engine is built as parity_test.go's newEngine
-// builds it, on the session sshd is bound on.
+// changes Prompter. Each change's engine is newEngine's, on the session sshd is
+// bound on.
 func playWith(sys host.System, h *fwHost, cfg *config.Config, dryRun bool, set func(*fwscreen.Options), lines ...string) played {
 	var out bytes.Buffer
 	env := term.Resolve(term.Options{}, term.Facts{Width: 120})
@@ -266,6 +276,42 @@ func playWith(sys host.System, h *fwHost, cfg *config.Config, dryRun bool, set f
 	p.err = fwscreen.Run(context.Background(), o)
 	p.out, p.unread = out.String(), ty.Unread()
 	return p
+}
+
+// newEngine is a change's engine on h, as cmd/hardn builds it.
+func newEngine(h *fwHost) func(progress func(engine.Event)) *engine.Engine {
+	return func(progress func(engine.Event)) *engine.Engine {
+		return engine.New(h, engine.Options{
+			Revert:   revert.Options{Now: clock, Hardn: hardnBinary},
+			Detect:   func(context.Context, host.System) (detect.Facts, error) { return h.facts, nil },
+			Hold:     func() func() { return func() {} },
+			PID:      5000,
+			Session:  h.session(),
+			Backups:  backup.Settings{Path: backup.DefaultPath, Enabled: true},
+			Progress: progress,
+		})
+	}
+}
+
+// armed: the run armed the revert timer, systemd-run on systemd, a detached
+// sleeper on OpenRC.
+func armed(h *fwHost, n int) bool {
+	return slices.ContainsFunc(h.Calls()[n:], func(c hostfake.Call) bool {
+		if h.facts.Init.Kind == detect.OpenRC {
+			return c.Op == "start-detached" && timerCommand(host.FormatArgv(c.Argv))
+		}
+		return c.Op == "run" && c.Argv[0] == "systemd-run"
+	})
+}
+
+// isRead: a command that only reads.
+func isRead(cmd string) bool {
+	for _, p := range []string{"ufw status", "ss ", "systemctl is-enabled ", "systemctl is-active ", "systemctl show ", "dpkg-query ", "apk info ", "apt-get install -s ", "apk add --simulate ", "sshd -T", "/usr/sbin/sshd -T"} {
+		if strings.HasPrefix(cmd, p) {
+			return true
+		}
+	}
+	return false
 }
 
 // writes are the calls on h, from the nth on, that could change the host outside

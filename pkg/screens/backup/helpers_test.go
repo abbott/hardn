@@ -30,13 +30,18 @@ import (
 // The hosts the Backup screen's tests run on, on hostfake, as the
 // gallery's Backup hosts were drawn (gallery-backup.md §3.1) and Backup's
 // control's tests have them. Synthetic values only: web-01.example.net,
-// alice, 192.0.2.0/24. hardnYML and now are parity_test.go's.
+// alice, 192.0.2.0/24.
 
 const (
+	hardnYML   = "/etc/hardn/hardn.yml"
+	backupPath = hostbackup.DefaultPath
 	elsewhere  = "/srv/backups/hardn"
 	unsafePath = "/tmp/hardn-backups"
 	osRelease  = "/etc/os-release"
 )
+
+// now is the engine's clock.
+var now = time.Date(2026, 10, 27, 12, 0, 0, 0, time.UTC)
 
 // debian13 are every host's facts, for the engine.
 var debian13 = detect.Facts{Platform: detect.Platform{Distro: detect.DistroDebian, Version: "13", Support: detect.Supported},

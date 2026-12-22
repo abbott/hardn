@@ -13,10 +13,7 @@ import (
 )
 
 // TestScreenGoldens pins the screen on every host of screenHosts, opened and
-// left with 0, on the core set: its drawn rows, its words and its items, which
-// the parity table does not compare (parity-firewall.md §2's not-rows: the open
-// screen inactive, active with and without a rule, not installed, with
-// profiles, its status failing, sshd elsewhere than hardn.yml's sshPort). Its
+// left with 0, on the core set: its drawn rows, its words and its items. Its
 // application profiles too, with two and with none, and its trusted
 // interfaces, each a sub-menu cleared on open and on 0. The files are
 // testdata/golden/screen/<host>.golden.

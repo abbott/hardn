@@ -12,10 +12,9 @@ import (
 // decision 4; side-effects row 5): where origin/main ran su - <SUDO_USER>
 // -c "echo $HARDN_CONFIG" from root on every load and, the user's login
 // shell printing anything, said "NOTICE: The HARDN_CONFIG environment
-// variable is set in your user environment …", frozen in
-// pkg/screens/environment/testdata/legacy/environment/notice_*. A su on
-// PATH that records being run, and prints the path as alice's profile
-// would, is not run, and the file named is loaded.
+// variable is set in your user environment …". A su on PATH that records
+// being run, and prints the path as alice's profile would, is not run, and
+// the file named is loaded.
 func TestLoadConfigRunsNoProbe(t *testing.T) {
 	dir := t.TempDir()
 	ran := filepath.Join(dir, "su-ran")

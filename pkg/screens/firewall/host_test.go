@@ -33,6 +33,22 @@ const (
 	apkNoSuch   = "ERROR: unable to select packages:\n  ufw (no such package):\n    required by: world[ufw]\n"
 )
 
+// start is what a test's host starts from.
+type start struct {
+	missing, active, ruleOn22 bool
+	sshd                      uint16 // what sshd is on; 0 is 2020
+	noSS, noIndex             bool
+	fails                     string // the command that exits 1
+	statusFails               bool
+}
+
+func (st start) sshdPorts() []uint16 {
+	if st.sshd != 0 {
+		return []uint16{st.sshd}
+	}
+	return []uint16{2020}
+}
+
 // fwHost is a host and ufw as a run has left them.
 type fwHost struct {
 	*hostfake.System
@@ -50,8 +66,8 @@ type fwHost struct {
 	inBoot      bool   // ufw's service starts at boot
 	statusFails bool
 
-	// The screen's states (helpers_test.go); each zero value is the parity
-	// table's host.
+	// The screen's states (helpers_test.go); each zero value is the stock
+	// host's.
 	incoming  string             // ufw's default incoming policy: deny, allow or reject; "" is deny
 	stale     bool               // ENABLED=yes while ufw is not running
 	noIPv6    bool               // IPV6=no in ufw's defaults
@@ -199,8 +215,7 @@ func (m *fwdModel) answer(argv []string) (hostfake.Response, bool) {
 	return hostfake.Response{}, true
 }
 
-// fwRule is a rule in ufw: what ufw's status prints it for, and the words a
-// run's end state gives it.
+// fwRule is a rule in ufw: what ufw's status prints it for.
 type fwRule struct {
 	port, app string
 	iface     string // a trusted interface's rule, ufw allow in on <iface>: every port
@@ -220,18 +235,6 @@ func (r fwRule) verb() string {
 
 // in reports whether the rule applies in the IP version v6 says.
 func (r fwRule) in(v6 bool) bool { return r.src == "" || strings.Contains(r.src, ":") == v6 }
-
-func (r fwRule) words() string {
-	switch {
-	case r.start:
-		return "the start's " + r.port + "/tcp"
-	case r.app != "":
-		return "app " + r.app
-	case r.iface != "":
-		return "in on " + r.iface
-	}
-	return r.port + "/tcp"
-}
 
 // platformFacts are d's as pkg/engine/controls/firewall's tests give their platforms.
 func platformFacts(d string) (f detect.Facts, bin string, socket bool) {
