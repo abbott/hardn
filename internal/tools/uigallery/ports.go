@@ -3,6 +3,8 @@ package main
 import (
 	"context"
 	"fmt"
+	"path"
+	"slices"
 	"strings"
 
 	"github.com/abbott/hardn/pkg/engine/controls/firewall"
@@ -12,6 +14,7 @@ import (
 	"github.com/abbott/hardn/pkg/host/firewalld"
 	"github.com/abbott/hardn/pkg/host/hostfake"
 	"github.com/abbott/hardn/pkg/host/reload"
+	"github.com/abbott/hardn/pkg/host/service"
 	"github.com/abbott/hardn/pkg/host/ufw"
 	fwscreen "github.com/abbott/hardn/pkg/screens/firewall"
 	sdscreen "github.com/abbott/hardn/pkg/screens/systemdetails"
@@ -63,9 +66,67 @@ const (
 		"LISTEN 0 244 127.0.0.1:5432 0.0.0.0:* users:((\"postgres\",pid=801,fd=6))\n" +
 		"LISTEN 0 244 [::1]:5432 [::]:* users:((\"postgres\",pid=801,fd=7))\n" +
 		"LISTEN 0 4096 192.0.2.20:9090 0.0.0.0:* users:((\"prometheus\",pid=820,fd=7))\n" +
-		"LISTEN 0 4096 *:9100 *:* users:((\"node_exporter\",pid=733,fd=3))\n"
-	portsUDP = "UNCONN 0 0 0.0.0.0:5353 0.0.0.0:* users:((\"avahi-daemon\",pid=590,fd=12))\n"
+		"LISTEN 0 4096 *:9100 *:* users:((\"node_exporter\",pid=733,fd=3))\n" +
+		"LISTEN 0 4096 127.0.0.53%lo:53 0.0.0.0:* users:((\"systemd-resolve\",pid=545,fd=14))\n" +
+		"LISTEN 0 511 0.0.0.0:6379 0.0.0.0:* users:((\"redis-server\",pid=840,fd=6))\n" +
+		"LISTEN 0 5 0.0.0.0:8000 0.0.0.0:* users:((\"python3\",pid=2210,fd=3))\n"
+	portsUDP = "UNCONN 0 0 127.0.0.53%lo:53 0.0.0.0:* users:((\"systemd-resolve\",pid=545,fd=13))\n" +
+		"UNCONN 0 0 192.0.2.20:53 0.0.0.0:* users:((\"dnsmasq\",pid=710,fd=4))\n" +
+		"UNCONN 0 0 0.0.0.0:5353 0.0.0.0:* users:((\"avahi-daemon\",pid=590,fd=12))\n"
 )
+
+// portsProcess is a process of a mock's host: what /proc says of it, and for a
+// service's, whether it is set to start at boot.
+type portsProcess struct {
+	pid                int
+	comm, cgroup, file string // file is systemd's UnitFileState
+}
+
+// portsProcesses are the mocks' host's: Redis's service is not enabled, and
+// python3 runs in alice's login.
+var portsProcesses = []portsProcess{
+	{612, "sshd", "system.slice/ssh.service", "enabled"}, {700, "nginx", "system.slice/nginx.service", "enabled"}, {701, "nginx", "system.slice/nginx.service", "enabled"},
+	{801, "postgres", "system.slice/system-postgresql.slice/postgresql@17-main.service", "enabled-runtime"}, {820, "prometheus", "system.slice/prometheus.service", "enabled"},
+	{733, "node_exporter", "system.slice/node_exporter.service", "enabled"}, {545, "systemd-resolve", "system.slice/systemd-resolved.service", "enabled"},
+	{710, "dnsmasq", "system.slice/dnsmasq.service", "enabled"}, {590, "avahi-daemon", "system.slice/avahi-daemon.service", "enabled"},
+	{840, "redis-server", "system.slice/redis-server.service", "disabled"}, {2210, "python3", "user.slice/user-1000.slice/session-4.scope", ""},
+}
+
+// portsInit is the mocks' hosts' init system.
+var portsInit = detect.Init{Kind: detect.Systemd, Running: detect.Yes}
+
+// withProcesses adds ps to h's /proc, and answers what service.Read asks
+// systemctl of their units, and of cockpit.socket, which systemd holds.
+func withProcesses(h *hostfake.System, ps []portsProcess) {
+	files := map[string]string{"cockpit.socket": "enabled"}
+	for _, p := range ps {
+		dir := fmt.Sprintf("/proc/%d", p.pid)
+		h.AddDir(dir, 0o555, 0, 0)
+		h.AddFile(dir+"/comm", []byte(p.comm+"\n"), 0o444, 0, 0)
+		h.AddFile(dir+"/cgroup", []byte("0::/"+p.cgroup+"\n"), 0o444, 0, 0)
+		login := "4294967295" // as of a service's process
+		if strings.HasPrefix(p.cgroup, "user.slice/") {
+			login = "1000"
+		}
+		h.AddFile(dir+"/loginuid", []byte(login), 0o644, 0, 0)
+		files[path.Base(p.cgroup)] = p.file
+	}
+	next := h.Handler
+	h.Handler = func(argv []string, in []byte) hostfake.Response {
+		if slices.Equal(argv, service.ListSocketsArgv) {
+			return hostfake.Response{Stdout: "[::]:9090 Stream cockpit.socket cockpit.service\n"}
+		}
+		show := service.ShowArgv()
+		if len(argv) <= len(show) || !slices.Equal(argv[:len(show)], show) {
+			return next(argv, in)
+		}
+		var b strings.Builder
+		for _, u := range argv[len(show):] {
+			fmt.Fprintf(&b, "Id=%s\nRequiredBy=\nWantedBy=\nTriggeredBy=\nUnitFileState=%s\n\n", u, files[u])
+		}
+		return hostfake.Response{Stdout: b.String()}
+	}
+}
 
 // portsZones is the firewalld host's firewall-cmd --list-all-zones: public,
 // the default zone on eth0, lets in ssh, http, https and 8080; internal takes
@@ -110,6 +171,7 @@ func portsHost(noSS, user bool) *hostfake.System {
 		}
 		return hostfake.Response{Err: fmt.Errorf("%s: %w", argv[0], hostfake.ErrUnscripted)}
 	}
+	withProcesses(h, portsProcesses)
 	return h
 }
 
@@ -124,17 +186,25 @@ func portsUFWState(active bool) ufw.State {
 	return ufw.State{Installed: true, IPv6: true, Status: ufw.ParseStatus([]byte(sim.status()))}
 }
 
+// portsRead are the Ports section's rows on h, read and drawn as the Firewall
+// screen's Read does.
+func portsRead(h *hostfake.System, r firewall.Reading) []component.KeyValue {
+	p := firewall.ReadPorts(context.Background(), h, r)
+	p.NameHolders(context.Background(), h, portsInit)
+	return fwscreen.PortRows(p)
+}
+
 // portsUFWRows are the Ports section's rows on the ufw host, read and drawn
 // as hardn does.
 func portsUFWRows(active, noSS bool) []component.KeyValue {
 	r := firewall.Reading{State: portsUFWState(active)}
-	return fwscreen.PortRows(firewall.ReadPorts(context.Background(), portsHost(noSS, false), r))
+	return portsRead(portsHost(noSS, false), r)
 }
 
 // portsFirewalldRows are the Ports section's rows on the firewalld host.
 func portsFirewalldRows(noSS bool) []component.KeyValue {
 	r := firewall.Reading{EL: true, Firewalld: firewalld.State{Installed: detect.Yes, Running: detect.Yes, Enabled: detect.Yes, Default: "public", Active: []string{"internal", "public"}}}
-	return fwscreen.PortRows(firewall.ReadPorts(context.Background(), portsHost(noSS, false), r))
+	return portsRead(portsHost(noSS, false), r)
 }
 
 // portsDetailsRows are System Details' Listening Ports rows on the same host:
@@ -144,7 +214,26 @@ func portsDetailsRows(noSS, user bool) []component.KeyValue {
 	if user {
 		root = detect.No
 	}
-	return sdscreen.PortRows(details.ReadPorts(context.Background(), portsHost(noSS, user), root))
+	return sdscreen.PortRows(details.ReadPorts(context.Background(), portsHost(noSS, user), portsInit, root))
+}
+
+// portsRockyRows are System Details' Listening Ports rows on a stock Rocky
+// Linux 10 (as ss lists them, 2026-12-22): systemd holds Cockpit's port until
+// someone connects.
+func portsRockyRows() []component.KeyValue {
+	h := hostfake.New(host.Options{})
+	h.Handler = func(argv []string, _ []byte) hostfake.Response {
+		switch strings.Join(argv, " ") {
+		case host.FormatArgv(reload.ListenTCPArgv):
+			return hostfake.Response{Stdout: "LISTEN 0 128 0.0.0.0:22 0.0.0.0:* users:((\"sshd\",pid=1103,fd=7))\nLISTEN 0 128 [::]:22 [::]:* users:((\"sshd\",pid=1103,fd=8))\n" +
+				"LISTEN 0 4096 *:9090 *:* users:((\"systemd\",pid=1,fd=138))\n"}
+		case host.FormatArgv(reload.ListenUDPArgv):
+			return hostfake.Response{Stdout: "UNCONN 0 0 127.0.0.1:323 0.0.0.0:* users:((\"chronyd\",pid=881,fd=4))\nUNCONN 0 0 [::1]:323 [::]:* users:((\"chronyd\",pid=881,fd=5))\n"}
+		}
+		return hostfake.Response{Err: fmt.Errorf("%s: %w", argv[0], hostfake.ErrUnscripted)}
+	}
+	withProcesses(h, []portsProcess{{1, "systemd", "init.scope", ""}, {1103, "sshd", "system.slice/sshd.service", "enabled"}, {881, "chronyd", "system.slice/chronyd.service", "enabled"}})
+	return sdscreen.PortRows(details.ReadPorts(context.Background(), h, portsInit, detect.Yes))
 }
 
 // portsSSHRows are the Firewall screen's SSH section, sshd on 22: value for
@@ -225,7 +314,14 @@ func portsDockerRows() []component.KeyValue {
 		}
 		return hostfake.Response{Err: fmt.Errorf("%s: %w", argv[0], hostfake.ErrUnscripted)}
 	}
-	return fwscreen.PortRows(firewall.ReadPorts(context.Background(), h, r))
+	docker := portsProcess{comm: "docker-proxy", cgroup: "system.slice/docker.service", file: "enabled"}
+	ps := []portsProcess{{1035, "sshd", "system.slice/ssh.service", "enabled"}, {2321, "dockerd", docker.cgroup, docker.file}}
+	for _, pid := range []int{2681, 2690, 2701} {
+		docker.pid = pid
+		ps = append(ps, docker)
+	}
+	withProcesses(h, ps)
+	return portsRead(h, r)
 }
 
 // portsUFWDocker is the Firewall screen on the Docker host: its one rule, 22.
@@ -278,7 +374,7 @@ type portsMock struct {
 
 // portsMocks are the mocks, in the listing's order.
 func portsMocks() []portsMock {
-	const host = hostFQDN + " listens on 22, 80 and 443 on every address, 5353/udp, 5432 on loopback alone, 9090 and 9100. "
+	const host = hostFQDN + " listens on 22, 80, 443, 6379 and 8000 on every address, 53 and 5432 on loopback, dnsmasq on 53/udp on its own address, 5353/udp, 9090 and 9100. "
 	return []portsMock{
 		{name: "ufw", view: func() screen.SubMenu { return portsUFW(portsUFWRows(true, false)).SubMenu() },
 			note: host + "ufw is active, denying by default, and lets in 22, 80, 443 and 8080. The Ports section, after Rules: open, blocked, local only, 8080, let in with nothing listening, and 5353/udp, which ufw's own rules let in for mDNS alone."},
@@ -287,13 +383,19 @@ func portsMocks() []portsMock {
 		{name: "ufw-no-ss", view: func() screen.SubMenu { return portsUFWNoSS().SubMenu() },
 			note: "The ufw host without ss (iproute2): the Ports section is one row that says so. Item 1 installs iproute2, as it does today."},
 		{name: "ufw-docker", view: func() screen.SubMenu { return portsUFWDocker().SubMenu() },
-			note: "A Disco host: Caddy in Docker on 80, 443 and 443/udp, and a one-node swarm. ufw denies by default and lets in 22 alone. Docker forwards its published ports ahead of ufw, so they say Not filtered, a warning, with docker-proxy; swarm's own ports, which ufw filters, say Blocked."},
+			note: "A Disco host: Caddy in Docker on 80, 443 and 443/udp, and a one-node swarm. ufw denies by default and lets in 22 alone. Docker forwards its published ports ahead of ufw, so they say Not filtered, a warning, with docker; swarm's own ports, which ufw filters, say Blocked."},
 		{name: "firewalld", view: func() screen.SubMenu { return portsFirewalld(portsFirewalldRows(false)).SubMenu() },
 			note: host + "firewalld is running, its zone public letting in the same ports, and its zone internal 9090 from 192.0.2.0/24 alone. The same Ports section, after firewalld's, with a port let in from some sources."},
 		{name: "firewalld-no-ss", view: func() screen.SubMenu { return portsFirewalld(portsFirewalldRows(true)).SubMenu() },
 			note: "The firewalld host without ss (iproute): the Ports section is one row that says so."},
 		{name: "details", view: func() screen.SubMenu { return portsDetails(portsDetailsRows(false, false)).SubMenu() },
-			note: "System Details as root on the same host: the Listening Ports section, after Host and IPs. A row per socket, as ss lists them, in port order: port and protocol, address, process. Read only, nothing about the firewall."},
+			note: "System Details as root on the same host: the Listening Ports section, after Host and IPs. A row per service, in the order of its first port: its ports and where they listen; Redis isn't set to start at boot, and python3 runs in a login, under no service. Read only, nothing about the firewall."},
+		{name: "details-socket", view: func() screen.SubMenu {
+			v := portsDetails(portsRockyRows())
+			v.OS[0], v.OS[1] = plainRow("OS", "Rocky Linux 10.2"), plainRow("Kernel", "6.12.0-211.el10.x86_64")
+			return v.SubMenu()
+		},
+			note: "System Details on a stock Rocky Linux 10: Cockpit's port is held by systemd, for a service it starts when someone connects, so the row names the socket."},
 		{name: "details-not-root", view: func() screen.SubMenu { return portsDetails(portsDetailsRows(false, true)).SubMenu() },
 			note: "hardn system-details as alice: ss names only her own processes, so no row has one, and the last line says why."},
 		{name: "details-no-ss", view: func() screen.SubMenu { return portsDetails(portsDetailsRows(true, false)).SubMenu() },

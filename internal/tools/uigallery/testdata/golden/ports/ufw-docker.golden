@@ -10,8 +10,7 @@ $
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156m443 and 443/udp, and a one-node swarm. ufw denies by default␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mand lets in 22 alone. Docker forwards its published ports␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mahead of ufw, so they say Not filtered, a warning, with␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mdocker-proxy; swarm's own ports, which ufw filters, say␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mBlocked.␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mdocker; swarm's own ports, which ufw filters, say Blocked.␛[m$
 $
 ␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mFirewall Settings␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
 $
@@ -36,14 +35,14 @@ $
 $
   ␛[1;38;2;129;134;156mPorts␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
 $
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m22/tcp␛[m               ␛[38;2;129;134;156mOpen sshd␛[m$
-   ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216m80/tcp␛[m               ␛[38;2;219;184;83mNot filtered docker-proxy␛[m$
-   ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216m443/tcp␛[m              ␛[38;2;219;184;83mNot filtered docker-proxy␛[m$
-   ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216m443/udp␛[m              ␛[38;2;219;184;83mNot filtered docker-proxy␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m2377/tcp␛[m             ␛[38;2;129;134;156mBlocked dockerd␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m22/tcp␛[m               ␛[38;2;129;134;156mOpen ssh␛[m$
+   ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216m80/tcp␛[m               ␛[38;2;219;184;83mNot filtered docker␛[m$
+   ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216m443/tcp␛[m              ␛[38;2;219;184;83mNot filtered docker␛[m$
+   ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216m443/udp␛[m              ␛[38;2;219;184;83mNot filtered docker␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m2377/tcp␛[m             ␛[38;2;129;134;156mBlocked docker␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m4789/udp␛[m             ␛[38;2;129;134;156mBlocked␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m7946/tcp␛[m             ␛[38;2;129;134;156mBlocked dockerd␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m7946/udp␛[m             ␛[38;2;129;134;156mBlocked dockerd␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m7946/tcp␛[m             ␛[38;2;129;134;156mBlocked docker␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m7946/udp␛[m             ␛[38;2;129;134;156mBlocked docker␛[m$
 $
   ␛[4;38;2;129;134;156;4mS␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4ml␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4mc␛[m␛[4;38;2;129;134;156;4mt␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4ma␛[m␛[4;38;2;129;134;156;4mn␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mp␛[m␛[4;38;2;129;134;156;4mt␛[m␛[4;38;2;129;134;156;4mi␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mn␛[m$
 $
@@ -65,8 +64,7 @@ $
 # 443 and 443/udp, and a one-node swarm. ufw denies by default$
 # and lets in 22 alone. Docker forwards its published ports$
 # ahead of ufw, so they say Not filtered, a warning, with$
-# docker-proxy; swarm's own ports, which ufw filters, say$
-# Blocked.$
+# docker; swarm's own ports, which ufw filters, say Blocked.$
 $
 # Firewall Settings ############################################$
 $
@@ -91,14 +89,14 @@ $
 $
   Ports --------------------------------------------------------$
 $
-   -  22/tcp               Open sshd$
-  [ ] 80/tcp               Not filtered docker-proxy$
-  [ ] 443/tcp              Not filtered docker-proxy$
-  [ ] 443/udp              Not filtered docker-proxy$
-   -  2377/tcp             Blocked dockerd$
+   -  22/tcp               Open ssh$
+  [ ] 80/tcp               Not filtered docker$
+  [ ] 443/tcp              Not filtered docker$
+  [ ] 443/udp              Not filtered docker$
+   -  2377/tcp             Blocked docker$
    -  4789/udp             Blocked$
-   -  7946/tcp             Blocked dockerd$
-   -  7946/udp             Blocked dockerd$
+   -  7946/tcp             Blocked docker$
+   -  7946/udp             Blocked docker$
 $
   Select an option$
 $
@@ -120,7 +118,7 @@ $
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156m80, 443 and 443/udp, and a one-node swarm. ufw denies by␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mdefault and lets in 22 alone. Docker forwards its␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mpublished ports ahead of ufw, so they say Not filtered, a␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mwarning, with docker-proxy; swarm's own ports, which ufw␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mwarning, with docker; swarm's own ports, which ufw␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mfilters, say Blocked.␛[m$
 $
 ␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mFirewall Settings␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
@@ -156,21 +154,21 @@ $
   ␛[1;38;2;129;134;156mPorts␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m22/tcp␛[m$
-      ␛[38;2;129;134;156mOpen sshd␛[m$
+      ␛[38;2;129;134;156mOpen ssh␛[m$
    ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216m80/tcp␛[m$
-      ␛[38;2;219;184;83mNot filtered docker-proxy␛[m$
+      ␛[38;2;219;184;83mNot filtered docker␛[m$
    ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216m443/tcp␛[m$
-      ␛[38;2;219;184;83mNot filtered docker-proxy␛[m$
+      ␛[38;2;219;184;83mNot filtered docker␛[m$
    ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216m443/udp␛[m$
-      ␛[38;2;219;184;83mNot filtered docker-proxy␛[m$
+      ␛[38;2;219;184;83mNot filtered docker␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m2377/tcp␛[m$
-      ␛[38;2;129;134;156mBlocked dockerd␛[m$
+      ␛[38;2;129;134;156mBlocked docker␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m4789/udp␛[m$
       ␛[38;2;129;134;156mBlocked␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m7946/tcp␛[m$
-      ␛[38;2;129;134;156mBlocked dockerd␛[m$
+      ␛[38;2;129;134;156mBlocked docker␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m7946/udp␛[m$
-      ␛[38;2;129;134;156mBlocked dockerd␛[m$
+      ␛[38;2;129;134;156mBlocked docker␛[m$
 $
   ␛[4;38;2;129;134;156;4mS␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4ml␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4mc␛[m␛[4;38;2;129;134;156;4mt␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4ma␛[m␛[4;38;2;129;134;156;4mn␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mp␛[m␛[4;38;2;129;134;156;4mt␛[m␛[4;38;2;129;134;156;4mi␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mn␛[m$
 $
@@ -195,8 +193,7 @@ $
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156m443 and 443/udp, and a one-node swarm. ufw denies by default␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mand lets in 22 alone. Docker forwards its published ports␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mahead of ufw, so they say Not filtered, a warning, with␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mdocker-proxy; swarm's own ports, which ufw filters, say␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mBlocked.␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mdocker; swarm's own ports, which ufw filters, say Blocked.␛[m$
 $
 ␛[38;2;43;47;59m#␛[m ␛[1;38;2;192;196;216mFirewall Settings␛[m ␛[38;2;43;47;59m############################################␛[m$
 $
@@ -221,14 +218,14 @@ $
 $
   ␛[1;38;2;129;134;156mPorts␛[m ␛[38;2;22;24;29m--------------------------------------------------------␛[m$
 $
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m22/tcp␛[m               ␛[38;2;129;134;156mOpen sshd␛[m$
-  ␛[38;2;219;184;83m[ ]␛[m ␛[38;2;192;196;216m80/tcp␛[m               ␛[38;2;219;184;83mNot filtered docker-proxy␛[m$
-  ␛[38;2;219;184;83m[ ]␛[m ␛[38;2;192;196;216m443/tcp␛[m              ␛[38;2;219;184;83mNot filtered docker-proxy␛[m$
-  ␛[38;2;219;184;83m[ ]␛[m ␛[38;2;192;196;216m443/udp␛[m              ␛[38;2;219;184;83mNot filtered docker-proxy␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m2377/tcp␛[m             ␛[38;2;129;134;156mBlocked dockerd␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m22/tcp␛[m               ␛[38;2;129;134;156mOpen ssh␛[m$
+  ␛[38;2;219;184;83m[ ]␛[m ␛[38;2;192;196;216m80/tcp␛[m               ␛[38;2;219;184;83mNot filtered docker␛[m$
+  ␛[38;2;219;184;83m[ ]␛[m ␛[38;2;192;196;216m443/tcp␛[m              ␛[38;2;219;184;83mNot filtered docker␛[m$
+  ␛[38;2;219;184;83m[ ]␛[m ␛[38;2;192;196;216m443/udp␛[m              ␛[38;2;219;184;83mNot filtered docker␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m2377/tcp␛[m             ␛[38;2;129;134;156mBlocked docker␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m4789/udp␛[m             ␛[38;2;129;134;156mBlocked␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m7946/tcp␛[m             ␛[38;2;129;134;156mBlocked dockerd␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m7946/udp␛[m             ␛[38;2;129;134;156mBlocked dockerd␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m7946/tcp␛[m             ␛[38;2;129;134;156mBlocked docker␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m7946/udp␛[m             ␛[38;2;129;134;156mBlocked docker␛[m$
 $
   ␛[4;38;2;129;134;156;4mS␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4ml␛[m␛[4;38;2;129;134;156;4me␛[m␛[4;38;2;129;134;156;4mc␛[m␛[4;38;2;129;134;156;4mt␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4ma␛[m␛[4;38;2;129;134;156;4mn␛[m␛[38;2;129;134;156;4m ␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mp␛[m␛[4;38;2;129;134;156;4mt␛[m␛[4;38;2;129;134;156;4mi␛[m␛[4;38;2;129;134;156;4mo␛[m␛[4;38;2;129;134;156;4mn␛[m$
 $

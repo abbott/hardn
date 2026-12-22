@@ -28,6 +28,7 @@ import (
 	"github.com/abbott/hardn/pkg/engine/logview"
 	"github.com/abbott/hardn/pkg/host"
 	"github.com/abbott/hardn/pkg/host/detect"
+	"github.com/abbott/hardn/pkg/host/service"
 	"github.com/abbott/hardn/pkg/host/sudoers"
 	"github.com/abbott/hardn/pkg/host/timesync"
 	"github.com/abbott/hardn/pkg/output"
@@ -227,14 +228,25 @@ func rejecter(err error) string {
 	return ce.Argv[0]
 }
 
-// portRows are the Listening Ports section's rows: each socket's port and
-// protocol, its address as ss writes it, and the program ss names; no ss, an
+// PortRows are the Listening Ports section's rows: as root, each service's
+// ports and where they listen; else each socket's port and protocol, its
+// address as ss writes it, and the program ss names; no ss, an
 // ss that failed and lines not read each say so; and where hardn is
 // established not to run as root, the line that says why programs are missing.
 // A program's name is the host's word, made safe to show here. The gallery's
 // mocks draw through it.
 func PortRows(p details.Ports) []component.KeyValue {
 	l := screen.Listeners{NoSS: p.NoSS, Failed: len(p.Unread) > 0, Partial: p.Partial, NotRoot: p.Root == detect.No}
+	for _, s := range p.Services {
+		row := screen.ListeningService{Name: s.Name, All: s.All, Local: s.Local, Addresses: s.Addresses, NotAtBoot: s.NotAtBoot, NoService: s.Kind == service.Login}
+		for _, port := range s.Ports {
+			row.Ports = append(row.Ports, port.String())
+		}
+		l.Services = append(l.Services, row)
+	}
+	if p.Services != nil {
+		return safeRows(l.Rows())
+	}
 	for _, s := range p.List {
 		l.List = append(l.List, screen.Listener{Port: strconv.Itoa(int(s.Port)), Proto: s.Proto, Address: s.Address(), Process: s.Process})
 	}

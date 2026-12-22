@@ -3,12 +3,15 @@ package details_test
 import (
 	"fmt"
 	"slices"
+	"strconv"
+	"strings"
 	"testing"
 
 	"github.com/abbott/hardn/pkg/engine/details"
 	"github.com/abbott/hardn/pkg/host"
 	"github.com/abbott/hardn/pkg/host/detect"
 	"github.com/abbott/hardn/pkg/host/hostfake"
+	"github.com/abbott/hardn/pkg/host/service"
 )
 
 // The listening sockets of the gallery's web-01, as ss prints them to root
@@ -66,6 +69,55 @@ func TestPorts(t *testing.T) {
 		}
 		if !slices.Equal(got, tc.want) || !tc.check(p) {
 			t.Errorf("%s: %q, %+v", tc.name, got, p)
+		}
+	}
+}
+
+// TestPortServices: as root, the sockets by what holds each and where it
+// listens: every address, loopback alone, or the addresses named, those of a
+// service in two places on two rows; a port on both IP versions once; one ss
+// names no program for by itself. As a user nothing is grouped, and nothing
+// more is read.
+func TestPortServices(t *testing.T) {
+	tcp := ssTCP + "LISTEN 0 244 [::1]:5432 [::]:* users:((\"postgres\",pid=801,fd=7))\n" +
+		"LISTEN 0 511 0.0.0.0:80 0.0.0.0:* users:((\"nginx\",pid=700,fd=6),(\"nginx\",pid=701,fd=6))\n" +
+		"LISTEN 0 511 [::]:443 [::]:* users:((\"nginx\",pid=700,fd=8),(\"nginx\",pid=701,fd=8))\n" +
+		"LISTEN 0 511 127.0.0.1:8080 0.0.0.0:* users:((\"nginx\",pid=700,fd=9))\n"
+	udp := ssUDP + "UNCONN 0 0 0.0.0.0:51820 0.0.0.0:*\nUNCONN 0 0 192.0.2.20:53 0.0.0.0:* users:((\"dnsmasq\",pid=710,fd=4))\n" +
+		"UNCONN 0 0 127.0.0.1:53 0.0.0.0:* users:((\"dnsmasq\",pid=710,fd=5))\n"
+	h := newHost(t)
+	h.cmd["ss -Htlnp"], h.cmd["ss -Hulnp"] = hostfake.Response{Stdout: tcp}, hostfake.Response{Stdout: udp}
+	for pid, p := range map[int][2]string{612: {"sshd", "ssh"}, 801: {"postgres", "postgresql@17-main"}, 733: {"node_exporter", "node_exporter"},
+		593: {"systemd-network", "systemd-networkd"}, 700: {"nginx", "nginx"}, 701: {"nginx", "nginx"}, 710: {"dnsmasq", "dnsmasq"}} {
+		dir := "/proc/" + strconv.Itoa(pid)
+		h.add(dir+"/comm", p[0]+"\n")
+		h.add(dir+"/cgroup", "0::/system.slice/"+p[1]+".service\n")
+	}
+	var got []string
+	for _, l := range details.Read(t.Context(), h, systemdFacts()).Ports.Services {
+		var ports []string
+		for _, p := range l.Ports {
+			ports = append(ports, p.String())
+		}
+		if l.Name != "" && l.Kind != service.Service {
+			t.Errorf("%s is no service", l.Name)
+		}
+		got = append(got, fmt.Sprintf("%s %s all=%t local=%t %s", l.Name, strings.Join(ports, ","), l.All, l.Local, strings.Join(l.Addresses, ",")))
+	}
+	want := []string{"ssh 22/tcp all=true local=false ", "dnsmasq 53/udp all=false local=false 192.0.2.20,127.0.0.1", "systemd-networkd 68/udp all=false local=false 192.0.2.20",
+		"nginx 80/tcp,443/tcp all=true local=false ", "postgresql@17-main 5432/tcp all=false local=true ", "nginx 8080/tcp all=false local=true ",
+		"node_exporter 9100/tcp all=true local=false ", " 51820/udp all=true local=false "}
+	if !slices.Equal(got, want) {
+		t.Errorf("got  %q\nwant %q", got, want)
+	}
+	h.add(statusFile, "Name:\thardn\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\n")
+	h.ResetCalls()
+	if p := details.Read(t.Context(), h, systemdFacts()).Ports; p.Services != nil || len(p.List) == 0 {
+		t.Errorf("as a user: %+v", p.Services)
+	}
+	for _, argv := range h.Runs() {
+		if len(argv) > 1 && argv[1] == "show" && slices.Contains(argv, "ssh.service") {
+			t.Errorf("as a user: %q ran", argv)
 		}
 	}
 }

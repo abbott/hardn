@@ -94,9 +94,9 @@ func limitRules(r firewallctl.Reading) []string {
 }
 
 // PortRows are the Ports section's rows (_internal/docs/engineering/engine/screen-ports.md): the
-// control's reading in the view's words. A program's name is the host's
-// word, made safe to show here (logview.Safe). The gallery's mocks draw
-// through it.
+// control's reading in the view's words. A service's or program's name is
+// the host's word, made safe to show here (logview.Safe). The gallery's
+// mocks draw through it.
 func PortRows(p firewallctl.Ports) []component.KeyValue {
 	reach := map[firewallctl.Reach]screen.PortReach{
 		firewallctl.ReachUnknown: screen.PortUnknown, firewallctl.ReachOpen: screen.PortOpen, firewallctl.ReachSome: screen.PortSome,
@@ -105,7 +105,16 @@ func PortRows(p firewallctl.Ports) []component.KeyValue {
 	}
 	v := screen.FirewallPorts{NoSS: p.NoSS, Failed: p.Failed, Partial: p.Partial}
 	for _, port := range p.List {
-		v.Ports = append(v.Ports, screen.FirewallPort{Port: port.Spec, Proto: port.Proto, Process: logview.Safe(port.Process), Reach: reach[port.Reach]})
+		row := screen.FirewallPort{Port: port.Spec, Proto: port.Proto, Reach: reach[port.Reach]}
+		for _, h := range port.Holders {
+			if h.Name != "" { // a program that has no name
+				row.Holders = append(row.Holders, logview.Safe(h.Name))
+			}
+		}
+		if len(row.Holders) == 0 && port.Process != "" {
+			row.Holders = []string{logview.Safe(port.Process)}
+		}
+		v.Ports = append(v.Ports, row)
 	}
 	return v.Rows()
 }

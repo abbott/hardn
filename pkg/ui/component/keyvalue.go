@@ -133,7 +133,8 @@ type KeyValue struct {
 	// Extra follows Value after a space where the row has room for both
 	// beside the label, and is left out where it has not, so that Value is
 	// not cut for it, as the root file system's type after its device;
-	// never with a Note.
+	// never with a Note. With StackLong it is kept, and the two go under
+	// the key where they have no room beside it.
 	Extra string
 	// KeepNote keeps a row's Note on screen, for a note that changes what
 	// the value means, as the Configuration screen's "(default)": where the
@@ -249,7 +250,7 @@ func (vm KeyValue) row(c Ctx) (r entry, ok bool) {
 	case n != "" || v != "":
 		value = line{{v + n, state}}
 		if x := c.text(vm.Extra); x != "" && n == "" {
-			if whole := (line{{v + " " + x, state}}); c.Whole || whole.width() <= c.width()-theme.ValueCol {
+			if whole := (line{{v + " " + x, state}}); c.Whole || vm.StackLong || whole.width() <= c.width()-theme.ValueCol {
 				value = whole
 			}
 		}
@@ -274,7 +275,8 @@ func (vm KeyValue) row(c Ctx) (r entry, ok bool) {
 // "SSH Configuration" details, or bullet items with no values, such as
 // the checklist under its warning. Each row is laid out as KeyValue lays
 // it out, and the whole list stacks when one of its rows would, so that
-// its values share one column, as Menu does (DEV-027). Rows with neither
+// its values share one column, as Menu does (DEV-027); a row with Stack
+// stacks alone. Rows with neither
 // key nor value are skipped, and a list with none renders as the empty
 // string.
 type BulletList struct {
@@ -289,7 +291,7 @@ func (vm BulletList) Render(c Ctx) string {
 	for _, it := range vm.Items {
 		if r, ok := it.row(c); ok {
 			items, rows = append(items, it), append(rows, r)
-			stack = stack || r.cramped(c)
+			stack = stack || r.cramped(c) && !it.Stack
 		}
 	}
 	out := make([]string, len(rows))

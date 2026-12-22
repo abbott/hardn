@@ -22,6 +22,7 @@ import (
 	"github.com/abbott/hardn/pkg/host/detect"
 	"github.com/abbott/hardn/pkg/host/hostfake"
 	"github.com/abbott/hardn/pkg/host/reload"
+	"github.com/abbott/hardn/pkg/host/service"
 	"github.com/abbott/hardn/pkg/host/sudoers"
 	"github.com/abbott/hardn/pkg/host/timesync"
 	"github.com/abbott/hardn/pkg/ui/component"
@@ -366,22 +367,22 @@ func TestScreenHosts(t *testing.T) {
 		lines int
 		want  []string
 	}{
-		{"debian13", 57, []string{"OS                   Debian 13 (Trixie)", "[?] Time service         Not known", "[?] Clock                Not known", "Kernel               6.12.113+deb13-cloud-amd64", "Uptime               3 days, 5 hours, 12 minutes",
+		{"debian13", 56, []string{"OS                   Debian 13 (Trixie)", "[?] Time service         Not known", "[?] Clock                Not known", "Kernel               6.12.113+deb13-cloud-amd64", "Uptime               3 days, 5 hours, 12 minutes",
 			"Hostname             web-01", "eth0                 192.0.2.20/24", "alice                sudo", "Model                " + vmCPU, "CPUs                 4, 1 socket",
 			"Load (1, 5, 15 min)  0.12, 0.08, 0.03", "/                    /dev/vda1 ext4", "Used                 4.2 of 38.6 GiB (11%)", "Used                 1.2 of 3.8 GiB (30%)",
 			"root                 None recorded", "alice                " + session,
-			"  Listening Ports ---", "22/tcp               0.0.0.0 sshd", "22/tcp               [::] sshd",
+			"  Listening Ports ---", "sshd                 22/tcp all addresses",
 			"[?] fail2ban             Not known", "[?] AIDE                 Not known", "[?] auditd               Not known"}},
-		{"ubuntu2604", 57, []string{"OS                   Ubuntu 26.04 (Resolute)", "Kernel               7.0.0-38-generic", "alice                sudo", "alice                " + session}},
+		{"ubuntu2604", 56, []string{"OS                   Ubuntu 26.04 (Resolute)", "Kernel               7.0.0-38-generic", "alice                sudo", "alice                " + session}},
 		{"alpine323", 55, []string{"OS                   Alpine 3.23.6", "alice                doas", "Logins               Not known: lslogins isn't installed",
 			"  Listening Ports ---", "[?] Listening ports      ss not installed"}},
-		{"pve9", 57, []string{"OS                   Proxmox VE 9.0.10 (Trixie)", "None but root", "/                    " + pveDataset + " zfs", "Used                 50.0 of 450.0 GiB (11%)",
+		{"pve9", 56, []string{"OS                   Proxmox VE 9.0.10 (Trixie)", "None but root", "/                    " + pveDataset + " zfs", "Used                 50.0 of 450.0 GiB (11%)",
 			"[+] Pool rpool           ONLINE", "CPUs                 48, 2 sockets", "root                 " + session, "Used                 33.3 of 125.0 GiB (27%)"}},
-		{"zfs-degraded", 57, []string{"[ ] Pool rpool           DEGRADED"}},
-		{"unreadable", 57, []string{"Can't read /proc/meminfo", "alice                " + session, "Used                 4.2 of 38.6 GiB (11%)"}},
-		{"no-logins", 57, []string{"root                 None recorded", "alice                None recorded"}},
-		{"login-console", 57, []string{"alice                Oct 20 11:42 on tty1"}},
-		{"many", 91, []string{"2001:db8:0:3::20/128", "peggy                No sudo", "bob                  sudo", "bob                  Oct 19 08:01 from 192.0.2.11", "peggy                None recorded"}},
+		{"zfs-degraded", 56, []string{"[ ] Pool rpool           DEGRADED"}},
+		{"unreadable", 56, []string{"Can't read /proc/meminfo", "alice                " + session, "Used                 4.2 of 38.6 GiB (11%)"}},
+		{"no-logins", 56, []string{"root                 None recorded", "alice                None recorded"}},
+		{"login-console", 56, []string{"alice                Oct 20 11:42 on tty1"}},
+		{"many", 90, []string{"2001:db8:0:3::20/128", "peggy                No sudo", "bob                  sudo", "bob                  Oct 19 08:01 from 192.0.2.11", "peggy                None recorded"}},
 	} {
 		h := hosts[tt.host]()
 		p := play(h, "0")
@@ -698,8 +699,9 @@ func rowsOf(r details.Report, section string) []component.KeyValue {
 }
 
 // TestSDPorts: the Listening Ports section in each state (gallery-ports.md,
-// adopted 2026-11-13): a row a socket, its address as ss writes it and its
-// program; as a user, no program and the line that says why; no ss, an ss
+// adopted 2026-11-13; gallery-services.md, approved 2026-12-22): as root a row a
+// service, its ports and where they listen; as a user, a row a socket, its
+// address as ss writes it, no program, and the line that says why; no ss, an ss
 // that failed, a line not read and nothing listening each in its words; and a
 // program's name, the host's word, made safe.
 func TestSDPorts(t *testing.T) {
@@ -715,7 +717,19 @@ func TestSDPorts(t *testing.T) {
 		ports details.Ports
 		want  []component.KeyValue
 	}{
-		{"root", details.Ports{List: list, Root: detect.Yes}, []component.KeyValue{{Key: "22/tcp", Value: "0.0.0.0", Extra: "sshd"}, {Key: "22/tcp", Value: "[::]", Extra: "sshd"},
+		{"root", details.Ports{List: list, Root: detect.Yes, Services: []details.Listening{
+			{Holder: service.Holder{Name: "ssh", Kind: service.Service}, Ports: []details.Port{{Number: 22, Proto: "tcp"}}, All: true},
+			{Holder: service.Holder{Name: "systemd-resolved", Kind: service.Service}, Ports: []details.Port{{Number: 53, Proto: "tcp"}, {Number: 53, Proto: "udp"}}, Local: true},
+			{Holder: service.Holder{Name: "redis", Kind: service.Service, NotAtBoot: true}, Ports: []details.Port{{Number: 6379, Proto: "tcp"}}, Addresses: []string{"192.0.2.20"}},
+			{Holder: service.Holder{Name: "python3", Kind: service.Login}, Ports: []details.Port{{Number: 8000, Proto: "tcp"}}, All: true},
+			{Holder: service.Holder{Name: "node"}, Ports: []details.Port{{Number: 9100, Proto: "tcp"}}, All: true}}},
+			[]component.KeyValue{{Key: "ssh", Value: "22/tcp", Extra: "all addresses", StackLong: true}, {Key: "systemd-resolved", Value: "53/tcp, 53/udp", Extra: "local only", StackLong: true},
+				{Key: "redis", Value: "6379/tcp", Extra: "192.0.2.20, not at boot", StackLong: true}, {Key: "python3", Value: "8000/tcp", Extra: "all addresses, no service", StackLong: true},
+				{Key: "node", Value: "9100/tcp", Extra: "all addresses", StackLong: true}}},
+		{"root, a hostile name", details.Ports{List: list[:1], Root: detect.Yes, Services: []details.Listening{
+			{Holder: service.Holder{Name: "\x1b[2J\x1b]0;x\x07ev\nil"}, Ports: []details.Port{{Number: 8000, Proto: "tcp"}}, All: true}}},
+			[]component.KeyValue{{Key: logview.Safe("\x1b[2J\x1b]0;x\x07ev\nil"), Value: "8000/tcp", Extra: "all addresses", StackLong: true}}},
+		{"its services not read", details.Ports{List: list, Root: detect.Unknown}, []component.KeyValue{{Key: "22/tcp", Value: "0.0.0.0", Extra: "sshd"}, {Key: "22/tcp", Value: "[::]", Extra: "sshd"},
 			{Key: "9100/tcp", Value: "*", Extra: "node_exporter"}, {Key: "53/udp", Value: "127.0.0.53%lo", Extra: "systemd-resolve"}}},
 		{"a user", details.Ports{List: []reload.Socket{sock("0.0.0.0", 22, "tcp", "")}, Root: detect.No},
 			[]component.KeyValue{{Key: "22/tcp", Value: "0.0.0.0"}, {Key: "Run hardn as root to see every process.", State: component.ValueNone}}},
@@ -733,8 +747,8 @@ func TestSDPorts(t *testing.T) {
 			t.Errorf("%s: %+v, want %+v", tt.name, got, tt.want)
 		}
 		for _, r := range got {
-			if strings.ContainsAny(r.Extra, "\x1b\x07\n") {
-				t.Errorf("%s: %q is not safe to show", tt.name, r.Extra)
+			if strings.ContainsAny(r.Key+r.Extra, "\x1b\x07\n") {
+				t.Errorf("%s: %+v is not safe to show", tt.name, r)
 			}
 		}
 	}

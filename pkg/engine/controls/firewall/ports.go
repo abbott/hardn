@@ -14,6 +14,7 @@ import (
 	"github.com/abbott/hardn/pkg/host/docker"
 	"github.com/abbott/hardn/pkg/host/firewalld"
 	"github.com/abbott/hardn/pkg/host/reload"
+	"github.com/abbott/hardn/pkg/host/service"
 	"github.com/abbott/hardn/pkg/host/ufw"
 )
 
@@ -55,6 +56,10 @@ type Port struct {
 	// Process is the first program ss names on it, as ss printed it: the
 	// host's word, which the screen makes safe. "" for none.
 	Process string
+	// Holders are the services on it, or the programs of no service known,
+	// those reached from outside the host first (NameHolders). Empty until
+	// named, and where ss names no program.
+	Holders []service.Holder
 	Reach   Reach
 	low     uint16
 }
@@ -68,6 +73,29 @@ type Ports struct {
 	// sockets, and no port is said to have nothing listening.
 	Partial bool
 	List    []Port
+
+	socks []reload.Socket
+}
+
+// NameHolders fills each port's Holders: what holds each of its sockets
+// (service.Names), a loopback one's after the others'. The Firewall screen's
+// Read calls it; hardn check, which compares ports alone, does not.
+func (p *Ports) NameHolders(ctx context.Context, sys host.System, in detect.Init) {
+	held := service.Names(ctx, sys, in, p.socks)
+	for _, inside := range []bool{false, true} {
+		for i, s := range p.socks {
+			j := slices.IndexFunc(p.List, func(row Port) bool { return row.Spec == strconv.Itoa(int(s.Port)) && row.Proto == s.Proto })
+			if j < 0 || local(s) != inside {
+				continue
+			}
+			row := &p.List[j]
+			for _, h := range held[i] {
+				if !slices.ContainsFunc(row.Holders, func(o service.Holder) bool { return o.Name == h.Name }) {
+					row.Holders = append(row.Holders, h)
+				}
+			}
+		}
+	}
 }
 
 // ReadPorts reads the listening sockets and sets them against r's firewall:
@@ -82,7 +110,7 @@ func ReadPorts(ctx context.Context, sys host.System, r Reading) Ports {
 	case err != nil:
 		return Ports{Failed: true}
 	}
-	p := Ports{Partial: len(bad) > 0}
+	p := Ports{Partial: len(bad) > 0, socks: socks}
 	var judge func(reload.Socket) Reach
 	var unused []Port
 	switch {

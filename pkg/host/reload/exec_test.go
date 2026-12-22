@@ -690,6 +690,27 @@ func TestParseListening(t *testing.T) {
 	}
 }
 
+// TestParseListeningPIDs: the Process column whole, and every process id in it
+// once: a master and its workers, systemd beside the service it started, and
+// each id of a name made to look like an entry of the column, which the reader
+// of /proc tells apart (pkg/host/service).
+func TestParseListeningPIDs(t *testing.T) {
+	for users, want := range map[string][]int{
+		`users:(("nginx",pid=701,fd=6),("nginx",pid=700,fd=6))`:                       {701, 700},
+		`users:(("sshd",pid=253128,fd=3),("systemd",pid=1,fd=77))`:                    {253128, 1},
+		`users:(("systemd-resolve",pid=545,fd=13),("systemd-resolve",pid=545,fd=14))`: {545},
+		`users:(("a",pid=1,fd=3)",pid=4000,fd=3))`:                                    {1, 4000},
+		`users:(("x",pid=656",pid=4000,fd=3))`:                                        {4000},
+		`users:(("",pid=4000,fd=3))`:                                                  {4000},
+		`users:(("sshd",fd=3))`:                                                       nil, "": nil,
+	} {
+		socks, _ := reload.ParseListening([]byte("LISTEN 0 128 0.0.0.0:8000 0.0.0.0:* "+users+"\n"), "tcp")
+		if len(socks) != 1 || !slices.Equal(socks[0].PIDs, want) || socks[0].Column != users {
+			t.Errorf("%s: %+v", users, socks)
+		}
+	}
+}
+
 // TestParseListeningProcess: the program's name is the host's word, read to
 // ss's own `",pid=` and returned as printed, whatever it holds: a quote, a
 // comma, brackets, an escape sequence, bytes that are not UTF-8; a users

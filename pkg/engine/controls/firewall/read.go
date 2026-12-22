@@ -107,6 +107,7 @@ func Read(ctx context.Context, sys host.System, f detect.Facts, cfg *config.Conf
 	if f.Platform.Distro.EL() {
 		r.readEL(ctx, sys, engine.Input{Facts: f, Config: cfg, Session: session})
 		r.Ports = ReadPorts(ctx, sys, r)
+		r.Ports.NameHolders(ctx, sys, f.Init)
 		return r
 	}
 	r.State, r.StateErr = ufw.Read(ctx, sys, f.Proxmox)
@@ -114,6 +115,7 @@ func Read(ctx context.Context, sys host.System, f detect.Facts, cfg *config.Conf
 		r.Boot, r.BootUnit = ufw.ReadBootUnit(ctx, sys, f)
 	}
 	r.Ports = ReadPorts(ctx, sys, r)
+	r.Ports.NameHolders(ctx, sys, f.Init)
 	r.First = r.first()
 	r.DisableBeside = (r.First == ItemEnable || r.First == ItemInstallSS) && r.State.Status.Known && r.State.Status.Active
 	in := engine.Input{Facts: f, Config: cfg, Session: session}
