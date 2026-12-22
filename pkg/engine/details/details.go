@@ -109,7 +109,7 @@ func read(ctx context.Context, sys host.System, f detect.Facts, b bounds) Report
 	return Report{
 		OS:     readOS(ctx, sys, f),
 		Host:   readHost(ctx, sys),
-		Ports:  ReadPorts(ctx, sys, users.Root),
+		Ports:  ReadPorts(ctx, sys, f.Init, users.Root),
 		Users:  users,
 		CPU:    readCPU(ctx, sys),
 		Disk:   readDisk(ctx, sys),

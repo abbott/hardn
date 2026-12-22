@@ -24,15 +24,17 @@ func TestPortsMocks(t *testing.T) {
 		mock      string
 		has, lack []string
 	}{
-		{"ufw", []string{"Ports ---", "22/tcp               Open sshd", "5353/udp             Some sources avahi-daemon", "5432/tcp             Local only postgres", "8080/tcp             Open nothing listening",
+		{"ufw", []string{"Ports ---", "22/tcp               Open ssh\n", "53/udp               Blocked dnsmasq, systemd-resolved", "5353/udp             Some sources avahi-daemon", "5432/tcp             Local only postgresql@17-main", "8080/tcp             Open nothing listening",
 			"9090/tcp             Blocked prometheus", "9100/tcp             Blocked node_exporter"}, []string{"Not filtered"}},
-		{"ufw-inactive", []string{"22/tcp               Not filtered sshd", "5432/tcp             Local only postgres", "Allow Saved"}, []string{"nothing listening", "Blocked"}},
+		{"ufw-inactive", []string{"22/tcp               Not filtered ssh\n", "53/udp\n      Not filtered dnsmasq, systemd-resolved", "5432/tcp             Local only postgresql@17-main", "Allow Saved"}, []string{"nothing listening", "Blocked"}},
 		{"ufw-no-ss", []string{"Listening ports      ss not installed", "1) Install iproute2"}, []string{"Open"}},
-		{"ufw-docker", []string{"80/tcp               Not filtered docker-proxy", "443/udp              Not filtered docker-proxy", "2377/tcp             Blocked dockerd",
+		{"ufw-docker", []string{"80/tcp               Not filtered docker\n", "443/udp              Not filtered docker\n", "2377/tcp             Blocked docker\n",
 			"4789/udp             Blocked"}, []string{"Unknown", "8080"}},
 		{"firewalld", []string{"firewalld ---", "Ports ---", "9090/tcp             Some sources prometheus", "8080/tcp             Open nothing listening", "5353/udp             Blocked avahi-daemon"}, []string{"Rules ---"}},
 		{"firewalld-no-ss", []string{"Listening ports      ss not installed"}, []string{"Open"}},
-		{"details", []string{"Listening Ports ---", "22/tcp               [::] sshd", "5432/tcp             127.0.0.1 postgres", "1) Refresh"}, []string{"Open", "Run hardn as root"}},
+		{"details", []string{"Listening Ports ---", "ssh                  22/tcp all addresses", "systemd-resolved     53/tcp, 53/udp local only", "dnsmasq              53/udp 192.0.2.20", "nginx                80/tcp, 443/tcp all addresses",
+			"postgresql@17-main   5432/tcp local only", "redis-server         6379/tcp all addresses, not at boot", "python3              8000/tcp all addresses, no service", "1) Refresh"}, []string{"Open", "Run hardn as root", "0.0.0.0"}},
+		{"details-socket", []string{"sshd                 22/tcp all addresses", "chronyd              323/udp local only", "cockpit.socket       9090/tcp all addresses"}, []string{"systemd", "not at boot"}},
 		{"details-not-root", []string{"22/tcp               [::]\n", "Run hardn as root to see every process."}, []string{"sshd"}},
 		{"details-no-ss", []string{"Listening ports      ss not installed"}, []string{"22/tcp"}},
 	}

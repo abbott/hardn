@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net/netip"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -76,6 +77,12 @@ type Socket struct {
 	// Process is the first program of ss -p's Process column
 	// (users:(("<name>",pid=N,fd=M),...)); "" where ss gives none.
 	Process string
+	// Column is that column as printed, "" for none, and PIDs are the process
+	// ids in it, in its order, each once. A program can name itself so that
+	// its name reads as an entry of the column, so a reader that acts on an id
+	// checks it against Column and the process's name (pkg/host/service).
+	Column string
+	PIDs   []int
 }
 
 // ReadListening lists the TCP sockets in the LISTEN state and the UDP
@@ -121,7 +128,8 @@ func ParseListening(out []byte, proto string) (socks []Socket, bad []string) {
 			bad = append(bad, strings.TrimSpace(line))
 			continue
 		}
-		socks = append(socks, Socket{Bound: b, Proto: proto, Process: process(line)})
+		col, pids := column(line)
+		socks = append(socks, Socket{Bound: b, Proto: proto, Process: process(line), Column: col, PIDs: pids})
 	}
 	return socks, bad
 }
@@ -146,6 +154,29 @@ func process(line string) string {
 	}
 	return name
 }
+
+// pidField is what follows a program's name in the Process column.
+var pidField = regexp.MustCompile(`",pid=([0-9]+),fd=[0-9]+`)
+
+// column is a line's Process column, and the process ids in it, each once.
+func column(line string) (string, []int) {
+	i := strings.Index(line, "users:(")
+	if i < 0 {
+		return "", nil
+	}
+	var pids []int
+	for _, m := range pidField.FindAllStringSubmatch(line[i:], -1) {
+		if pid, err := strconv.Atoi(m[1]); err == nil && !slices.Contains(pids, pid) {
+			pids = append(pids, pid)
+		}
+	}
+	return line[i:], pids
+}
+
+// ParseAddress reads an address and port as ss and systemctl list-sockets
+// write them: "0.0.0.0:22", "[::]:22", "*:22", with "%<interface>" after the
+// address of a socket bound to one.
+func ParseAddress(s string) (Bound, bool) { return parseLocal(s) }
 
 // ParseBound reads ss -Htln's lines: State, Recv-Q, Send-Q, local
 // address:port, peer address:port (no Netid column for one table, no

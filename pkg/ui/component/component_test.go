@@ -566,6 +566,12 @@ func TestLayout(t *testing.T) {
 			"   -  /                    /dev/mapper/pods-vm--103--disk--0"},
 		{"keyvalue: an extra filling the room exactly is kept", KeyValue{Key: "/", Value: "/dev/mapper/pve-vm--103--disk--0", Extra: "ext4"}, 80, false,
 			"   -  /                    /dev/mapper/pve-vm--103--disk--0 ext4"},
+		{"keyvalue: StackLong keeps an extra that doesn't fit, both under the key", BulletList{Items: []KeyValue{
+			{Key: "22/tcp", Value: "Open", Extra: "sshd", StackLong: true}, {Key: "53/udp", Value: "Some sources", Extra: "dnsmasq, systemd-resolved", StackLong: true}}}, 80, false,
+			"   -  22/tcp               Open sshd\n   -  53/udp\n      Some sources dnsmasq, systemd-resolved"},
+		{"keyvalue: Stack stacks a key too long for its column alone in a list", BulletList{Items: []KeyValue{
+			{Key: "ssh", Value: "22/tcp"}, {Key: "prometheus-node-exporter", Value: "9100/tcp", Stack: true}}}, 80, false,
+			"   -  ssh                  22/tcp\n   -  prometheus-node-exporter\n      9100/tcp"},
 		{"keyvalue: no extra with a note", KeyValue{Key: "a", Note: "n", Extra: "x"}, from, false,
 			"   -  a" + strings.Repeat(" ", theme.ValueCol-7) + "n"},
 		{"keyvalue: a state with no value shows nothing", KeyValue{Key: "Sudo", State: ValueBad}, 80, false, "   -  Sudo"},

@@ -9,6 +9,8 @@ import (
 
 	"github.com/abbott/hardn/pkg/config"
 	"github.com/abbott/hardn/pkg/engine/controls/firewall"
+	"github.com/abbott/hardn/pkg/host"
+	"github.com/abbott/hardn/pkg/host/detect"
 	"github.com/abbott/hardn/pkg/host/hostfake"
 )
 
@@ -286,5 +288,39 @@ func TestPortsProxmox(t *testing.T) {
 		if argv[0] == "ss" && !slices.Equal(argv, []string{"ss", "-Htln"}) {
 			t.Errorf("ran %q", argv)
 		}
+	}
+}
+
+// TestNameHolders: every service on a port is named, the ones reached from
+// outside the host before loopback's, whichever ss lists first; and hardn
+// check's reading, ReadPorts alone, names none and reads nothing more.
+func TestNameHolders(t *testing.T) {
+	h := hostfake.New(host.Options{})
+	h.Handler = func(argv []string, _ []byte) hostfake.Response {
+		switch strings.Join(argv, " ") {
+		case "ss -Htlnp":
+			return hostfake.Response{}
+		case "ss -Hulnp":
+			return hostfake.Response{Stdout: "UNCONN 0 0 127.0.0.53%lo:53 0.0.0.0:* users:((\"systemd-resolve\",pid=545,fd=13))\n" +
+				"UNCONN 0 0 192.0.2.20:53 0.0.0.0:* users:((\"dnsmasq\",pid=710,fd=4))\nUNCONN 0 0 192.0.2.21:53 0.0.0.0:* users:((\"dnsmasq\",pid=710,fd=5))\n"}
+		}
+		return hostfake.Response{ExitCode: 1}
+	}
+	for pid, p := range map[string][2]string{"545": {"systemd-resolve", "systemd-resolved"}, "710": {"dnsmasq", "dnsmasq"}} {
+		h.AddDir("/proc/"+pid, 0o555, 0, 0)
+		h.AddFile("/proc/"+pid+"/comm", []byte(p[0]+"\n"), 0o444, 0, 0)
+		h.AddFile("/proc/"+pid+"/cgroup", []byte("0::/system.slice/"+p[1]+".service\n"), 0o444, 0, 0)
+	}
+	p := firewall.ReadPorts(t.Context(), h, firewall.Reading{})
+	if len(p.List) != 1 || p.List[0].Holders != nil || len(h.Runs()) != 2 {
+		t.Fatalf("%+v after %q", p.List, h.Runs())
+	}
+	p.NameHolders(t.Context(), h, detect.Init{Kind: detect.Systemd, Running: detect.Yes})
+	var got []string
+	for _, x := range p.List[0].Holders {
+		got = append(got, x.Name)
+	}
+	if want := []string{"dnsmasq", "systemd-resolved"}; !slices.Equal(got, want) {
+		t.Errorf("%q, want %q", got, want)
 	}
 }

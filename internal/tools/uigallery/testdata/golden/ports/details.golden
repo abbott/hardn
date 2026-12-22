@@ -8,9 +8,10 @@ $
 ␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mNote␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mProposed: no Figma frame. System Details as root on the same␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mhost: the Listening Ports section, after Host and IPs. A row␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mper socket, as ss lists them, in port order: port and␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mprotocol, address, process. Read only, nothing about the␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mfirewall.␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mper service, in the order of its first port: its ports and␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mwhere they listen; Redis isn't set to start at boot, and␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mpython3 runs in a login, under no service. Read only, nothing␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mabout the firewall.␛[m$
 $
 ␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mSystem Details␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
 $
@@ -27,17 +28,16 @@ $
 $
   ␛[1;38;2;129;134;156mListening Ports␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
 $
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m22/tcp␛[m               ␛[38;2;129;134;156m0.0.0.0 sshd␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m22/tcp␛[m               ␛[38;2;129;134;156m[::] sshd␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m80/tcp␛[m               ␛[38;2;129;134;156m0.0.0.0 nginx␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m80/tcp␛[m               ␛[38;2;129;134;156m[::] nginx␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m443/tcp␛[m              ␛[38;2;129;134;156m0.0.0.0 nginx␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m443/tcp␛[m              ␛[38;2;129;134;156m[::] nginx␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m5353/udp␛[m             ␛[38;2;129;134;156m0.0.0.0 avahi-daemon␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m5432/tcp␛[m             ␛[38;2;129;134;156m127.0.0.1 postgres␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m5432/tcp␛[m             ␛[38;2;129;134;156m[::1] postgres␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m9090/tcp␛[m             ␛[38;2;129;134;156m192.0.2.20 prometheus␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m9100/tcp␛[m             ␛[38;2;129;134;156m* node_exporter␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mssh␛[m                  ␛[38;2;129;134;156m22/tcp all addresses␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216msystemd-resolved␛[m     ␛[38;2;129;134;156m53/tcp, 53/udp local only␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mdnsmasq␛[m              ␛[38;2;129;134;156m53/udp 192.0.2.20␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mnginx␛[m                ␛[38;2;129;134;156m80/tcp, 443/tcp all addresses␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mavahi-daemon␛[m         ␛[38;2;129;134;156m5353/udp all addresses␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mpostgresql@17-main␛[m   ␛[38;2;129;134;156m5432/tcp local only␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mredis-server␛[m         ␛[38;2;129;134;156m6379/tcp all addresses, not at boot␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mpython3␛[m              ␛[38;2;129;134;156m8000/tcp all addresses, no service␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mprometheus␛[m           ␛[38;2;129;134;156m9090/tcp 192.0.2.20␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mnode_exporter␛[m        ␛[38;2;129;134;156m9100/tcp all addresses␛[m$
 $
   ␛[1;38;2;129;134;156mUsers␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
 $
@@ -76,9 +76,10 @@ $
 # Note$
 # Proposed: no Figma frame. System Details as root on the same$
 # host: the Listening Ports section, after Host and IPs. A row$
-# per socket, as ss lists them, in port order: port and$
-# protocol, address, process. Read only, nothing about the$
-# firewall.$
+# per service, in the order of its first port: its ports and$
+# where they listen; Redis isn't set to start at boot, and$
+# python3 runs in a login, under no service. Read only, nothing$
+# about the firewall.$
 $
 # System Details ###############################################$
 $
@@ -95,17 +96,16 @@ $
 $
   Listening Ports ----------------------------------------------$
 $
-   -  22/tcp               0.0.0.0 sshd$
-   -  22/tcp               [::] sshd$
-   -  80/tcp               0.0.0.0 nginx$
-   -  80/tcp               [::] nginx$
-   -  443/tcp              0.0.0.0 nginx$
-   -  443/tcp              [::] nginx$
-   -  5353/udp             0.0.0.0 avahi-daemon$
-   -  5432/tcp             127.0.0.1 postgres$
-   -  5432/tcp             [::1] postgres$
-   -  9090/tcp             192.0.2.20 prometheus$
-   -  9100/tcp             * node_exporter$
+   -  ssh                  22/tcp all addresses$
+   -  systemd-resolved     53/tcp, 53/udp local only$
+   -  dnsmasq              53/udp 192.0.2.20$
+   -  nginx                80/tcp, 443/tcp all addresses$
+   -  avahi-daemon         5353/udp all addresses$
+   -  postgresql@17-main   5432/tcp local only$
+   -  redis-server         6379/tcp all addresses, not at boot$
+   -  python3              8000/tcp all addresses, no service$
+   -  prometheus           9090/tcp 192.0.2.20$
+   -  node_exporter        9100/tcp all addresses$
 $
   Users --------------------------------------------------------$
 $
@@ -144,9 +144,10 @@ $
 ␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mNote␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mProposed: no Figma frame. System Details as root on the␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156msame host: the Listening Ports section, after Host and␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mIPs. A row per socket, as ss lists them, in port order:␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mport and protocol, address, process. Read only, nothing␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mabout the firewall.␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mIPs. A row per service, in the order of its first port:␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mits ports and where they listen; Redis isn't set to start␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mat boot, and python3 runs in a login, under no service.␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mRead only, nothing about the firewall.␛[m$
 $
 ␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mSystem Details␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
 $
@@ -168,28 +169,26 @@ $
 $
   ␛[1;38;2;129;134;156mListening Ports␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
 $
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m22/tcp␛[m$
-      ␛[38;2;129;134;156m0.0.0.0 sshd␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m22/tcp␛[m$
-      ␛[38;2;129;134;156m[::] sshd␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m80/tcp␛[m$
-      ␛[38;2;129;134;156m0.0.0.0 nginx␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m80/tcp␛[m$
-      ␛[38;2;129;134;156m[::] nginx␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m443/tcp␛[m$
-      ␛[38;2;129;134;156m0.0.0.0 nginx␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m443/tcp␛[m$
-      ␛[38;2;129;134;156m[::] nginx␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m5353/udp␛[m$
-      ␛[38;2;129;134;156m0.0.0.0 avahi-daemon␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m5432/tcp␛[m$
-      ␛[38;2;129;134;156m127.0.0.1 postgres␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m5432/tcp␛[m$
-      ␛[38;2;129;134;156m[::1] postgres␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m9090/tcp␛[m$
-      ␛[38;2;129;134;156m192.0.2.20 prometheus␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m9100/tcp␛[m$
-      ␛[38;2;129;134;156m* node_exporter␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mssh␛[m$
+      ␛[38;2;129;134;156m22/tcp all addresses␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216msystemd-resolved␛[m$
+      ␛[38;2;129;134;156m53/tcp, 53/udp local only␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mdnsmasq␛[m$
+      ␛[38;2;129;134;156m53/udp 192.0.2.20␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mnginx␛[m$
+      ␛[38;2;129;134;156m80/tcp, 443/tcp all addresses␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mavahi-daemon␛[m$
+      ␛[38;2;129;134;156m5353/udp all addresses␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mpostgresql@17-main␛[m$
+      ␛[38;2;129;134;156m5432/tcp local only␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mredis-server␛[m$
+      ␛[38;2;129;134;156m6379/tcp all addresses, not at boot␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mpython3␛[m$
+      ␛[38;2;129;134;156m8000/tcp all addresses, no service␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mprometheus␛[m$
+      ␛[38;2;129;134;156m9090/tcp 192.0.2.20␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mnode_exporter␛[m$
+      ␛[38;2;129;134;156m9100/tcp all addresses␛[m$
 $
   ␛[1;38;2;129;134;156mUsers␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
 $
@@ -235,9 +234,10 @@ $
 ␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mNote␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mProposed: no Figma frame. System Details as root on the same␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mhost: the Listening Ports section, after Host and IPs. A row␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mper socket, as ss lists them, in port order: port and␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mprotocol, address, process. Read only, nothing about the␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mfirewall.␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mper service, in the order of its first port: its ports and␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mwhere they listen; Redis isn't set to start at boot, and␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mpython3 runs in a login, under no service. Read only, nothing␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mabout the firewall.␛[m$
 $
 ␛[38;2;43;47;59m#␛[m ␛[1;38;2;192;196;216mSystem Details␛[m ␛[38;2;43;47;59m###############################################␛[m$
 $
@@ -254,17 +254,16 @@ $
 $
   ␛[1;38;2;129;134;156mListening Ports␛[m ␛[38;2;22;24;29m----------------------------------------------␛[m$
 $
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m22/tcp␛[m               ␛[38;2;129;134;156m0.0.0.0 sshd␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m22/tcp␛[m               ␛[38;2;129;134;156m[::] sshd␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m80/tcp␛[m               ␛[38;2;129;134;156m0.0.0.0 nginx␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m80/tcp␛[m               ␛[38;2;129;134;156m[::] nginx␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m443/tcp␛[m              ␛[38;2;129;134;156m0.0.0.0 nginx␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m443/tcp␛[m              ␛[38;2;129;134;156m[::] nginx␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m5353/udp␛[m             ␛[38;2;129;134;156m0.0.0.0 avahi-daemon␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m5432/tcp␛[m             ␛[38;2;129;134;156m127.0.0.1 postgres␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m5432/tcp␛[m             ␛[38;2;129;134;156m[::1] postgres␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m9090/tcp␛[m             ␛[38;2;129;134;156m192.0.2.20 prometheus␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m9100/tcp␛[m             ␛[38;2;129;134;156m* node_exporter␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mssh␛[m                  ␛[38;2;129;134;156m22/tcp all addresses␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216msystemd-resolved␛[m     ␛[38;2;129;134;156m53/tcp, 53/udp local only␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mdnsmasq␛[m              ␛[38;2;129;134;156m53/udp 192.0.2.20␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mnginx␛[m                ␛[38;2;129;134;156m80/tcp, 443/tcp all addresses␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mavahi-daemon␛[m         ␛[38;2;129;134;156m5353/udp all addresses␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mpostgresql@17-main␛[m   ␛[38;2;129;134;156m5432/tcp local only␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mredis-server␛[m         ␛[38;2;129;134;156m6379/tcp all addresses, not at boot␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mpython3␛[m              ␛[38;2;129;134;156m8000/tcp all addresses, no service␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mprometheus␛[m           ␛[38;2;129;134;156m9090/tcp 192.0.2.20␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mnode_exporter␛[m        ␛[38;2;129;134;156m9100/tcp all addresses␛[m$
 $
   ␛[1;38;2;129;134;156mUsers␛[m ␛[38;2;22;24;29m--------------------------------------------------------␛[m$
 $

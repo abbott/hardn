@@ -6,9 +6,10 @@
   ␛[1;38;2;129;134;156mports ufw-inactive␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
 $
 ␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mNote␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mProposed: no Figma frame. web-01.example.net listens on 22, 80␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mand 443 on every address, 5353/udp, 5432 on loopback alone,␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156m9090 and 9100. ufw is installed and not running, so nothing is␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mProposed: no Figma frame. web-01.example.net listens on 22,␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156m80, 443, 6379 and 8000 on every address, 53 and 5432 on␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mloopback, dnsmasq on 53/udp on its own address, 5353/udp, 9090␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mand 9100. ufw is installed and not running, so nothing is␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mfiltered: every port but the loopback one says so, and a saved␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mrule's port with nothing listening has no row.␛[m$
 $
@@ -40,11 +41,16 @@ $
 $
   ␛[1;38;2;129;134;156mPorts␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
 $
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m22/tcp␛[m               ␛[38;2;129;134;156mNot filtered sshd␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m22/tcp␛[m               ␛[38;2;129;134;156mNot filtered ssh␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m53/tcp␛[m               ␛[38;2;129;134;156mLocal only systemd-resolved␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m53/udp␛[m$
+      ␛[38;2;129;134;156mNot filtered dnsmasq, systemd-resolved␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m80/tcp␛[m               ␛[38;2;129;134;156mNot filtered nginx␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m443/tcp␛[m              ␛[38;2;129;134;156mNot filtered nginx␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m5353/udp␛[m             ␛[38;2;129;134;156mNot filtered avahi-daemon␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m5432/tcp␛[m             ␛[38;2;129;134;156mLocal only postgres␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m5432/tcp␛[m             ␛[38;2;129;134;156mLocal only postgresql@17-main␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m6379/tcp␛[m             ␛[38;2;129;134;156mNot filtered redis-server␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m8000/tcp␛[m             ␛[38;2;129;134;156mNot filtered python3␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m9090/tcp␛[m             ␛[38;2;129;134;156mNot filtered prometheus␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m9100/tcp␛[m             ␛[38;2;129;134;156mNot filtered node_exporter␛[m$
 $
@@ -65,9 +71,10 @@ $
   ports ufw-inactive -------------------------------------------$
 $
 # Note$
-# Proposed: no Figma frame. web-01.example.net listens on 22, 80$
-# and 443 on every address, 5353/udp, 5432 on loopback alone,$
-# 9090 and 9100. ufw is installed and not running, so nothing is$
+# Proposed: no Figma frame. web-01.example.net listens on 22,$
+# 80, 443, 6379 and 8000 on every address, 53 and 5432 on$
+# loopback, dnsmasq on 53/udp on its own address, 5353/udp, 9090$
+# and 9100. ufw is installed and not running, so nothing is$
 # filtered: every port but the loopback one says so, and a saved$
 # rule's port with nothing listening has no row.$
 $
@@ -99,11 +106,16 @@ $
 $
   Ports --------------------------------------------------------$
 $
-   -  22/tcp               Not filtered sshd$
+   -  22/tcp               Not filtered ssh$
+   -  53/tcp               Local only systemd-resolved$
+   -  53/udp$
+      Not filtered dnsmasq, systemd-resolved$
    -  80/tcp               Not filtered nginx$
    -  443/tcp              Not filtered nginx$
    -  5353/udp             Not filtered avahi-daemon$
-   -  5432/tcp             Local only postgres$
+   -  5432/tcp             Local only postgresql@17-main$
+   -  6379/tcp             Not filtered redis-server$
+   -  8000/tcp             Not filtered python3$
    -  9090/tcp             Not filtered prometheus$
    -  9100/tcp             Not filtered node_exporter$
 $
@@ -125,11 +137,12 @@ $
 $
 ␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mNote␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mProposed: no Figma frame. web-01.example.net listens on␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156m22, 80 and 443 on every address, 5353/udp, 5432 on␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mloopback alone, 9090 and 9100. ufw is installed and not␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mrunning, so nothing is filtered: every port but the␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mloopback one says so, and a saved rule's port with nothing␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mlistening has no row.␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156m22, 80, 443, 6379 and 8000 on every address, 53 and 5432␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mon loopback, dnsmasq on 53/udp on its own address,␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156m5353/udp, 9090 and 9100. ufw is installed and not running,␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mso nothing is filtered: every port but the loopback one␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156msays so, and a saved rule's port with nothing listening␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mhas no row.␛[m$
 $
 ␛[38;2;43;47;59m░␛[m ␛[1;38;2;192;196;216mFirewall Settings␛[m ␛[38;2;43;47;59m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░␛[m$
 $
@@ -174,7 +187,11 @@ $
   ␛[1;38;2;129;134;156mPorts␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m22/tcp␛[m$
-      ␛[38;2;129;134;156mNot filtered sshd␛[m$
+      ␛[38;2;129;134;156mNot filtered ssh␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m53/tcp␛[m$
+      ␛[38;2;129;134;156mLocal only systemd-resolved␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m53/udp␛[m$
+      ␛[38;2;129;134;156mNot filtered dnsmasq, systemd-resolved␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m80/tcp␛[m$
       ␛[38;2;129;134;156mNot filtered nginx␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m443/tcp␛[m$
@@ -182,7 +199,11 @@ $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m5353/udp␛[m$
       ␛[38;2;129;134;156mNot filtered avahi-daemon␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m5432/tcp␛[m$
-      ␛[38;2;129;134;156mLocal only postgres␛[m$
+      ␛[38;2;129;134;156mLocal only postgresql@17-main␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m6379/tcp␛[m$
+      ␛[38;2;129;134;156mNot filtered redis-server␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m8000/tcp␛[m$
+      ␛[38;2;129;134;156mNot filtered python3␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m9090/tcp␛[m$
       ␛[38;2;129;134;156mNot filtered prometheus␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m9100/tcp␛[m$
@@ -208,9 +229,10 @@ $
   ␛[1;38;2;129;134;156mports ufw-inactive␛[m ␛[38;2;22;24;29m-------------------------------------------␛[m$
 $
 ␛[48;2;129;134;156m ␛[m ␛[1;38;2;192;196;216mNote␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mProposed: no Figma frame. web-01.example.net listens on 22, 80␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mand 443 on every address, 5353/udp, 5432 on loopback alone,␛[m$
-␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156m9090 and 9100. ufw is installed and not running, so nothing is␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mProposed: no Figma frame. web-01.example.net listens on 22,␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156m80, 443, 6379 and 8000 on every address, 53 and 5432 on␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mloopback, dnsmasq on 53/udp on its own address, 5353/udp, 9090␛[m$
+␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mand 9100. ufw is installed and not running, so nothing is␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mfiltered: every port but the loopback one says so, and a saved␛[m$
 ␛[48;2;129;134;156m ␛[m ␛[38;2;129;134;156mrule's port with nothing listening has no row.␛[m$
 $
@@ -242,11 +264,16 @@ $
 $
   ␛[1;38;2;129;134;156mPorts␛[m ␛[38;2;22;24;29m--------------------------------------------------------␛[m$
 $
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m22/tcp␛[m               ␛[38;2;129;134;156mNot filtered sshd␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m22/tcp␛[m               ␛[38;2;129;134;156mNot filtered ssh␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m53/tcp␛[m               ␛[38;2;129;134;156mLocal only systemd-resolved␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m53/udp␛[m$
+      ␛[38;2;129;134;156mNot filtered dnsmasq, systemd-resolved␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m80/tcp␛[m               ␛[38;2;129;134;156mNot filtered nginx␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m443/tcp␛[m              ␛[38;2;129;134;156mNot filtered nginx␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m5353/udp␛[m             ␛[38;2;129;134;156mNot filtered avahi-daemon␛[m$
-   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m5432/tcp␛[m             ␛[38;2;129;134;156mLocal only postgres␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m5432/tcp␛[m             ␛[38;2;129;134;156mLocal only postgresql@17-main␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m6379/tcp␛[m             ␛[38;2;129;134;156mNot filtered redis-server␛[m$
+   ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m8000/tcp␛[m             ␛[38;2;129;134;156mNot filtered python3␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m9090/tcp␛[m             ␛[38;2;129;134;156mNot filtered prometheus␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216m9100/tcp␛[m             ␛[38;2;129;134;156mNot filtered node_exporter␛[m$
 $
