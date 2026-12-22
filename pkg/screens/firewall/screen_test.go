@@ -683,8 +683,8 @@ func TestApplyContext(t *testing.T) {
 
 // TestNavigation: 0 returns, q quits, and the end of the input aborts, from the
 // screen, the profiles' screen, each question and Add's form, writing nothing; a
-// key no item takes, item 2 with no ufw (origin/main's hidden item that still
-// ran) and the profiles' hidden Remove redraw.
+// key no item takes, items 2 and 3 with no ufw and the profiles' hidden Remove
+// redraw.
 func TestNavigation(t *testing.T) {
 	for _, tt := range []struct {
 		host  string
@@ -697,7 +697,7 @@ func TestNavigation(t *testing.T) {
 		{"debian13", nil, prompt.ErrAborted}, {"debian13", []string{"1"}, prompt.ErrAborted}, {"ubuntu2604", []string{"1"}, prompt.ErrAborted},
 		{"profiles", []string{"2"}, prompt.ErrAborted}, {"profiles", []string{"2", "1"}, prompt.ErrAborted}, {"profiles", []string{"2", "2"}, prompt.ErrAborted},
 		{"pve9", nil, prompt.ErrAborted},
-		{"debian13", []string{"9", "2", "0"}, nil}, {"active22", []string{"9", "2", "2", "3", "0", "0"}, nil}, {"profiles", []string{"2", "1", "0", "0", "0"}, nil},
+		{"debian13", []string{"9", "2", "3", "0"}, nil}, {"active22", []string{"9", "2", "2", "3", "0", "0"}, nil}, {"profiles", []string{"2", "1", "0", "0", "0"}, nil},
 	} {
 		h, cfg := screenHost(t, tt.host)
 		n := len(h.Calls())

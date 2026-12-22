@@ -9,8 +9,7 @@
 //
 // The package reaches the host only through host.System and pkg/engine/details
 // (depguard rule screens-through-host) and renders only through pkg/ui and
-// pkg/output. Its parity table's tests are beside it; they hold origin/main's two
-// read-only screens and -p, pkg/screens/logs' among them.
+// pkg/output.
 package systemdetails
 
 import (

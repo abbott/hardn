@@ -35,8 +35,7 @@ import (
 // gallery's hosts cover (gallery-system-details.md §3.1), each command's output in
 // the forms the VMs printed (readers-system-details.md §3), ZFS's from their
 // manuals, no VM having it. Synthetic values only: alice, web-01, RFC 5737 and 3849
-// addresses. These tests are in the package, not beside the parity table's in
-// systemdetails_test, so that each set's many small names stay its own.
+// addresses.
 
 // now is the clock of every test: the hosts' logins are this year's.
 var now = time.Date(2026, 10, 30, 12, 0, 0, 0, time.UTC)
