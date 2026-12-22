@@ -40,6 +40,8 @@
 !packages.sh
 !docs.sh
 !repo.sh
+!release-notes.sh
+!release-notes_test.sh
 # The Linux packages' definition (scripts/packages.sh)
 !/nfpm.yaml
 

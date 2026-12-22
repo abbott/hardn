@@ -457,16 +457,20 @@ check-actions:
 
 # check-install (p7-install) runs shellcheck and sh -n (dash -n too, where
 # dash is on PATH) over install.sh, verify.sh, scripts/install_test.sh,
-# scripts/collection-tarball.sh, scripts/docs.sh, scripts/packages.sh, scripts/repo.sh and the collection's tests/run.sh and
+# scripts/collection-tarball.sh, scripts/docs.sh, scripts/packages.sh, scripts/release-notes.sh and its _test.sh,
+# scripts/repo.sh and the collection's tests/run.sh and
 # tests/fake-hardn, then scripts/install_test.sh:
 # install.sh against stubs and fake releases in a temporary directory, under
 # sh and dash (and busybox sh where it is on
 # PATH, unless it runs its own applets ahead of PATH, as Ubuntu's
 # busybox-static does). It uses no network, writes nothing outside that
 # directory and never runs a hardn binary; it takes about 20 seconds on a Mac.
+# Then scripts/release-notes_test.sh, and scripts/release-notes.sh on this
+# VERSION's notes, which fails when a file they link to is missing.
 COLLECTION_TESTS = ansible_collections/hardn/linux/tests
 INSTALL_SCRIPTS = install.sh verify.sh scripts/install_test.sh \
 	scripts/collection-tarball.sh scripts/docs.sh scripts/packages.sh scripts/repo.sh \
+	scripts/release-notes.sh scripts/release-notes_test.sh \
 	$(COLLECTION_TESTS)/run.sh $(COLLECTION_TESTS)/fake-hardn
 
 check-install:
@@ -478,6 +482,8 @@ check-install:
 		if command -v dash >/dev/null 2>&1; then echo "dash -n $$f"; dash -n "$$f" || exit 1; fi; \
 	done
 	sh scripts/install_test.sh
+	sh scripts/release-notes_test.sh
+	sh scripts/release-notes.sh v$(VERSION) >/dev/null
 
 # check-collection (design-ansible U2, U4) runs the hardn.linux collection's
 # test playbooks with tests/fake-hardn, never a real hardn, then builds the

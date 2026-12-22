@@ -6,7 +6,8 @@ name: Release
 # binaries, the Linux packages, the Ansible collection's tarball, the SBOM
 # and SHA256SUMS; create
 # the release as a draft, its body docs/releases/<tag>.md at the tagged
-# commit; upload every asset; download
+# commit, with its relative links made absolute at the tag
+# (scripts/release-notes.sh); upload every asset; download
 # them back from the draft and check them against SHA256SUMS; only then
 # publish it. A failure anywhere leaves at most a draft, never a published
 # release without its assets (install.sh takes /releases/latest). Last, with
@@ -136,7 +137,7 @@ jobs:
             exit 1
           }
 
-      - name: Release notes exist
+      - name: Release notes exist, and the files they link to
         run: |
           set -euo pipefail
           notes="docs/releases/${GITHUB_REF_NAME}.md"
@@ -144,6 +145,10 @@ jobs:
             echo "::error::$notes is missing or empty at the tagged commit: the release body comes from it. Nothing was created."
             exit 1
           fi
+          sh scripts/release-notes.sh "$GITHUB_REF_NAME" > /dev/null || {
+            echo "::error::$notes can't be made the release body. Nothing was created."
+            exit 1
+          }
 
   # ci.yml's three jobs, make check, go test -race, and go test on each
   # supported distribution's image, at the tagged commit. ci.yml runs on a
@@ -338,8 +343,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          notes="docs/releases/${GITHUB_REF_NAME}.md"
-          [ -s "$notes" ] || { echo "::error::$notes is missing or empty"; exit 1; }
+          notes="$RUNNER_TEMP/release-notes.md"
+          sh scripts/release-notes.sh "$GITHUB_REF_NAME" > "$notes"
           gh release create "$GITHUB_REF_NAME" --draft --verify-tag \
             --title "$GITHUB_REF_NAME" --notes-file "$notes"
 
