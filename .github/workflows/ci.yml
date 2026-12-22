@@ -165,10 +165,46 @@ jobs:
       - name: make check
         run: make check CHECK_CROSS_VET_TARGETS="linux/arm64 darwin/amd64"
 
-  linux:
-    # go vet and go test on each supported distribution's image (decision 5).
-    name: go test (${{ matrix.name }})
+  race:
+    # The tests once more, with Go's race detector. It needs cgo and a C
+    # compiler, which the runner has and most of the images below don't.
+    name: go test -race
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # No cache: its key would be the check job's, and the first of the two to
+      # finish would save its own build cache for both.
+      - name: Set up Go from go.mod
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      # Two packages are left out: they draw screens, and the detector makes
+      # them about 9 times slower. uigallery's tests, 72 s here without it,
+      # would likely pass go test's limit of 10 minutes a package. The
+      # packages they use that start goroutines have tests of their own,
+      # which run here.
+      - name: go test -race
+        run: |
+          set -eu
+          go list ./... > "$RUNNER_TEMP/packages"
+          grep -vE '/(internal/tools/uigallery|pkg/ui/screen)$' "$RUNNER_TEMP/packages" |
+            xargs go test -race -count=1
+
+  linux:
+    # go vet and go test on each supported distribution's image (decision 5),
+    # on x86-64; and on arm64, which hardn also ships, on the newest image of
+    # each package format (deb, apk, rpm). Not all 16 there: GitHub runs at
+    # most 20 jobs at once on its free plan.
+    name: go test (${{ matrix.name }})
+    runs-on: ${{ matrix.runner || 'ubuntu-latest' }}
     permissions:
       contents: read
     strategy:
@@ -234,6 +270,20 @@ jobs:
           - name: oraclelinux:9
             image: oraclelinux:9@sha256:06f1c40f41e4026172cc2065103e313e454747ca48d40d165097c5297d764b38
             family: el-bare
+          # arm64. Each digest is its x86-64 entry's: it names an index that
+          # holds both.
+          - name: debian:13, arm64
+            image: debian:13@sha256:2dc419c6d7fe3dad0a2f9fd469c34cc90b0f9ba642d8fde837fe3d7d34a0e7f1
+            family: debian
+            runner: ubuntu-24.04-arm
+          - name: alpine:3.24, arm64
+            image: alpine:3.24@sha256:be2656061b536c1883c4034790e21d0a09c5aaaf51968b89368a3c0371ea2c9a
+            family: alpine
+            runner: ubuntu-24.04-arm
+          - name: rockylinux:10, arm64
+            image: rockylinux/rockylinux:10@sha256:827d37bc128288ccf160ee318bb3cb92d591164cb217e92f8bc61e3982ae1834
+            family: el
+            runner: ubuntu-24.04-arm
     container:
       image: ${{ matrix.image }}
       # Rocky Linux's images set no PATH (their config holds only
@@ -264,10 +314,22 @@ jobs:
         if: matrix.family == 'el-bare'
         run: dnf install -y tar gzip ca-certificates
 
-      - name: Check out
+      - name: Check out (all but Alpine on arm64)
+        if: matrix.family != 'alpine' || runner.arch != 'ARM64'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      # The runner runs no JavaScript action in an Alpine container on arm64
+      # (actions/runner, StepHost.cs), checkout among them. This is what
+      # checkout does in an image with no git: unpack the commit's tarball.
+      - name: Check out (Alpine on arm64)
+        if: matrix.family == 'alpine' && runner.arch == 'ARM64'
+        run: |
+          set -eu
+          f="$RUNNER_TEMP/source.tar.gz"
+          curl -fsSL --retry 8 -o "$f" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/archive/$GITHUB_SHA.tar.gz"
+          tar -xzf "$f" --strip-components=1
 
       # The Rocky Linux, AlmaLinux and UBI images need nothing installed: they
       # ship the CA bundle, and the tar and gzip that checkout (no git there,
@@ -282,17 +344,21 @@ jobs:
       # setup-go does not support Alpine: the Go it installs is built for the
       # hosted runner, and its maintainers closed actions/setup-go#263 (Go
       # failing in an alpine container) as expected behaviour. go.dev's
-      # linux-amd64 binaries are statically linked, so they run on musl. The
-      # version is go.mod's, as setup-go reads it: the toolchain directive if
-      # there is one, otherwise the go directive.
+      # Linux binaries are statically linked, so they run on musl. The version
+      # is go.mod's, as setup-go reads it: the toolchain directive if there is
+      # one, otherwise the go directive.
       - name: Install Go from go.dev (Alpine)
         if: matrix.family == 'alpine'
         run: |
           set -eu
-          [ "$(uname -m)" = x86_64 ] || { echo "::error::expected an x86_64 runner, got $(uname -m)"; exit 1; }
+          case $(uname -m) in
+            x86_64) arch=amd64 ;;
+            aarch64) arch=arm64 ;;
+            *) echo "::error::expected an x86_64 or aarch64 runner, got $(uname -m)"; exit 1 ;;
+          esac
           v=$(sed -n 's/^toolchain go//p' go.mod)
           [ -n "$v" ] || v=$(sed -n 's/^go //p' go.mod)
-          f="go${v}.linux-amd64.tar.gz"
+          f="go${v}.linux-${arch}.tar.gz"
           sum=$(curl -fsSL --retry 8 'https://go.dev/dl/?mode=json&include=all' |
             jq -r --arg f "$f" '.[].files[] | select(.filename == $f) | .sha256')
           [ -n "$sum" ] || { echo "::error::go.dev/dl lists no SHA-256 for $f"; exit 1; }
