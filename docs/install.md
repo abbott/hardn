@@ -25,6 +25,17 @@ With `HARDN_VERSION`, the script then asks the GitHub API once for the latest re
 
 The first time hardn runs **live**, it writes `/etc/hardn/hardn.yml.example`. _On a terminal, a run that finds no hardn.yml offers to create one, except in a dry run._ Its questions, an NTP and a syslog server among them: [configuration.md](configuration.md#1-interactive-creation).
 
+## Why root
+
+The install script needs `sudo` (or `doas`) for two reasons:
+
+- **hardn changes the system**, so it runs as root: SSH, the firewall, users and updates are root's to change. Commands that only read, such as `hardn status`, run without it.
+- **Lockout protection needs a program only root can change.** After a change that could lock you out, a timer runs hardn again, as root, to roll the change back unless you confirm it. If another user could change the program, they would choose what root runs when the timer fires.
+
+So the script installs `/usr/local/bin/hardn`, owned by root, and a package installs `/usr/bin/hardn` the same way.
+
+**hardn checks this before each lockout-risk change.** The program, and every directory above it, must be owned by root and writable by neither its group nor others. Where one is not, such as a copy in a home directory, hardn refuses the change: [safeguards.md](safeguards.md).
+
 ## Install Manually
 
 1. Visit the [Releases](https://github.com/abbott/hardn/releases) page.

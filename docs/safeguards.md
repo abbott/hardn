@@ -8,7 +8,7 @@ What hardn refuses, and how it undoes a change. The four steps are in the [READM
   - **Firewall.** Enabling `ufw` first lets through every port sshd listens on. It is refused if hardn can't tell which ports those are, or if a rule already there would block SSH.
   - **One change at a time.** While a change waits for confirmation, or a rollback hasn't finished, new changes are refused.
   - The refusal says why, and in most cases what to do.
-- **The revert timer.** A lockout-risk change runs under a systemd timer, or a process under OpenRC. It rolls the change back unless `hardn confirm` comes from a new connection in time. Where neither systemd nor OpenRC runs, such a change is refused. So is any lockout-risk change when a user other than root can change the hardn binary.
+- **The revert timer.** A lockout-risk change runs under a systemd timer, or a process under OpenRC. It rolls the change back unless `hardn confirm` comes from a new connection in time. Where neither systemd nor OpenRC runs, such a change is refused. So is any lockout-risk change when a user other than root can change the hardn binary, since the timer runs it as root: [install.md](install.md#why-root).
 - **Across a reboot.** Before the first such change, hardn installs a boot unit, `hardn-boot`. At boot, before sshd starts, it restarts the timer for the time left, or rolls the change back if the time ran out. It is removed at the first boot with nothing waiting.
 - **Backups.** Before a change, the files it touches are backed up under `backupPath` (`/var/backups/hardn` by default); with backups off (`enableBackups: false`), only the files a rollback needs are. A rollback restores them. `7) Backup` lists the runs, and [restores one](backup.md#restoring-a-run) you choose.
 
