@@ -71,7 +71,7 @@ The script installs the latest release as `/usr/local/bin/hardn`, after checking
 
 ## Quick Start
 
-`hardn` needs root (e.g., `sudo hardn` or `doas hardn`), except `--version`, `--help`, `--print-logs`, `completion`, `config`, `status`, and `system-details`.
+`hardn` needs root (e.g., `sudo hardn` or `doas hardn`), except `--version`, `--help`, `--print-logs`, `completion`, `config`, `status`, and `system-details`. See [why](docs/install.md#why-root).
 
 ```sh
 hardn -h                        # help: usage flags and commands
