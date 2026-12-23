@@ -134,6 +134,7 @@ migrate.ErrListenerOverlap SSH_MIGRATE_LISTENER_OVERLAP
 migrate.ErrNotEstablished SSH_MIGRATE_NOT_ESTABLISHED
 output.ErrAuditDir AUDIT_DIR_UNSAFE
 output.ErrConfirmationRequired CONFIRMATION_REQUIRED
+output.ErrRunAgain RUN_AGAIN
 output.ErrUsage USAGE
 packages.ErrKernel PACKAGE_KERNEL
 packages.ErrLocked PACKAGE_LOCKED
@@ -185,6 +186,7 @@ revert.ErrIncomplete ROLLBACK_INCOMPLETE
 revert.ErrJournal JOURNAL_INVALID
 revert.ErrLocalConn CONFIRM_LOCAL_CONNECTION
 revert.ErrNoLock LOCK_UNAVAILABLE
+revert.ErrNoLogin NO_LOGIN
 revert.ErrNoPlanRollback PLAN_ROLLBACK_UNREGISTERED
 revert.ErrNoTimer REVERT_NO_TIMER
 revert.ErrNotConfirmable NOT_CONFIRMABLE

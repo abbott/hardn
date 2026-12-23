@@ -205,6 +205,7 @@ var sentinels = map[string]error{
 	"revert.ErrJournal":                 revert.ErrJournal,
 	"revert.ErrLocalConn":               revert.ErrLocalConn,
 	"revert.ErrNoLock":                  revert.ErrNoLock,
+	"revert.ErrNoLogin":                 revert.ErrNoLogin,
 	"revert.ErrNoPlanRollback":          revert.ErrNoPlanRollback,
 	"revert.ErrNoTimer":                 revert.ErrNoTimer,
 	"revert.ErrNotConfirmable":          revert.ErrNotConfirmable,
@@ -399,6 +400,7 @@ var otherSentinels = map[string]error{
 	"config.ErrEditUnsafe":           config.ErrEditUnsafe,  // next/s2-config-edit
 	"output.ErrUsage":                output.ErrUsage,
 	"output.ErrConfirmationRequired": output.ErrConfirmationRequired,
+	"output.ErrRunAgain":             output.ErrRunAgain,
 	"output.ErrAuditDir":             output.ErrAuditDir,
 	"prompt.ErrAborted":              prompt.ErrAborted,
 	"context.Canceled":               context.Canceled,

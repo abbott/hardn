@@ -173,6 +173,22 @@ func TestReadSession(t *testing.T) {
 			proc(f, 3980, 3000, "bash", ptsTTY)
 			proc(f, 4000, 3980, "hardn", ptsTTY)
 		}, Session{Remote: true, Source: "no SSH connection, sshd or console login among the ancestors (run0, systemd-run, tmux or screen?)"}, true},
+		{"a first boot: cloud-init's script, a child of init", noEnv, func(f *hostfake.System) {
+			proc(f, 3980, 1, "cloud-init", 0)
+			proc(f, 3990, 3980, "runcmd", 0)
+			proc(f, 4000, 3990, "hardn", 0)
+		}, Session{Remote: true, Source: SourceNoLogin}, true},
+		{"cron, through sudo", noEnv, func(f *hostfake.System) {
+			proc(f, 3970, 1, "cron", 0)
+			proc(f, 3980, 3970, "sh", 0)
+			proc(f, 3990, 3980, "sudo", 0)
+			proc(f, 4000, 3990, "hardn", 0, "SUDO_USER=root")
+		}, Session{Remote: true, Source: SourceNoLogin}, true},
+		{"over SSH with no terminal: someone is logged in", noEnv, func(f *hostfake.System) {
+			proc(f, listenerPID, 1, "sshd", 0)
+			proc(f, newSSHD, listenerPID, "sshd-session", 0)
+			proc(f, 4000, newSSHD, "hardn", 0, "SSH_CONNECTION="+newConn)
+		}, Session{Remote: true, Conn: newConn, Source: "/proc/4000/environ", SSHD: ProcStart{PID: newSSHD, Start: procStart(newSSHD)}}, false},
 		{"an ancestor cannot be read", noEnv, func(f *hostfake.System) {
 			proc(f, 4000, 3990, "hardn", ptsTTY)
 		}, Session{Remote: true}, true},
@@ -198,6 +214,9 @@ func TestReadSession(t *testing.T) {
 			got, err := ReadSession(context.Background(), f, tt.env, 4000)
 			if tt.unknown != errors.Is(err, ErrSessionUnknown) || got != tt.want {
 				t.Fatalf("ReadSession = %+v, %v\nwant %+v, unknown %v", got, err, tt.want, tt.unknown)
+			}
+			if nobody := tt.want.Source == SourceNoLogin; got.NoLogin() != nobody || errors.Is(err, ErrNoLogin) != nobody {
+				t.Errorf("NoLogin %t, error %v; want nobody logged in %t", got.NoLogin(), err, nobody)
 			}
 			if !tt.unknown && err != nil {
 				t.Fatal(err)

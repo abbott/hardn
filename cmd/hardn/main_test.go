@@ -16,6 +16,7 @@ import (
 	"github.com/abbott/hardn/pkg/host"
 	"github.com/abbott/hardn/pkg/host/detect"
 	"github.com/abbott/hardn/pkg/host/hostfake"
+	"github.com/abbott/hardn/pkg/output"
 	"github.com/abbott/hardn/pkg/ui/term"
 )
 
@@ -284,8 +285,8 @@ func TestDeprecationWarning(t *testing.T) {
 		useDNSHost(t, h)
 	}
 	r := runHardnWith(t, asRootBoolRootLogin, onDNSHost, "-r")
-	if r.ended {
-		t.Fatalf("ended with %d; stderr:\n%s", r.code, r.stderr)
+	if r.code != output.ExitChanges { // the host has no accounts or sshd: rows skipped
+		t.Fatalf("ended with %d, want 3; stderr:\n%s", r.code, r.stderr)
 	}
 	// The file read (decision 4 (a)), then one Warning callout (P-42 R5):
 	// its title, then the warning as its body, read here without the bar.

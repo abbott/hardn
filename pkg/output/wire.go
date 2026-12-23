@@ -161,6 +161,7 @@ const (
 	OutcomeApplied            Outcome = "applied"               // 0: every change applied, none waiting
 	OutcomeAwaiting           Outcome = "awaiting-confirmation" // 0: applied, and rolled back at the deadline unless confirmed
 	OutcomeChangesNeeded      Outcome = "changes-needed"        // 3: a check or plan found changes to make
+	OutcomeIncomplete         Outcome = "incomplete"            // 3: hardn -r left a row out; the rest is applied, or as asked
 	OutcomeDeclined           Outcome = "declined"              // 3: the user declined the changes, or quit (q) or went back (0) first; nothing applied
 	OutcomeRefused            Outcome = "refused"               // 1: the plan was refused; nothing changed
 	OutcomeFailed             Outcome = "failed"                // 1: an error before anything was armed; nothing journalled

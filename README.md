@@ -195,6 +195,7 @@ What differs on Alpine, on Rocky, Alma, RHEL, CentOS Stream and Oracle, on Proxm
 | [configuration.md](docs/configuration.md) | `hardn.yml` and `HARDN_CONFIG` |
 | [safeguards.md](docs/safeguards.md) | refusals, the revert timer, backups |
 | [install.md](docs/install.md) | install by hand, build from source, troubleshooting |
+| [first-boot.md](docs/first-boot.md) | a new server that hardens itself, with cloud-init |
 | [verify.md](docs/verify.md) | release provenance and how to check it |
 | [platforms.md](docs/platforms.md) | Alpine, Rocky, Alma, RHEL, CentOS Stream, Oracle and Proxmox |
 | [files.md](docs/files.md) | the files hardn writes and edits, older ones too |

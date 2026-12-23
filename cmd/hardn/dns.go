@@ -85,9 +85,10 @@ func runControls(c *config.Config, controls []engine.Control, refuse func(*engin
 }
 
 // runFlag is runControls with skipped, the controls the flag left out,
-// each refused alone before its plan (-r's rows skipped, runAllFlag): each
-// in the document's errors[] and the audit record's, the exit status and
-// the report for a person as without them.
+// each refused alone before its plan or left to the next run (-r's rows,
+// runAllFlag): each in the document's errors[] and the audit record's; a
+// run otherwise applied, or with nothing to change, is then incomplete,
+// exit status 3, and its report ends by naming them (output.Run.Skipped).
 func runFlag(c *config.Config, controls []engine.Control, refuse func(*engine.Plan) error, confirm *typedConfirm, skipped []output.Skipped) int {
 	live := confirm != nil && !c.DryRun
 	typed := live && onTerminal() && !outputJSON
@@ -196,7 +197,9 @@ func gatePlan(c *config.Config, p *engine.Plan, refuse func(*engine.Plan) error,
 func endControls(run output.Run, settle func() bool) int {
 	code := output.ExitCode(run)
 	signalled := settle()
-	if signalled && code == output.ExitOK {
+	whole := run
+	whole.Skipped = nil // -r's rows left out make an applied run 3
+	if signalled && output.ExitCode(whole) == output.ExitOK {
 		code = output.ExitInterrupted // applied, but the flags after it are not run
 	}
 	if code == output.ExitInterrupted || signalled {

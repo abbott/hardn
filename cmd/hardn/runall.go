@@ -87,9 +87,10 @@ func runRunAllScreen(ctx context.Context, c *config.Config, version string) erro
 // builds, as the Run All screen reads it, with engineOptions' session and
 // engines, hardn's environment (os.Getenv) and hardn's version, writing
 // nothing; each row it skips, refused, said on stderr, "<Row> skipped:
-// <the control's refusal>" (gallery-runall.md §6), and each in the
-// document's errors[] (runFlag), so that a run whose rows were skipped
-// never reads as nothing to do; then, where nothing
+// <the control's refusal>" (gallery-runall.md §6), or left to the next
+// run, said with its words, and each in the document's errors[] (runFlag),
+// so that a run that left rows out never reads as applied or nothing to do
+// (output.OutcomeIncomplete); then, where nothing
 // refuses Apply all, the planned rows' controls in one plan through
 // runControls, its report output.Human's on stdout: on a terminal (stdin
 // and stdout) the plan, "Apply this plan?" above the hostname typed
@@ -102,9 +103,10 @@ func runRunAllScreen(ctx context.Context, c *config.Config, version string) erro
 // the one plan's refusal, is said on stderr in the planner's words and
 // refuses -r, nothing planned, one refused record of the audit log
 // (runAllRefused). No plan saves hardn.yml. It returns the
-// exit status, runControls': 0 applied or nothing to change, 3 a plan
-// with changes to make (-n) or declined, 2 a plain plan off a terminal
-// without --yes, 1 refused or failed; 1 too where the host can't be read.
+// exit status, runControls': 0 applied or nothing to change, 3 the same
+// with a row left out, a plan with changes to make (-n) or declined, 2 a
+// plain plan off a terminal without --yes, 1 refused or failed; 1 too
+// where the host can't be read.
 func runAllFlag(c *config.Config, version string) int {
 	ctx := context.Background()
 	sys := engineHost()
@@ -125,8 +127,9 @@ func runAllFlag(c *config.Config, version string) int {
 		fmt.Fprintln(stderr, rw.Title+runAllSkipped+rw.Refusal)
 		skipped = append(skipped, runAllSkip(rw))
 	}
-	for _, rw := range r.Waiting() { // said, no error: the next Run All does it
+	for _, rw := range r.Waiting() { // the next Run All does it
 		fmt.Fprintln(stderr, rw.Title+runAllWaiting+rw.Words)
+		skipped = append(skipped, output.Skipped{Control: rw.ID, Title: rw.Title, Err: fmt.Errorf("%w: %s", output.ErrRunAgain, rw.Words)})
 	}
 	for _, rw := range r.LeftAsIs() { // said, no error: hardn.yml asks it, Run All leaves it
 		fmt.Fprintln(stderr, rw.Title+runAllWaiting+rw.Words)
@@ -146,7 +149,7 @@ func runAllSkip(rw planner.Row) output.Skipped {
 	if err == nil {
 		err = errors.New(rw.Refusal)
 	}
-	return output.Skipped{Control: rw.ID, Err: err}
+	return output.Skipped{Control: rw.ID, Title: rw.Title, Err: err}
 }
 
 // runAllRefused is the run of -r refused by its planner before any plan

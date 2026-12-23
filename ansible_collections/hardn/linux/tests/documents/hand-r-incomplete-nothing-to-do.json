@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "hardnVersion": "0.0.0-hand",
+  "mode": "apply",
+  "result": {
+    "outcome": "incomplete",
+    "exitCode": 3,
+    "id": "<id>",
+    "risk": "plain"
+  },
+  "changes": [],
+  "errors": [
+    {
+      "code": "NO_LOGIN",
+      "message": "written by hand",
+      "control": "ssh.login",
+      "change": "",
+      "step": "",
+      "why": "nobody is logged in to confirm it",
+      "fix": ""
+    }
+  ]
+}

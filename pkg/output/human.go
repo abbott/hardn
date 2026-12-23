@@ -1,6 +1,7 @@
 package output
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
 	"slices"
@@ -11,6 +12,7 @@ import (
 	backupctl "github.com/abbott/hardn/pkg/engine/controls/backup"
 	"github.com/abbott/hardn/pkg/engine/steps"
 	"github.com/abbott/hardn/pkg/host"
+	"github.com/abbott/hardn/pkg/host/revert"
 	"github.com/abbott/hardn/pkg/ui/component"
 	"github.com/abbott/hardn/pkg/ui/term"
 	"github.com/abbott/hardn/pkg/ui/theme"
@@ -34,7 +36,8 @@ const nothingToChange = "Nothing needs changing."
 // drawn the plan, the steps and the result, write AfterFlow instead: what
 // the flow does not draw.
 func Human(env term.Env, r Run, now time.Time) string {
-	r.Skipped = nil // said by the caller (Run.Skipped)
+	left := skippedBlock(env, r)
+	r.Skipped = nil // each said by the caller (Run.Skipped)
 	c, d := component.NewCtx(env), Build(r)
 	var blocks []string
 	switch r.Mode {
@@ -49,6 +52,7 @@ func Human(env term.Env, r Run, now time.Time) string {
 	if r.Mode != ModeApply || d.Result.Rollback == nil {
 		blocks = append(blocks, errorsBlock(c, d, r.Err, nil, nil, ""))
 	}
+	blocks = append(blocks, left)
 	blocks = slices.DeleteFunc(blocks, func(b string) bool { return b == "" })
 	if len(blocks) == 0 {
 		return ""
@@ -198,6 +202,50 @@ func baselineBlock(c component.Ctx, r Run, d Document) string {
 	return component.Message{Text: fmt.Sprintf(words, hardnAsRoot(r.facts()))}.Render(c)
 }
 
+// The words that end a run that left rows out (the maintainer, 2026-12-22:
+// "Approve as drafted"; _internal/docs/engineering/engine/design-cloud-init.md
+// §5): the rows, then what to do.
+const (
+	notApplied  = "Not applied: %s. %s"
+	leftLogin   = "Log in, then run `%s -r`."
+	leftAgain   = "Run `%s -r` again."
+	leftReason  = "The reason is above."
+	leftReasons = "The reasons are above."
+)
+
+// skippedBlock is that warning for run r where it is OutcomeIncomplete, ""
+// otherwise. A row nobody was logged in to confirm (revert.ErrNoLogin), or
+// one left to the next run (ErrRunAgain), has a command that does it; a
+// row refused for a reason of its own has the reason, which cmd/hardn has
+// said before the report.
+func skippedBlock(env term.Env, r Run) string {
+	if outcomeOf(r) != OutcomeIncomplete {
+		return ""
+	}
+	names := make([]string, len(r.Skipped))
+	login, again := 0, 0
+	for i, sk := range r.Skipped {
+		names[i] = cmp.Or(sk.Title, sk.Control)
+		switch {
+		case errors.Is(sk.Err, revert.ErrNoLogin):
+			login++
+		case errors.Is(sk.Err, ErrRunAgain):
+			again++
+		}
+	}
+	next := leftReasons
+	switch hardn := hardnAsRoot(r.facts()); {
+	case login+again < len(names) && len(names) == 1:
+		next = leftReason
+	case login+again < len(names):
+	case login > 0:
+		next = fmt.Sprintf(leftLogin, hardn)
+	default:
+		next = fmt.Sprintf(leftAgain, hardn)
+	}
+	return component.Message{Kind: component.MessageWarn, Text: fmt.Sprintf(notApplied, strings.Join(names, ", "), next)}.Render(component.NewCtx(env))
+}
+
 // The words after a change applied (slice 3 decision 8, decided
 // 2026-10-27; gallery-backup.md §6): what it backed up, and where.
 const (
@@ -277,7 +325,8 @@ func rollbackNext(rb Rollback, ae *engine.ApplyError) string {
 // the flow's gap between blocks and ends with a line break, ready to write
 // as it is; "" when there is nothing to add.
 func AfterFlow(env term.Env, r Run, now time.Time) string {
-	r.Skipped = nil // said by the caller (Run.Skipped)
+	left := skippedBlock(env, r)
+	r.Skipped = nil // each said by the caller (Run.Skipped)
 	c, d := component.NewCtx(env), Build(r)
 	var blocks []string
 	if cf := d.Result.Confirm; cf != nil && r.Mode == ModeApply {
@@ -291,7 +340,7 @@ func AfterFlow(env term.Env, r Run, now time.Time) string {
 		listed := listedFindings(c, r.Plan)
 		found = slices.DeleteFunc(slices.Clone(found), func(f Finding) bool { return slices.Contains(listed, f) })
 	}
-	blocks = append(blocks, findingsBlock(c, found))
+	blocks = append(blocks, findingsBlock(c, found), left)
 	blocks = slices.DeleteFunc(blocks, func(b string) bool { return b == "" })
 	if len(blocks) == 0 {
 		return ""

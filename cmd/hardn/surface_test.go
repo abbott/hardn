@@ -14,6 +14,7 @@ import (
 
 	"github.com/abbott/hardn/pkg/config"
 	"github.com/abbott/hardn/pkg/host/revert"
+	"github.com/abbott/hardn/pkg/output"
 	"github.com/abbott/hardn/pkg/ui/term"
 )
 
@@ -142,23 +143,25 @@ func TestRenderFlags(t *testing.T) {
 	// system-details, none of which loads hardn.yml, too.
 	for _, tc := range []struct {
 		args []string
+		code int
 		run  func(t *testing.T, args ...string) result
 	}{
-		{[]string{"--no-color", "-n", "-r"}, func(t *testing.T, args ...string) result {
+		// 3: the host has no accounts or sshd, so rows are skipped
+		{[]string{"--no-color", "-n", "-r"}, output.ExitChanges, func(t *testing.T, args ...string) result {
 			return runHardnWith(t, asRoot, func() { onDNSHost(t) }, args...)
 		}},
-		{[]string{"--no-color", "--version"}, func(t *testing.T, args ...string) result { return runHardn(t, hostUnreachable, args...) }},
-		{[]string{"--no-color=false", "-v"}, func(t *testing.T, args ...string) result { return runHardn(t, hostUnreachable, args...) }},
-		{[]string{"--no-color", "-p"}, func(t *testing.T, args ...string) result {
+		{[]string{"--no-color", "--version"}, 0, func(t *testing.T, args ...string) result { return runHardn(t, hostUnreachable, args...) }},
+		{[]string{"--no-color=false", "-v"}, 0, func(t *testing.T, args ...string) result { return runHardn(t, hostUnreachable, args...) }},
+		{[]string{"--no-color", "-p"}, 0, func(t *testing.T, args ...string) result {
 			return runReader(t, hostUnreachable, logHost(readerLog), &readerSeams{}, args...)
 		}},
-		{[]string{"system-details", "--no-color"}, func(t *testing.T, args ...string) result {
+		{[]string{"system-details", "--no-color"}, 0, func(t *testing.T, args ...string) result {
 			return runReader(t, hostUnreachable, logHost(readerLog), &readerSeams{}, args...)
 		}},
 	} {
 		t.Run("--no-color warned: "+strings.Join(tc.args, " "), func(t *testing.T) {
 			r := tc.run(t, tc.args...)
-			if got := flat(r.stderr); r.ended || strings.Count(got, "Warning ") != 1 || strings.Count(got, noColorDeprecated) != 1 || !strings.HasPrefix(got, "Warning ") {
+			if got := flat(r.stderr); r.code != tc.code || strings.Count(got, "Warning ") != 1 || strings.Count(got, noColorDeprecated) != 1 || !strings.HasPrefix(got, "Warning ") {
 				t.Errorf("ended %v (%d); stderr:\n%s", r.ended, r.code, r.stderr)
 			}
 		})

@@ -90,7 +90,9 @@
     _hardn_rc: "{{ _hardn_out.rc }}"
     _hardn_errors: "{{ _hardn_d.errors | default([]) }}"
     _hardn_codes: "{{ _hardn_errors | map(attribute='code') | unique | join(', ') }}"
-    # -r's rows left out: each error that names a control and no change.
+    # -r's rows left out: each error that names a control and no change. A
+    # hardn that says so in its outcome (incomplete, exit 3) did the rest, or
+    # had nothing else to do; an older one says applied or nothing-to-do.
     _hardn_rows: >-
       {{ (_hardn_errors | selectattr('control') | rejectattr('change')
           | map(attribute='control') | unique | list)
@@ -106,6 +108,8 @@
       {%- elif 'PLAN_CHANGED' in _hardn_errors | map(attribute='code') -%}plan-changed
       {%- elif _hardn_r.outcome in ['rolled-back', 'rollback-incomplete'] -%}{{ _hardn_r.outcome }}
       {%- elif ansible_check_mode and _hardn_d.mode != 'plan' -%}not-plan
+      {%- elif _hardn_r.outcome == 'incomplete' and (ansible_check_mode or _hardn_d.mode != 'plan') -%}
+      {{ 'applied' if _hardn_d.changes | default([]) | length > 0 else 'nothing-to-do' }}
       {%- elif not ansible_check_mode and (_hardn_d.mode == 'plan' or _hardn_rc == 3) -%}dry-run
       {%- elif _hardn_r.outcome == 'awaiting-confirmation' -%}awaiting
       {%- elif _hardn_rc == 0 and _hardn_r.outcome == 'nothing-to-do' -%}nothing-to-do

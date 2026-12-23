@@ -199,13 +199,15 @@ func (r Reading) legacyNames() string {
 }
 
 // session is why a change that closes a way in refuses for the session,
-// before the admins are weighed: none from a console; the session's line
-// not in sshd's log; root's own login, where root's login is what closes
-// (rootClosing: not Proxmox VE's, nor root key-only asked elsewhere, each
-// of which keeps root's key).
+// before the admins are weighed: none from a console; nobody logged in
+// (steps.NoLogin); the session's line not in sshd's log; root's own login,
+// where root's login is what closes (rootClosing: not Proxmox VE's, nor
+// root key-only asked elsewhere, each of which keeps root's key).
 func (r Reading) session(rootClosing bool) error {
 	switch {
 	case r.Console():
+	case r.Session.NoLogin():
+		return steps.NoLogin(r.Session)
 	case r.Login.User == "":
 		return refuse(codeNoSession, ErrNoSession, r.LoginErr, wordsNoSession)
 	case rootClosing && r.RootOwn() && !r.PVE:

@@ -295,6 +295,16 @@ func TestUsersRefusals(t *testing.T) {
 		{name: "the session's line not in sshd's log", host: func(t *testing.T) *vm { v := debianVM(t); v.log = ""; return v }, c: add("george"),
 			code: "SSH_SESSION_NOT_LOGGED", is: sshchange.ErrNoSession,
 			words: "hardn can't tell how you logged in: sshd's log has no line for this connection. Nothing that closes a way in can change."},
+		{name: "nobody logged in", host: func(t *testing.T) *vm {
+			v := debianVM(t)
+			v.session = revert.Session{Remote: true, Source: revert.SourceNoLogin}
+			return v
+		}, c: add("george"), code: "NO_LOGIN", is: revert.ErrNoLogin, words: "nobody is logged in to confirm it."},
+		{name: "nobody logged in, a name added to the list", host: func(t *testing.T) *vm {
+			v := listed(debianVM(t), "george")
+			v.session = revert.Session{Remote: true, Source: revert.SourceNoLogin}
+			return v
+		}, c: add("alice"), code: "NO_LOGIN", is: revert.ErrNoLogin, words: "nobody is logged in to confirm it."},
 		{name: "from a console: no admin in the list who logs in by key", host: func(t *testing.T) *vm { return debianVM(t).console() }, c: add("alice"),
 			code: "SSH_NO_ADMIN_LOGIN", is: sshchange.ErrNoAdmin,
 			words: "No admin could log in over SSH afterwards: george isn't in AllowUsers; alice has no key sshd reads. Fix that first."},

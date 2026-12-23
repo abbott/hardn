@@ -65,12 +65,15 @@ func (st sshState) planUFW(ctx context.Context, sys host.System, listeners sshd.
 	if len(add) > 0 {
 		in.Session = UFWSession(ctx, sys, st.in.Session, state, listeners.Ports())
 	}
+	var noPort error // why the session's own port can't be kept
 	c, cerr := revert.ParseConn(st.in.Session.Conn)
 	switch {
 	case cerr == nil:
 		in.Keep = []uint16{c.Server.Port()}
+	case mode == UFWEnable && st.in.Session.NoLogin():
+		noPort = NoLogin(st.in.Session)
 	case mode == UFWEnable && st.in.Session.Remote: // fails closed, as inEffect does
-		return nil, fmt.Errorf("%w: %v", ErrSessionPort, cerr)
+		noPort = fmt.Errorf("%w: %v", ErrSessionPort, cerr)
 	}
 	if mode == UFWEnable {
 		in.Desired = ufw.Desired{Enable: true, Incoming: ufw.PolicyDeny}
@@ -78,7 +81,10 @@ func (st sshState) planUFW(ctx context.Context, sys host.System, listeners sshd.
 		in.Desired = ufw.Desired{NoSaveWhileInactive: true}
 	}
 	p, err := ufw.PlanFor(in)
-	if err != nil {
+	switch {
+	case noPort != nil && (err != nil || !p.Empty()): // nothing to change closes no port
+		return nil, noPort
+	case err != nil:
 		return nil, err
 	}
 	return &p, nil
