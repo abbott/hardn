@@ -26,7 +26,7 @@ For anyone administering a Linux server, container or virtual machine without a 
 
 ## What It Does
 
-`sudo hardn` displays a [**risk level**](docs/main-menu.md#the-risk-level) for the host's users, SSH, firewall, kernel settings, automatic updates and AppArmor, and a menu for each:
+`sudo hardn` displays a [**risk level**](docs/main-menu.md#the-risk-level) for the host's users, SSH, firewall, kernel settings, automatic updates and AppArmor or SELinux, and a menu for each:
 
 | # | Option | Description |
 |---|---|---|
@@ -41,7 +41,7 @@ For anyone administering a Linux server, container or virtual machine without a 
 | 9 | System Details | Display: host details |
 | 10 | Logs | Display: `/var/log/hardn.log` |
 
-AppArmor is displayed, not configured. What each option shows and changes: [main-menu.md](docs/main-menu.md).
+AppArmor and SELinux are displayed, not configured. What each option shows and changes: [main-menu.md](docs/main-menu.md).
 
 > [!IMPORTANT]
 > `hardn` should be part of a broader security strategy, not a _"set it and forget it"_ solution — regular security audits, updates, and monitoring are still required.

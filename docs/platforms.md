@@ -90,6 +90,7 @@ Where unattended-upgrades restarts the host after an update that needs it, Auto 
 On Rocky, Alma, RHEL, CentOS Stream and Oracle:
 
 - A new SSH port is labeled for sshd in SELinux and let through firewalld before sshd moves.
+- The main menu shows SELinux in place of AppArmor. hardn doesn't change its mode: [SELinux](main-menu.md#selinux).
 - The Firewall screen installs, enables and disables firewalld. It refuses a dnf install that brings a new kernel.
 - Run All and `-w` leave the firewall to that screen. ufw is never installed or enabled.
 - The Firewall screen has no Limit SSH: firewalld has no limit per address. The SSH screen's Brute-Force Limit row shows sshd's own.

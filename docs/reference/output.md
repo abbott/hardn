@@ -87,7 +87,7 @@ A change that ran whose undo the journal did not hold once it had run (its journ
 
 ### 1.6 `status[]`
 
-`control`, `title`, `state` (`configured`, `not-configured`, `partial`, `not-applicable`, `unknown`; open), `detail` and `evidence` (what the state was read from, the effective value rather than the file). A check that failed is `unknown`, with its error in `errors[]`.
+`control`, `title`, `state` (`configured`, `not-configured`, `partial`, `not-applicable`, `unknown`; open), `detail` and `evidence` (what the state was read from, the effective value rather than the file). A check that failed is `unknown`, with its error in `errors[]`. `control` is the same on every host, `title` may not be: `apparmor.enforce` is titled `SELinux` on Rocky Linux, AlmaLinux, RHEL, CentOS Stream and Oracle Linux, and has its state.
 
 ### 1.7 `findings[]`
 

@@ -40,7 +40,7 @@ The twelve measures hardn puts on a host. Each answers one common way into a ser
 
 ## The risk level
 
-The main menu scores the host from six rows. User reads measures 1 and 2; SSH reads 4, 5 and 6; Firewall, Kernel and Auto Updates read 7, 8 and 9. The sixth row, AppArmor, is shown and scored, never configured, so it is not one of the twelve. How the score is made: [the risk level](main-menu.md#the-risk-level).
+The main menu scores the host from six rows. User reads measures 1 and 2; SSH reads 4, 5 and 6; Firewall, Kernel and Auto Updates read 7, 8 and 9. The sixth row, AppArmor or [SELinux](main-menu.md#selinux), is shown and scored, never configured, so it is not one of the twelve. How the score is made: [the risk level](main-menu.md#the-risk-level).
 
 > [!IMPORTANT]
 > These measures are part of a broader security strategy, not all of one. Audits, updates and monitoring are still required.

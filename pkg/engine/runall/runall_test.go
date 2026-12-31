@@ -634,7 +634,7 @@ func TestPortRocky(t *testing.T) {
 // TestFirewallRocky: on Rocky Linux the Firewall row is status only, the
 // Firewall screen's, even where hardn.yml asks for the firewall
 // (enableUfwSshPolicy): Run All plans no firewall change there
-// (el-firewalld.md §1.7).
+// (el-firewalld.md §1.7). The AppArmor row is SELinux's, status only too.
 func TestFirewallRocky(t *testing.T) {
 	p := debian13()
 	p.facts.Platform = detect.Platform{Distro: detect.DistroRocky, Version: "10", Support: detect.Supported}
@@ -646,6 +646,9 @@ func TestFirewallRocky(t *testing.T) {
 	}
 	if rw, _ := r.Row(fwctl.ID); rw.Kind != runall.Left || rw.Words != runall.WordsStatus || rw.Control != nil {
 		t.Errorf("firewall: %v %q, control %v; want left, status only", rw.Kind, rw.Words, rw.Control)
+	}
+	if rw, _ := r.Row(apparmor.ID); rw.Title != "SELinux" || rw.Kind != runall.Left || rw.Words != runall.WordsStatus {
+		t.Errorf("SELinux: %q, %v %q; want left, status only", rw.Title, rw.Kind, rw.Words)
 	}
 }
 

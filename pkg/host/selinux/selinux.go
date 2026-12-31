@@ -1,6 +1,8 @@
-// Package selinux reads SELinux's mode and compares files' labels with the
-// policy's defaults, for the checks hardn makes before a change on a host
-// where SELinux enforces (Rocky Linux, AlmaLinux: _internal/docs/engineering/engine/el-changes.md).
+// Package selinux reads SELinux's mode, now and at the next boot, for the
+// main menu's SELinux row (controls/apparmor), and compares files' labels
+// with the policy's defaults, for the checks hardn makes before a change on
+// a host where SELinux enforces (Rocky Linux, AlmaLinux:
+// _internal/docs/engineering/engine/el-changes.md).
 // It changes the host only to label an SSH port, and in RollbackPorts.
 package selinux
 
@@ -20,6 +22,22 @@ import (
 // EnforceFile is selinuxfs's mode: "1" enforcing, "0" permissive; absent
 // when SELinux is disabled.
 const EnforceFile = "/sys/fs/selinux/enforce"
+
+// What sets the mode at the next boot (AtBoot).
+const (
+	ConfigFile  = "/etc/selinux/config" // its SELINUX= line
+	CmdlineFile = "/proc/cmdline"       // its enforcing=, which wins over a SELINUX= that is not disabled
+)
+
+// Mode is SELinux's mode. The zero value is not established.
+type Mode string
+
+// The modes, as SELINUX= names them.
+const (
+	ModeEnforcing  Mode = "enforcing"
+	ModePermissive Mode = "permissive" // denials are logged, not made
+	ModeDisabled   Mode = "disabled"
+)
 
 // Matchpathcon is the command Mislabeled runs: -V compares each path's
 // label with the policy's default and says "<path> verified." or "<path>
@@ -81,23 +99,93 @@ func CheckRunnable(ctx context.Context, sys host.System, path string) error {
 	return nil
 }
 
-// Enforcing reports whether SELinux enforces: Yes for EnforceFile "1", No
-// for "0" (permissive: denials are logged, not made) or no selinuxfs, and
-// Unknown with the error otherwise.
-func Enforcing(ctx context.Context, sys host.System) (detect.Tri, error) {
+// Now is the mode SELinux runs in, as EnforceFile says: "1" enforcing, "0"
+// permissive, no selinuxfs disabled (selinux=0 on the kernel's command
+// line; and SELINUX=disabled, which loads no policy and leaves selinuxfs
+// unmounted: read on Rocky Linux 9 and 10, 2026-12-31). Anything
+// else is not established: "" and the error. ev is the file as read.
+func Now(ctx context.Context, sys host.System) (m Mode, ev string, err error) {
 	data, err := sys.ReadFile(ctx, EnforceFile)
 	switch v := strings.TrimSpace(string(data)); {
 	case errors.Is(err, fs.ErrNotExist):
-		return detect.No, nil
+		return ModeDisabled, EnforceFile + ": absent", nil
 	case err != nil:
-		return detect.Unknown, fmt.Errorf("selinux: %w", err)
+		return "", EnforceFile + ": not read", fmt.Errorf("selinux: %w", err)
 	case v == "1":
-		return detect.Yes, nil
+		m = ModeEnforcing
 	case v == "0":
-		return detect.No, nil
+		m = ModePermissive
 	default:
-		return detect.Unknown, fmt.Errorf("selinux: %s: %q: %w", EnforceFile, data, detect.ErrUnrecognised)
+		err = fmt.Errorf("selinux: %s: %q: %w", EnforceFile, data, detect.ErrUnrecognised)
 	}
+	return m, fmt.Sprintf("%s: %q", EnforceFile, data), err
+}
+
+// AtBoot is the mode SELinux starts in at the next boot, by libselinux's
+// rules (selinux_getenforcemode, selinux_init_load_policy): ConfigFile's
+// first SELINUX= line that names a mode; then, but for disabled, the kernel
+// command line's last enforcing=, enforcing for a number other than 0. The
+// command line is this boot's, taken for the next one's. No line that names
+// a mode (an indented or lower-case one counts in newer libselinux alone),
+// or a file that cannot be read, is not established: "" and the error. ev is
+// each line that counts.
+func AtBoot(ctx context.Context, sys host.System) (m Mode, ev []string, err error) {
+	data, err := sys.ReadFile(ctx, ConfigFile)
+	if err != nil {
+		return "", []string{ConfigFile + ": not read"}, fmt.Errorf("selinux: %w", err)
+	}
+	for l := range strings.Lines(string(data)) {
+		if m = configMode(l); m != "" {
+			ev = []string{ConfigFile + ": " + strings.TrimSpace(l)}
+			break
+		}
+	}
+	switch m {
+	case "":
+		return "", []string{ConfigFile + ": no mode"}, fmt.Errorf("selinux: %s: no SELINUX= that names a mode: %w", ConfigFile, detect.ErrUnrecognised)
+	case ModeDisabled:
+		return m, ev, nil
+	}
+	if data, err = sys.ReadFile(ctx, CmdlineFile); err != nil {
+		return "", append(ev, CmdlineFile+": not read"), fmt.Errorf("selinux: %w", err)
+	}
+	for _, w := range slices.Backward(strings.Fields(string(data))) {
+		if v, ok := strings.CutPrefix(w, "enforcing="); ok {
+			m = ModePermissive
+			if n, err := strconv.Atoi(v); err == nil && n != 0 {
+				m = ModeEnforcing
+			}
+			return m, append(ev, CmdlineFile+": "+w), nil
+		}
+	}
+	return m, ev, nil
+}
+
+// configMode is the mode ConfigFile's line l names, "" for any other line.
+func configMode(l string) Mode {
+	v, ok := strings.CutPrefix(l, "SELINUX=")
+	if !ok {
+		return ""
+	}
+	v = strings.ToLower(strings.TrimSpace(v))
+	for _, m := range []Mode{ModeEnforcing, ModePermissive, ModeDisabled} {
+		if strings.HasPrefix(v, string(m)) {
+			return m
+		}
+	}
+	return ""
+}
+
+// Enforcing reports whether SELinux enforces now: No where it is permissive
+// or disabled, and Unknown with the error where Now does not establish it.
+func Enforcing(ctx context.Context, sys host.System) (detect.Tri, error) {
+	switch m, _, err := Now(ctx, sys); {
+	case err != nil:
+		return detect.Unknown, err
+	case m == ModeEnforcing:
+		return detect.Yes, nil
+	}
+	return detect.No, nil
 }
 
 // Mislabeled returns matchpathcon -V's line for each of paths whose label
