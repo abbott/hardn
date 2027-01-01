@@ -174,7 +174,8 @@ func TestMainMenuAsGallery(t *testing.T) {
 
 // TestMainMenuOnEL: on Rocky Linux and AlmaLinux, p4status draws the items
 // hardn's main menu draws there: item 3 "Manage firewalld, port listening", item 4, Kernel, item 5,
-// Auto Updates, item 8, Configuration, and the hint "[0-10 or q]". The hosts are the debian13
+// Auto Updates, item 8, Configuration, and the hint "[0-10 or q]", and the
+// SELinux row in place of AppArmor's. The hosts are the debian13
 // fixture with Rocky Linux 10.2's os-release (pkg/host/detect's test
 // file) or AlmaLinux 9.6's in place of Debian's: the items turn on
 // detect's distribution alone, and a command the fixture does not answer
@@ -190,10 +191,12 @@ func TestMainMenuOnEL(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			f, sys := loadHost(t, "debian13")
 			f.AddFile("/etc/os-release", []byte(osRelease), 0o644, 0, 0)
+			f.AddFile("/sys/fs/selinux/enforce", []byte("0"), 0o644, 0, 0)
 			var o, e strings.Builder
 			run(context.Background(), nil, testEnv(sys, &o, &e))
 			menu := menuOf(o.String())
 			for _, want := range []string{
+				"\n  [ ] SELinux              Partial ~ permissive\n",
 				"\n   3) Firewall             Manage firewalld, port listening\n",
 				"\n   4) Kernel               Harden sysctl (network, kernel)\n   5) Auto Updates         Enable automatic updates\n   6) Run All ",
 				map[bool]string{true: "\n   8) Configuration        hardn.yml, dns, ntp, syslog\n", false: "\n   8) Configuration        hardn.yml, ntp, syslog\n"}[config.DNSSupport],

@@ -35,6 +35,58 @@ func TestEnforcing(t *testing.T) {
 	}
 }
 
+// TestNow: the mode, and a file not read or not known none.
+func TestNow(t *testing.T) {
+	for enforce, want := range map[string]selinux.Mode{"1": selinux.ModeEnforcing, "0\n": selinux.ModePermissive, "": selinux.ModeDisabled, "2": ""} {
+		if got, _, err := selinux.Now(context.Background(), host1(enforce)); got != want || (err != nil) != (want == "") {
+			t.Errorf("enforce %q: %q, %v; want %q", enforce, got, err, want)
+		}
+	}
+	if m, _, err := selinux.Now(context.Background(), denied{host1("1")}); m != "" || !errors.Is(err, fs.ErrPermission) {
+		t.Errorf("selinuxfs unreadable: %q, %v", m, err)
+	}
+}
+
+// TestAtBoot: the config file's mode as libselinux reads it, and the
+// kernel command line's enforcing= over it (read on Rocky Linux
+// 9 and 10, 2026-12-31), but not over disabled.
+func TestAtBoot(t *testing.T) {
+	const none = "no file"
+	for _, c := range []struct {
+		config, cmdline string
+		want            selinux.Mode
+	}{
+		{"# SELINUX=disabled\nSELINUX=enforcing\nSELINUXTYPE=targeted\n", "ro quiet", selinux.ModeEnforcing},
+		{"SELINUX=permissive\n", "ro", selinux.ModePermissive},
+		{"SELINUX=disabled", "ro", selinux.ModeDisabled},
+		{"SELINUX= Enforcing  \n", "ro", selinux.ModeEnforcing},
+		{"SELINUX=on\nSELINUX=permissive\nSELINUX=enforcing\n", "ro", selinux.ModePermissive},
+		{"SELINUX=permissive\n", "ro enforcing=1 quiet", selinux.ModeEnforcing},
+		{"SELINUX=enforcing\n", "ro enforcing=0", selinux.ModePermissive},
+		{"SELINUX=enforcing\n", "ro enforcing=1 enforcing=0", selinux.ModePermissive},
+		{"SELINUX=enforcing\n", "ro enforcing=yes", selinux.ModePermissive},
+		{"SELINUX=enforcing\n", "ro notenforcing=0", selinux.ModeEnforcing},
+		{"SELINUX=disabled\n", "ro enforcing=1", selinux.ModeDisabled},
+		{"SELINUX=disabled\n", none, selinux.ModeDisabled},
+		{"SELINUX=on\n", "ro", ""},
+		{" selinux=enforcing\n", "ro", ""},
+		{"", "ro", ""},
+		{none, "ro", ""},
+		{"SELINUX=enforcing\n", none, ""},
+	} {
+		f := hostfake.New(host.Options{})
+		for name, data := range map[string]string{"/etc/selinux/config": c.config, "/proc/cmdline": c.cmdline} {
+			if data != none {
+				f.AddFile(name, []byte(data), 0o644, 0, 0)
+			}
+		}
+		got, ev, err := selinux.AtBoot(context.Background(), f)
+		if got != c.want || (err != nil) != (c.want == "") || len(ev) == 0 {
+			t.Errorf("config %q, command line %q: %q, evidence %q, %v; want %q", c.config, c.cmdline, got, ev, err, c.want)
+		}
+	}
+}
+
 // TestCheck: matchpathcon -V's two forms (rocky10-test-110's), a path with
 // no default, and what Check makes of each; nothing asked where SELinux
 // doesn't enforce.

@@ -15,6 +15,12 @@
 // read, or a value it does not rank, is Unknown, "can't read", never a
 // pass. _internal/docs/engineering/engine/check-apparmor.md has every line and the order in
 // which they are decided.
+//
+// On the distributions of dnf's family, whose kernels have SELinux and no
+// AppArmor, the row is SELinux's (selinux.go; the maintainer, 2026-12-31):
+// its name, and whether SELinux enforces now and after a restart. It is
+// status only too: turning SELinux on takes a relabel and a reboot, and a
+// file labeled wrong can end SSH.
 package apparmor
 
 import (
@@ -40,9 +46,6 @@ const (
 	cmdline   = "/proc/cmdline"
 	unit      = "apparmor.service"
 	service   = "apparmor" // OpenRC's, from Alpine's apparmor package
-	// SELinuxEnforce is selinuxfs's mode: "1" enforcing, "0" permissive;
-	// absent when SELinux is disabled (Rocky Linux, AlmaLinux).
-	SELinuxEnforce = "/sys/fs/selinux/enforce"
 )
 
 // The profile modes the kernel names (aa_profile_mode_names). enforce and
@@ -54,7 +57,7 @@ var (
 	logging   = []string{"complain", "unconfined", "user"}
 )
 
-// ID is the control's ID, stable once released.
+// ID is the control's ID, stable once released: SELinux's row has it too.
 const ID = "apparmor.enforce"
 
 // The row's details, the wording agreed in P-43 (3); a Configured detail
@@ -67,8 +70,6 @@ const (
 	DetailNoProfiles      = "no profiles loaded" // NotConfigured
 	DetailOffInKernel     = "off in kernel"      // NotConfigured
 	DetailByHost          = "set by the host"    // NotApplicable
-	DetailAlpineDefault   = "Alpine default"     // NotApplicable
-	DetailSELinux         = "uses SELinux"       // NotApplicable: Rocky Linux, AlmaLinux, RHEL
 	DetailCantRead        = "can't read"         // Unknown
 )
 
@@ -115,6 +116,15 @@ func (Enforce) ID() string { return ID }
 // Title is Figma's row label.
 func (Enforce) Title() string { return "AppArmor" }
 
+// TitleOn is Title, or "SELinux" on a distribution that uses it
+// (engine.HostTitled).
+func (e Enforce) TitleOn(f detect.Facts) string {
+	if f.Platform.Distro.EL() {
+		return TitleSELinux
+	}
+	return e.Title()
+}
+
 // Applies is false only in a container, which detect establishes:
 // AppArmor there is the host kernel's (brief 2.5). A container check that
 // is not established applies, and Check reports it Unknown.
@@ -131,15 +141,17 @@ func (Enforce) Applies(f detect.Facts) (bool, string) {
 // profiles before their modes, nothing enforcing before the next boot. A
 // read that fails, or a value in a form neither the kernel nor systemctl
 // documents, is Unknown, "can't read", with the error; a documented value
-// hardn does not rank is Unknown with a finding and no error. Alpine
-// without AppArmor is NotApplicable here rather than through Applies,
-// which reads no file (check-apparmor.md §2.2).
+// hardn does not rank is Unknown with a finding and no error. On a
+// distribution that uses SELinux it reads SELinux alone (checkSELinux).
 func (Enforce) Check(ctx context.Context, sys host.System, f detect.Facts) (engine.Status, error) {
 	switch f.Container.Detected {
 	case detect.Yes: // Applies' line, for a caller that does not ask it first
 		return status(engine.NotApplicable, DetailByHost, nil), nil
 	case detect.Unknown: // /sys would show the host's kernel
 		return unread(nil, fmt.Errorf("apparmor: container: %w", errOr(f.Container.Err, detect.ErrNoSignal)))
+	}
+	if f.Platform.Distro.EL() {
+		return checkSELinux(ctx, sys)
 	}
 	on, ev, err := lsm(ctx, sys, f)
 	switch {
@@ -215,23 +227,6 @@ func Enforced(st engine.Status) (n int, ok bool) {
 	return n, true
 }
 
-// selinux reads whether SELinux enforces: SELinuxEnforce "1". "0"
-// (permissive) and no selinuxfs (disabled) are not; anything else is not
-// established. ev is the file as read.
-func selinux(ctx context.Context, sys host.System) (on bool, ev string, err error) {
-	data, err := sys.ReadFile(ctx, SELinuxEnforce)
-	switch v := strings.TrimSpace(string(data)); {
-	case errors.Is(err, fs.ErrNotExist):
-		return false, SELinuxEnforce + ": absent", nil
-	case err != nil:
-		return false, SELinuxEnforce + ": not read", fmt.Errorf("apparmor: %w", err)
-	case v == "1" || v == "0":
-		return v == "1", fmt.Sprintf("%s: %q", SELinuxEnforce, data), nil
-	default:
-		return false, fmt.Sprintf("%s: %q", SELinuxEnforce, data), fmt.Errorf("apparmor: %s: %q: %w", SELinuxEnforce, data, detect.ErrUnrecognised)
-	}
-}
-
 // lsm reads whether the AppArmor LSM is on: on Alpine through
 // alpine.CheckAppArmor, elsewhere from the same file by its rules
 // (readLSM). The evidence is the file as read, or that the module is
@@ -286,27 +281,13 @@ func readLSM(ctx context.Context, sys host.System) (detect.Tri, []string, error)
 	return detect.No, []string{mod + ": absent"}, nil
 }
 
-// off is the line of a kernel with the LSM off: Alpine's default on
-// Alpine, which hardn does not change there (brief §2); on Rocky Linux and
-// AlmaLinux, whose kernels have SELinux and no AppArmor, Not Applicable
-// while SELinux enforces (selinux), else off in kernel; and off in kernel
-// elsewhere, with the command line's AppArmor parameters as evidence.
-// Where whether the host is Alpine is not established, the two lines
-// differ, so it is Unknown.
+// off is the line of a kernel with the LSM off: off in kernel, with the
+// command line's AppArmor parameters as evidence, on Alpine too, where off
+// is the default and the host is as unconfined (the maintainer,
+// 2027-01-01). Where no os-release says what the host is, it may be one
+// that uses SELinux, so it is Unknown.
 func off(ctx context.Context, sys host.System, f detect.Facts, ev []string) (engine.Status, error) {
-	switch {
-	case f.Platform.Distro == detect.DistroAlpine:
-		return status(engine.NotApplicable, DetailAlpineDefault, ev), nil
-	case f.Platform.Distro.EL():
-		on, sev, err := selinux(ctx, sys)
-		ev = append(ev, sev)
-		switch {
-		case err != nil:
-			return unread(ev, err)
-		case on:
-			return status(engine.NotApplicable, DetailSELinux, ev), nil
-		}
-	case f.Platform.Distro == detect.DistroUnknown && (!f.OS.Known() || f.OS.ID == string(detect.DistroAlpine)):
+	if f.Platform.Distro == detect.DistroUnknown && !f.OS.Known() {
 		return unread(ev, fmt.Errorf("apparmor: distribution: %w", errOr(f.Platform.Err, detect.ErrNoSignal)))
 	}
 	return status(engine.NotConfigured, DetailOffInKernel, append(ev, bootParams(ctx, sys))), nil

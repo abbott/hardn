@@ -104,6 +104,9 @@ type row struct {
 	g *guard
 }
 
+// TitleOn is the control's name on the host (engine.HostTitled).
+func (r row) TitleOn(f detect.Facts) string { return engine.TitleOn(r.Control, f) }
+
 // Check is the control's, its calls recorded as the row's.
 func (r row) Check(ctx context.Context, sys host.System, f detect.Facts) (engine.Status, error) {
 	r.g.within(r.ID())

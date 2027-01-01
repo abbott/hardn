@@ -92,7 +92,7 @@ Admin added: carol
 | NTP servers | each server the time service uses, and where it is set: by hardn, from DHCP, built in, or another file. Whether the clock is in sync isn't compared |
 | Preloaded libraries | each library named in `/etc/ld.so.preload`. Every program loads these first, so a new one can change what any program does |
 
-Not compared: AppArmor, sysctl, packages, rules written straight into nftables, a cloud provider's firewall, sshd's `Match` blocks, firewalld's rich rules.
+Not compared: AppArmor, SELinux, sysctl, packages, rules written straight into nftables, a cloud provider's firewall, sshd's `Match` blocks, firewalld's rich rules.
 
 | Status | Meaning |
 |---|---|

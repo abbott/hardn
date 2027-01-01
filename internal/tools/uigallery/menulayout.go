@@ -231,6 +231,14 @@ var mlSSHCases = []struct {
 // Proxmox VE.
 var mlDefaultPort = mlReport(mlPort, engine.NotConfigured, ssh.DetailDefaultPort)
 
+// mlSELinux is the AppArmor row's report on a host that uses SELinux,
+// enforcing.
+func mlSELinux() engine.Report {
+	r := mlOK(mlAppArmor, apparmor.DetailEnforcing)
+	r.Title = apparmor.TitleSELinux
+	return r
+}
+
 // mlRocky and mlPVE are a Rocky Linux host's facts and a Proxmox VE
 // node's, and their reports, in the controls' words; the counts are the
 // mock's.
@@ -238,7 +246,7 @@ func mlRocky() (detect.Facts, []engine.Report) {
 	var f detect.Facts
 	f.Platform.Distro = detect.DistroRocky
 	return f, mlWith(mlConfigured(), mlOK(mlFirewall, "firewalld running"), mlOK(mlUpdates, updates.DetailDnfSecurity),
-		mlReport(mlAppArmor, engine.NotApplicable, "uses SELinux"))
+		mlSELinux())
 }
 
 func mlPVE() (detect.Facts, []engine.Report) {

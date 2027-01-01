@@ -220,7 +220,7 @@ func TestMenuLayoutLong(t *testing.T) {
 // the Configuration group's items.
 func TestMenuLayoutHosts(t *testing.T) {
 	for name, want := range map[string][]string{
-		"el":          {"   3) Firewall             Manage firewalld, port listening\n", "   5) Auto Updates         Enable automatic updates\n", "  [-] AppArmor             uses SELinux\n"},
+		"el":          {"   3) Firewall             Manage firewalld, port listening\n", "   5) Auto Updates         Enable automatic updates\n", "  [+] SELinux              + enforcing\n"},
 		"pve":         {"   3) Firewall             View pve-firewall\n", "   5) Auto Updates         Configure automatic updates\n", "  [+] Kernel               + 4 items applied\n"},
 		"config-menu": {"   1) hardn.yml ", "   2) DNS Settings         Configure nameservers\n", "   3) NTP Settings ", "   4) Syslog Settings ", "   5) Changed Files ", "[0-5 or q]"},
 	} {
