@@ -53,7 +53,7 @@
       "stateAfter": "installed and enabled",
       "commands": [
         "systemd-analyze verify --recursive-errors=no /run/hardn/20261019T120000Z-1a2b3c4d/hardn-boot.service",
-        "systemctl --no-reload enable hardn-boot.service"
+        "systemctl --root=/ enable hardn-boot.service"
       ],
       "backups": [],
       "status": "planned",

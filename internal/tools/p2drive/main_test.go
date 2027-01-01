@@ -223,7 +223,7 @@ func TestPort2020(t *testing.T) {
 			// enabled, then the timer.
 			bootUnit := revert.SystemdUnitDir + "/" + revert.BootUnitName + ".service"
 			boot := []int{v.index(runIs("systemd-analyze verify --recursive-errors=no " + path.Join(runRoot, j.ID, revert.BootUnitName+".service"))),
-				v.index(writeOf(bootUnit)), v.index(runIs("systemctl --no-reload enable " + revert.BootUnitName + ".service")), v.index(armed)}
+				v.index(writeOf(bootUnit)), v.index(runIs("systemctl --root=/ enable " + revert.BootUnitName + ".service")), v.index(armed)}
 			if !slices.IsSorted(boot) || slices.Contains(boot, -1) {
 				t.Errorf("order: boot unit checked, written, enabled, then armed at %v; want ascending", boot)
 			}
@@ -401,7 +401,7 @@ func TestBootUnitInstalled(t *testing.T) {
 		if e, _ := v.f.Entry(u.Path); string(e.Data) != string(u.Data) || len(v.checked) != 1 {
 			t.Errorf("%s = %q after %d checks", u.Path, e.Data, len(v.checked))
 		}
-		if v.index(runIs("systemctl --no-reload enable "+revert.BootUnitName+".service")) >= 0 {
+		if v.index(runIs("systemctl --root=/ enable "+revert.BootUnitName+".service")) >= 0 {
 			t.Error("enabled again")
 		}
 		j := v.journal(revert.PendingName)

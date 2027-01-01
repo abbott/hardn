@@ -55,14 +55,15 @@ type BootUnit struct {
 	Check   []string
 	Enable  []string
 	Disable []string
-	// Reload, run after the unit is removed, is systemd's daemon-reload:
-	// a unit file added to or removed from /etc/systemd/system leaves every
-	// unit's NeedDaemonReload set, and systemctl then warns on each unit it
-	// is asked about ("changed on disk"), ssh.service included, until a
-	// daemon-reload. nil on OpenRC. The install does not run it (Enable is
-	// --no-reload): before the change, it would rerun sshd-socket-generator
-	// over files the plan has not checked are in effect (revert-boot.md
-	// §2.16).
+	// Reload, run after the unit is removed, is systemd's daemon-reload: a
+	// unit enabled or disabled through the system manager, as Disable does,
+	// leaves every unit's NeedDaemonReload set (systemd 255 and later), and
+	// systemctl then warns on each unit it is asked about ("changed on
+	// disk"), ssh.service and the revert timer included, until a
+	// daemon-reload. nil on OpenRC. The install does not run it: before the
+	// change, it would rerun sshd-socket-generator over files the plan has
+	// not checked are in effect (revert-boot.md §2.16). It needs none:
+	// Enable's --root=/ makes the link without the manager (systemctl(1)).
 	Reload []string
 }
 
@@ -147,8 +148,8 @@ func unquoted(p string) bool {
 // PlanBootUnit returns, with no I/O, the boot unit that runs `<hardn>
 // rollback --boot` at boot on init system in: hardn-boot.service in
 // /etc/systemd/system, enabled for multi-user.target with `systemctl
-// --no-reload enable` (no daemon-reload now: systemd reads it at the next
-// boot), checked with systemd-analyze verify --recursive-errors=no (plain
+// --root=/ enable` (the link alone, no daemon-reload: systemd reads it at
+// the next boot), checked with systemd-analyze verify --recursive-errors=no (plain
 // verify on systemd 249 and before, in.SystemdVersion 1 to 249); or
 // /etc/init.d/hardn-boot in
 // the default runlevel (rc-update add), checked with sh -n. hardn is the
@@ -171,7 +172,7 @@ func PlanBootUnit(in detect.Init, hardn string) (BootUnit, error) {
 		}
 		return BootUnit{Init: detect.Systemd, Path: SystemdUnitDir + "/" + name, Data: fmt.Appendf(nil, systemdBootUnit, hardn), Mode: 0o644,
 			Link: SystemdWants + "/" + name, Check: check,
-			Enable:  []string{"systemctl", "--no-reload", "enable", name},
+			Enable:  []string{"systemctl", "--root=/", "enable", name},
 			Disable: []string{"systemctl", "--no-reload", "disable", name},
 			Reload:  []string{"systemctl", "daemon-reload"}}, nil
 	case detect.OpenRC:
