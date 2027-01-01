@@ -33,6 +33,7 @@ hardn's own files in the host's configuration directories:
 | File | What it holds |
 |---|---|
 | `/usr/local/bin/hardn` | the program. Put there by the install script, which also makes `/etc/hardn`: [install.md](install.md) |
+| `/usr/bin/hardn`, a link to `/usr/local/bin/hardn` | so that `sudo` finds the program where it doesn't look in `/usr/local/bin`, as on RHEL and its family. Made by the install script, unless a `/usr/bin/hardn` is there |
 | `/usr/bin/hardn`, `/usr/share/man/man1/hardn*.1.gz`, and `hardn`'s completion scripts in `/usr/share/bash-completion`, `/usr/share/zsh` and `/usr/share/fish` | the program, its man pages and its tab completions, put there by a [package](install.md#packages) in place of the install script |
 | `/etc/hardn/hardn.yml` | the configuration. Created at the first run, if you say yes; saved by the screens. Other places hardn reads it from: [configuration.md](configuration.md) |
 | `/etc/hardn/hardn.yml.example` | the example configuration. Written by a live run where it is missing |
