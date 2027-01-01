@@ -807,7 +807,7 @@ func (h *sshHost) systemctl(argv []string) (hostfake.Response, bool) {
 		return hostfake.Response{}, true
 	case len(argv) == 3 && argv[1] == "stop" && strings.HasPrefix(argv[2], revert.UnitPrefix):
 		return hostfake.Response{}, true
-	case cmd == "systemctl --no-reload enable "+revert.BootUnitName+".service":
+	case cmd == "systemctl --root=/ enable "+revert.BootUnitName+".service":
 		h.AddSymlink(revert.SystemdWants+"/"+revert.BootUnitName+".service", revert.SystemdUnitDir+"/"+revert.BootUnitName+".service")
 		return hostfake.Response{}, true
 	case cmd == "systemctl is-active pve-firewall.service": // Proxmox VE's, running as installed
