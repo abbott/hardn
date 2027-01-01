@@ -170,7 +170,7 @@ func (h *sshTestHost) answer(argv []string) (hostfake.Response, bool) {
 		return hostfake.Response{Stdout: "disabled\n", ExitCode: 1}, true
 	case cmd == "systemctl reload ssh.service":
 		return hostfake.Response{}, true
-	case cmd == "systemctl --no-reload enable "+revert.BootUnitName+".service":
+	case cmd == "systemctl --root=/ enable "+revert.BootUnitName+".service":
 		h.AddSymlink(revert.SystemdWants+"/"+revert.BootUnitName+".service", revert.SystemdUnitDir+"/"+revert.BootUnitName+".service")
 		return hostfake.Response{}, true
 	case len(argv) == 6 && argv[0] == "systemctl" && argv[1] == "list-timers":

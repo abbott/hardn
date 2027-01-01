@@ -12,3 +12,7 @@
 - **Listening ports show the service behind them.** System Details has a row for each service, with its ports and where they listen, and says when it isn't set to start at boot, or runs under no service. Firewall names every service on a port, where it named one program. Cockpit on Rocky, listed as "systemd" before, is now "cockpit.socket". See [Listening ports](../system-details.md#listening-ports).
 - **`hardn -r` exits 3 when it refused a change and did the rest**, or left one to its next run, and ends by naming them. It exited 0, so a script or cron read success. A run waiting for `hardn confirm` still exits 0. In the JSON, `result.outcome` is then `incomplete`; `schemaVersion` stays 1.
 - **With nobody logged in**, such as from cron, `hardn -r` says so for each SSH and firewall change it skips. It said it couldn't tell how you logged in.
+
+## Fixed
+
+- **`sudo hardn` works after the install script on RHEL, Rocky, Alma, CentOS Stream and Oracle.** `sudo` there doesn't look in `/usr/local/bin`, so `sudo hardn`, and the `sudo hardn confirm` hardn tells you to run, said "command not found". The script now links `/usr/bin/hardn`. On a host that has hardn already, run it again. See [Install script](../install.md#install-script).

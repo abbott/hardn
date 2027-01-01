@@ -203,7 +203,7 @@ func (l *live) run(argv []string) (string, bool) {
 		_ = l.Remove(ctx, detect.OpenRCRunlevels+"/default/ufw")
 		return "", true
 	// the revert timer and the boot unit a lockout-risk plan installs
-	case cmd == "systemctl --no-reload enable hardn-boot.service":
+	case cmd == "systemctl --root=/ enable hardn-boot.service":
 		l.AddSymlink("/etc/systemd/system/multi-user.target.wants/hardn-boot.service", "/etc/systemd/system/hardn-boot.service")
 		return "", true
 	case cmd == "rc-update add hardn-boot default":

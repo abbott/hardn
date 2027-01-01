@@ -64,7 +64,7 @@ func TestPlanBootUnit(t *testing.T) {
 	}{
 		{"systemd", "hardn-boot.service", systemd, BootUnit{Init: detect.Systemd, Path: "/etc/systemd/system/hardn-boot.service", Mode: 0o644,
 			Link: "/etc/systemd/system/multi-user.target.wants/hardn-boot.service", Check: []string{"systemd-analyze", "verify", "--recursive-errors=no"},
-			Enable: []string{"systemctl", "--no-reload", "enable", "hardn-boot.service"}, Disable: []string{"systemctl", "--no-reload", "disable", "hardn-boot.service"},
+			Enable: []string{"systemctl", "--root=/", "enable", "hardn-boot.service"}, Disable: []string{"systemctl", "--no-reload", "disable", "hardn-boot.service"},
 			Reload: []string{"systemctl", "daemon-reload"}},
 			[]string{"DefaultDependencies=no", "After=local-fs.target sysinit.target ufw.service", "Before=ssh.service ssh.socket sshd.service sshd.socket shutdown.target",
 				"Type=oneshot", "ExecStart=" + testHardn + " rollback --boot", "TimeoutStartSec=7min", "WantedBy=multi-user.target"},
@@ -174,7 +174,7 @@ func bootHost(t *testing.T) *hostfake.System {
 	f.AddDir(OpenRCDefault, 0o755, 0, 0)
 	f.Handler = func(argv []string, _ []byte) hostfake.Response {
 		switch strings.Join(argv, " ") {
-		case "systemctl --no-reload enable hardn-boot.service":
+		case "systemctl --root=/ enable hardn-boot.service":
 			f.AddSymlink(SystemdWants+"/hardn-boot.service", SystemdUnitDir+"/hardn-boot.service")
 		case "rc-update add hardn-boot default":
 			f.AddSymlink(OpenRCDefault+"/hardn-boot", OpenRCInitDir+"/hardn-boot")
@@ -213,6 +213,60 @@ func calls(f *hostfake.System, from int) []string {
 	return out
 }
 
+// The boot unit's enable must not go through the system manager, which would
+// then report every unit changed on disk until a daemon-reload, the revert
+// timer included: `systemctl stop` warned so in the middle of hardn confirm's
+// output (systemd 255 and later; measured on 257 and 259). Nor may the install
+// run that daemon-reload: it would rerun sshd-socket-generator before the
+// change. The fake is a manager that answers so.
+func TestBootUnitLeavesNoReloadWarning(t *testing.T) {
+	ctx := context.Background()
+	f := bootHost(t)
+	links := f.Handler
+	outdated, reloads := false, 0
+	var warned []string
+	f.Handler = func(argv []string, stdin []byte) hostfake.Response {
+		cmd := strings.Join(argv, " ")
+		switch {
+		case argv[0] != "systemctl":
+			return links(argv, stdin)
+		case cmd == "systemctl daemon-reload":
+			outdated = false
+			reloads++
+			return hostfake.Response{}
+		case contains(argv, "enable"):
+			outdated = outdated || !contains(argv, "--root=/")
+			return links(argv, stdin)
+		case cmd == "systemctl stop hardn-revert-"+testID+".timer":
+			if outdated {
+				warned = append(warned, cmd)
+				return hostfake.Response{Stderr: "Warning: The unit file, source configuration file or drop-ins of " + argv[2] + " changed on disk. Run 'systemctl daemon-reload' to reload units.\n"}
+			}
+			return hostfake.Response{}
+		}
+		return links(argv, stdin)
+	}
+	u, err := PlanBootUnit(systemd, testHardn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res, err := EnsureBootUnit(ctx, f, u, workDir, nil, Options{}); err != nil || !res.Enabled {
+		t.Fatalf("EnsureBootUnit = %+v, %v", res, err)
+	}
+	c := &clock{testNow}
+	armed(t, f, c)
+	markApplied(t, f, c)
+	if res, err := Confirm(ctx, f, newSession, testOptions(c, nil)); err != nil || res.CancelErr != nil {
+		t.Fatalf("Confirm = %+v, %v", res, err)
+	}
+	if !strings.Contains(runs(f), "run systemctl stop hardn-revert-"+testID+".timer") {
+		t.Errorf("timer not stopped:\n%s", runs(f))
+	}
+	if len(warned) > 0 || reloads > 0 {
+		t.Errorf("warned at %q, %d daemon-reloads; want neither. Commands:\n%s", warned, reloads, runs(f))
+	}
+}
+
 // EnsureBootUnit: checked, written, enabled; then idempotent; a stale file
 // backed up and replaced; a missing link alone enabled; refused, with
 // nothing installed, when the check refuses the copy or the enable makes
@@ -226,7 +280,7 @@ func TestEnsureBootUnit(t *testing.T) {
 	}{
 		{"systemd", systemd, []string{
 			"write-atomic " + workDir + "/hardn-boot.service", "run systemd-analyze verify --recursive-errors=no " + workDir + "/hardn-boot.service", "remove " + workDir + "/hardn-boot.service",
-			"write-atomic /etc/systemd/system/hardn-boot.service", "run systemctl --no-reload enable hardn-boot.service"}},
+			"write-atomic /etc/systemd/system/hardn-boot.service", "run systemctl --root=/ enable hardn-boot.service"}},
 		{"OpenRC", openrc, []string{
 			"write-atomic " + workDir + "/hardn-boot", "run sh -n " + workDir + "/hardn-boot", "remove " + workDir + "/hardn-boot",
 			"write-atomic /etc/init.d/hardn-boot", "run rc-update add hardn-boot default"}},
@@ -289,7 +343,7 @@ func TestEnsureBootUnit(t *testing.T) {
 		if err != nil || res.Wrote || !res.Enabled {
 			t.Fatalf("EnsureBootUnit = %+v, %v", res, err)
 		}
-		if got := calls(f, 0); !reflect.DeepEqual(got, []string{"run systemctl --no-reload enable hardn-boot.service"}) {
+		if got := calls(f, 0); !reflect.DeepEqual(got, []string{"run systemctl --root=/ enable hardn-boot.service"}) {
 			t.Errorf("calls %q", got)
 		}
 	})
@@ -327,10 +381,10 @@ func TestEnsureBootUnit(t *testing.T) {
 				"systemd-analyze", "verify", "--recursive-errors=no", workDir+"/hardn-boot.service")
 		}, nil, "", ErrBootUnit},
 		{"the enable makes no link", func(f *hostfake.System) {
-			f.Respond(hostfake.Response{}, "systemctl", "--no-reload", "enable", "hardn-boot.service")
+			f.Respond(hostfake.Response{}, "systemctl", "--root=/", "enable", "hardn-boot.service")
 		}, nil, "", ErrBootUnit},
 		{"the enable fails", func(f *hostfake.System) {
-			f.Respond(hostfake.Response{Stderr: "Failed to enable unit\n", ExitCode: 1}, "systemctl", "--no-reload", "enable", "hardn-boot.service")
+			f.Respond(hostfake.Response{Stderr: "Failed to enable unit\n", ExitCode: 1}, "systemctl", "--root=/", "enable", "hardn-boot.service")
 		}, nil, "", errExit},
 		{"the journal cannot be read", func(f *hostfake.System) {
 			f.AddDir(DefaultDir, 0o700, 0, 0)
@@ -338,7 +392,7 @@ func TestEnsureBootUnit(t *testing.T) {
 		}, nil, "", ErrJournal},
 		{"a file, not a link, where the link goes", func(f *hostfake.System) {
 			f.AddFile(u.Link, []byte("not a link\n"), 0o644, 0, 0)
-			f.Respond(hostfake.Response{Stderr: "Failed to enable unit: File exists\n"}, "systemctl", "--no-reload", "enable", "hardn-boot.service")
+			f.Respond(hostfake.Response{Stderr: "Failed to enable unit: File exists\n"}, "systemctl", "--root=/", "enable", "hardn-boot.service")
 		}, nil, "", ErrBootUnit},
 		{"the unit cannot be read", func(*hostfake.System) {}, failOn("read-nofollow", u.Path), "", fs.ErrPermission},
 		{"the link cannot be read", func(*hostfake.System) {}, failOn("lstat", u.Link), "", fs.ErrPermission},

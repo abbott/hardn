@@ -89,7 +89,7 @@ $
       ␛[38;2;112;212;127m+installed and enabled␛[m$
       ␛[38;2;129;134;156m$ systemd-analyze verify --recursive-errors=no␛[m$
       ␛[38;2;129;134;156m↪ /run/hardn/20261020T120000Z-xxxxxxxx/hardn-boot.service␛[m$
-      ␛[38;2;129;134;156m$ systemctl --no-reload enable hardn-boot.service␛[m$
+      ␛[38;2;129;134;156m$ systemctl --root=/ enable hardn-boot.service␛[m$
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mCreate user carol␛[m$
       ␛[38;2;129;134;156m/etc/passwd␛[m$
@@ -190,7 +190,7 @@ $
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mApplied: Install hardn's boot unit␛[m$
       ␛[38;2;129;134;156m/etc/systemd/system/hardn-boot.service␛[m$
-      ␛[38;2;129;134;156m$ systemctl --no-reload enable hardn-boot.service␛[m$
+      ␛[38;2;129;134;156m$ systemctl --root=/ enable hardn-boot.service␛[m$
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mArmed the revert timer␛[m$
       ␛[38;2;129;134;156m$ systemd-run␛[m$
@@ -305,7 +305,7 @@ $
       +installed and enabled$
       $ systemd-analyze verify --recursive-errors=no$
       | /run/hardn/20261020T120000Z-xxxxxxxx/hardn-boot.service$
-      $ systemctl --no-reload enable hardn-boot.service$
+      $ systemctl --root=/ enable hardn-boot.service$
 $
    -  Create user carol$
       /etc/passwd$
@@ -406,7 +406,7 @@ $
 $
    -  Applied: Install hardn's boot unit$
       /etc/systemd/system/hardn-boot.service$
-      $ systemctl --no-reload enable hardn-boot.service$
+      $ systemctl --root=/ enable hardn-boot.service$
 $
    -  Armed the revert timer$
       $ systemd-run$
@@ -539,7 +539,7 @@ $
       ␛[38;2;129;134;156m$ systemd-analyze verify --recursive-errors=no␛[m$
       ␛[38;2;129;134;156m↪ /run/hardn/20261020T120000Z-xxxxxxxx/hardn-boot.serv␛[m$
       ␛[38;2;129;134;156m↪ice␛[m$
-      ␛[38;2;129;134;156m$ systemctl --no-reload enable hardn-boot.service␛[m$
+      ␛[38;2;129;134;156m$ systemctl --root=/ enable hardn-boot.service␛[m$
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mCreate user carol␛[m$
       ␛[38;2;129;134;156m/etc/passwd␛[m$
@@ -658,7 +658,7 @@ $
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mApplied: Install hardn's boot unit␛[m$
       ␛[38;2;129;134;156m/etc/systemd/system/hardn-boot.service␛[m$
-      ␛[38;2;129;134;156m$ systemctl --no-reload enable hardn-boot.service␛[m$
+      ␛[38;2;129;134;156m$ systemctl --root=/ enable hardn-boot.service␛[m$
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mArmed the revert timer␛[m$
       ␛[38;2;129;134;156m$ systemd-run␛[m$
@@ -774,7 +774,7 @@ $
       ␛[38;2;112;212;127m+installed and enabled␛[m$
       ␛[38;2;129;134;156m$ systemd-analyze verify --recursive-errors=no␛[m$
       ␛[38;2;129;134;156m| /run/hardn/20261020T120000Z-xxxxxxxx/hardn-boot.service␛[m$
-      ␛[38;2;129;134;156m$ systemctl --no-reload enable hardn-boot.service␛[m$
+      ␛[38;2;129;134;156m$ systemctl --root=/ enable hardn-boot.service␛[m$
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mCreate user carol␛[m$
       ␛[38;2;129;134;156m/etc/passwd␛[m$
@@ -875,7 +875,7 @@ $
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mApplied: Install hardn's boot unit␛[m$
       ␛[38;2;129;134;156m/etc/systemd/system/hardn-boot.service␛[m$
-      ␛[38;2;129;134;156m$ systemctl --no-reload enable hardn-boot.service␛[m$
+      ␛[38;2;129;134;156m$ systemctl --root=/ enable hardn-boot.service␛[m$
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mArmed the revert timer␛[m$
       ␛[38;2;129;134;156m$ systemd-run␛[m$
@@ -990,7 +990,7 @@ $
       ␛[38;2;112;212;127m+installed and enabled␛[m$
       ␛[38;2;129;134;156m$ systemd-analyze verify --recursive-errors=no␛[m$
       ␛[38;2;129;134;156m↪ /run/hardn/20261020T120000Z-xxxxxxxx/hardn-boot.service␛[m$
-      ␛[38;2;129;134;156m$ systemctl --no-reload enable hardn-boot.service␛[m$
+      ␛[38;2;129;134;156m$ systemctl --root=/ enable hardn-boot.service␛[m$
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mCreate user carol␛[m$
       ␛[38;2;129;134;156m/etc/passwd␛[m$
@@ -1091,7 +1091,7 @@ $
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mApplied: Install hardn's boot unit␛[m$
       ␛[38;2;129;134;156m/etc/systemd/system/hardn-boot.service␛[m$
-      ␛[38;2;129;134;156m$ systemctl --no-reload enable hardn-boot.service␛[m$
+      ␛[38;2;129;134;156m$ systemctl --root=/ enable hardn-boot.service␛[m$
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mArmed the revert timer␛[m$
       ␛[38;2;129;134;156m$ systemd-run␛[m$
@@ -1206,7 +1206,7 @@ $
       ␛[38;2;112;212;127m+installed and enabled␛[m$
       ␛[38;2;129;134;156m$ systemd-analyze verify --recursive-errors=no␛[m$
       ␛[38;2;129;134;156m| /run/hardn/20261020T120000Z-xxxxxxxx/hardn-boot.service␛[m$
-      ␛[38;2;129;134;156m$ systemctl --no-reload enable hardn-boot.service␛[m$
+      ␛[38;2;129;134;156m$ systemctl --root=/ enable hardn-boot.service␛[m$
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mCreate user carol␛[m$
       ␛[38;2;129;134;156m/etc/passwd␛[m$
@@ -1307,7 +1307,7 @@ $
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mApplied: Install hardn's boot unit␛[m$
       ␛[38;2;129;134;156m/etc/systemd/system/hardn-boot.service␛[m$
-      ␛[38;2;129;134;156m$ systemctl --no-reload enable hardn-boot.service␛[m$
+      ␛[38;2;129;134;156m$ systemctl --root=/ enable hardn-boot.service␛[m$
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mArmed the revert timer␛[m$
       ␛[38;2;129;134;156m$ systemd-run␛[m$
