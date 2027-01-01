@@ -76,11 +76,14 @@ func (b Band) String() string {
 // The bands' lower bounds, in points of 100 (risk.md §5.4): below HighFrom
 // is Critical; from HighFrom High; from ModerateFrom Moderate; from LowFrom
 // Low; from MinimalFrom Minimal, when no factor is left to explain.
+// MinimalFrom is 94 so that one 5-point gap, such as port 22, is Minimal
+// where a row doesn't apply too: it leaves 95 where every row does, and
+// 94.1 in a container or on Proxmox VE (the maintainer, 2027-01-01).
 const (
 	HighFrom     = 25
 	ModerateFrom = 50
 	LowFrom      = 75
-	MinimalFrom  = 95
+	MinimalFrom  = 94
 )
 
 // The cross-checks' costs, in points of 100 (risk.md §5.3).

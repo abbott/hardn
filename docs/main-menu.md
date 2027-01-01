@@ -103,4 +103,4 @@ The line above the rows, such as `Moderate ≈ medium security`, is a score of 1
 | 25 | High ≈ weak security |
 | 50 | Moderate ≈ medium security |
 | 75 | Low ≈ strong security |
-| 95, with none of those lines | Minimal ≈ hardened security |
+| 94, with none of those lines | Minimal ≈ hardened security |

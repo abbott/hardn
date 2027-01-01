@@ -175,7 +175,7 @@ func TestAssess(t *testing.T) {
 		{"75 is Low", with(rep(idPort, engine.NotConfigured, "default (22)"), rep(idUpdate, engine.NotConfigured, updates.DetailUpgradesOff),
 			rep(idKernel, engine.NotConfigured, "6 to set")), quiet, want{band: risk.Low, score: 75}},
 		{"95 is Minimal: the port weighs least", with(rep(idPort, engine.NotConfigured, "default (22)")), quiet, want{band: risk.Minimal, score: 95}},
-		{"below 95 is Low", with(rep(idLogin, engine.Partial, "root key-only")), quiet, want{band: risk.Low, score: 92.5}},
+		{"below 94 is Low", with(rep(idLogin, engine.Partial, "root key-only")), quiet, want{band: risk.Low, score: 92.5}},
 
 		// Kernel weighs 5, taken from Auto Updates (the maintainer,
 		// 2026-11-14): a host hardened with v0.10.0 scores 95 until Kernel
@@ -227,10 +227,21 @@ func TestAssess(t *testing.T) {
 		// NotApplicable is left out of the share and the whole.
 		{"AppArmor in a container", with(rep(idAA, engine.NotApplicable, apparmor.DetailByHost)), inContainer(detect.No),
 			want{band: risk.Minimal, score: 100}},
+		// One 5-point gap is Minimal there too, 94.1, as it is at 95 where
+		// every row applies (MinimalFrom; the maintainer, 2027-01-01).
+		{"a container, port 22", with(rep(idAA, engine.NotApplicable, apparmor.DetailByHost), rep(idKernel, engine.NotApplicable, kernelsettings.DetailContainer),
+			rep(idPort, engine.NotConfigured, "default (22)")), inContainer(detect.No), want{band: risk.Minimal, score: 100 * 80.0 / 85}},
+		{"a container, port 22, Auto Updates half: Low", with(rep(idAA, engine.NotApplicable, apparmor.DetailByHost), rep(idKernel, engine.NotApplicable, kernelsettings.DetailContainer),
+			rep(idPort, engine.NotConfigured, "default (22)"), rep(idUpdate, engine.Partial, updates.DetailOffAfterRestart)), inContainer(detect.No),
+			want{band: risk.Low, score: 100 * 72.5 / 85}},
+		{"Proxmox VE, Kernel never applied", with(rep(idUpdate, engine.NotApplicable, updates.DetailByHand), rep(idKernel, engine.NotConfigured, "4 to set")),
+			quiet, want{band: risk.Minimal, score: 100 * 80.0 / 85}},
 		// No SSH server (ssh.DetailNoServer): the three SSH rows, 40 points,
 		// leave the share and the whole, with no line under them.
 		{"no SSH server", with(rep(idLogin, engine.NotApplicable, ssh.DetailNoServer), rep(idAuth, engine.NotApplicable, ssh.DetailNoServer),
 			rep(idPort, engine.NotApplicable, ssh.DetailNoServer)), quiet, want{band: risk.Minimal, score: 100}},
+		{"no SSH server, Kernel never applied: 5 of 60 is Low", with(rep(idLogin, engine.NotApplicable, ssh.DetailNoServer), rep(idAuth, engine.NotApplicable, ssh.DetailNoServer),
+			rep(idPort, engine.NotApplicable, ssh.DetailNoServer), rep(idKernel, engine.NotConfigured, "6 to set")), quiet, want{band: risk.Low, score: 100 * 55.0 / 60}},
 		{"an LXC with no SSH server, nothing configured", []engine.Report{rep(idUser, engine.NotConfigured, "root only"),
 			rep(idFW, engine.NotConfigured, "ufw not installed"), rep(idLogin, engine.NotApplicable, ssh.DetailNoServer),
 			rep(idAuth, engine.NotApplicable, ssh.DetailNoServer), rep(idPort, engine.NotApplicable, ssh.DetailNoServer),
