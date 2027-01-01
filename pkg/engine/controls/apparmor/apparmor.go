@@ -70,7 +70,6 @@ const (
 	DetailNoProfiles      = "no profiles loaded" // NotConfigured
 	DetailOffInKernel     = "off in kernel"      // NotConfigured
 	DetailByHost          = "set by the host"    // NotApplicable
-	DetailAlpineDefault   = "Alpine default"     // NotApplicable
 	DetailCantRead        = "can't read"         // Unknown
 )
 
@@ -142,10 +141,8 @@ func (Enforce) Applies(f detect.Facts) (bool, string) {
 // profiles before their modes, nothing enforcing before the next boot. A
 // read that fails, or a value in a form neither the kernel nor systemctl
 // documents, is Unknown, "can't read", with the error; a documented value
-// hardn does not rank is Unknown with a finding and no error. Alpine
-// without AppArmor is NotApplicable here rather than through Applies,
-// which reads no file (check-apparmor.md §2.2). On a distribution that uses
-// SELinux it reads SELinux alone (checkSELinux).
+// hardn does not rank is Unknown with a finding and no error. On a
+// distribution that uses SELinux it reads SELinux alone (checkSELinux).
 func (Enforce) Check(ctx context.Context, sys host.System, f detect.Facts) (engine.Status, error) {
 	switch f.Container.Detected {
 	case detect.Yes: // Applies' line, for a caller that does not ask it first
@@ -284,16 +281,13 @@ func readLSM(ctx context.Context, sys host.System) (detect.Tri, []string, error)
 	return detect.No, []string{mod + ": absent"}, nil
 }
 
-// off is the line of a kernel with the LSM off: Alpine's default on
-// Alpine, which hardn does not change there (brief §2), and off in kernel
-// elsewhere, with the command line's AppArmor parameters as evidence.
-// Where whether the host is Alpine is not established, the two lines
-// differ, so it is Unknown.
+// off is the line of a kernel with the LSM off: off in kernel, with the
+// command line's AppArmor parameters as evidence, on Alpine too, where off
+// is the default and the host is as unconfined (the maintainer,
+// 2027-01-01). Where no os-release says what the host is, it may be one
+// that uses SELinux, so it is Unknown.
 func off(ctx context.Context, sys host.System, f detect.Facts, ev []string) (engine.Status, error) {
-	switch {
-	case f.Platform.Distro == detect.DistroAlpine:
-		return status(engine.NotApplicable, DetailAlpineDefault, ev), nil
-	case f.Platform.Distro == detect.DistroUnknown && (!f.OS.Known() || f.OS.ID == string(detect.DistroAlpine)):
+	if f.Platform.Distro == detect.DistroUnknown && !f.OS.Known() {
 		return unread(ev, fmt.Errorf("apparmor: distribution: %w", errOr(f.Platform.Err, detect.ErrNoSignal)))
 	}
 	return status(engine.NotConfigured, DetailOffInKernel, append(ev, bootParams(ctx, sys))), nil

@@ -306,7 +306,6 @@ const (
 	noProfiles = "no profiles loaded"
 	offKernel  = "off in kernel"
 	byHost     = "set by the host"
-	alpineDef  = "Alpine default"
 	cantRead   = "can't read"
 )
 
@@ -362,9 +361,9 @@ func TestLines(t *testing.T) {
 			f.Platform = detect.Platform{Err: fmt.Errorf("detect: platform: Debian or Proxmox VE: %w", detect.ErrNoSignal)}
 		}}, state: engine.NotConfigured, detail: offKernel},
 
-		// Not Applicable, Alpine default.
-		{name: "alpine324 stock", site: site{plat: alpine324(), enabled: "N\n"}, state: engine.NotApplicable, detail: alpineDef},
-		{name: "alpine324, a kernel built without it", site: site{plat: alpine324(), enabled: noParam}, state: engine.NotApplicable, detail: alpineDef},
+		// Alpine's default, off, is no different (the maintainer, 2027-01-01).
+		{name: "alpine324 stock", site: site{plat: alpine324(), enabled: "N\n"}, state: engine.NotConfigured, detail: offKernel},
+		{name: "alpine324, a kernel built without it", site: site{plat: alpine324(), enabled: noParam}, state: engine.NotConfigured, detail: offKernel},
 
 		{name: "debian13 never reads SELinux", site: site{plat: debian13(), enabled: noParam, selinux: "1"}, state: engine.NotConfigured, detail: offKernel},
 
@@ -437,7 +436,7 @@ func TestStock(t *testing.T) {
 		{"debian13", site{plat: debian13()}, engine.Configured, "7 profiles enforced"},
 		{"ubuntu2604", site{plat: ubuntu2604()}, engine.Configured, "15 profiles enforced"},
 		{"pve9", site{plat: pve9()}, engine.Configured, "17 profiles enforced"},
-		{"alpine324", site{plat: alpine324(), enabled: "N\n"}, engine.NotApplicable, alpineDef},
+		{"alpine324", site{plat: alpine324(), enabled: "N\n"}, engine.NotConfigured, offKernel},
 		{"alpine324 with AppArmor", site{plat: alpine324()}, engine.Configured, "2 profiles enforced"},
 		{"debian13 in a container", site{plat: debian13(), facts: inContainer}, engine.NotApplicable, byHost},
 		{"alpine324 in a container", site{plat: alpine324(), enabled: "N\n", facts: inContainer}, engine.NotApplicable, byHost},
@@ -503,8 +502,10 @@ func TestEvidence(t *testing.T) {
 			enabledParam + `: "N\n"`, "/proc/cmdline: no apparmor=, lsm= or security="}},
 		{row{site: site{plat: debian13(), enabled: noParam, deny: []string{"/proc/cmdline"}}, state: engine.NotConfigured, detail: offKernel}, []string{
 			"/sys/module/apparmor: absent", "/proc/cmdline: not read"}},
-		{row{site: site{plat: alpine324(), enabled: "N\n"}, state: engine.NotApplicable, detail: alpineDef}, []string{enabledParam + `: "N\n"`}},
-		{row{site: site{plat: alpine324(), enabled: noParam}, state: engine.NotApplicable, detail: alpineDef}, []string{"/sys/module/apparmor: absent"}},
+		{row{site: site{plat: alpine324(), enabled: "N\n"}, state: engine.NotConfigured, detail: offKernel}, []string{
+			enabledParam + `: "N\n"`, "/proc/cmdline: no apparmor=, lsm= or security="}},
+		{row{site: site{plat: alpine324(), enabled: noParam}, state: engine.NotConfigured, detail: offKernel}, []string{
+			"/sys/module/apparmor: absent", "/proc/cmdline: no apparmor=, lsm= or security="}},
 		{row{site: site{plat: debian13(), unit: "enabled-runtime"}, state: engine.Unknown, detail: cantRead, finding: "APPARMOR_BOOT_UNKNOWN"}, []string{
 			enabledParam + `: "Y\n"`, profilesFile + ": 7 enforce", modeParam + `: "enforce"`, isEnabled + ": enabled-runtime"}},
 	} {
@@ -567,8 +568,7 @@ func TestDetails(t *testing.T) {
 	for got, want := range map[string]string{
 		apparmor.DetailLoggingOnly: logging, apparmor.DetailOffAfterRestart: offRestart,
 		apparmor.DetailNoProfiles: noProfiles, apparmor.DetailOffInKernel: offKernel,
-		apparmor.DetailByHost: byHost, apparmor.DetailAlpineDefault: alpineDef,
-		apparmor.DetailCantRead: cantRead, apparmor.ID: "apparmor.enforce",
+		apparmor.DetailByHost: byHost, apparmor.DetailCantRead: cantRead, apparmor.ID: "apparmor.enforce",
 	} {
 		if got != want {
 			t.Errorf("%q, want %q", got, want)

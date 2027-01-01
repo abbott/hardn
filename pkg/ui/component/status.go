@@ -107,7 +107,7 @@ func (s StatusState) style(t theme.StatusStyles) lipgloss.Style {
 //	0 2   6                    27
 //	  [+] SSH Port             + non-default (2020)
 //	  [ ] Firewall             Review ~ no ufw
-//	  [-] AppArmor             Alpine default
+//	  [-] AppArmor             set by the host
 //
 // The state's glyph is centred in the marker column (DEV-020), the label
 // starts at theme.LabelCol, and the state's word (rowWord: "Review" for

@@ -83,6 +83,7 @@ Where unattended-upgrades restarts the host after an update that needs it, Auto 
 
 - On Alpine, `ufw` and `sudo` come from the community repository. On Alpine 3.24, 3.23 and 3.22, the vendor supports only the main repository.
 - Stock Alpine has no `ss`, so listening ports show "ss not installed" until `iproute2` is installed. Firewall offers to install it.
+- AppArmor is off until you turn it on, and the main menu says so: [AppArmor on Alpine](main-menu.md#apparmor-on-alpine).
 - On Alpine, Auto Updates restarts no service. An upgraded service keeps running its old version until it restarts, unless its package restarts it.
 
 ## Rocky, Alma, RHEL, CentOS Stream and Oracle

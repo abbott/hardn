@@ -121,10 +121,10 @@ var wantStatuses = map[string]wantStatus{
 		bar: debianBar, uptime: threeDays, errs: map[string]string{"apparmor.enforce": "FILE_NOT_FOUND"}},
 	"container": {rows: containerRows, level: "High ≈ weak security", score: "44.1", bar: debianBar, uptime: "1 hour"},
 	"alpine-unpatched": {rows: [8]string{"configured: non-root, doas", "configured: root locked", "configured: key-only auth", port22,
-		"not-configured: ufw not installed", kernelAlpine, "not-configured: no apk-cron", "not-applicable: Alpine default"},
-		level: "Moderate ≈ medium security", score: "50.0", alert: true, bar: "Alpine 3.24.2", uptime: threeDays,
+		"not-configured: ufw not installed", kernelAlpine, "not-configured: no apk-cron", "not-configured: off in kernel"},
+		level: "High ≈ weak security", score: "45.0", alert: true, bar: "Alpine 3.24.2", uptime: threeDays,
 		finds: map[string]string{"ssh.auth": "SSH_SSHD_UNFIXED_LATENT"}},
-	"alpine-exposed": {rows: wantStatusAlpine324.rows, level: "Critical ≈ password bypass", score: "27.8", alert: true, bar: "Alpine 3.24.2", uptime: threeDays,
+	"alpine-exposed": {rows: wantStatusAlpine324.rows, level: "Critical ≈ password bypass", score: "25.0", alert: true, bar: "Alpine 3.24.2", uptime: threeDays,
 		finds: map[string]string{"ssh.auth": "SSH_PASSWORD_BYPASS"}},
 }
 
@@ -134,7 +134,7 @@ const kernelAlpine = "not-configured: 6 to set"
 
 // wantStatusAlpine324 is the alpine324 host's main menu.
 var wantStatusAlpine324 = wantStatus{rows: [8]string{"configured: non-root, doas", "configured: root locked", passwordOn, port22, "not-configured: ufw not installed",
-	kernelAlpine, "not-configured: no apk-cron", "not-applicable: Alpine default"}, level: "High ≈ weak security", score: "27.8", bar: "Alpine 3.24.2", uptime: threeDays}
+	kernelAlpine, "not-configured: no apk-cron", "not-configured: off in kernel"}, level: "High ≈ weak security", score: "25.0", bar: "Alpine 3.24.2", uptime: threeDays}
 
 // statusReads reports whether argv only reads the host: the scenarios'
 // reads, and the status checks' and the header probe's: apt-config's

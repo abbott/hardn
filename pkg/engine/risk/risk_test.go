@@ -212,6 +212,7 @@ func TestAssess(t *testing.T) {
 		{"firewall allow incoming: none", with(rep(idFW, engine.Partial, firewall.DetailAllowPolicy)), quiet, want{band: risk.Low, score: 80}},
 		{"firewall all ports: none", with(rep(idFW, engine.Partial, firewall.DetailAllPorts)), quiet, want{band: risk.Low, score: 80}},
 		{"pve-firewall accept incoming: none", with(rep(idFW, engine.Partial, firewall.DetailAcceptPolicy)), quiet, want{band: risk.Low, score: 80}},
+		{"AppArmor off in kernel, Alpine's default too: none", with(rep(idAA, engine.NotConfigured, apparmor.DetailOffInKernel)), quiet, want{band: risk.Low, score: 90}},
 		{"AppArmor logging only: none", with(rep(idAA, engine.Partial, apparmor.DetailLoggingOnly)), quiet, want{band: risk.Low, score: 90}},
 		{"AppArmor off after restart: half", with(rep(idAA, engine.Partial, apparmor.DetailOffAfterRestart)), quiet, want{band: risk.Minimal, score: 95}},
 		{"SELinux enforcing: all", with(rep(idAA, engine.Configured, apparmor.DetailEnforcing)), quiet, want{band: risk.Minimal, score: 100}},
@@ -226,8 +227,6 @@ func TestAssess(t *testing.T) {
 		// NotApplicable is left out of the share and the whole.
 		{"AppArmor in a container", with(rep(idAA, engine.NotApplicable, apparmor.DetailByHost)), inContainer(detect.No),
 			want{band: risk.Minimal, score: 100}},
-		{"Alpine without AppArmor, port 22", with(rep(idAA, engine.NotApplicable, apparmor.DetailAlpineDefault), rep(idPort, engine.NotConfigured, "default (22)")),
-			quiet, want{band: risk.Low, score: 100 * 85.0 / 90}},
 		// No SSH server (ssh.DetailNoServer): the three SSH rows, 40 points,
 		// leave the share and the whole, with no line under them.
 		{"no SSH server", with(rep(idLogin, engine.NotApplicable, ssh.DetailNoServer), rep(idAuth, engine.NotApplicable, ssh.DetailNoServer),

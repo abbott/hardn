@@ -39,10 +39,26 @@ From 90 days before a release's vendor support ends, the main menu says so, and 
 
 - **`+` means Configured.**
 - **Review** means not configured: the row needs work. Partial and Unknown keep their words. After the word, `~` and what hardn found: `Review ~ no ufw`.
-- **A row that doesn't apply shows why alone**: `Alpine default`, `in a container`.
+- **A row that doesn't apply shows why alone**: `in a container`, `no SSH server`.
 - The same on every screen's own row. `hardn check`, the JSON and the Markdown report keep the words "Configured", "Not Configured" and "Not Applicable".
 - **A line starting with `~`** under a row says what else lowers the risk level, or what hardn could not read.
 - **NTP and Syslog have a row only with a problem**, under the others: the host's value, and the problem under it. For example a clock not in sync, or a syslog server that is unreachable. No time service, and no log forwarding, are a problem only where `hardn.yml` names servers for it. These rows never change the risk level.
+
+### AppArmor on Alpine
+
+Alpine comes with AppArmor turned off. The row then says `Review ~ off in kernel` and earns no points, as on any other host without it.
+
+hardn doesn't turn it on: it needs a restart, and a profile can stop a program from working. To do it yourself, with console access to the host:
+
+1. Install it: `doas apk add apparmor apparmor-profiles`
+2. Load its profiles at boot: `doas rc-update add apparmor boot`
+3. Add `apparmor=1 security=apparmor` to the kernel's command line, in the file your host has:
+   - `/etc/update-extlinux.conf`: inside the quotes of `default_kernel_opts`. Then run `doas update-extlinux`.
+   - `/boot/limine/limine.conf`: at the end of the `cmdline:` or `kernel_cmdline:` line.
+   - `/etc/default/grub`: inside the quotes of `GRUB_CMDLINE_LINUX_DEFAULT`. Then run `doas grub-mkconfig -o /boot/grub/grub.cfg`.
+4. Restart. The row now says how many profiles are enforced, such as `+ 78 profiles enforced`.
+
+If a program stops working, `doas dmesg | grep DENIED` shows what AppArmor refused.
 
 ### SELinux
 
