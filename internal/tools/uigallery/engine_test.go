@@ -519,7 +519,7 @@ func TestScenarioHosts(t *testing.T) {
 	}
 	hosts := map[string]func() *fakeHost{"debian12": func() *fakeHost { return simulate(debian12Platform) }, "alpine323": func() *fakeHost { return simulate(alpine323Platform) }}
 	want["debian12"] = "debian 12 supported; systemd; ssh.service, generator no; sudo yes, sudo; doas no; proxmox no; container no"
-	want["alpine323"] = "alpine 3.23 supported; openrc; openrc sshd, generator unknown; sudo no, unknown; doas yes; proxmox no; container no"
+	want["alpine323"] = "alpine 3.23 best effort; openrc; openrc sshd, generator unknown; sudo no, unknown; doas yes; proxmox no; container no"
 	for _, sc := range scenarios() {
 		hosts[sc.name] = sc.host
 	}

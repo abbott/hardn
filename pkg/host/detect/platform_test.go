@@ -30,10 +30,11 @@ func TestClassify(t *testing.T) {
 		{"Debian 12", read("debian-12"), notPVE, detect.DistroDebian, "12", detect.Supported, nil},
 		{"Ubuntu 26.04", read("ubuntu-26.04"), notPVE, detect.DistroUbuntu, "26.04", detect.Supported, nil},
 		{"Ubuntu 24.04", read("ubuntu-24.04"), notPVE, detect.DistroUbuntu, "24.04", detect.Supported, nil},
+		{"Alpine 3.25", read("alpine-3.25"), notPVE, detect.DistroAlpine, "3.25", detect.Supported, nil},
 		{"Alpine 3.24", read("alpine-3.24"), notPVE, detect.DistroAlpine, "3.24", detect.Supported, nil},
-		{"Alpine 3.23", read("alpine-3.23"), notPVE, detect.DistroAlpine, "3.23", detect.Supported, nil},
 		{"Proxmox VE 9", read("debian-13"), pve("9.2.22"), detect.DistroProxmox, "9", detect.Supported, nil},
 		{"Ubuntu 22.04", read("ubuntu-22.04"), notPVE, detect.DistroUbuntu, "22.04", detect.BestEffort, nil},
+		{"Alpine 3.23", read("alpine-3.23"), notPVE, detect.DistroAlpine, "3.23", detect.BestEffort, nil},
 		{"Alpine 3.22", read("alpine-3.22"), notPVE, detect.DistroAlpine, "3.22", detect.BestEffort, nil},
 		{"Alpine 3.21", read("alpine-3.21"), notPVE, detect.DistroAlpine, "3.21", detect.OutOfScope, nil},
 		{"Alpine 3.20", read("alpine-3.20"), notPVE, detect.DistroAlpine, "3.20", detect.OutOfScope, nil},
@@ -43,6 +44,7 @@ func TestClassify(t *testing.T) {
 		{"Ubuntu 20.04 LTS", detect.OSRelease{ID: "ubuntu", VersionID: "20.04"}, notPVE, detect.DistroUbuntu, "20.04", detect.Unlisted, nil},
 		{"Debian 11", detect.OSRelease{ID: "debian", VersionID: "11"}, notPVE, detect.DistroDebian, "11", detect.Unlisted, nil},
 		{"Debian sid has no VERSION_ID", read("debian-sid"), notPVE, detect.DistroDebian, "", detect.Unlisted, nil},
+		{"Alpine newer than the matrix", detect.OSRelease{ID: "alpine", VersionID: "3.26.0"}, notPVE, detect.DistroAlpine, "3.26", detect.Unlisted, nil},
 		{"Alpine edge", detect.OSRelease{ID: "alpine", VersionID: "3.25.0_alpha20261001"}, notPVE, detect.DistroAlpine, "3.25", detect.Unlisted, nil},
 		{"Alpine release candidate of a supported row", detect.OSRelease{ID: "alpine", VersionID: "3.24.0_rc1"}, notPVE, detect.DistroAlpine, "3.24", detect.Unlisted, nil},
 		{"Alpine pre-release of an out-of-scope row", detect.OSRelease{ID: "alpine", VersionID: "3.21.0_alpha20241001"}, notPVE, detect.DistroAlpine, "3.21", detect.Unlisted, nil},
@@ -176,8 +178,8 @@ func TestMatrix(t *testing.T) {
 	for _, r := range m {
 		count[r.Support]++
 	}
-	if count[detect.Supported] != 17 || count[detect.BestEffort] != 2 || count[detect.OutOfScope] != 3 {
-		t.Errorf("matrix rows by support = %v, want 17 supported, 2 best effort, 3 out of scope", count)
+	if count[detect.Supported] != 17 || count[detect.BestEffort] != 3 || count[detect.OutOfScope] != 3 {
+		t.Errorf("matrix rows by support = %v, want 17 supported, 3 best effort, 3 out of scope", count)
 	}
 	m[0].Support = detect.Unlisted
 	if detect.Matrix()[0].Support == detect.Unlisted {

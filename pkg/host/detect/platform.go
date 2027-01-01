@@ -102,7 +102,8 @@ type Release struct {
 //   - Debian: the end of LTS, https://wiki.debian.org/LTS
 //   - Ubuntu: the end of standard security maintenance, a month,
 //     https://ubuntu.com/about/release-cycle
-//   - Alpine: "End of support", https://alpinelinux.org/releases/
+//   - Alpine: "End of support", https://alpinelinux.org/releases/ (3.25's
+//     read 2027-01-01)
 //   - Proxmox VE: "Proxmox EOL", a month, "tba" for 9,
 //     https://pve.proxmox.com/wiki/FAQ
 //   - Rocky Linux: security support, https://docs.rockylinux.org/releases/
@@ -125,8 +126,8 @@ var matrix = []Release{
 	{DistroDebian, "12", Supported, "", "2028-06-30"},
 	{DistroUbuntu, "26.04", Supported, "", "2031-05"},
 	{DistroUbuntu, "24.04", Supported, "", "2029-05"},
+	{DistroAlpine, "3.25", Supported, "", "2028-11-01"},
 	{DistroAlpine, "3.24", Supported, "", "2028-06-01"},
-	{DistroAlpine, "3.23", Supported, "", "2027-11-01"},
 	{DistroProxmox, "9", Supported, "", ""},
 	// Rocky Linux and AlmaLinux: every change but DNS (el-changes.md,
 	// el-ports.md, el-firewalld.md, el-updates.md). VM runs covered Rocky
@@ -147,6 +148,7 @@ var matrix = []Release{
 	{DistroOracle, "10", Supported, "", "2035-06"},
 	{DistroOracle, "9", Supported, "", "2032-06"},
 	{DistroUbuntu, "22.04", BestEffort, "", "2027-05"},
+	{DistroAlpine, "3.23", BestEffort, "", "2027-11-01"},
 	{DistroAlpine, "3.22", BestEffort, "", "2027-05-01"},
 	{DistroAlpine, "3.21", OutOfScope, "vendor support ended 2026-11-01", "2026-11-01"},
 	{DistroAlpine, "3.20", OutOfScope, "vendor support ended 2026-04-01", "2026-04-01"},

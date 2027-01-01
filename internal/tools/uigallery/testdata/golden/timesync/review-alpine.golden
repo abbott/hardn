@@ -22,6 +22,9 @@ $
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mServer␛[m               ␛[38;2;129;134;156m192.0.2.10␛[m ␛[38;2;129;134;156mby hardn␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mServer␛[m               ␛[38;2;129;134;156m192.0.2.11␛[m ␛[38;2;129;134;156mby hardn␛[m$
+   ␛[38;2;219;184;83m-␛[m  ␛[38;2;219;184;83mAlpine 3.23 is a best-effort release: its vendor still␛[m$
+      ␛[38;2;219;184;83msupports it, and hardn changes it but makes no promises␛[m$
+      ␛[38;2;219;184;83mfor it␛[m$
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mSet ntpd's servers␛[m$
       ␛[38;2;129;134;156m/etc/conf.d/ntpd␛[m$
@@ -61,6 +64,9 @@ $
 $
    -  Server               192.0.2.10 by hardn$
    -  Server               192.0.2.11 by hardn$
+  [ ] Alpine 3.23 is a best-effort release: its vendor still$
+      supports it, and hardn changes it but makes no promises$
+      for it$
 $
    -  Set ntpd's servers$
       /etc/conf.d/ntpd$
@@ -103,6 +109,9 @@ $
       ␛[38;2;129;134;156m192.0.2.10␛[m ␛[38;2;129;134;156mby hardn␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mServer␛[m$
       ␛[38;2;129;134;156m192.0.2.11␛[m ␛[38;2;129;134;156mby hardn␛[m$
+   ␛[38;2;219;184;83m-␛[m  ␛[38;2;219;184;83mAlpine 3.23 is a best-effort release: its vendor still␛[m$
+      ␛[38;2;219;184;83msupports it, and hardn changes it but makes no␛[m$
+      ␛[38;2;219;184;83mpromises for it␛[m$
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mSet ntpd's servers␛[m$
       ␛[38;2;129;134;156m/etc/conf.d/ntpd␛[m$
@@ -142,6 +151,9 @@ $
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mServer␛[m               ␛[38;2;129;134;156m192.0.2.10␛[m ␛[38;2;129;134;156mby hardn␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mServer␛[m               ␛[38;2;129;134;156m192.0.2.11␛[m ␛[38;2;129;134;156mby hardn␛[m$
+   ␛[38;2;219;184;83m-␛[m  ␛[38;2;219;184;83mAlpine 3.23 is a best-effort release: its vendor still␛[m$
+      ␛[38;2;219;184;83msupports it, and hardn changes it but makes no promises␛[m$
+      ␛[38;2;219;184;83mfor it␛[m$
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mSet ntpd's servers␛[m$
       ␛[38;2;129;134;156m/etc/conf.d/ntpd␛[m$

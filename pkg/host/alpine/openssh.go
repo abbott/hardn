@@ -236,7 +236,8 @@ const (
 // opensshFixed is the first release of each branch with CVE-2026-123158's
 // fix, for openssh-server, -pam and -krb5 alike (Alpine's post of
 // 2026-11-05); opensshFixedElse is edge's, which any other branch, and a
-// VERSION_ID that is not a stable release's, is compared with.
+// VERSION_ID that is not a stable release's, is compared with. 3.25 has no
+// entry: it was released with edge's 10.6_p2-r0.
 var opensshFixed = map[string]string{
 	"3.24": "10.3_p1-r2",
 	"3.23": "10.2_p1-r1",

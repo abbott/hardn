@@ -349,7 +349,7 @@ func TestApplyRefuses(t *testing.T) {
 // its mode and owner, stops crond, takes it out of the runlevel and
 // removes apk-cron; a second Rollback changes nothing.
 func TestRollback(t *testing.T) {
-	w, f := stock(t, true), facts(t, "3.23")
+	w, f := stock(t, true), facts(t, "3.24")
 	_ = w.h.Remove(context.Background(), alpine.RunlevelLink)
 	w.crond = "stopped"
 	before := w.read(t, f)

@@ -18,7 +18,7 @@ import (
 )
 
 // versions are the supported Alpine releases the tests run on.
-var versions = []string{"3.24", "3.23"}
+var versions = []string{"3.25", "3.24"}
 
 // facts are detect's facts for an Alpine VM of version: os-release from
 // detect's fixture (aports alpine-base), and init from /run/openrc, both

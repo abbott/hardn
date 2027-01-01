@@ -47,6 +47,9 @@ $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mAuto Updates␛[m         ␛[38;2;129;134;156mOff␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mcrond␛[m                ␛[38;2;129;134;156mKept␛[m ␛[38;2;129;134;156mrunning before hardn␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mRollback␛[m             ␛[38;2;129;134;156mReinstalls from the repositories␛[m$
+   ␛[38;2;219;184;83m-␛[m  ␛[38;2;219;184;83mAlpine 3.23 is a best-effort release: its vendor still␛[m$
+      ␛[38;2;219;184;83msupports it, and hardn changes it but makes no promises␛[m$
+      ␛[38;2;219;184;83mfor it␛[m$
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mRemove apk-cron␛[m$
       ␛[38;2;129;134;156mapk-cron␛[m$
@@ -149,6 +152,9 @@ $
    -  Auto Updates         Off$
    -  crond                Kept running before hardn$
    -  Rollback             Reinstalls from the repositories$
+  [ ] Alpine 3.23 is a best-effort release: its vendor still$
+      supports it, and hardn changes it but makes no promises$
+      for it$
 $
    -  Remove apk-cron$
       apk-cron$
@@ -264,6 +270,9 @@ $
       ␛[38;2;129;134;156mKept␛[m ␛[38;2;129;134;156mrunning before hardn␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mRollback␛[m$
       ␛[38;2;129;134;156mReinstalls from the repositories␛[m$
+   ␛[38;2;219;184;83m-␛[m  ␛[38;2;219;184;83mAlpine 3.23 is a best-effort release: its vendor still␛[m$
+      ␛[38;2;219;184;83msupports it, and hardn changes it but makes no␛[m$
+      ␛[38;2;219;184;83mpromises for it␛[m$
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mRemove apk-cron␛[m$
       ␛[38;2;129;134;156mapk-cron␛[m$

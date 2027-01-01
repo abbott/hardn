@@ -22,6 +22,9 @@ $
   ␛[1;38;2;129;134;156mForwarding␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mServer␛[m               ␛[38;2;129;134;156m192.0.2.50:514 UDP␛[m ␛[38;2;129;134;156mlosses unseen␛[m$
+   ␛[38;2;219;184;83m-␛[m  ␛[38;2;219;184;83mAlpine 3.23 is a best-effort release: its vendor still␛[m$
+      ␛[38;2;219;184;83msupports it, and hardn changes it but makes no promises␛[m$
+      ␛[38;2;219;184;83mfor it␛[m$
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mSet syslogd's servers␛[m$
       ␛[38;2;129;134;156m/etc/conf.d/syslog␛[m$
@@ -61,6 +64,9 @@ $
   Forwarding ---------------------------------------------------$
 $
    -  Server               192.0.2.50:514 UDP losses unseen$
+  [ ] Alpine 3.23 is a best-effort release: its vendor still$
+      supports it, and hardn changes it but makes no promises$
+      for it$
 $
    -  Set syslogd's servers$
       /etc/conf.d/syslog$
@@ -101,6 +107,9 @@ $
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mServer␛[m$
       ␛[38;2;129;134;156m192.0.2.50:514 UDP␛[m ␛[38;2;129;134;156mlosses unseen␛[m$
+   ␛[38;2;219;184;83m-␛[m  ␛[38;2;219;184;83mAlpine 3.23 is a best-effort release: its vendor still␛[m$
+      ␛[38;2;219;184;83msupports it, and hardn changes it but makes no␛[m$
+      ␛[38;2;219;184;83mpromises for it␛[m$
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mSet syslogd's servers␛[m$
       ␛[38;2;129;134;156m/etc/conf.d/syslog␛[m$
@@ -141,6 +150,9 @@ $
   ␛[1;38;2;129;134;156mForwarding␛[m ␛[38;2;22;24;29m---------------------------------------------------␛[m$
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mServer␛[m               ␛[38;2;129;134;156m192.0.2.50:514 UDP␛[m ␛[38;2;129;134;156mlosses unseen␛[m$
+   ␛[38;2;219;184;83m-␛[m  ␛[38;2;219;184;83mAlpine 3.23 is a best-effort release: its vendor still␛[m$
+      ␛[38;2;219;184;83msupports it, and hardn changes it but makes no promises␛[m$
+      ␛[38;2;219;184;83mfor it␛[m$
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mSet syslogd's servers␛[m$
       ␛[38;2;129;134;156m/etc/conf.d/syslog␛[m$
