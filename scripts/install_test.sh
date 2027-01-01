@@ -2,10 +2,14 @@
 # Tests install.sh without the network and without writing outside a temporary
 # directory: stubs for uname, id, curl, gh, sha256sum and shasum come first in
 # PATH, a fake release is served from the temporary directory, and
-# HARDN_INSTALL_ROOT points install.sh's /usr/local/bin and /etc/hardn there.
-# install, mv and mkdir are wrappers that refuse any absolute path outside the
-# temporary directory, then run the real tool. PATH holds only the stubs and
-# links to the tools install.sh needs, so gh is absent unless a case adds it.
+# HARDN_INSTALL_ROOT points install.sh's /usr/local/bin, /usr/bin and
+# /etc/hardn there.
+# install, mv, mkdir and ln are wrappers that refuse any absolute path outside
+# the temporary directory, then run the real tool; a refusal fails the case,
+# whatever install.sh makes of it. At the end, this machine's own
+# /usr/bin/hardn and /usr/local/bin/hardn must be as they were. PATH holds only
+# the stubs and links to the tools install.sh needs, so the real sudo is never
+# run, and gh is absent unless a case adds it.
 #
 # Each case runs under every shell found of sh, dash and busybox sh, except a
 # busybox that runs its own applets ahead of PATH (Ubuntu's busybox-static): it
@@ -27,6 +31,11 @@ verify=${VERIFY_SH:-$repo/verify.sh}
 work=$(mktemp -d "${TMPDIR:-/tmp}/hardn-install-test.XXXXXX")
 trap 'rm -rf "$work"' EXIT
 trap 'exit 1' HUP INT TERM
+
+# This machine's own hardn, which no case may make, change or remove.
+# shellcheck disable=SC2012 # a listing to compare, not names to read
+host_hardn() { ls -ldi /usr/bin/hardn /usr/local/bin/hardn 2>&1 || :; }
+host_before=$(host_hardn)
 
 # The shells.
 shells=
@@ -166,19 +175,27 @@ if ! command -v shasum >/dev/null 2>&1; then
 	printf '#!/bin/sh\n[ "$1" = -a ] && shift 2\nexec %s "$@"\n' "$sum_cmd" >"$work/sum-shasum/shasum"
 fi
 
-# install, mv and mkdir: refuse an absolute path outside $work; log their
-# arguments to $FAKE_LOG/<tool>.log. FAKE_INSTALL_CORRUPT=1 makes install
-# append a byte to what it wrote.
-for t in install mv mkdir; do
+# install, mv, mkdir and ln: refuse an absolute path outside $work, and log it
+# to $FAKE_LOG/refused.log; log their arguments to $FAKE_LOG/<tool>.log.
+# FAKE_INSTALL_CORRUPT=1 makes install append a byte to what it wrote;
+# FAKE_LN_FAIL=1 makes ln fail, as on a read-only /usr.
+for t in install mv mkdir ln; do
 	cat >"$stubs/$t" <<EOF
 #!/bin/sh
 for a in "\$@"; do
 	case \$a in
 	"$work"/*) ;;
-	/*) printf '%s: refused, outside the test directory: %s\n' "$t" "\$a" >&2; exit 99 ;;
+	/*)
+		printf '%s: refused, outside the test directory: %s\n' "$t" "\$a" | $(real tee) -a "\$FAKE_LOG/refused.log" >&2
+		exit 99
+		;;
 	esac
 done
 printf '%s\n' "\$*" >>"\$FAKE_LOG/$t.log"
+if [ "$t" = ln ] && [ "\${FAKE_LN_FAIL:-0}" = 1 ]; then
+	printf 'ln: Read-only file system\n' >&2
+	exit 1
+fi
 if [ "$t" = install ] && [ "\${FAKE_INSTALL_CORRUPT:-0}" = 1 ]; then
 	$(real "$t") "\$@" || exit
 	for last in "\$@"; do :; done
@@ -188,13 +205,23 @@ fi
 exec $(real "$t") "\$@"
 EOF
 done
-# sudo and doas, only for command -v: each in its own directory, put on PATH
-# by run_install's TOOLS.
-for t in sudo doas; do
-	mkdir -p "$work/$t"
-	printf '#!/bin/sh\nexit 99\n' >"$work/$t/$t"
-	chmod 0755 "$work/$t/$t"
-done
+# sudo and doas: each in its own directory, put on PATH by run_install's
+# TOOLS. doas is only for command -v. sudo runs sudo -n sh -c <command> with
+# FAKE_SUDO_PATH as its PATH, as the real one does with its secure_path; it
+# refuses anything else, and everything where FAKE_SUDO_PATH is unset. It logs
+# its arguments.
+mkdir -p "$work/sudo" "$work/doas"
+printf '#!/bin/sh\nexit 99\n' >"$work/doas/doas"
+cat >"$work/sudo/sudo" <<'EOF'
+#!/bin/sh
+printf '%s\n' "$*" >>"$FAKE_LOG/sudo.log"
+if [ -z "${FAKE_SUDO_PATH+set}" ] || [ "$#" != 4 ] || [ "$1 $2 $3" != "-n sh -c" ]; then
+	printf 'sudo: a password is required\n' >&2
+	exit 1
+fi
+PATH=$FAKE_SUDO_PATH exec /bin/sh -c "$4"
+EOF
+chmod 0755 "$work/sudo/sudo" "$work/doas/doas"
 chmod 0755 "$stubs"/* "$work/gh/gh" "$work/sum-sha256sum/sha256sum" "$work/sum-shasum/shasum"
 
 # The fake releases.
@@ -304,7 +331,8 @@ fail() {
 	printf '  stderr: %s\n' "$(cat "$cdir/err")"
 }
 
-# new_case <name>: a fresh root with /etc and /usr/local/bin.
+# new_case <name>: a fresh root with /etc and /usr/local/bin. bin_has is what
+# expect_installed wants of /usr/bin, find's lines for it.
 new_case() {
 	name=$1
 	cases=$((cases + 1))
@@ -312,8 +340,15 @@ new_case() {
 	rm -rf "$cdir"
 	root=$cdir/root
 	mkdir -p "$root/etc" "$root/usr/local/bin" "$cdir/tmp" "$cdir/log"
+	bin_has=
 	: >"$cdir/out"
 	: >"$cdir/err"
+}
+# new_sudo_case <name>: new_case with /usr/bin.
+new_sudo_case() {
+	new_case "$1"
+	mkdir -p "$root/usr/bin"
+	bin_has='./usr/bin '
 }
 
 # run_install [VAR=value ...]: install.sh under $sh, defaults Linux x86_64,
@@ -343,6 +378,7 @@ run_install() {
 		HARDN_INSTALL_ROOT="$root" FAKE_REL="$rel" FAKE_LOG="$cdir/log" \
 		FAKE_OS=Linux FAKE_ARCH=x86_64 FAKE_UID=0 "$@" \
 		$sh "$script" >"$cdir/out" 2>"$cdir/err" || status=$?
+	[ ! -e "$cdir/log/refused.log" ] || fail "reached outside the test directory: $(cat "$cdir/log/refused.log")"
 }
 
 # run_verify <version> [VAR=value ...]: verify.sh <version> linux-amd64 under
@@ -425,10 +461,26 @@ expect_installed() {
 	m=$(mode "$root/etc/hardn")
 	[ "$m" = drwxr-xr-x ] || fail "/etc/hardn's mode is $m"
 	got=$(cd "$root" && find . | sort | tr '\n' ' ')
-	want='. ./etc ./etc/hardn ./usr ./usr/local ./usr/local/bin ./usr/local/bin/hardn '
+	want=". ./etc ./etc/hardn ./usr $bin_has./usr/local ./usr/local/bin ./usr/local/bin/hardn "
 	[ "$got" = "$want" ] || fail "files: $got"
 	expect_tmp_clean
 	expect_atomic
+}
+# /usr/bin/hardn is a link to the case's /usr/local/bin/hardn, and reads as it.
+expect_link() {
+	l=$root/usr/bin/hardn
+	if [ ! -L "$l" ] || [ "$(readlink "$l")" != "$root/usr/local/bin/hardn" ] || ! cmp -s "$l" "$root/usr/local/bin/hardn"; then
+		fail "/usr/bin/hardn is not a link to /usr/local/bin/hardn: $(ls -ld "$l" 2>&1)"
+	fi
+}
+# No link made, and no word of one.
+expect_no_link() {
+	[ ! -e "$cdir/log/ln.log" ] || fail "ln ran: $(cat "$cdir/log/ln.log")"
+	expect_lacks Linked
+}
+expect_last() {
+	last=$(awk 'NF { l = $0 } END { print l }' "$cdir/out")
+	[ "$last" = "$1" ] || fail "last line: $last, want: $1"
 }
 # install wrote a temporary name beside hardn, and mv moved it onto hardn.
 expect_atomic() {
@@ -695,6 +747,120 @@ $api max-time=5"
 	expect_err "SHA-256 is"
 	expect_err "not the $(hash "$rel/v0.4.0/hardn-linux-amd64") checked: refused"
 	[ ! -e "$cdir/log/mv.log" ] || fail "mv ran: $(cat "$cdir/log/mv.log")"
+
+	# The link for sudo: where its PATH has /usr/bin and no /usr/local/bin.
+	el_path=/sbin:/bin:/usr/sbin:/usr/bin
+	deb_path=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+	run_line="Run hardn --help or sudo hardn"
+	run_path="Run hardn --help or sudo /usr/local/bin/hardn"
+	new_sudo_case "link: sudo's PATH has no /usr/local/bin"
+	run_install FAKE_SUDO_PATH=$el_path
+	bin_has='./usr/bin ./usr/bin/hardn '
+	expect_installed hardn-linux-amd64
+	expect_link
+	expect_ends "  [+] Created" "  [+] Created /etc/hardn
+  [+] Linked /usr/bin/hardn, for sudo
+
+hardn writes /etc/hardn/hardn.yml.example the first time it runs.
+
+hardn comes with no warranty: GNU AGPL v3, sections 15 and 16.
+
+# Installed hardn v0.4.0 as /usr/local/bin/hardn
+
+$run_line"
+	expect_blank_before "  [+] Created"
+	expect_blank_end
+	expect_fits
+	[ ! -s "$cdir/err" ] || fail "stderr is not empty"
+	# The same root again: the link is kept, and not mentioned.
+	name="link: a second run keeps it"
+	cases=$((cases + 1))
+	rm "$cdir"/log/*
+	before=$(ls -ldi "$root/usr/bin/hardn" 2>&1) || :
+	run_install FAKE_SUDO_PATH=$el_path
+	expect_installed hardn-linux-amd64
+	expect_link
+	expect_no_link
+	[ "$(ls -ldi "$root/usr/bin/hardn" 2>&1)" = "$before" ] || fail "the link was made again"
+	expect_last "$run_line"
+	new_sudo_case "link: an update that had none"
+	printf 'old\n' >"$root/usr/local/bin/hardn"
+	mkdir -m 0755 "$root/etc/hardn"
+	run_install FAKE_SUDO_PATH=$el_path
+	bin_has='./usr/bin ./usr/bin/hardn '
+	expect_installed hardn-linux-amd64
+	expect_link
+	expect_blank_before "  [+] Linked /usr/bin/hardn, for sudo"
+	expect_blank_before "hardn writes"
+	new_sudo_case "link: dangling, the script's own"
+	ln -s "$root/usr/local/bin/hardn" "$root/usr/bin/hardn"
+	run_install FAKE_SUDO_PATH=$el_path
+	bin_has='./usr/bin ./usr/bin/hardn '
+	expect_installed hardn-linux-amd64
+	expect_link
+	expect_no_link
+	expect_last "$run_line"
+	new_sudo_case "link: dangling, another's"
+	ln -s "$cdir/gone" "$root/usr/bin/hardn"
+	run_install FAKE_SUDO_PATH=$el_path
+	bin_has='./usr/bin ./usr/bin/hardn '
+	expect_installed hardn-linux-amd64
+	expect_no_link
+	[ "$(readlink "$root/usr/bin/hardn")" = "$cdir/gone" ] && [ ! -e "$cdir/gone" ] || fail "the link there was changed, or written through"
+	expect_last "$run_path"
+	new_sudo_case "link: a package's hardn is there"
+	printf 'package\n' >"$root/usr/bin/hardn"
+	run_install FAKE_SUDO_PATH=$el_path
+	bin_has='./usr/bin ./usr/bin/hardn '
+	expect_installed hardn-linux-amd64
+	expect_no_link
+	[ ! -L "$root/usr/bin/hardn" ] && [ "$(cat "$root/usr/bin/hardn")" = package ] || fail "/usr/bin/hardn was changed"
+	expect_last "$run_line"
+	new_sudo_case "link: ln fails"
+	run_install FAKE_SUDO_PATH=$el_path FAKE_LN_FAIL=1
+	expect_installed hardn-linux-amd64
+	expect_lacks Linked
+	[ -s "$cdir/log/ln.log" ] || fail "ln did not run"
+	[ ! -s "$cdir/err" ] || fail "stderr is not empty"
+	expect_last "$run_path"
+	expect_fits
+	new_sudo_case "link: ln fails, through doas"
+	run_install FAKE_SUDO_PATH=$el_path FAKE_LN_FAIL=1 DOAS_USER=bob TOOLS="sudo doas"
+	expect_installed hardn-linux-amd64
+	expect_last "Run hardn --help or doas hardn"
+	new_sudo_case "no link: sudo's PATH has neither directory"
+	run_install FAKE_SUDO_PATH=/opt/bin
+	expect_installed hardn-linux-amd64
+	expect_no_link
+	expect_last "$run_path"
+	# As before the link: nothing made, and the same words. Where sudo is
+	# asked, and on a Mac, where it is not.
+	for c in "sudo's PATH has /usr/local/bin|FAKE_SUDO_PATH=$deb_path" \
+		"sudo answers an empty PATH|FAKE_SUDO_PATH=" "sudo refuses|TOOLS=sudo"; do
+		new_sudo_case "no link: ${c%%|*}"
+		run_install "${c#*|}"
+		expect_installed hardn-linux-amd64
+		[ -s "$cdir/log/sudo.log" ] || fail "sudo was not asked"
+		expect_no_link
+		expect_last "$run_line"
+		[ ! -s "$cdir/err" ] || fail "stderr is not empty"
+	done
+	new_sudo_case "no link: a Mac"
+	run_install FAKE_OS=Darwin FAKE_SUDO_PATH=$el_path
+	expect_installed hardn-darwin-amd64
+	[ ! -e "$cdir/log/sudo.log" ] || fail "sudo ran"
+	expect_no_link
+	expect_last "$run_line"
+	new_sudo_case "no link: no sudo"
+	run_install TOOLS=doas
+	expect_installed hardn-linux-amd64
+	expect_no_link
+	expect_last "Run hardn --help or doas hardn"
+	new_sudo_case "no link: nothing installed"
+	run_install FAKE_SUDO_PATH=$el_path HARDN_VERSION=9.0.1
+	expect_nothing_installed
+	[ ! -e "$cdir/log/sudo.log" ] || fail "sudo ran"
+
 	new_case "HARDN_INSTALL_ROOT relative"
 	run_install HARDN_INSTALL_ROOT=relative
 	expect_status 1
@@ -706,7 +872,6 @@ $api max-time=5"
 	# failure.
 	said="hardn v0.4.1 available (https://github.com/abbott/hardn)"
 	done_040="# Installed hardn v0.4.0 as /usr/local/bin/hardn"
-	run_line="Run hardn --help or sudo hardn"
 	new_case "notice: a later release"
 	run_install HARDN_VERSION=0.4.0 FAKE_LATEST=newer
 	expect_installed hardn-linux-amd64
@@ -814,6 +979,11 @@ $api max-time=5"
 	expect_downloads "$dl/v9.0.1/hardn-linux-amd64
 $dl/v9.0.1/SHA256SUMS"
 done
+
+if [ "$(host_hardn)" != "$host_before" ]; then
+	failures=$((failures + 1))
+	printf "FAIL this machine's own hardn changed:\n%s\nwas:\n%s\n" "$(host_hardn)" "$host_before"
+fi
 
 [ -z "$skipped" ] || printf 'install_test.sh: skipped %s\n' "$skipped"
 if [ "$failures" -gt 0 ]; then

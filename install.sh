@@ -9,7 +9,8 @@
 #   1. The platform: Linux x86_64, Linux aarch64 or arm64, Darwin x86_64 or
 #      arm64 (the darwin-amd64 build, through Rosetta 2 on Apple silicon).
 #      Anything else is refused. There is no armv7 build.
-#   2. Root: it writes /usr/local/bin and /etc/hardn.
+#   2. Root: it writes /usr/local/bin and /etc/hardn, and a link in /usr/bin
+#      where step 6 makes one.
 #   3. The release: the latest release's tag from the GitHub API, or
 #      HARDN_VERSION (0.4.0 or v0.4.0). Its URLs are built from the tag and the
 #      exact asset name.
@@ -24,7 +25,10 @@
 #   6. Refused if /usr/local/bin/hardn is a directory or a link to one.
 #      install -m 0755 to a temporary name in /usr/local/bin, its SHA-256
 #      checked again, then mv over /usr/local/bin/hardn; /etc/hardn created
-#      (0755) if missing. Nothing
+#      (0755) if missing. Where sudo's PATH has no /usr/local/bin, as on the
+#      RHEL family, /usr/bin/hardn is made a link to /usr/local/bin/hardn, so
+#      that sudo finds it (link_for_sudo): only where nothing is at
+#      /usr/bin/hardn, and a link that can't be made fails nothing. Nothing
 #      else is written, and hardn is not run.
 #   7. With HARDN_VERSION, one request to GitHub's API for the latest
 #      release's tag (release_notice): where it is later, a line says so. It
@@ -38,8 +42,8 @@
 # and keeps to 80 columns but for the attestation's identity: a URL can't
 # break.
 #
-# HARDN_INSTALL_ROOT (default empty) is prefixed to /usr/local/bin and
-# /etc/hardn. It exists for scripts/install_test.sh, which installs into a
+# HARDN_INSTALL_ROOT (default empty) is prefixed to /usr/local/bin, /usr/bin
+# and /etc/hardn. It exists for scripts/install_test.sh, which installs into a
 # temporary directory; with it set, the downloads go under TMPDIR, not /tmp.
 
 set -eu
@@ -51,6 +55,8 @@ SCRIPT_URL=https://hardn.sh/install.sh
 tmp=
 staged=
 installed=
+linked=
+unfound=
 spoke=
 
 # look sets hardn's marks and colours for file descriptor $1. Piped, or on a
@@ -192,6 +198,30 @@ as_root() {
 	else
 		on_path
 	fi
+}
+
+# link_for_sudo links $2, /usr/bin/hardn, to $1, /usr/local/bin/hardn, where
+# sudo's PATH has /usr/bin and not /usr/local/bin. What is at $2 already is
+# left: a package's hardn, or the link an earlier run made. It sets linked
+# where it made the link, and unfound where sudo finds no hardn even so.
+# Without sudo, or without its answer, it does nothing. It never fails.
+#
+# sudo is asked, and sudoers not read: root needs no password (-n: none is
+# asked for), and where sudoers sets no secure_path the answer is this PATH.
+link_for_sudo() {
+	command -v sudo >/dev/null 2>&1 || return 0
+	# shellcheck disable=SC2016 # the PATH sudo gives, not this one
+	for_sudo=$(sudo -n sh -c 'printf "%s\n" "$PATH"' </dev/null 2>/dev/null) || return 0
+	case :$for_sudo: in
+	:: | *:/usr/local/bin:*) return 0 ;;
+	*:/usr/bin:*)
+		if [ ! -e "$2" ] && [ ! -L "$2" ] && ln -s "$1" "$2" 2>/dev/null; then
+			linked=1
+		fi
+		[ ! -e "$2" ] || return 0
+		;;
+	esac
+	unfound=1
 }
 
 # All of it runs from the last line, so a download cut short runs nothing.
@@ -356,11 +386,18 @@ main() {
 	staged=
 	installed=1
 	printf '\n'
+	made=
 	if [ ! -d "$confdir" ]; then
 		mkdir -m 0755 "$confdir" || die "cannot create $confdir"
 		ok "Created /etc/hardn"
-		printf '\n'
+		made=1
 	fi
+	[ "$os" != Linux ] || link_for_sudo "$dest" "$root/usr/bin/hardn"
+	if [ -n "$linked" ]; then
+		ok "Linked /usr/bin/hardn, for sudo"
+		made=1
+	fi
+	[ -z "$made" ] || printf '\n'
 	muted "hardn writes /etc/hardn/hardn.yml.example the first time it runs."
 	printf '\n'
 	muted "hardn comes with no warranty: GNU AGPL v3, sections 15 and 16."
@@ -370,8 +407,10 @@ main() {
 	trap 'exit 0' HUP INT TERM
 	[ -z "${HARDN_VERSION:-}" ] || release_notice "$version" || :
 	tool=$(as_root)
+	run=hardn
+	[ "$tool/$unfound" != sudo/1 ] || run=/usr/local/bin/hardn
 	if [ -n "$tool" ]; then
-		printf '\n%sRun%s %shardn --help%s or %s%s hardn%s\n\n' "$c_mute" "$c_off" "$t_ok" "$c_off" "$t_ok" "$tool" "$c_off"
+		printf '\n%sRun%s %shardn --help%s or %s%s %s%s\n\n' "$c_mute" "$c_off" "$t_ok" "$c_off" "$t_ok" "$tool" "$run" "$c_off"
 	else
 		printf '\n%sRun%s %shardn --help%s, or %shardn%s as root\n\n' "$c_mute" "$c_off" "$t_ok" "$c_off" "$t_ok" "$c_off"
 	fi
