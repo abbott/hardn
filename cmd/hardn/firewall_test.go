@@ -202,7 +202,7 @@ func (h *fwTestHost) answer(argv []string, _ []byte) hostfake.Response {
 		return hostfake.Response{Stdout: h.unit + "\n", ExitCode: map[bool]int{true: 0, false: 1}[h.unit == "enabled"]}
 	case argv[0] == "dpkg-query" && argv[len(argv)-1] == "ufw":
 		return hostfake.Response{Stdout: "install ok installed\t0.36.2-9\n"}
-	case cmd == "systemctl --no-reload enable hardn-boot.service":
+	case cmd == "systemctl --root=/ enable hardn-boot.service":
 		h.AddSymlink("/etc/systemd/system/multi-user.target.wants/hardn-boot.service", "/etc/systemd/system/hardn-boot.service")
 		return hostfake.Response{}
 	case fwTimerCommand(cmd):

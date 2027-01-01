@@ -176,7 +176,7 @@ func (h *testHost) answer(argv []string, _ []byte) hostfake.Response {
 	// The boot unit's enable commands make their links, as systemctl and
 	// rc-update do (revert.BootUnit.Link).
 	switch cmd {
-	case "systemctl --no-reload enable " + revert.BootUnitName + ".service":
+	case "systemctl --root=/ enable " + revert.BootUnitName + ".service":
 		h.AddSymlink(revert.SystemdWants+"/"+revert.BootUnitName+".service", revert.SystemdUnitDir+"/"+revert.BootUnitName+".service")
 	case "rc-update add " + revert.BootUnitName + " default":
 		h.AddSymlink(revert.OpenRCDefault+"/"+revert.BootUnitName, revert.OpenRCInitDir+"/"+revert.BootUnitName)
