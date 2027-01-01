@@ -296,7 +296,7 @@ func (h *usrHost) answer(argv []string, _ []byte) hostfake.Response {
 		return hostfake.Response{}
 	case "systemctl":
 		switch {
-		case cmd == "systemctl --no-reload enable hardn-boot.service":
+		case cmd == "systemctl --root=/ enable hardn-boot.service":
 			h.AddSymlink("/etc/systemd/system/multi-user.target.wants/hardn-boot.service", "/etc/systemd/system/hardn-boot.service")
 			return hostfake.Response{}
 		case strings.Contains(cmd, "hardn"), cmd == "systemctl daemon-reload":

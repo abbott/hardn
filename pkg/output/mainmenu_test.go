@@ -131,12 +131,12 @@ func TestNoticeOf(t *testing.T) {
 		want  *screen.Alert
 	}{
 		{classify("alpine", "3.22.4"), "2027-01-30", nil},
-		{classify("alpine", "3.22.4"), "2027-01-31", &screen.Alert{Title: "Alpine 3.22 support ends 2027-05-01", Fix: "Upgrade to Alpine 3.24."}},
-		{classify("alpine", "3.22.4"), "2027-05-01", &screen.Alert{Title: "Alpine 3.22 support ends 2027-05-01", Fix: "Upgrade to Alpine 3.24."}},
-		{classify("alpine", "3.22.4"), "2027-05-02", &screen.Alert{Title: "Alpine 3.22 support ended 2027-05-01", Fix: "Upgrade to Alpine 3.24."}},
-		{classify("alpine", "3.22.4"), "2031-01-01", &screen.Alert{Title: "Alpine 3.22 support ended 2027-05-01", Fix: "Upgrade to Alpine 3.24."}},
-		{classify("alpine", "3.24.1"), "2028-05-30", &screen.Alert{Title: "Alpine 3.24 support ends 2028-06-01"}},
-		{classify("alpine", "3.20.9"), "2026-11-13", &screen.Alert{Title: "Alpine 3.20 support ended 2026-04-01", Why: screen.OutOfScopeRefused, Fix: "Upgrade to Alpine 3.24."}},
+		{classify("alpine", "3.22.4"), "2027-01-31", &screen.Alert{Title: "Alpine 3.22 support ends 2027-05-01", Fix: "Upgrade to Alpine 3.25."}},
+		{classify("alpine", "3.22.4"), "2027-05-01", &screen.Alert{Title: "Alpine 3.22 support ends 2027-05-01", Fix: "Upgrade to Alpine 3.25."}},
+		{classify("alpine", "3.22.4"), "2027-05-02", &screen.Alert{Title: "Alpine 3.22 support ended 2027-05-01", Fix: "Upgrade to Alpine 3.25."}},
+		{classify("alpine", "3.22.4"), "2031-01-01", &screen.Alert{Title: "Alpine 3.22 support ended 2027-05-01", Fix: "Upgrade to Alpine 3.25."}},
+		{classify("alpine", "3.25.1"), "2028-10-30", &screen.Alert{Title: "Alpine 3.25 support ends 2028-11-01"}},
+		{classify("alpine", "3.20.9"), "2026-11-13", &screen.Alert{Title: "Alpine 3.20 support ended 2026-04-01", Why: screen.OutOfScopeRefused, Fix: "Upgrade to Alpine 3.25."}},
 		{classify("ubuntu", "22.04"), "2027-05-31", &screen.Alert{Title: "Ubuntu 22.04 support ends May 2027", Fix: "Upgrade to Ubuntu 26.04."}},
 		{classify("ubuntu", "22.04"), "2027-06-01", &screen.Alert{Title: "Ubuntu 22.04 support ended May 2027", Fix: "Upgrade to Ubuntu 26.04."}},
 		{classify("rocky", "9.8"), "2032-05-01", &screen.Alert{Title: "Rocky Linux 9 support ends 2032-05-31", Fix: "Upgrade to Rocky Linux 10."}},

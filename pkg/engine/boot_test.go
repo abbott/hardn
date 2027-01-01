@@ -58,10 +58,10 @@ func TestBootUnitPlanned(t *testing.T) {
 		armed string // the first command or start of Arm
 	}{
 		{"systemd", debian13, []string{"systemd-analyze verify --recursive-errors=no /run/hardn/<id>/hardn-boot.service",
-			"systemctl --no-reload enable hardn-boot.service"}, "systemd-run"},
+			"systemctl --root=/ enable hardn-boot.service"}, "systemd-run"},
 		// systemd 249 (Ubuntu 22.04) has no --recursive-errors: plain verify.
 		{"systemd 249", ubuntu2204, []string{"systemd-analyze verify /run/hardn/<id>/hardn-boot.service",
-			"systemctl --no-reload enable hardn-boot.service"}, "systemd-run"},
+			"systemctl --root=/ enable hardn-boot.service"}, "systemd-run"},
 		{"OpenRC", alpine324, []string{"sh -n /run/hardn/<id>/hardn-boot", "rc-update add hardn-boot default"}, "/bin/sh"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -149,7 +149,7 @@ func TestBootUnitIdempotent(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	enable := "systemctl --no-reload enable hardn-boot.service"
+	enable := "systemctl --root=/ enable hardn-boot.service"
 	for _, tc := range []struct {
 		name   string
 		setup  func(h *testHost)
@@ -313,7 +313,7 @@ func TestBootUnitRefused(t *testing.T) {
 // boot unit installed, with no rolled-back event for it.
 func TestBootUnitFails(t *testing.T) {
 	check := "systemd-analyze verify --recursive-errors=no /run/hardn/<id>/hardn-boot.service"
-	enable := "systemctl --no-reload enable hardn-boot.service"
+	enable := "systemctl --root=/ enable hardn-boot.service"
 	arm := "systemd-run --unit=hardn-revert-<id> --description=hardn: roll back change <id> unless confirmed --on-active=180s --timer-property=AccuracySec=1s " +
 		testHardn + " rollback <id>"
 	u, _ := revert.PlanBootUnit(debian13.Init, testHardn)

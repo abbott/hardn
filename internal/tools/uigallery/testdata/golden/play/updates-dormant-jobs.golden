@@ -43,6 +43,9 @@ $
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mAuto Updates␛[m         ␛[38;2;129;134;156mOn␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mAlso starts␛[m          ␛[38;2;129;134;156mlogrotate␛[m$
+   ␛[38;2;219;184;83m-␛[m  ␛[38;2;219;184;83mAlpine 3.23 is a best-effort release: its vendor still␛[m$
+      ␛[38;2;219;184;83msupports it, and hardn changes it but makes no promises␛[m$
+      ␛[38;2;219;184;83mfor it␛[m$
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mTurn on daily upgrades␛[m$
       ␛[38;2;129;134;156mcrond␛[m$
@@ -91,6 +94,9 @@ $
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mAuto Updates␛[m         ␛[38;2;129;134;156mOff␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mRollback␛[m             ␛[38;2;129;134;156mReinstalls from the repositories␛[m$
+   ␛[38;2;219;184;83m-␛[m  ␛[38;2;219;184;83mAlpine 3.23 is a best-effort release: its vendor still␛[m$
+      ␛[38;2;219;184;83msupports it, and hardn changes it but makes no promises␛[m$
+      ␛[38;2;219;184;83mfor it␛[m$
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mStop crond␛[m$
       ␛[38;2;129;134;156mcrond␛[m$
@@ -227,6 +233,9 @@ $
 $
    -  Auto Updates         On$
    -  Also starts          logrotate$
+  [ ] Alpine 3.23 is a best-effort release: its vendor still$
+      supports it, and hardn changes it but makes no promises$
+      for it$
 $
    -  Turn on daily upgrades$
       crond$
@@ -275,6 +284,9 @@ $
 $
    -  Auto Updates         Off$
    -  Rollback             Reinstalls from the repositories$
+  [ ] Alpine 3.23 is a best-effort release: its vendor still$
+      supports it, and hardn changes it but makes no promises$
+      for it$
 $
    -  Stop crond$
       crond$
@@ -420,6 +432,9 @@ $
       ␛[38;2;129;134;156mOn␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mAlso starts␛[m$
       ␛[38;2;129;134;156mlogrotate␛[m$
+   ␛[38;2;219;184;83m-␛[m  ␛[38;2;219;184;83mAlpine 3.23 is a best-effort release: its vendor still␛[m$
+      ␛[38;2;219;184;83msupports it, and hardn changes it but makes no␛[m$
+      ␛[38;2;219;184;83mpromises for it␛[m$
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mTurn on daily upgrades␛[m$
       ␛[38;2;129;134;156mcrond␛[m$
@@ -480,6 +495,9 @@ $
       ␛[38;2;129;134;156mOff␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mRollback␛[m$
       ␛[38;2;129;134;156mReinstalls from the repositories␛[m$
+   ␛[38;2;219;184;83m-␛[m  ␛[38;2;219;184;83mAlpine 3.23 is a best-effort release: its vendor still␛[m$
+      ␛[38;2;219;184;83msupports it, and hardn changes it but makes no␛[m$
+      ␛[38;2;219;184;83mpromises for it␛[m$
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mStop crond␛[m$
       ␛[38;2;129;134;156mcrond␛[m$

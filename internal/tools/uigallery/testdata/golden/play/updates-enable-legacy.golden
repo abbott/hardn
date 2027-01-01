@@ -42,6 +42,9 @@ $
   ␛[1;38;2;129;134;156mUpdate Configuration␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mAuto Updates␛[m         ␛[38;2;129;134;156mOn␛[m$
+   ␛[38;2;219;184;83m-␛[m  ␛[38;2;219;184;83mAlpine 3.23 is a best-effort release: its vendor still␛[m$
+      ␛[38;2;219;184;83msupports it, and hardn changes it but makes no promises␛[m$
+      ␛[38;2;219;184;83mfor it␛[m$
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mTurn on daily upgrades␛[m$
       ␛[38;2;129;134;156mcrond␛[m$
@@ -149,6 +152,9 @@ $
   Update Configuration -----------------------------------------$
 $
    -  Auto Updates         On$
+  [ ] Alpine 3.23 is a best-effort release: its vendor still$
+      supports it, and hardn changes it but makes no promises$
+      for it$
 $
    -  Turn on daily upgrades$
       crond$
@@ -263,6 +269,9 @@ $
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mAuto Updates␛[m$
       ␛[38;2;129;134;156mOn␛[m$
+   ␛[38;2;219;184;83m-␛[m  ␛[38;2;219;184;83mAlpine 3.23 is a best-effort release: its vendor still␛[m$
+      ␛[38;2;219;184;83msupports it, and hardn changes it but makes no␛[m$
+      ␛[38;2;219;184;83mpromises for it␛[m$
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mTurn on daily upgrades␛[m$
       ␛[38;2;129;134;156mcrond␛[m$

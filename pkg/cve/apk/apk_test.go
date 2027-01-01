@@ -254,7 +254,7 @@ func TestParseVersionList(t *testing.T) {
 }
 
 func TestBranch(t *testing.T) {
-	for in, want := range map[string]string{"3.23.6": "v3.23", "3.24.4": "v3.24", "3.25.0_alpha20261001": "", "3.23": "", "": "", "3.23.6.1": "", "3.x.1": ""} {
+	for in, want := range map[string]string{"3.23.6": "v3.23", "3.24.4": "v3.24", "3.25.1": "v3.25", "3.25.0_alpha20261001": "", "3.23": "", "": "", "3.23.6.1": "", "3.x.1": ""} {
 		if got, ok := apk.Branch(in); got != want || ok != (want != "") {
 			t.Errorf("Branch(%q) = %q, %v", in, got, ok)
 		}
@@ -270,12 +270,13 @@ func TestParseRepositories(t *testing.T) {
 	if err != nil || !reflect.DeepEqual(got, want) {
 		t.Errorf("3.23: %+v, %v", got, err)
 	}
-	got, err = apk.ParseRepositories([]byte("@edge https://m/alpine/edge/testing\n/media/cdrom/apks\nhttps://m/alpine/latest-stable/main/\nhttps://m/v3.22/x/y\n"))
+	got, err = apk.ParseRepositories([]byte("@edge https://m/alpine/edge/testing\n/media/cdrom/apks\nhttps://m/alpine/latest-stable/main/\nhttps://m/v3.22/x/y\nhttps://cdn.alpinelinux.org/v3.25/main\n"))
 	want = []apk.Repository{
 		{Tag: "edge", URL: "https://m/alpine/edge/testing", Branch: "edge", Name: "testing"},
 		{URL: "/media/cdrom/apks"},
 		{URL: "https://m/alpine/latest-stable/main/", Branch: "latest-stable", Name: "main"},
 		{URL: "https://m/v3.22/x/y", Branch: "v3.22"},
+		{URL: "https://cdn.alpinelinux.org/v3.25/main", Branch: "v3.25", Name: "main"}, // 3.25's default mirror
 	}
 	if err != nil || !reflect.DeepEqual(got, want) {
 		t.Errorf("forms: %+v, %v", got, err)

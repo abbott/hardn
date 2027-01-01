@@ -12,6 +12,7 @@ _When a host uses `doas` (Alpine), pipe to `doas sh` instead of `sudo sh`._
 - Find the latest release through the GitHub API (or take `HARDN_VERSION`, below), and its asset for the system: `hardn-linux-amd64`, `hardn-linux-arm64` or `hardn-darwin-amd64`. There is no armv7 build, so on armv7 it stops.
 - Check the asset's SHA-256 against the release's `SHA256SUMS`, and its attestation too when gh 2.68.0 or later is installed and signed in. If a check fails, it installs nothing. Without gh, it installs on the SHA-256 alone and points to [verify.md](verify.md), which has the commands that check the attestation. The SHA-256 shows the download matches the release; only the attestation shows the release was built by hardn's workflow from its tag.
 - Install `/usr/local/bin/hardn` and create `/etc/hardn`.
+- Link `/usr/bin/hardn` to it where `sudo` doesn't look in `/usr/local/bin`, as on RHEL, Rocky, Alma, CentOS Stream and Oracle, so that `sudo hardn` works there. A `/usr/bin/hardn` that is already there is left as it is, and sudoers isn't changed.
 
 **Its output** marks each step: `[+]` passed, `(x)` stopped, with nothing installed. "See docs/verify.md to check provenance" means the attestation wasn't checked. The closing lines say what was installed and what to run. A terminal shows the marks as ⛛ and ⨳, in color unless `NO_COLOR` is set.
 
@@ -53,11 +54,17 @@ So the script installs `/usr/local/bin/hardn`, owned by root, and a package inst
    hardn -h     # help
    ```
 
+5. On RHEL, Rocky, Alma, CentOS Stream and Oracle, add the link the script makes, for `sudo hardn`:
+
+   ```sh
+   sudo ln -s /usr/local/bin/hardn /usr/bin/hardn
+   ```
+
 ## Packages
 
 From v0.12.1, releases have a `.deb`, an `.rpm` and an `.apk` for each Linux build, amd64 and arm64. A package installs `/usr/bin/hardn` and creates `/etc/hardn`; from v0.13.0 it also installs the man pages (`man hardn`) and tab completions for bash, zsh and fish. It runs no script and needs no other package.
 
-If the install script was used on the host before, remove `/usr/local/bin/hardn`: it comes first in `PATH`.
+If the install script was used on the host before, remove `/usr/local/bin/hardn`: it comes first in `PATH`. The package replaces the script's link at `/usr/bin/hardn`, where there is one.
 
 ### From the Repository
 
@@ -137,6 +144,8 @@ make linux       # build/hardn-linux-amd64 (also: `make arm` for linux-arm64, `m
 sudo cp build/hardn /usr/local/bin/hardn
 ```
 
+On RHEL and its family, add the link too: [Install Manually](#install-manually), step 5.
+
 `make build` runs `go build ./cmd/hardn` with the release's flags. A bare `make` runs the project's checks, not a build ([contributing.md](contributing.md)).
 
 `make install` builds, then installs `build/hardn` as `$(DESTDIR)$(PREFIX)/bin/hardn`: `/usr/local/bin/hardn` by default. `PREFIX=/usr` installs to `/usr/bin`, and `DESTDIR` stages the install under another directory, as a package build does. On an SELinux host keep it in a `bin` directory: the revert timer runs only a binary labeled `bin_t`.
@@ -170,6 +179,7 @@ ansible-galaxy collection install git+https://github.com/abbott/hardn.git#/ansib
 - **Permission issues:** Not run as root, the script stops before downloading anything and prints the command to use, piped to `sudo sh` (or `doas sh`).
 - **Missing curl:** If `curl` is not installed, use your package manager to install it (e.g., `sudo apt-get install curl` on Debian/Ubuntu; `doas apk add curl` or `sudo apk add curl` on Alpine).
 - **hardn not found:** If `/bin/sh: hardn: not found` appears, `/usr/local/bin` is not in this shell's `PATH`. Run `/usr/local/bin/hardn`, or `export PATH=/usr/local/sbin:/usr/local/bin:$PATH` first.
+- **sudo: hardn: command not found:** `sudo` doesn't look in `/usr/local/bin` on this host. Run the install script again, which links `/usr/bin/hardn`, or use `sudo /usr/local/bin/hardn`.
 
 ## Updating
 
@@ -192,7 +202,7 @@ Removing hardn doesn't undo its changes to the host: users, SSH settings, firewa
    doas rm /etc/init.d/hardn-boot
    ```
 
-3. **The program.** Installed by the script, by hand or by `make install`: `sudo rm /usr/local/bin/hardn`. From a package: `sudo apt remove hardn`, `sudo dnf remove hardn` or `doas apk del hardn`. The repository, if added, is `/etc/apt/sources.list.d/hardn.sources` and `/etc/apt/keyrings/hardn.asc`, `/etc/yum.repos.d/hardn.repo`, or the `pkg.hardn.sh` line in `/etc/apk/repositories` and `/etc/apk/keys/hardn.rsa.pub`.
+3. **The program.** Installed by the script, by hand or by `make install`: `sudo rm /usr/local/bin/hardn`, then the link, if there is one: `[ ! -L /usr/bin/hardn ] || sudo rm /usr/bin/hardn`. From a package: `sudo apt remove hardn`, `sudo dnf remove hardn` or `doas apk del hardn`. The repository, if added, is `/etc/apt/sources.list.d/hardn.sources` and `/etc/apt/keyrings/hardn.asc`, `/etc/yum.repos.d/hardn.repo`, or the `pkg.hardn.sh` line in `/etc/apk/repositories` and `/etc/apk/keys/hardn.rsa.pub`.
 4. **hardn's own files,** optionally: the configuration in `/etc/hardn`, the logs (`/var/log/hardn.log*`, `/var/log/hardn/`), the backups (`/var/backups/hardn`, or `backupPath`), its state (`/var/lib/hardn`) and the file `hardn status --save` writes (`/var/lib/hardn-status`). A backup is the only copy of a file as it was before hardn changed it, so keep the backups if you may want one back.
 
    ```sh

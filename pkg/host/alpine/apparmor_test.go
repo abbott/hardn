@@ -110,7 +110,7 @@ func TestCheckAppArmor(t *testing.T) {
 // unit's (ErrNotAlpine); an unestablished distribution is Unknown, never
 // "not Alpine". Lynis is NotApplicable on Alpine.
 func TestNotAlpine(t *testing.T) {
-	f := facts(t, "3.23")
+	f := facts(t, "3.24")
 	s, err := alpine.Lynis(f)
 	if err != nil || s.State != alpine.StateNotApplicable || !strings.Contains(s.Detail, "not packaged") {
 		t.Errorf("Lynis = %+v, %v", s, err)

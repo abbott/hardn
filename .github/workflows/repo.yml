@@ -116,7 +116,8 @@ jobs:
       fail-fast: true
       matrix:
         include:
-          # The images are ci.yml's, by the same digests.
+          # The images are ci.yml's, by the same digests, but for apk's: it
+          # only builds and signs the index, so it stays as it was.
           - kind: apt
             image: debian:13@sha256:2dc419c6d7fe3dad0a2f9fd469c34cc90b0f9ba642d8fde837fe3d7d34a0e7f1
           - kind: rpm

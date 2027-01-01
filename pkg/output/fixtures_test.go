@@ -90,7 +90,7 @@ func portChanges() []engine.Change {
 		{ID: engine.BootChangeID, Summary: "Install hardn's boot unit, which re-arms the revert timer after a reboot", Target: unit.Path,
 			Diff: engine.FileDiff(unit.Path, nil, ptr(string(unit.Data))), StateBefore: "not installed", StateAfter: "installed and enabled",
 			Commands: []string{"systemd-analyze verify --recursive-errors=no /run/hardn/" + fixtureID + "/hardn-boot.service",
-				"systemctl --no-reload enable hardn-boot.service"},
+				"systemctl --root=/ enable hardn-boot.service"},
 			Risk: engine.RiskPlain, Stage: engine.StageBoot},
 		{ID: "ssh.port/firewall", Control: "ssh.port", Summary: "Allow 2020/tcp in ufw before sshd listens on it", Target: "ufw",
 			StateBefore: "22/tcp ALLOW IN Anywhere", StateAfter: "22/tcp ALLOW IN Anywhere\n2020/tcp ALLOW IN Anywhere",

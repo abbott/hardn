@@ -48,7 +48,7 @@ func TestStatusNotice(t *testing.T) {
 		alpine    = func(v string) string { return "ID=alpine\nVERSION_ID=" + v + "\n" }
 		debian12  = "ID=debian\nVERSION_ID=\"12\"\n"
 		debian13  = "ID=debian\nVERSION_ID=\"13\"\n"
-		upgrade   = "Upgrade to Alpine 3.24."
+		upgrade   = "Upgrade to Alpine 3.25."
 		noNotice  *screen.Alert
 		alpineEnd = "Alpine 3.22 support ends 2027-05-01"
 	)
