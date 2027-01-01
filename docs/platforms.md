@@ -83,6 +83,7 @@ Where unattended-upgrades restarts the host after an update that needs it, Auto 
 
 - On Alpine, `ufw` and `sudo` come from the community repository. On Alpine 3.24, 3.23 and 3.22, the vendor supports only the main repository.
 - Stock Alpine has no `ss`, so listening ports show "ss not installed" until `iproute2` is installed. Firewall offers to install it.
+- AppArmor is off until you turn it on, and the main menu says so: [AppArmor on Alpine](main-menu.md#apparmor-on-alpine).
 - On Alpine, Auto Updates restarts no service. An upgraded service keeps running its old version until it restarts, unless its package restarts it.
 
 ## Rocky, Alma, RHEL, CentOS Stream and Oracle
@@ -90,6 +91,7 @@ Where unattended-upgrades restarts the host after an update that needs it, Auto 
 On Rocky, Alma, RHEL, CentOS Stream and Oracle:
 
 - A new SSH port is labeled for sshd in SELinux and let through firewalld before sshd moves.
+- The main menu shows SELinux in place of AppArmor. hardn doesn't change its mode: [SELinux](main-menu.md#selinux).
 - The Firewall screen installs, enables and disables firewalld. It refuses a dnf install that brings a new kernel.
 - Run All and `-w` leave the firewall to that screen. ufw is never installed or enabled.
 - The Firewall screen has no Limit SSH: firewalld has no limit per address. The SSH screen's Brute-Force Limit row shows sshd's own.

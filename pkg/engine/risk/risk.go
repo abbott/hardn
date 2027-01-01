@@ -76,11 +76,14 @@ func (b Band) String() string {
 // The bands' lower bounds, in points of 100 (risk.md §5.4): below HighFrom
 // is Critical; from HighFrom High; from ModerateFrom Moderate; from LowFrom
 // Low; from MinimalFrom Minimal, when no factor is left to explain.
+// MinimalFrom is 94 so that one 5-point gap, such as port 22, is Minimal
+// where a row doesn't apply too: it leaves 95 where every row does, and
+// 94.1 in a container or on Proxmox VE (the maintainer, 2027-01-01).
 const (
 	HighFrom     = 25
 	ModerateFrom = 50
 	LowFrom      = 75
-	MinimalFrom  = 95
+	MinimalFrom  = 94
 )
 
 // The cross-checks' costs, in points of 100 (risk.md §5.3).
@@ -138,7 +141,8 @@ var rows = []Row{
 // Rows returns the scored controls, in the main menu's order: User, SSH
 // Login, SSH Auth, SSH Port, Firewall, Kernel, Auto Updates, AppArmor. The
 // main menu draws SSH Login, SSH Auth and SSH Port as one row, SSH
-// (output.StatusViewOf; 2026-11-15); the score weighs each.
+// (output.StatusViewOf; 2026-11-15); the score weighs each. AppArmor's
+// report is titled SELinux on the distributions that use it.
 func Rows() []Row { return slices.Clone(rows) }
 
 // The rows' controls that a cross-check reads.
@@ -150,11 +154,11 @@ var (
 
 // noCredit are the Partial lines, by control, that protect nothing now:
 // a firewall that refuses only what a rule denies, AppArmor in complain
-// mode, upgrades that run on package lists nothing refreshes. They earn
-// nothing, as NotConfigured (risk.md §5.2).
+// mode, SELinux permissive, upgrades that run on package lists nothing
+// refreshes. They earn nothing, as NotConfigured (risk.md §5.2).
 var noCredit = map[string][]string{
 	firewallID:  {firewall.DetailAllowPolicy, firewall.DetailAllPorts, firewall.DetailAcceptPolicy},
-	apparmor.ID: {apparmor.DetailLoggingOnly},
+	apparmor.ID: {apparmor.DetailLoggingOnly, apparmor.DetailPermissive},
 	updates.ID:  {updates.DetailListsStale},
 }
 

@@ -69,6 +69,9 @@ func rebootStatusLog(t *testing.T, cause string, fixes cvefixes.Load) (screen.Ma
 	case causeNoPlugin, causeDisabled, causeRPM, causeLocked:
 		el = true
 		f.AddFile("/etc/os-release", []byte(rockyRelease), 0o644, 0, 0)
+		f.AddFile("/sys/fs/selinux/enforce", []byte("1"), 0o644, 0, 0)
+		f.AddFile("/etc/selinux/config", []byte("SELINUX=enforcing\n"), 0o644, 0, 0)
+		f.AddFile("/proc/cmdline", []byte("ro quiet\n"), 0o444, 0, 0)
 		r := hostfake.Response{ExitCode: 1, Stderr: noPluginStderr}
 		if cause == causeLocked {
 			r = hostfake.Response{ExitCode: 200}

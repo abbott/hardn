@@ -26,7 +26,7 @@ For anyone administering a Linux server, container or virtual machine without a 
 
 ## What It Does
 
-`sudo hardn` displays a [**risk level**](docs/main-menu.md#the-risk-level) for the host's users, SSH, firewall, kernel settings, automatic updates and AppArmor, and a menu for each:
+`sudo hardn` displays a [**risk level**](docs/main-menu.md#the-risk-level) for the host's users, SSH, firewall, kernel settings, automatic updates and AppArmor or SELinux, and a menu for each:
 
 | # | Option | Description |
 |---|---|---|
@@ -41,7 +41,7 @@ For anyone administering a Linux server, container or virtual machine without a 
 | 9 | System Details | Display: host details |
 | 10 | Logs | Display: `/var/log/hardn.log` |
 
-AppArmor is displayed, not configured. What each option shows and changes: [main-menu.md](docs/main-menu.md).
+AppArmor and SELinux are displayed, not configured. What each option shows and changes: [main-menu.md](docs/main-menu.md).
 
 > [!IMPORTANT]
 > `hardn` should be part of a broader security strategy, not a _"set it and forget it"_ solution — regular security audits, updates, and monitoring are still required.
@@ -155,15 +155,15 @@ See [configuration.md](docs/configuration.md) for every `hardn.yml` key.
 
 ## Supported Distributions
 
-| Distribution | Supported | Best effort | End of life schedule |
-|---|---|---|---|
-| Debian | `13`, `12` | | `13`: 2030-06-30, `12`: 2028-06-30 (the end of LTS) |
-| Ubuntu | `26.04`, `24.04` | `22.04` | `26.04`: May 2031, `24.04`: May 2029, `22.04`: May 2027 (without Ubuntu Pro) |
-| Alpine | `3.25`, `3.24` | `3.23`, `3.22` | `3.25`: 2028-11-01, `3.24`: 2028-06-01, `3.23`: 2027-11-01, `3.22`: 2027-05-01, `3.21`: 2026-11-01 |
-| RHEL, Rocky, Alma | `10`, `9` | | `10`: 2035-05-31, `9`: 2032-05-31 (RHEL without the paid add-on) |
-| CentOS Stream | `10`, `9` | | `10`: 2030-05-31, `9`: 2027-05-31 |
-| Oracle | `10`, `9` | | `10`: June 2035, `9`: June 2032 (the end of Premier Support) |
-| Proxmox | `9` | | `9`: not announced, so no warning; `8`: August 2026 |
+| Distribution | Supported | End of life schedule |
+|---|---|---|
+| Debian | `13`, `12` | `13`: 2030-06-30, `12`: 2028-06-30 (the end of LTS) |
+| Ubuntu | `26.04`, `24.04`, `22.04` | `26.04`: May 2031, `24.04`: May 2029, `22.04`: May 2027 (without Ubuntu Pro) |
+| Alpine | `3.25`, `3.24`, `3.23`, `3.22` | `3.25`: 2028-11-01, `3.24`: 2028-06-01, `3.23`: 2027-11-01, `3.22`: 2027-05-01, `3.21`: 2026-11-01 |
+| RHEL, Rocky, Alma | `10`, `9` | `10`: 2035-05-31, `9`: 2032-05-31 (RHEL without the paid add-on) |
+| CentOS Stream | `10`, `9` | `10`: 2030-05-31, `9`: 2027-05-31 |
+| Oracle | `10`, `9` | `10`: June 2035, `9`: June 2032 (the end of Premier Support) |
+| Proxmox | `9` | `9`: not announced, so no warning; `8`: August 2026 |
 
 > [!NOTE]
 > Raspberry Pi OS 64-bit is supported as Debian, 32-bit is not.
@@ -173,7 +173,7 @@ See [configuration.md](docs/configuration.md) for every `hardn.yml` key.
 - **Custom distributions**: on Proxmox and Raspberry Pi OS, every plan warns that a change safe on Debian can break them (`PLATFORM_CUSTOM`). TrueNAS manages its own system, so hardn shows the screens and refuses every change.
 - **End of life schedule**: when each release's free security updates end, as hardn knows them.
 - **End of support**: from 90 days before a release's vendor support ends, the main menu says so.
-- **Tested**: CI runs the tests on the container image of each Supported release but Proxmox (Debian, Ubuntu, Alpine, Rocky, Alma, CentOS Stream, Oracle, and Red Hat's UBI for RHEL), and a release waits for them. Proxmox VE has no image: its support is tested against synthetic Proxmox VE 9 files. Since v0.6.0, the release notes name the real hosts a release was tested on, or say that it changed only wording.
+- **Tested**: CI runs the tests on the container image of each Supported release but Proxmox, Ubuntu 22.04, and Alpine 3.23 and 3.22 (Debian, Ubuntu, Alpine, Rocky, Alma, CentOS Stream, Oracle, and Red Hat's UBI for RHEL), and a release waits for them. Proxmox VE has no image: its support is tested against synthetic Proxmox VE 9 files. Since v0.6.0, the release notes name the real hosts a release was tested on, or say that it changed only wording.
 
 What differs on Alpine, on Rocky, Alma, RHEL, CentOS Stream and Oracle, on Proxmox, TrueNAS and Raspberry Pi OS: [platforms.md](docs/platforms.md).
 

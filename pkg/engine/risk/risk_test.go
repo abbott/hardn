@@ -175,7 +175,7 @@ func TestAssess(t *testing.T) {
 		{"75 is Low", with(rep(idPort, engine.NotConfigured, "default (22)"), rep(idUpdate, engine.NotConfigured, updates.DetailUpgradesOff),
 			rep(idKernel, engine.NotConfigured, "6 to set")), quiet, want{band: risk.Low, score: 75}},
 		{"95 is Minimal: the port weighs least", with(rep(idPort, engine.NotConfigured, "default (22)")), quiet, want{band: risk.Minimal, score: 95}},
-		{"below 95 is Low", with(rep(idLogin, engine.Partial, "root key-only")), quiet, want{band: risk.Low, score: 92.5}},
+		{"below 94 is Low", with(rep(idLogin, engine.Partial, "root key-only")), quiet, want{band: risk.Low, score: 92.5}},
 
 		// Kernel weighs 5, taken from Auto Updates (the maintainer,
 		// 2026-11-14): a host hardened with v0.10.0 scores 95 until Kernel
@@ -212,8 +212,14 @@ func TestAssess(t *testing.T) {
 		{"firewall allow incoming: none", with(rep(idFW, engine.Partial, firewall.DetailAllowPolicy)), quiet, want{band: risk.Low, score: 80}},
 		{"firewall all ports: none", with(rep(idFW, engine.Partial, firewall.DetailAllPorts)), quiet, want{band: risk.Low, score: 80}},
 		{"pve-firewall accept incoming: none", with(rep(idFW, engine.Partial, firewall.DetailAcceptPolicy)), quiet, want{band: risk.Low, score: 80}},
+		{"AppArmor off in kernel, Alpine's default too: none", with(rep(idAA, engine.NotConfigured, apparmor.DetailOffInKernel)), quiet, want{band: risk.Low, score: 90}},
 		{"AppArmor logging only: none", with(rep(idAA, engine.Partial, apparmor.DetailLoggingOnly)), quiet, want{band: risk.Low, score: 90}},
 		{"AppArmor off after restart: half", with(rep(idAA, engine.Partial, apparmor.DetailOffAfterRestart)), quiet, want{band: risk.Minimal, score: 95}},
+		{"SELinux enforcing: all", with(rep(idAA, engine.Configured, apparmor.DetailEnforcing)), quiet, want{band: risk.Minimal, score: 100}},
+		{"SELinux permissive after restart: half", with(rep(idAA, engine.Partial, apparmor.DetailPermissiveAfterRestart)), quiet, want{band: risk.Minimal, score: 95}},
+		{"SELinux disabled after restart: half", with(rep(idAA, engine.Partial, apparmor.DetailDisabledAfterRestart)), quiet, want{band: risk.Minimal, score: 95}},
+		{"SELinux permissive: none", with(rep(idAA, engine.Partial, apparmor.DetailPermissive)), quiet, want{band: risk.Low, score: 90}},
+		{"SELinux disabled: none", with(rep(idAA, engine.NotConfigured, apparmor.DetailDisabled)), quiet, want{band: risk.Low, score: 90}},
 		{"updates lists not refreshed: none", with(rep(idUpdate, engine.Partial, updates.DetailListsStale)), quiet, want{band: risk.Low, score: 85}},
 		{"updates off after restart: half", with(rep(idUpdate, engine.Partial, updates.DetailOffAfterRestart)), quiet, want{band: risk.Low, score: 92.5}},
 		{"user without sudo: half", with(rep(idUser, engine.Partial, "non-root, no sudo")), quiet, want{band: risk.Minimal, score: 95}},
@@ -221,12 +227,21 @@ func TestAssess(t *testing.T) {
 		// NotApplicable is left out of the share and the whole.
 		{"AppArmor in a container", with(rep(idAA, engine.NotApplicable, apparmor.DetailByHost)), inContainer(detect.No),
 			want{band: risk.Minimal, score: 100}},
-		{"Alpine without AppArmor, port 22", with(rep(idAA, engine.NotApplicable, apparmor.DetailAlpineDefault), rep(idPort, engine.NotConfigured, "default (22)")),
-			quiet, want{band: risk.Low, score: 100 * 85.0 / 90}},
+		// One 5-point gap is Minimal there too, 94.1, as it is at 95 where
+		// every row applies (MinimalFrom; the maintainer, 2027-01-01).
+		{"a container, port 22", with(rep(idAA, engine.NotApplicable, apparmor.DetailByHost), rep(idKernel, engine.NotApplicable, kernelsettings.DetailContainer),
+			rep(idPort, engine.NotConfigured, "default (22)")), inContainer(detect.No), want{band: risk.Minimal, score: 100 * 80.0 / 85}},
+		{"a container, port 22, Auto Updates half: Low", with(rep(idAA, engine.NotApplicable, apparmor.DetailByHost), rep(idKernel, engine.NotApplicable, kernelsettings.DetailContainer),
+			rep(idPort, engine.NotConfigured, "default (22)"), rep(idUpdate, engine.Partial, updates.DetailOffAfterRestart)), inContainer(detect.No),
+			want{band: risk.Low, score: 100 * 72.5 / 85}},
+		{"Proxmox VE, Kernel never applied", with(rep(idUpdate, engine.NotApplicable, updates.DetailByHand), rep(idKernel, engine.NotConfigured, "4 to set")),
+			quiet, want{band: risk.Minimal, score: 100 * 80.0 / 85}},
 		// No SSH server (ssh.DetailNoServer): the three SSH rows, 40 points,
 		// leave the share and the whole, with no line under them.
 		{"no SSH server", with(rep(idLogin, engine.NotApplicable, ssh.DetailNoServer), rep(idAuth, engine.NotApplicable, ssh.DetailNoServer),
 			rep(idPort, engine.NotApplicable, ssh.DetailNoServer)), quiet, want{band: risk.Minimal, score: 100}},
+		{"no SSH server, Kernel never applied: 5 of 60 is Low", with(rep(idLogin, engine.NotApplicable, ssh.DetailNoServer), rep(idAuth, engine.NotApplicable, ssh.DetailNoServer),
+			rep(idPort, engine.NotApplicable, ssh.DetailNoServer), rep(idKernel, engine.NotConfigured, "6 to set")), quiet, want{band: risk.Low, score: 100 * 55.0 / 60}},
 		{"an LXC with no SSH server, nothing configured", []engine.Report{rep(idUser, engine.NotConfigured, "root only"),
 			rep(idFW, engine.NotConfigured, "ufw not installed"), rep(idLogin, engine.NotApplicable, ssh.DetailNoServer),
 			rep(idAuth, engine.NotApplicable, ssh.DetailNoServer), rep(idPort, engine.NotApplicable, ssh.DetailNoServer),

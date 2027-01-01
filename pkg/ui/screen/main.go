@@ -358,7 +358,7 @@ const CVEUnfixed = "CVE-2026-123158"
 // column 5, as the maintainer drew it (2026-11-08; DEV-075). Here with no
 // colour and ASCII glyphs:
 //
-//	  [-] AppArmor             Alpine default
+//	  [ ] AppArmor             Review ~ off in kernel
 //
 //	   # Warning: CVE-2026-123158
 //	   # Upgrade openssh.

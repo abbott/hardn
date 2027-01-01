@@ -167,9 +167,26 @@ type Clocked interface {
 	WithClock(now func() time.Time) Control
 }
 
+// HostTitled is a control whose name depends on the host (apparmor.Enforce,
+// "SELinux" on the distributions that use it): Engine.Check reports
+// TitleOn's name in place of Title's.
+type HostTitled interface {
+	Control
+	TitleOn(f detect.Facts) string
+}
+
+// TitleOn is c's name on the host of facts f.
+func TitleOn(c Control, f detect.Facts) string {
+	if ht, ok := c.(HostTitled); ok {
+		return ht.TitleOn(f)
+	}
+	return c.Title()
+}
+
 // Check runs every control's Check on the host's facts, in order; a
 // control that does not apply is NotApplicable with its reason. A Clocked
-// control is checked on the engine's clock where it has one. The error
+// control is checked on the engine's clock where it has one, and a
+// HostTitled one reported by its name on this host. The error
 // is ctx's or detection's alone: a control's error is in its Report.
 func (e *Engine) Check(ctx context.Context, controls []Control) ([]Report, error) {
 	facts, err := e.opts.Detect(ctx, e.sys)
@@ -181,7 +198,7 @@ func (e *Engine) Check(ctx context.Context, controls []Control) ([]Report, error
 		if cc, ok := c.(Clocked); ok && e.opts.Revert.Now != nil {
 			c = cc.WithClock(e.opts.Revert.Now)
 		}
-		r := Report{Control: c.ID(), Title: c.Title()}
+		r := Report{Control: c.ID(), Title: TitleOn(c, facts)}
 		if ok, why := c.Applies(facts); !ok {
 			r.Status = Status{State: NotApplicable, Detail: notApplicable(why)}
 		} else {
