@@ -132,18 +132,19 @@ func TestEndOfSupportFinding(t *testing.T) {
 		refused  bool
 	}{
 		{"Alpine 3.22, 91 days before", classify("alpine", "3.22.4"), "2027-01-30", "", "", 1, false},
-		{"Alpine 3.22, 90 days before", classify("alpine", "3.22.4"), "2027-01-31", CodeSupportEnds, "Alpine 3.22 support ends 2027-05-01: upgrade to Alpine 3.24", 2, false},
-		{"Alpine 3.22, its last day", classify("alpine", "3.22.4"), "2027-05-01", CodeSupportEnds, "Alpine 3.22 support ends 2027-05-01: upgrade to Alpine 3.24", 2, false},
-		{"Alpine 3.22, the day after: still applied", classify("alpine", "3.22.4"), "2027-05-02", CodeSupportEnded, "Alpine 3.22 support ended 2027-05-01: upgrade to Alpine 3.24", 2, false},
+		{"Alpine 3.22, 90 days before", classify("alpine", "3.22.4"), "2027-01-31", CodeSupportEnds, "Alpine 3.22 support ends 2027-05-01: upgrade to Alpine 3.25", 2, false},
+		{"Alpine 3.22, its last day", classify("alpine", "3.22.4"), "2027-05-01", CodeSupportEnds, "Alpine 3.22 support ends 2027-05-01: upgrade to Alpine 3.25", 2, false},
+		{"Alpine 3.22, the day after: still applied", classify("alpine", "3.22.4"), "2027-05-02", CodeSupportEnded, "Alpine 3.22 support ended 2027-05-01: upgrade to Alpine 3.25", 2, false},
 		{"Debian 12, supported, past its date: still applied", classify("debian", "12"), "2029-01-01", CodeSupportEnded, "Debian 12 support ended 2028-06-30: upgrade to Debian 13", 1, false},
 		{"Debian 13, the newest, names no upgrade", classify("debian", "13"), "2030-06-01", CodeSupportEnds, "Debian 13 support ends 2030-06-30", 1, false},
 		{"Ubuntu 22.04, a month's last day", classify("ubuntu", "22.04"), "2027-05-31", CodeSupportEnds, "Ubuntu 22.04 support ends May 2027: upgrade to Ubuntu 26.04", 2, false},
 		{"Ubuntu 22.04, the next month", classify("ubuntu", "22.04"), "2027-06-01", CodeSupportEnded, "Ubuntu 22.04 support ended May 2027: upgrade to Ubuntu 26.04", 2, false},
-		{"Alpine 3.21, out of scope: refused as before", classify("alpine", "3.21.7"), "2026-11-13", CodeSupportEnded, "Alpine 3.21 support ended 2026-11-01: upgrade to Alpine 3.24", 1, true},
+		{"Alpine 3.21, out of scope: refused as before", classify("alpine", "3.21.7"), "2026-11-13", CodeSupportEnded, "Alpine 3.21 support ended 2026-11-01: upgrade to Alpine 3.25", 1, true},
 		{"Alpine 3.21, out of scope before its date: refused all the same", classify("alpine", "3.21.7"), "2026-01-01", "", "", 0, true},
 		{"Proxmox VE 8, out of scope", pve("8.4.1"), "2026-11-13", CodeSupportEnded, "Proxmox VE 8 support ended August 2026: upgrade to Proxmox VE 9", 2, true},
 		{"Proxmox VE 9, no date", pve("9.2.22"), "2040-01-01", "", "", 1, false},
 		{"Alpine 3.19, no row", classify("alpine", "3.19.9"), "2031-01-01", "", "", 0, true},
+		{"Alpine 3.26, newer than the matrix: refused", classify("alpine", "3.26.0"), "2027-07-01", "", "", 0, true},
 		{"Alpine edge of a listed branch, unlisted", classify("alpine", "3.22.0_alpha20250101"), "2031-01-01", "", "", 0, true},
 		{"a platform not established", detect.Platform{}, "2031-01-01", "", "", 0, true},
 	} {

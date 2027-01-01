@@ -78,6 +78,9 @@ $
   ␛[1;38;2;129;134;156mUser Configuration␛[m ␛[38;2;22;24;29m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌␛[m$
 $
    ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216mdoas␛[m                 ␛[38;2;129;134;156mEnabled,␛[m ␛[38;2;219;184;83mNo password set␛[m$
+   ␛[38;2;219;184;83m-␛[m  ␛[38;2;219;184;83mAlpine 3.23 is a best-effort release: its vendor still␛[m$
+      ␛[38;2;219;184;83msupports it, and hardn changes it but makes no promises␛[m$
+      ␛[38;2;219;184;83mfor it␛[m$
    ␛[38;2;219;184;83m-␛[m  ␛[38;2;219;184;83mgeorge can't use doas until a password is set: run passwd␛[m$
       ␛[38;2;219;184;83mgeorge␛[m$
 $
@@ -237,6 +240,9 @@ $
   User Configuration -------------------------------------------$
 $
   [ ] doas                 Enabled, No password set$
+  [ ] Alpine 3.23 is a best-effort release: its vendor still$
+      supports it, and hardn changes it but makes no promises$
+      for it$
   [ ] george can't use doas until a password is set: run passwd$
       george$
 $
@@ -411,6 +417,9 @@ $
 $
    ␛[38;2;219;184;83m⭘␛[m  ␛[38;2;192;196;216mdoas␛[m$
       ␛[38;2;129;134;156mEnabled,␛[m ␛[38;2;219;184;83mNo password set␛[m$
+   ␛[38;2;219;184;83m-␛[m  ␛[38;2;219;184;83mAlpine 3.23 is a best-effort release: its vendor still␛[m$
+      ␛[38;2;219;184;83msupports it, and hardn changes it but makes no␛[m$
+      ␛[38;2;219;184;83mpromises for it␛[m$
    ␛[38;2;219;184;83m-␛[m  ␛[38;2;219;184;83mgeorge can't use doas until a password is set: run␛[m$
       ␛[38;2;219;184;83mpasswd george␛[m$
 $

@@ -29,12 +29,12 @@ func TestEOLMocks(t *testing.T) {
 		support detect.Support
 		notice  string
 	}{
-		{"soon", detect.BestEffort, "   # Warning: Alpine 3.22 support ends 2027-05-01\n   # Upgrade to Alpine 3.24."},
+		{"soon", detect.BestEffort, "   # Warning: Alpine 3.22 support ends 2027-05-01\n   # Upgrade to Alpine 3.25."},
 		{"soon-month", detect.BestEffort, "   # Warning: Ubuntu 22.04 support ends May 2027\n   # Upgrade to Ubuntu 26.04."},
-		{"ended", detect.BestEffort, "   # Warning: Alpine 3.22 support ended 2027-05-01\n   # Upgrade to Alpine 3.24."},
-		{"out-of-scope", detect.OutOfScope, "   # Warning: Alpine 3.21 support ended 2026-11-01\n   # Out of scope: hardn refuses every change.\n   # Upgrade to Alpine 3.24."},
+		{"ended", detect.BestEffort, "   # Warning: Alpine 3.22 support ended 2027-05-01\n   # Upgrade to Alpine 3.25."},
+		{"out-of-scope", detect.OutOfScope, "   # Warning: Alpine 3.21 support ended 2026-11-01\n   # Out of scope: hardn refuses every change.\n   # Upgrade to Alpine 3.25."},
 		{"supported", detect.Supported, "   # Warning: Debian 12 support ends 2028-06-30\n   # Upgrade to Debian 13."},
-		{"with-cve", detect.BestEffort, cve + "   # Warning: Alpine 3.22 support ends 2027-05-01\n   # Upgrade to Alpine 3.24."},
+		{"with-cve", detect.BestEffort, cve + "   # Warning: Alpine 3.22 support ends 2027-05-01\n   # Upgrade to Alpine 3.25."},
 		{"truenas", detect.Supported, "   # Warning: TrueNAS manages its own system\n   # hardn refuses every change.\n   # Make them in TrueNAS's web UI."},
 	}
 	mocks := eolMocks()

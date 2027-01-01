@@ -26,6 +26,9 @@ $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mKernel addresses␛[m     ␛[38;2;129;134;156m1␛[m ␛[38;2;129;134;156mhidden from users␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mFIFOs in /tmp␛[m        ␛[38;2;129;134;156m1␛[m ␛[38;2;129;134;156mprotected␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mFiles in /tmp␛[m        ␛[38;2;129;134;156m1␛[m ␛[38;2;129;134;156mprotected␛[m$
+   ␛[38;2;219;184;83m-␛[m  ␛[38;2;219;184;83mAlpine 3.23 is a best-effort release: its vendor still␛[m$
+      ␛[38;2;219;184;83msupports it, and hardn changes it but makes no promises␛[m$
+      ␛[38;2;219;184;83mfor it␛[m$
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mWrite hardn's kernel settings␛[m$
       ␛[38;2;129;134;156m/etc/sysctl.d/90-hardn.conf␛[m$
@@ -95,6 +98,9 @@ $
    -  Kernel addresses     1 hidden from users$
    -  FIFOs in /tmp        1 protected$
    -  Files in /tmp        1 protected$
+  [ ] Alpine 3.23 is a best-effort release: its vendor still$
+      supports it, and hardn changes it but makes no promises$
+      for it$
 $
    -  Write hardn's kernel settings$
       /etc/sysctl.d/90-hardn.conf$
@@ -170,6 +176,9 @@ $
       ␛[38;2;129;134;156m1␛[m ␛[38;2;129;134;156mprotected␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mFiles in /tmp␛[m$
       ␛[38;2;129;134;156m1␛[m ␛[38;2;129;134;156mprotected␛[m$
+   ␛[38;2;219;184;83m-␛[m  ␛[38;2;219;184;83mAlpine 3.23 is a best-effort release: its vendor still␛[m$
+      ␛[38;2;219;184;83msupports it, and hardn changes it but makes no␛[m$
+      ␛[38;2;219;184;83mpromises for it␛[m$
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mWrite hardn's kernel settings␛[m$
       ␛[38;2;129;134;156m/etc/sysctl.d/90-hardn.conf␛[m$
@@ -239,6 +248,9 @@ $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mKernel addresses␛[m     ␛[38;2;129;134;156m1␛[m ␛[38;2;129;134;156mhidden from users␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mFIFOs in /tmp␛[m        ␛[38;2;129;134;156m1␛[m ␛[38;2;129;134;156mprotected␛[m$
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mFiles in /tmp␛[m        ␛[38;2;129;134;156m1␛[m ␛[38;2;129;134;156mprotected␛[m$
+   ␛[38;2;219;184;83m-␛[m  ␛[38;2;219;184;83mAlpine 3.23 is a best-effort release: its vendor still␛[m$
+      ␛[38;2;219;184;83msupports it, and hardn changes it but makes no promises␛[m$
+      ␛[38;2;219;184;83mfor it␛[m$
 $
    ␛[38;2;129;134;156m-␛[m  ␛[38;2;192;196;216mWrite hardn's kernel settings␛[m$
       ␛[38;2;129;134;156m/etc/sysctl.d/90-hardn.conf␛[m$

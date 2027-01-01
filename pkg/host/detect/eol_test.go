@@ -92,7 +92,7 @@ func TestMatrixEnds(t *testing.T) {
 	want := map[string]string{
 		"debian 13": "2030-06-30", "debian 12": "2028-06-30",
 		"ubuntu 26.04": "2031-05", "ubuntu 24.04": "2029-05", "ubuntu 22.04": "2027-05",
-		"alpine 3.24": "2028-06-01", "alpine 3.23": "2027-11-01", "alpine 3.22": "2027-05-01",
+		"alpine 3.25": "2028-11-01", "alpine 3.24": "2028-06-01", "alpine 3.23": "2027-11-01", "alpine 3.22": "2027-05-01",
 		"alpine 3.21": "2026-11-01", "alpine 3.20": "2026-04-01",
 		"proxmox 9": "", "proxmox 8": "2026-08",
 		"rocky 10": "2035-05-31", "rocky 9": "2032-05-31", "almalinux 10": "2035-05-31", "almalinux 9": "2032-05-31",
@@ -147,9 +147,10 @@ func TestUpgrade(t *testing.T) {
 		p    detect.Platform
 		want string
 	}{
-		{classify("alpine", "3.20.9"), "alpine 3.24"},
-		{classify("alpine", "3.23.1"), "alpine 3.24"},
-		{classify("alpine", "3.24.1"), ""},
+		{classify("alpine", "3.20.9"), "alpine 3.25"},
+		{classify("alpine", "3.23.1"), "alpine 3.25"},
+		{classify("alpine", "3.24.1"), "alpine 3.25"},
+		{classify("alpine", "3.25.1"), ""},
 		{classify("ubuntu", "22.04"), "ubuntu 26.04"},
 		{classify("debian", "12"), "debian 13"},
 		{classify("rocky", "9.8"), "rocky 10"},

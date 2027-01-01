@@ -7,7 +7,7 @@ import (
 )
 
 // CodeBestEffort is the finding of a plan made on a best-effort release
-// (detect.BestEffort: Ubuntu 22.04 and Alpine 3.22): one its vendor
+// (detect.BestEffort: Ubuntu 22.04, Alpine 3.23 and 3.22): one its vendor
 // still supports and hardn changes, with no promises (platform.go's
 // BestEffort). It is stable
 // once released; p3-output's registry holds it (P-41, decided by the
@@ -56,7 +56,7 @@ func platformFindings(p detect.Platform, today time.Time) []Finding {
 
 // endFinding is the end-of-support finding of p on the day today, none
 // where the date is further off or there is none: "Alpine 3.22 support
-// ends 2027-05-01: upgrade to Alpine 3.24", the notice's words
+// ends 2027-05-01: upgrade to Alpine 3.25", the notice's words
 // (screen.EndOfSupport) on one line. Every word is hardn's own: the name
 // is detect's and the version the matrix row's, never the host's text.
 func endFinding(p detect.Platform, today time.Time) []Finding {

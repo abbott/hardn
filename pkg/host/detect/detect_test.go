@@ -87,8 +87,8 @@ func TestDetectSupportedReleases(t *testing.T) {
 		{"Debian 12", release{osRelease: "debian-12", sudo: "Sudo version 1.9.13p3"}, detect.DistroDebian, "12", detect.Systemd, detect.SSHService, detect.No, detect.No, detect.SudoOriginal, detect.No},
 		{"Ubuntu 26.04", release{osRelease: "ubuntu-26.04", socket: true, sudo: "sudo-rs 0.2.13"}, detect.DistroUbuntu, "26.04", detect.Systemd, detect.SSHSocket, detect.Yes, detect.No, detect.SudoRS, detect.No},
 		{"Ubuntu 24.04", release{osRelease: "ubuntu-24.04", socket: true, sudo: "Sudo version 1.9.15p5"}, detect.DistroUbuntu, "24.04", detect.Systemd, detect.SSHSocket, detect.Yes, detect.No, detect.SudoOriginal, detect.No},
+		{"Alpine 3.25", release{osRelease: "alpine-3.25", openrc: true, doas: true}, detect.DistroAlpine, "3.25", detect.OpenRC, detect.SSHOpenRC, detect.Unknown, detect.No, detect.SudoFlavorUnknown, detect.Yes},
 		{"Alpine 3.24", release{osRelease: "alpine-3.24", openrc: true, doas: true}, detect.DistroAlpine, "3.24", detect.OpenRC, detect.SSHOpenRC, detect.Unknown, detect.No, detect.SudoFlavorUnknown, detect.Yes},
-		{"Alpine 3.23", release{osRelease: "alpine-3.23", openrc: true, doas: true}, detect.DistroAlpine, "3.23", detect.OpenRC, detect.SSHOpenRC, detect.Unknown, detect.No, detect.SudoFlavorUnknown, detect.Yes},
 		{"Proxmox VE 9", release{osRelease: "debian-13", pve: "9.2.22"}, detect.DistroProxmox, "9", detect.Systemd, detect.SSHService, detect.No, detect.Yes, detect.SudoFlavorUnknown, detect.No},
 	}
 	for _, tt := range tests {
