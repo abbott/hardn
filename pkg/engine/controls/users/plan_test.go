@@ -79,7 +79,7 @@ func live(t *testing.T, s site) (host.System, *hostfake.System) {
 	h.Handler = func(argv []string, stdin []byte) hostfake.Response {
 		cmd := strings.Join(argv, " ")
 		switch {
-		case cmd == "systemctl --no-reload enable hardn-boot.service":
+		case cmd == "systemctl --root=/ enable hardn-boot.service":
 			h.AddSymlink("/etc/systemd/system/multi-user.target.wants/hardn-boot.service", "/etc/systemd/system/hardn-boot.service")
 			return hostfake.Response{}
 		case cmd == "rc-update add hardn-boot default":

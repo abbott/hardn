@@ -591,7 +591,7 @@ func (h *fwHost) answer(t *testing.T, argv []string) hostfake.Response {
 		_ = h.Remove(context.Background(), detect.OpenRCRunlevels+"/default/ufw")
 		h.inBoot = false
 		return hostfake.Response{}
-	case cmd == "systemctl --no-reload enable hardn-boot.service":
+	case cmd == "systemctl --root=/ enable hardn-boot.service":
 		h.AddSymlink("/etc/systemd/system/multi-user.target.wants/hardn-boot.service", "/etc/systemd/system/hardn-boot.service")
 		return hostfake.Response{}
 	case cmd == "rc-update add hardn-boot default":
@@ -638,7 +638,7 @@ var timerForm = regexp.MustCompile(`^(?:` + strings.Join([]string{
 	`/bin/sh -c ` + regexp.QuoteMeta(host.FormatArgv([]string{revert.SleeperScript})) + ` ` + hardnBinary + ` \d+ \S+`,
 	`systemd-analyze verify --recursive-errors=no \S*/` + revert.BootUnitName + `\.service`,
 	`sh -n \S*/` + revert.BootUnitName,
-	`systemctl --no-reload (?:enable|disable) ` + revert.BootUnitName + `\.service`,
+	`systemctl (?:--root=/ enable|--no-reload disable) ` + revert.BootUnitName + `\.service`,
 	`rc-update (?:add|del) ` + revert.BootUnitName + ` default`,
 	`systemctl daemon-reload`,
 }, "|") + `)$`)
