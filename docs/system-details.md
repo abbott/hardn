@@ -15,6 +15,7 @@ As root, Listening Ports has a row for each service: its ports, and where they l
 - **The name is the one `systemctl` takes**, or `rc-service` on Alpine. If you don't need a service, turn it off by that name: `sudo systemctl disable --now cockpit.socket`.
 - **A name ending in `.socket`** is a port systemd holds, to start the service when something connects.
 - **A program's own name** shows where it isn't a service of the host, such as a container's or a cron job.
+- **A container's port that says `local only`** can still be reached from the same network where Docker is older than 28: [Firewall](firewall.md#the-screen).
 - **On Alpine**, a program started in a login shows its name alone: Alpine keeps no record of it.
 - **A port a program only sends from** is listed too, such as rsyslog's when it forwards logs over UDP.
 - **Not as root**, each port is listed with its address: only root can see every program.
